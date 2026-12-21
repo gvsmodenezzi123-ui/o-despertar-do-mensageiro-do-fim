@@ -61,9 +61,9 @@ async function talkSeq(L){for(const[w,t,e]of L)await (w?say(w,t,e||'n'):narr(t))
    CAP. 7 — A ROTA: meteoro + chuva de projéteis
    ===================================================================== */
 SCN.a3route={
- enter(a){const sc=this,L=C3LAY.route;hBase(sc,L,'a_route');sc.L=L;sc.combat=true;sc.noPulse=true;sc.orbs=[];sc.rings=[];sc.t=0;sc.rain=0;sc.blocked=0;
+ enter(a){const sc=this,L=C3LAY.route;hBase(sc,L,'a_route');sc.L=L;sc.combat=true;sc.noPulse=true;sc.orbs=[];sc.rings=[];sc.t=0;sc.rain=0;sc.blocked=0;sc.outFill=C2ENV.a_mtn;sc.outDark=.6;
   sc.props=layProps(L.props);autoSolids(sc);sc.covers=L.covers;
-  P.x=a&&a.at?a.at[0]:150;P.y=a&&a.at?a.at[1]:250;P.face='s';
+  P.x=a&&a.at?a.at[0]:150;P.y=a&&a.at?a.at[1]:230;P.face='s';
   sc.es=mk('estein',P.x+30,P.y-10,{face:'s'});sc.so=mk('sora',P.x-10,P.y+20,{face:'s'});sc.ti=mk('timb',P.x+20,P.y+30,{face:'s'});sc.su=mk('suip',P.x+36,P.y+34,{face:'s'});sc.ji=mk('jinichi',P.x-20,P.y-14,{face:'s'});
   sc.allies=[sc.es,sc.so,sc.ti,sc.su,sc.ji];sc.actors=[P].concat(sc.allies);sc.ints=[];
   camSnap(sc,P.x,P.y-30);G.cut=false;MUS.state('askaddin',1);obj('Corra para o leste — use o dash e as rochas');fadeTo(0,14);
@@ -87,7 +87,7 @@ SCN.a3route={
  update(){const sc=this,L=sc.L;sc.t++;stepLeaps(sc.allies);updPlayer(sc);updActors(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1);updRings(sc);
   if(sc.rain&&!G.cut){sc.lead=Math.max(sc.lead,P.x+70);
    /* aliados correm à frente (Estein abre caminho) */
-   sc.allies.forEach((a,i)=>{const tx=Math.min(L.W-40,sc.lead+[60,10,40,48,0][i]),ty=clamp(P.y+[-20,24,-34,34,6][i],20,L.H-20);if(!a.goal&&dist(a.x,a.y,tx,ty)>12)walkTo(a,tx,ty,1.6)});
+   sc.allies.forEach((a,i)=>{const tx=Math.min(L.W-40,sc.lead+[60,10,40,48,0][i]),ty=clamp(P.y+[-20,24,-34,34,6][i],95,L.H-80);if(!a.goal&&dist(a.x,a.y,tx,ty)>12)walkTo(a,tx,ty,1.6)});
    /* a chuva: mira em você (com antecipação), mais densa quanto mais você demora */
    const prog=P.x/L.W,rate=Math.max(16,44-sc.t/90|0);
    if(sc.t%rate===0){const lead=P.moving?18:0,tx=P.x+P.fx*lead+rnd(-12,12),ty=P.y+P.fy*lead*.6+rnd(-8,8);fallingOrb(sc,tx,ty,{dmg:14+prog*8|0})}
@@ -120,7 +120,7 @@ SCN.a3route={
    CAP. 8 — A SUBIDA: segure PULSO para carregar o impulso, solte para saltar
    ===================================================================== */
 SCN.a3ascent={
- enter(a){const sc=this,L=C3LAY.ascent;hBase(sc,L,'a_ascent');sc.L=L;sc.combat=false;sc.noPulse=true;sc.t=0;sc.rings=[];sc.props=[];sc.ints=[];
+ enter(a){const sc=this,L=C3LAY.ascent;hBase(sc,L,'a_ascent');sc.L=L;sc.combat=false;sc.noPulse=true;sc.t=0;sc.rings=[];sc.props=[];sc.ints=[];sc.outFill='#5e5278';
   const p0=L.plats[0];P.x=p0[0];P.y=p0[1];P.face='u';sc.safe=[P.x,P.y];sc.chg=0;sc.jump=null;sc.falls=0;
   sc.es=mk('estein',p0[0]+30,p0[1]-6,{face:'u'});sc.so=mk('sora',p0[0]-30,p0[1]+4,{face:'u'});sc.ti=mk('timb',p0[0]+46,p0[1]+10,{face:'u'});sc.su=mk('suip',p0[0]-46,p0[1]+10,{face:'u'});sc.ji=mk('jinichi',p0[0]-10,p0[1]+14,{face:'u'});
   sc.allies=[sc.es,sc.so,sc.ti,sc.su,sc.ji];sc.actors=[P].concat(sc.allies);camSnap(sc,P.x,P.y-30);MUS.state('desert',2);obj('Suba até a ilha — segure PULSO e solte');fadeTo(0,14);G.cut=false;sc.intro()},
@@ -157,17 +157,17 @@ SCN.a3ascent={
 /* =====================================================================
    CAP. 8 → 10 — AL-ZAMAN: carrascos, a estátua, o sino e a praça
    ===================================================================== */
-const ZA_SP=[[550,170],[140,430],[960,430],[550,740],[300,180],[800,180]];
+const ZA_SP=[[550,60],[60,440],[1040,440],[550,730],[200,440],[900,440]];
 SCN.a3zaman={
  enter(a){const sc=this,L=C3LAY.alzaman;hBase(sc,L,'a_alzaman');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.arcs=[];sc.en=[];sc.knives=[];sc.orbs=[];
   sc.props=[propObj(C2ENV.a_statue,L.statue[0],L.statue[1])];autoSolids(sc);sc.ints=[];
-  const st=a&&a.stage||0;sc.stage=st;const at=a&&a.at||(st>=1?[550,520]:L.arrive);P.x=at[0];P.y=at[1];P.face='u';
+  const st=a&&a.stage||0;sc.stage=st;const at=a&&a.at||(st>=1?[550,600]:L.arrive);sc.outFill=C2ENV.a_roofpat;P.x=at[0];P.y=at[1];P.face='u';
   sc.es=mk('estein',P.x+26,P.y+10,{face:'u'});sc.so=mk('sora',P.x-24,P.y+14,{face:'u'});sc.ti=mk('timb',P.x+40,P.y+26,{face:'u'});sc.su=mk('suip',P.x-40,P.y+26,{face:'u'});sc.ji=mk('jinichi',P.x-10,P.y+20,{face:'u'});
   sc.allies=[sc.es,sc.so,sc.ti,sc.su,sc.ji];sc.actors=[P].concat(sc.allies);for(const x of sc.allies)x.cd=rnd(60,160)|0;
   sc.wave=0;sc.queue=0;sc.killed=0;sc.fog=0;sc.fatigue=0;
   camSnap(sc,P.x,P.y-30);MUS.state(st>=1?'askaddin':'tension',1.5);fadeTo(0,14);G.cut=false;
   if(st===0){obj('Avance pelas ruas de Al-Zaman');sc.arrive()}else{obj('Defenda a praça');sc.battle(true)}},
- onDeath(){const sc=this;deathMenu(sc,()=>go('a3zaman',{stage:sc.stage>=1?1:0,retry:true,at:sc.stage>=1?[550,520]:null}))},
+ onDeath(){const sc=this;deathMenu(sc,()=>go('a3zaman',{stage:sc.stage>=1?1:0,retry:true,at:sc.stage>=1?[550,600]:null}))},
  targets(){const sc=this,L=humTargets(sc);if(sc.mk&&sc.mk.hitOK)L.push({x:sc.mk.x,y:sc.mk.y-20,r:12,hit:()=>{}});return L},
  async arrive(){const sc=this;G.cut=true;await wait(20);await narr('Al-Zaman: uma miragem de ferro e vidro. Azul-cobalto, prata fosca, gosto metálico no ar.');
   await say('sora','— Estranho... Onde estão os civis? Al-Zaman deveria ser o centro comercial do reino.','n');
@@ -187,7 +187,7 @@ SCN.a3zaman={
   sc.stage=1;saveCk('a3zaman',{stage:1});sc.battle(false)},
  /* ---- ondas em pool: nunca mais que N vivos; o resto entra conforme caem ---- */
  async battle(retry){const sc=this;G.cut=true;sc.stage=1;
-  for(const[a,x,y]of[[sc.es,550,470],[sc.so,520,500],[sc.ti,600,520],[sc.su,500,540],[sc.ji,590,480]]){a.goal=null;a.x=retry?x:a.x;a.y=retry?y:a.y;walkTo(a,x,y,1.4)}
+  for(const[a,x,y]of[[sc.es,550,560],[sc.so,515,580],[sc.ti,605,590],[sc.su,490,600],[sc.ji,590,565]]){a.goal=null;a.x=retry?x:a.x;a.y=retry?y:a.y;walkTo(a,x,y,1.4)}
   await wait(30);MUS.state('askaddin',.5);await say('estein','— Retalhem!','angry');G.cut=false;
   sc.wave=1;sc.queue=34;sc.maxAlive=6;sc.waveT=0;obj('Onda 1 · sobreviva');bossCard('PRAÇA DE ASKADDIN','SOLDADOS DE MALIK')},
  spawnOne(){const sc=this,[x,y]=pick(ZA_SP),k=sc.wave===1?(Math.random()<.85?'soldado':'carrasco'):(Math.random()<.55?'falange':Math.random()<.85?'soldado':'carrasco');const e=humSpawn(sc,k,x+rnd(-20,20),y+rnd(-10,10));e.max=e.hp;sc.queue--},
@@ -203,7 +203,7 @@ SCN.a3zaman={
   humUpdate(sc);
   if(sc.stage===0&&!G.cut){for(const a of sc.allies)if(!a.goal&&dist(a.x,a.y,P.x,P.y)>46)follow(sc,a,30+sc.allies.indexOf(a)*8);
    if(P.y<640&&!sc.amb1){sc.amb1=1;sc.ambush(1)}if(P.y<540&&!sc.amb2&&sc.en.every(e=>e.dead)){sc.amb2=1;sc.ambush(2)}
-   if(!sc.stOK&&sc.amb2&&sc.en.every(e=>e.dead)&&dist(P.x,P.y,550,450)<70){sc.stOK=1;sc.statue()}else if(!sc.stOK&&sc.amb2&&sc.en.every(e=>e.dead))obj('A praça central — a estátua')}
+   if(!sc.stOK&&sc.amb2&&sc.en.every(e=>e.dead)&&dist(P.x,P.y,550,455)<110){sc.stOK=1;sc.statue()}else if(!sc.stOK&&sc.amb2&&sc.en.every(e=>e.dead))obj('A praça central — a estátua')}
   if(sc.wave&&!G.cut){const live=sc.en.filter(e=>!e.dead).length;sc.waveT++;
    if(sc.queue>0&&live<sc.maxAlive&&sc.t%24===0)sc.spawnOne();
    sc.allyAI();if(sc.fog>0)sc.fog--;
@@ -217,7 +217,7 @@ SCN.a3zaman={
  async exhausted(){const sc=this;G.cut=true;sc.wave=0;MUS.hush(1500,false);await wait(30);
   for(const a of sc.allies){a.goal=null;a.pose='slump'}P.pose='slump';await narr('O último soldado cai. Um a um, o vigor desaparece. Estein crava a espada no mármore e desaba sobre ela.');
   for(let i=0;i<3;i++){sfx.clang();addWord('CLAP',550+rnd(-20,20),200,'#ffd23a');await wait(30)}
-  const m=mk('malik',550,170,{face:'d'});sc.mk=m;sc.actors.push(m);await walkTo(m,550,300,.7);MUS.state('malik',1);
+  const m=mk('malik',550,170,{face:'d'});sc.mk=m;sc.actors.push(m);await walkTo(m,550,320,.7);MUS.state('malik',1);
   await say('malik','— Vocês venceram duzentos e cinquenta soldados, mas já estão esgotados!','grin');
   sfx.heart();await narr('A mesma vibração abissal do Dragão Dourado que rasgou os céus da Terra.');await say('estein','— Malik...','angry');
   await say('malik','— O erro dos dragões é acreditar num rei que mal se importa com vocês. Askaddin é onde as esperanças de Magnólia vêm apodrecer.','cold');
@@ -252,7 +252,7 @@ SCN.a3estein={
  enter(a){const sc=this,L=C3LAY.alzaman;hBase(sc,L,'a_alzaman');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.shots=[];sc.ints=[];
   sc.props=[propObj(C2ENV.a_statue,L.statue[0],L.statue[1])];autoSolids(sc);
   sc.hk={id:P.id==='estein'?(G.prog.c2outfit?'hakkai_belt':'hakkai'):P.id,ten:60};P.id='estein';P.passiva=false;P.hpMax=320;P.hp=320;P.ten=60;P.speed=1.45;
-  P.x=550;P.y=540;P.face='u';const m=mk('malik',550,260,{face:'d'});sc.m=m;Object.assign(m,{hp:MK_MAX,max:MK_MAX,post:0,st:'intro',t:0,cd:60,hitT:0});
+  sc.outFill=C2ENV.a_roofpat;P.x=550;P.y=600;P.face='u';const m=mk('malik',550,280,{face:'d'});sc.m=m;Object.assign(m,{hp:MK_MAX,max:MK_MAX,post:0,st:'intro',t:0,cd:60,hitT:0});
   sc.actors=[P,m];camSnap(sc,550,470);MUS.state('malik',1);obj('');fadeTo(0,20);G.cut=true;sc.intro()},
  onDeath(){const sc=this;deathMenu(sc,()=>go('a3estein',{retry:true}))},
  leave(){const h=this.hk;if(h){P.id=h.id;P.hpMax=hpBase();P.hp=P.hpMax;P.ten=h.ten}},
@@ -283,7 +283,7 @@ SCN.a3estein={
   else if(m.st==='stag'){m.pose='hurt';if(m.t>24){m.st='walk';m.cd=20}}
   else if(m.st==='broken'){if(m.t>150){m.st='walk';m.post=0;m.cd=30;m.pose=null}}
   else if(m.st==='rec'){m.pose=null;if(m.t>(rage?20:32)){m.st='walk';m.cd=rnd(20,50)|0}}
-  m.x=clamp(m.x,140,960);m.y=clamp(m.y,170,700)},
+  m.x=clamp(m.x,160,940);m.y=clamp(m.y,210,680)},
  /* "MORRA!": o gancho que vem de onde ninguém espera. Bloqueie ou esquive — o dano é real */
  async morra(){const sc=this,m=sc.m;G.cut=true;m.st='gone';m.tele=null;await wait(10);await say('malik','— Isso! Se proteja, verme! SE PROTEJA!','angry');G.cut=false;
   m.hidden=true;burst(m.x,m.y-20,20,['#1e1e28','#ffd23a'],2.4,20,1);sfx.dash();await wait(20);const s=P.fx>0?1:-1;m.x=P.x+s*28;m.y=P.y;m.mark=1;sfx.danger();
@@ -331,7 +331,7 @@ const DUNE_SURV=100*60;
 SCN.a3dune={
  enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.glass=[];sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;
   if(P.id==='estein')P.id=G.prog.c2outfit?'hakkai_belt':'hakkai';P.hpMax=hpBase();if(!a||!a.retry)P.hp=P.hpMax;P.ten=Math.max(P.ten,60);
-  P.x=420;P.y=460;P.face='u';sc.ji=mk('jinichi',450,480,{face:'u'});sc.so=mk('sora',390,490,{face:'u'});const m=mk('malik_b',450,200,{face:'d',burnt:1});sc.m=m;
+  sc.outFill=C2ENV.a_mtn;P.x=420;P.y=460;P.face='u';sc.ji=mk('jinichi',450,480,{face:'u'});sc.so=mk('sora',390,490,{face:'u'});const m=mk('malik_b',450,200,{face:'d',burnt:1});sc.m=m;
   Object.assign(m,{hp:Math.round(MK_MAX*.3),max:MK_MAX,st:'intro',t:0,cd:60,hitT:0,hidden:true});sc.actors=[P,sc.ji,sc.so,m];sc.ji.cd=200;
   camSnap(sc,P.x,P.y-30);MUS.state('desert',1);obj('');fadeTo(0,20);G.cut=true;G.hud=true;sc.intro(a&&a.retry)},
  onDeath(){deathMenu(this,()=>go('a3dune',{retry:true}))},
@@ -350,32 +350,32 @@ SCN.a3dune={
  hitM(n,heavy){const sc=this,m=sc.m,d=Math.round(n*10)/10;m.hp-=d;m.hitT=6;addNum(d,m.x,m.y-40,'#ffe08a');burst(m.x,m.y-20,6,['#ffe08a','#ffffff'],1.6,12,1);passivaHit();if(heavy&&m.st==='walk'){m.st='rec';m.t=0}if(m.hp<=0&&!sc.over){m.hp=0;sc.end(true)}},
  mAI(){const sc=this,m=sc.m;if(G.cut||!m||m.hidden)return;m.t++;if(m.hitT>0)m.hitT--;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;setFacing(m,dx,dy);
   if(m.st==='walk'){m.pose=null;if(d>40){move(m,dx/d*.9,dy/d*.9,sc);m.moving=true;m.anim++}else m.moving=false;if(--m.cd<=0){m.t=0;const r=Math.random();m.st=d<50?(r<.6?'claw':'vitri'):r<.35?'vitri':r<.62?'leap':r<.82?'claw':'storm';if(m.st==='leap'){m.tx=P.x;m.ty=P.y}if(m.st==='claw'){m.ax=dx/d;m.ay=dy/d}sfx.danger()}}
-  else if(m.st==='vitri'){m.pose='raise';if(m.t===1){m.spots=[];const n=4+(m.hp<MK_MAX*.25?2:0);for(let i=0;i<n;i++)m.spots.push([clamp(P.x+rnd(-70,70),30,sc.L.W-30),clamp(P.y+rnd(-50,50),30,sc.L.H-30)]);m.spots[0]=[P.x,P.y]}
+  else if(m.st==='vitri'){m.pose='raise';if(m.t===1){m.spots=[];const n=4+(m.hp<MK_MAX*.25?2:0);for(let i=0;i<n;i++)m.spots.push([clamp(P.x+rnd(-70,70),80,sc.L.W-80),clamp(P.y+rnd(-50,50),90,sc.L.H-80)]);m.spots[0]=[P.x,P.y]}
    if(m.t===40){sfx.glass();for(const[x,y]of m.spots){sc.glass.push({x,y,r:22,t:0,life:480});burst(x,y,10,['#1e1e28','#5a5068','#ffd23a'],1.8,16,1);if(dist(P.x,P.y,x,y)<22)hurt(14,x,y)}m.spots=null}if(m.t>56){m.st='rec';m.t=0}}
   else if(m.st==='claw'){m.pose='guard';if(m.t===26){m.pose='atk2';sfx.heavy();const a=Math.atan2(dy,dx),ea=Math.atan2(m.ay,m.ax);if(d<70&&Math.abs(((a-ea+Math.PI*3)%(Math.PI*2))-Math.PI)<.7)hurt(26,m.x,m.y);m.clawT=10}if(m.t>40){m.st='rec';m.t=0}}
   else if(m.st==='leap'){if(m.t<36){m.pose='crouch'}else if(m.t<56){const k=(m.t-36)/20;m.x+=(m.tx-m.x)*.2;m.y+=(m.ty-m.y)*.2;m.z=Math.sin(k*Math.PI)*40;m.pose='dash'}else if(m.t===56){m.z=0;sfx.boom();shake(5,16);sc.rings.push({x:m.x,y:m.y,r:6,max:50,c:'#ffd23a'});burst(m.x,m.y,20,['#d8ccd2','#b8a8bc'],2.4,20,1);if(dist(P.x,P.y,m.x,m.y)<40)hurt(24,m.x,m.y);sc.glass.push({x:m.x,y:m.y,r:26,t:0,life:360})}else if(m.t>70){m.st='rec';m.t=0}}
   else if(m.st==='storm'){m.pose='raise';if(m.t>20&&m.t<110){const a=Math.atan2(m.y-P.y,m.x-P.x);move(P,Math.cos(a)*.9,Math.sin(a)*.9,sc);if(m.t%3===0)part({x:m.x+rnd(-60,60),y:m.y+rnd(-30,30),vx:rnd(-2,2),vy:rnd(-1,1),l:20,L:20,c:'#d8ccd2',s:1,g:0})}if(m.t===110){sfx.boom();sc.rings.push({x:m.x,y:m.y,r:6,max:40,c:'#ffd23a'});if(d<36)hurt(20,m.x,m.y)}if(m.t>124){m.st='rec';m.t=0}}
   else if(m.st==='rec'){m.pose=null;if(m.t>28){m.st='walk';m.cd=rnd(20,50)|0}}
-  m.x=clamp(m.x,30,sc.L.W-30);m.y=clamp(m.y,40,sc.L.H-30)},
+  m.x=clamp(m.x,90,sc.L.W-90);m.y=clamp(m.y,100,sc.L.H-90)},
  async end(won){const sc=this,m=sc.m;sc.over=1;G.cut=true;G.bossBar=null;
   if(won){m.pose='slump';sfx.boom();await narr('Malik cai de joelhos na areia vitrificada. A regeneração borbulha, lenta demais.');await say('malik','— Garoto... você tem o fedor do Dragão Dourado...','angry');await say('sora','— Agora! Apagão — corram para a fronteira!','angry')}
   else{await say('sora','— Agora! Apagão! Corram para a fronteira!','angry');sc.fogT=1;await narr('A névoa de Sora engole a duna. Malik perde a noção de distância, golpeando o ar.')}
   sc.fogT=1;await narr('Eles correm. Atrás deles, o rugido do Rei Dissidente rasga o vácuo das dunas.');G.prog.ae.dune=1;G.prog.ae.duneWin=won?1:0;await fadeTo(1,40);aeEnd2(won)},
  update(){const sc=this,m=sc.m;sc.t++;updPlayer(sc);updActors(sc);camFollow(sc,P.x,P.y-30,.1);updRings(sc);for(const a of sc.arcs)a.t--;sc.arcs=sc.arcs.filter(a=>a.t>0);
-  if(!G.cut&&!sc.over){passivaUpd(sc);sc.mAI();sc.surv++;obj('Malik: vença ou sobreviva · fuga em '+Math.max(0,Math.ceil((DUNE_SURV-sc.surv)/60))+'s');
+  if(!G.cut&&!sc.over){aeHeatUpd(sc,.9);passivaUpd(sc);sc.mAI();sc.surv++;obj('Malik: vença ou sobreviva · fuga em '+Math.max(0,Math.ceil((DUNE_SURV-sc.surv)/60))+'s');
    if(sc.surv>=DUNE_SURV)sc.end(false);
    if(--sc.ji.cd<=0){sc.ji.cd=210;sc.arcs.push({x0:sc.ji.x,y0:sc.ji.y-22,x1:m.x,y1:m.y-20,t:8});sfx.static&&sfx.static();sc.hitM(4,false)}
    for(const g of sc.glass){g.t++;if(dist(P.x,P.y,g.x,g.y)<g.r&&g.t%40===0&&P.z<=0){hurt(5,g.x,g.y);addWord('VIDRO',P.x,P.y-50,'#cfd6e4')}}sc.glass=sc.glass.filter(g=>g.t<g.life);
    if(dist(sc.ji.x,sc.ji.y,P.x,P.y)>60&&!sc.ji.goal)walkTo(sc.ji,P.x+rnd(-40,40),P.y+rnd(10,30),1.3);if(dist(sc.so.x,sc.so.y,P.x,P.y)>80&&!sc.so.goal)walkTo(sc.so,P.x+rnd(-50,50),P.y+rnd(20,40),1.2)}},
- draw(){const sc=this,m=sc.m;hDraw(sc,'rgba(60,20,10,.12)',{floor(){for(const g of sc.glass){const k=Math.min(1,g.t/10);ctx.fillStyle='rgba(10,6,14,.85)';ctx.beginPath();ctx.ellipse(g.x,g.y,g.r*k,g.r*.5*k,0,0,7);ctx.fill();ctx.strokeStyle='#5a5068';ctx.beginPath();for(let i=0;i<5;i++){ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(i*1.3)*g.r*k,g.y+Math.sin(i*1.3)*g.r*.5*k)}ctx.stroke()}
+ draw(){const sc=this,m=sc.m;hDraw(sc,'rgba(60,20,10,.06)',{floor(){aePrints(sc);for(const g of sc.glass){const k=Math.min(1,g.t/10);ctx.fillStyle='rgba(10,6,14,.85)';ctx.beginPath();ctx.ellipse(g.x,g.y,g.r*k,g.r*.5*k,0,0,7);ctx.fill();ctx.strokeStyle='#5a5068';ctx.beginPath();for(let i=0;i<5;i++){ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(i*1.3)*g.r*k,g.y+Math.sin(i*1.3)*g.r*.5*k)}ctx.stroke()}
     if(m.spots)for(const[x,y]of m.spots){ctx.strokeStyle=`rgba(255,140,40,${.4+.4*Math.sin(G.t*.6)})`;ctx.beginPath();ctx.ellipse(x,y,22,11,0,0,7);ctx.stroke()}
     if(m.st==='leap'&&m.t<56){ctx.strokeStyle='#ff5a3a';ctx.beginPath();ctx.ellipse(m.tx,m.ty,40,20,0,0,7);ctx.stroke()}
     if(m.st==='claw'&&m.t<26){const a=Math.atan2(m.ay,m.ax);ctx.fillStyle=`rgba(255,70,50,${.15+.15*Math.sin(G.t*.7)})`;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.arc(m.x,m.y,70,a-.7,a+.7);ctx.fill()}
     drawRings(sc);for(const a of sc.arcs){ctx.strokeStyle=G.t&2?'#bff4ff':'#7ad8ff';ctx.beginPath();ctx.moveTo(a.x0,a.y0);for(let i=1;i<5;i++)ctx.lineTo(a.x0+(a.x1-a.x0)*i/5+rnd(-4,4),a.y0+(a.y1-a.y0)*i/5+rnd(-4,4));ctx.lineTo(a.x1,a.y1);ctx.stroke()}},
    top(){drawMalikExtra(m);drawPassiva(P);if(m.clawT>0){m.clawT--;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;const a=Math.atan2(m.ay,m.ax);for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(m.x,m.y-14,40+i*6,a-.6,a+.6);ctx.stroke()}ctx.lineWidth=1}}});
   viewBegin();if(sc.fogT){ctx.globalAlpha=.5;fogLayer(G.t*.4,VIEW.h*.2,1,VIEW.h*.8);ctx.globalAlpha=1}
-  ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(255,160,80,.1)';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalCompositeOperation='source-over'}};
-function aeEnd2(won){const V=progView();G.hud=true;openMenu({title:'AETHERIA · CONTINUA',sub:won?'MALIK RECUOU — POR ENQUANTO':'VOCÊS SOBREVIVERAM AO REI DISSIDENTE',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
+  aeHeat(.9)}};
+function aeEnd2(won){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:won?'MALIK RECUOU — POR ENQUANTO':'VOCÊS SOBREVIVERAM AO REI DISSIDENTE',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
  items:[{t:'REVER A DUNA',fn:()=>{closeMenu();go('a3dune',{retry:true})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 
 /* o mapa da viagem agora segue para a rota */
