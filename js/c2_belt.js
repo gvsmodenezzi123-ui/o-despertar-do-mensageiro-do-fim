@@ -74,6 +74,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
    {a:sc.cit[0],r:24,label:'Falar',fn:async()=>{await say('belt1','— Engrenagens debaixo da rua. Elas nunca param. Nem à noite.','n');talkOnce('belt_c1',5)}},
    {a:sc.cit[1],r:24,label:'Falar',fn:async()=>{await say('belt2','— Postes a gás e resíduo de Fluxo. Brilham amarelo, mas cheiram a defunto.','n');talkOnce('belt_c2',5)}},
    {a:sc.cit[2],r:24,label:'Falar',fn:async()=>{await say('belt3','— Catadores de resíduo? Tem centenas. Não chega perto deles, garoto.','n');talkOnce('belt_c3',5)}}];
+  mkFont(sc,452,292,()=>saveCk('belt',{at:[452,318]}));
   if(!G.prog.seen.codexBelt){G.prog.seen.codexBelt=1;G.prog.belt=1}
   sc.night=!!(G.prog.c2roof);sc.inf=null;sc.kio=null;
   if(G.prog.c2roof&&!G.prog.c2docks){sc.kio=mk('quiosque',1000,352,{face:'u'});sc.actors.push(sc.kio);sc.ints.push({a:sc.kio,r:24,label:'Comprar no quiosque',fn:()=>openShop('cais')});
@@ -130,7 +131,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
   /* potes de alma do coletor */
   if(sc.col&&!sc.col.hidden){const c=sc.col;for(let i=0;i<4;i++){const jx=c.x-10+i*6,jy=c.y-6+(i%2)*3;ctx.fillStyle='rgba(200,230,255,.35)';ctx.fillRect(jx,jy-7,5,7);ctx.globalCompositeOperation='lighter';glow(jx+2,jy-3,6,'#bfe8ff',.5+.2*Math.sin(G.t*.2+i));ctx.globalCompositeOperation='source-over'}}
   sortDraw(sc.actors,sc.props);drawPts();
-  const L=[];for(const p of sc.props)L.push({x:p.px+6,y:p.py+6,r:46,a:.75,c:'#ffd884',ca:.12});L.push({x:P.x,y:P.y-20,r:50,a:.4});if(sc.kio)L.push({x:sc.kio.x,y:sc.kio.y-20,r:40,a:.6,c:'#ffb050',ca:.1});lighting(sc.night?'rgba(6,8,22,.52)':'rgba(10,14,26,.32)',L);
+  const L=[];for(const p of sc.props)if(p.px!=null)L.push({x:p.px+6,y:p.py+6,r:46,a:.75,c:'#ffd884',ca:.12});else L.push({x:p.x,y:p.y-12,r:44,a:.6,c:'#7ae8e8',ca:.12});L.push({x:P.x,y:P.y-20,r:50,a:.4});if(sc.kio)L.push({x:sc.kio.x,y:sc.kio.y-20,r:40,a:.6,c:'#ffb050',ca:.1});lighting(sc.night?'rgba(6,8,22,.52)':'rgba(10,14,26,.32)',L);
   viewBegin();fogLayer(G.t*.18,VIEW.h*.62,.07,90)}};
 function c2Block2End(){const V=progView();openMenu({title:'CAPÍTULO 2 · BELT',sub:'A CAÇADA VEM A SEGUIR',stats:[['NÍVEL',V.lv],['VISUAL','SOBRETUDO DE BELT'],['QUEDAS',G.stats.deaths||0]],
  items:[{t:'CONTINUAR EM BELT',fn:()=>{closeMenu();obj('Belt — encontre o relógio à meia-noite')}},{t:'TÍTULO',fn:()=>go('title')}]})}

@@ -244,14 +244,15 @@ const DOCK_PATH=[[1060,190],[880,190],[880,330],[640,330],[640,236],[980,236],[1
 SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bounds={x:6,y:L.G0+4,w:L.W-12,h:L.Q-L.G0-8};
   sc.props=[];for(const[x,y,i]of DOCK_CONT){const p=propObj(C2ENV['d_cont'+i],x,y,{noSolid:true});sc.props.push(p);sc.solids.push({x:x+2,y:y+22,w:52,h:20})}
   for(const[x,y]of[[220,300],[350,206],[610,120],[700,320],[1000,260]])sc.props.push(propObj(C2ENV.d_crates,x,y));for(const[x,y]of[[240,140],[520,330],[790,300],[900,124]])sc.props.push(propObj(C2ENV.d_drum,x,y));
-  P.x=40;P.y=250;P.face='s';sc.ji=mk('jinichi',24,262,{face:'s'});sc.col=mk('coletor2',DOCK_PATH[0][0],DOCK_PATH[0][1],{face:'s',speed:.6,fx:-1,fy:0});sc.col.wp=1;sc.col.look=-1;
-  sc.actors=[P,sc.ji,sc.col];sc.alert=0;sc.done=false;sc.girls=0;camSnap(sc,P.x,P.y);MUS.state('tension',1);saveCk('c2docks',{});G.fade=1;
+  sc.ints=[];mkFont(sc,96,206,()=>saveCk('c2docks',{at:[96,232]}));
+  P.x=a&&a.at?a.at[0]:40;P.y=a&&a.at?a.at[1]:250;P.face='s';sc.ji=mk('jinichi',P.x-16,P.y+12,{face:'s'});sc.col=mk('coletor2',DOCK_PATH[0][0],DOCK_PATH[0][1],{face:'s',speed:.6,fx:-1,fy:0});sc.col.wp=1;sc.col.look=-1;
+  sc.actors=[P,sc.ji,sc.col];sc.alert=0;sc.done=false;sc.girls=0;camSnap(sc,P.x,P.y);MUS.state('tension',1);saveCk('c2docks',a&&a.at?{at:a.at}:{});G.fade=1;
   (async()=>{G.cut=true;await fadeTo(0,24);if(!G.prog.seen.docksIn){G.prog.seen.docksIn=1;await narr('Guindastes parados, contêineres enferrujados. O desânimo começava a pesar.');
     sc.focus={x:sc.col.x,y:sc.col.y};await wait(50);await narr('Ao longe, outro coletor. Uma mochila pesada, com um brilho azulado pálido.');sc.focus=null;
     await say('jinichi','— Dessa vez sem escândalo. Na surdina, por trás dele.','cold')}
    G.cut=false;obj('Aproxime-se do coletor sem ser visto');hint(TOUCH?'Segure GUARDA para andar agachado':'Segure SHIFT para andar agachado');setTimeout(()=>hint(''),5000)})()},
  losClear(x0,y0,x1,y1){for(let i=1;i<12;i++){const x=x0+(x1-x0)*i/12,y=y0+(y1-y0)*i/12;for(const s of this.solids)if(x>s.x&&x<s.x+s.w&&y>s.y-14&&y<s.y+s.h)return false}return true},
- update(){const sc=this;sc.t++;const sneak=inp.h('guard')&&!G.cut;sc.speedMul=sneak?.5:1;P.crouchVis=sneak;updPlayer(sc);updActors(sc);follow(sc,sc.ji,24);
+ update(){const sc=this;sc.t++;const sneak=inp.h('guard')&&!G.cut;sc.speedMul=sneak?.5:1;P.crouchVis=sneak;updPlayer(sc);updActors(sc);updInts(sc);follow(sc,sc.ji,24);
   const c=sc.col;if(!G.cut&&!sc.done){const w=DOCK_PATH[c.wp],dx=w[0]-c.x,dy=w[1]-c.y,l=Math.hypot(dx,dy);
    if(c.pause>0){c.pause--;c.moving=false;if(c.pause%60===30){c.lookA=(c.lookA||0)+Math.PI*.6}}
    else if(l<2){c.wp=(c.wp+1)%DOCK_PATH.length;c.pause=60}else{c.x+=dx/l*.62;c.y+=dy/l*.62;setFacing(c,dx,dy);c.moving=true;c.anim++;c.lookA=Math.atan2(dy,dx)}
@@ -261,7 +262,7 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
    if(pd<18&&da>1.4)sc.grab();
    if(sc.t%3===0)part({x:c.x+rnd(-3,3),y:c.y-18,vx:rnd(-.1,.1),vy:-rnd(.3,.6),l:50,L:50,c:pick(['#bfe8ff','#8ad0ff']),s:1,g:-.003,add:1})}
   camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-20,.1)},
- async spotted(){const sc=this;if(sc.sp)return;sc.sp=1;G.cut=true;sfx.danger&&sfx.danger();addWord('!',sc.col.x,sc.col.y-48,'#ff5a5a');await say('coletor2','— Quem tá aí?!','fear');await say('jinichi','— Droga, ele nos viu. Recua e tenta de novo.','angry');await fadeTo(1,20);sc.sp=0;go('c2docks',{})},
+ async spotted(){const sc=this;if(sc.sp)return;sc.sp=1;G.cut=true;sfx.danger&&sfx.danger();addWord('!',sc.col.x,sc.col.y-48,'#ff5a5a');await say('coletor2','— Quem tá aí?!','fear');await say('jinichi','— Droga, ele nos viu. Recua e tenta de novo.','angry');await fadeTo(1,20);sc.sp=0;go('c2docks',G.ck&&G.ck.name==='c2docks'&&G.ck.arg?G.ck.arg:{})},
  async grab(){const sc=this,c=sc.col,L=sc.L;sc.done=true;G.cut=true;obj('');sfx.dash();await narr('Na surdina absoluta, encurralaram o rapaz contra uma parede de ferro corrugado.');
   await fadeTo(1,14);c.x=1080;c.y=L.G0+14;c.face='d';c.moving=false;P.x=1062;P.y=L.G0+40;P.face='u';sc.ji.x=1094;sc.ji.y=L.G0+34;sc.ji.face='u';camSnap(sc,1080,L.G0+10);await fadeTo(0,14);
   await frameOn(sc,[P,c,sc.ji],2,16);
@@ -292,10 +293,11 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
    ===================================================================== */
 SCN.c2gate={enter(a){const sc=this,L=C2LAY.gate;hBase(sc,L,'h_gate');sc.bounds={x:6,y:L.F+6,w:L.W-12,h:L.H-L.F-10};
   sc.props=[];for(const x of[150,330])sc.props.push(propObj(C2ENV.gaslamp||PROP.lamp,x-6,L.F+30-50,{base:L.F+30}));
-  P.x=240;P.y=L.H-110;P.face='u';sc.ji=mk('jinichi',262,L.H-104,{face:'u'});sc.actors=[P,sc.ji];sc.open=0;camSnap(sc,P.x,P.y-40);MUS.state('tension',1);saveCk('c2gate',{});G.fade=1;
-  sc.ints=[{x:240,y:L.F+14,r:26,label:'Portão do estaleiro',fn:()=>sc.gate()}];
+  P.x=240;P.y=L.H-110;P.face='u';sc.ji=mk('jinichi',262,L.H-104,{face:'u'});sc.actors=[P,sc.ji];sc.open=0;camSnap(sc,P.x,P.y-40);MUS.state('tension',1);saveCk('c2gate',a&&a.at?{at:a.at}:{});G.fade=1;
+  sc.ints=[{x:240,y:L.F+14,r:26,label:'Portão do estaleiro',fn:()=>sc.gate()}];mkFont(sc,388,300,()=>saveCk('c2gate',{at:[388,326]}));
+  if(a&&a.at){P.x=a.at[0];P.y=a.at[1];sc.ji.x=P.x-20;sc.ji.y=P.y+6}
   (async()=>{G.cut=true;await fadeTo(0,30);if(!G.prog.seen.gateIn){G.prog.seen.gateIn=1;sc.focus={x:70,y:40};await wait(70);await narr('A estrutura era colossal. A corrente subia da base do estaleiro até as nuvens, rumo a Psico.');sc.focus=null;await wait(30)}
-   G.cut=false;obj('Entre no estaleiro');hint('Depois do portão não há volta: compre o que precisar antes');setTimeout(()=>hint(''),5000)})()},
+   G.cut=false;obj('Entre no estaleiro');hint('Depois do portão não há volta · a fonte de latão cura e salva');setTimeout(()=>hint(''),5000)})()},
  async gate(){const sc=this;G.cut=true;obj('');P.face='u';await walkTo(P,232,sc.L.F+16,1.2);await walkTo(sc.ji,256,sc.L.F+18,1.2);await frameOn(sc,[P,sc.ji],2,16);
   await say('hakkai','— Jinichi, essa luta não é sua. Pode esperar lá fora se quiser.','n');
   sc.ji.face='s';sc.ji.flip=true;await say('jinichi','— O chefe fica pra você, Hakkai. Mas os capangas? Esses são todos meus.','grin');
@@ -314,17 +316,19 @@ const HALL_WAVES=[{x:140,n:[['guarda',3]]},{x:400,n:[['guarda',2],['capanga',2]]
 SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=true;sc.noPulse=false;sc.bounds={x:6,y:L.WL+6,w:L.W-12,h:L.H-L.WL-60};
   sc.props=[];for(const[k,x,y]of[['g_crate',96,180],['g_machine',230,140],['g_barrel',330,268],['g_crate',360,150],['g_machine',520,250],['g_barrel',600,150],['g_crate',700,262],['g_barrel',760,190],['g_machine',300,236]])sc.props.push(propObj(C2ENV[k],x,y));
   sc.en=[];sc.sh=HALL_SHOOT.map((x,i)=>Object.assign(mk('guarda',x,66,{face:'d'}),{sh:1,cd:90+i*40,st:'idle',t:0}));sc.bolts=[];sc.wave=0;sc.wall=HALL_WAVES[0].x+260;
-  P.x=40;P.y=220;P.face='s';sc.ji=mk('jinichi',30,204,{face:'s'});sc.actors=[P,sc.ji,...sc.sh];sc.done=false;camSnap(sc,P.x,P.y);MUS.state('combat',1);saveCk('c2hall',{});G.fade=1;
+  sc.ints=[];sc.font=mkFont(sc,790,236,()=>{G.prog.c2hallClear=1;saveCk('c2hall',{at:[790,262]})},{off:true});
+  P.x=40;P.y=220;P.face='s';sc.ji=mk('jinichi',30,204,{face:'s'});sc.actors=[P,sc.ji,...sc.sh];
+  if(G.prog.c2hallClear){sc.wave=HALL_WAVES.length;sc.wall=L.W;for(const s of sc.sh){s.down=1;s.hidden=true}fontOn(sc.font,true);if(a&&a.at){P.x=a.at[0];P.y=a.at[1];sc.ji.x=P.x-24;sc.ji.y=P.y+4}}sc.done=false;camSnap(sc,P.x,P.y);MUS.state('combat',1);saveCk('c2hall',a&&a.at?{at:a.at}:{});G.fade=1;
   (async()=>{G.cut=true;await fadeTo(0,24);if(!G.prog.seen.hallIn){G.prog.seen.hallIn=1;await narr('Lá dentro, o cenário era perturbador.');
     sc.focus={x:420,y:70};await wait(50);await narr('Dezenas de guardas nas passarelas, armados com canhões de Tensão Vital. Um brilho verde, doentio, que cheirava a decomposição.');sc.focus=null;
     sc.ji.aura=1;await say('jinichi','— Avança, Hakkai! Deixa essa plateia comigo.','grin')}
    sc.ji.aura=1;G.cut=false;obj('Abra caminho até a câmara do reator');hint('Os canhões miram onde você está: saia do círculo verde');setTimeout(()=>hint(''),5000)})()},
  targets(){return humTargets(this)},
- update(){const sc=this,L=sc.L;sc.t++;updPlayer(sc);updActors(sc);humUpdate(sc);
+ update(){const sc=this,L=sc.L;sc.t++;updPlayer(sc);updActors(sc);humUpdate(sc);updInts(sc);
   if(!G.cut&&P.x>sc.wall-4){P.x=sc.wall-4;if(sc.t%90===0)bark('jinichi','— Limpa esses primeiro!',80)}
   /* ondas de guardas no chão */
   const W_=HALL_WAVES[sc.wave];if(W_&&!W_.on&&P.x>W_.x&&!G.cut){W_.on=1;let k=0;for(const[t,n]of W_.n)for(let i=0;i<n;i++){const e=humSpawn(sc,t,Math.min(L.W-40,P.x+120+k*14),L.WL+24+((k*47)%130));e.z=30;k++}sfx.warn();toast('Guardas!')}
-  if(W_&&W_.on&&!humAlive(sc)){sc.wave++;const n=HALL_WAVES[sc.wave];sc.wall=n?n.x+260:L.W;if(!n)obj('Chegue à porta da câmara do reator')}
+  if(W_&&W_.on&&!humAlive(sc)){sc.wave++;const n=HALL_WAVES[sc.wave];sc.wall=n?n.x+260:L.W;if(!n){obj('Chegue à porta da câmara do reator');fontOn(sc.font,true);toast('A fonte de latão voltou a correr')}}
   for(const e of sc.en)if(e.z>0){e.z=Math.max(0,e.z-2);if(e.z===0)burst(e.x,e.y,6,['#8a8478'],1,12,1)}
   /* Jinichi derruba os atiradores, um a um */
   const j=sc.ji;if(!G.cut){const alive=sc.sh.filter(s=>!s.down);if(alive.length&&sc.t%200===100){const s=alive.reduce((b,q)=>Math.abs(q.x-P.x)<Math.abs(b.x-P.x)?q:b);sc.zapT={s,t:0};j.x=s.x-14;j.y=s.y+2;j.z=0;sfx.static&&sfx.static();burst(j.x,j.y-10,10,['#ffe070','#ffffff'],2,14,1)}
@@ -345,7 +349,7 @@ SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=t
   P.shiver=true;await narr('E, no meio delas, uma assinatura de Fluxo que Hakkai conhecia de cor.');P.shiver=false;
   await say('hakkai','— Ele está aí dentro, Jinichi.','angry');
   await say('jinichi','— Então vai. Eu seguro a porta. O chefe é seu.','grin');
-  sfx.hiss&&sfx.hiss();shake(4,40);sc.doorOpen=1;await wait(40);G.prog.c2hall=1;gainXP(60);saveCk('c2hall',{});
+  sfx.hiss&&sfx.hiss();shake(4,40);sc.doorOpen=1;await wait(40);G.prog.c2hall=1;G.prog.c2hallClear=1;gainXP(60);saveCk('c2hall',{at:[790,262]});
   await fadeTo(1,40);c2Block3End()},
  draw(){const sc=this,L=sc.L;hDraw(sc,'rgba(6,16,10,.42)',{floor(){ctx.globalCompositeOperation='lighter';glow(888,78,50+Math.sin(G.t*.08)*6,'#5aff7a',sc.doorOpen?.9:.35);ctx.globalCompositeOperation='source-over';
    for(const s of sc.sh)if(!s.down&&s.st==='aim')TELE.mark(()=>{const k=Math.min(1,s.t/44);ctx.globalAlpha=.3+.4*k;ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.tx,s.ty,16-k*4,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(s.tx-3,s.ty);ctx.lineTo(s.tx+3,s.ty);ctx.moveTo(s.tx,s.ty-3);ctx.lineTo(s.tx,s.ty+3);ctx.stroke();ctx.globalAlpha=1})},
@@ -355,3 +359,25 @@ SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=t
  lights(sc){const L=[{x:888,y:80,r:sc.doorOpen?160:90,a:.6,c:'#5aff7a',ca:.14},{x:P.x,y:P.y-20,r:60,a:.4},{x:sc.ji.x,y:sc.ji.y-20,r:40,a:.4,c:'#ffe070',ca:.06}];for(const b of sc.bolts)L.push({x:b.tx,y:b.ty,r:30,a:.5,c:'#5aff7a',ca:.1});for(let x=55;x<900;x+=90)L.push({x,y:22,r:40,a:.3,c:'#5aff7a',ca:.04});return L}};
 function c2Block3End(){const V=progView();openMenu({title:'CAPÍTULO 2 · CONTINUA',sub:'A SEGUIR: JULIOS, O ALQUIMISTA',stats:[['NÍVEL',V.lv],['MOEDAS',coins()],['HORA','22:56']],
  items:[{t:'CONTINUAR NO GALPÃO',fn:()=>{closeMenu();G.fade=0;G.cut=false;obj('A câmara do reator — em breve')}},{t:'TÍTULO',fn:()=>go('title')}]})}
+
+/* =====================================================================
+   FONTES DE LATÃO — pontos de save visíveis (como a Fonte Fantasma de Psico):
+   a água espectral não molha, cura tudo e grava o progresso ali.
+   ===================================================================== */
+function mkFont(sc,x,y,save,o={}){const f={x,y,save,off:!!o.off,draw(){drawFont(this)}};sc.props=sc.props||[];sc.props.push(f);sc.solids=sc.solids||[];sc.solids.push({x:x-17,y:y-9,w:34,h:12});
+ const it={x,y:y+14,r:26,label:'Fonte de latão',off:f.off,fn:()=>useFont(sc,f)};f.it=it;(sc.ints||(sc.ints=[])).push(it);(sc.fonts||(sc.fonts=[])).push(f);return f}
+function fontOn(f,on){f.off=!on;if(f.it)f.it.off=!on}
+async function useFont(sc,f){if(G.cut||f.off)return;econFlush();P.hp=P.hpMax;P.ten=Math.max(P.ten,50);sfx.ok();A.tone(880,.2,'sine',.05);A.tone(1320,.3,'sine',.04,0,.12);
+ burst(f.x,f.y-14,24,['#7ae8e8','#ffffff','#bfe8ff'],2,26,1);f.pulse=40;f.save();
+ const k='font_'+G.name;if(!G.prog.seen[k]){G.prog.seen[k]=1;G.cut=true;await narr('Água espectral escorre do latão. Não molha. Mas a dor recua.');G.cut=false}toast('Vida cheia · progresso salvo')}
+function drawFont(f){const x=Math.round(f.x),y=Math.round(f.y),t=G.t,E=(cx,cy,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill()};
+ E(x,y+2,22,7,'rgba(0,0,0,.4)');E(x,y-1,20,8,'#2a2620');E(x,y-3,20,7,'#726c60');E(x,y-4,19,6,'#a49e8e');E(x,y-4,16,4.6,'#1a3a3e');
+ E(x-4,y-5,8,1.6,f.off?'#2a4a4e':'#7ae8e8');
+ ctx.fillStyle='#5a3a10';ctx.fillRect(x-3,y-30,6,26);ctx.fillStyle='#a8782a';ctx.fillRect(x-3,y-30,4,26);ctx.fillStyle='#e0b050';ctx.fillRect(x-3,y-30,1,26);
+ E(x,y-31,8,3,'#6a4a18');E(x,y-32,7,2.4,'#e0b050');E(x,y-32,5,1.4,'#1a3a3e');
+ ctx.fillStyle='#c8942a';for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.01;ctx.fillRect(Math.round(x+Math.cos(a)*5)-1,Math.round(y-18+Math.sin(a)*5)-1,2,2)}E(x,y-18,3.4,3.4,'#e0b050');E(x,y-18,1.4,1.4,'#5a3a10');
+ if(f.off)return;
+ ctx.globalAlpha=.75;for(let s=0;s<4;s++){const dir=s<2?-1:1,sp=s%2?9:14;for(let k=0;k<10;k++){const u=((t*.03+k/10+s*.13)%1),px=x+dir*u*sp,py=y-33+(-10*u+26*u*u);ctx.fillStyle=k%3?'#bfe8ff':'#ffffff';ctx.fillRect(Math.round(px),Math.round(py),1,1)}}ctx.globalAlpha=1;
+ for(let i=0;i<2;i++){const k=((t*.02+i/2)%1);ctx.strokeStyle=`rgba(200,255,255,${.6*(1-k)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y-4,3+k*13,1+k*4,0,0,7);ctx.stroke()}
+ ctx.globalCompositeOperation='lighter';glow(x,y-14,26+(f.pulse>0?f.pulse:0),'#7ae8e8',.35+(f.pulse>0?f.pulse/60:0));ctx.globalCompositeOperation='source-over';if(f.pulse>0)f.pulse--;
+ if(t%14===0)part({x:x+rnd(-8,8),y:y-6,vx:0,vy:-rnd(.2,.5),l:40,L:40,c:'#bfe8ff',s:1,g:0,add:1})}
