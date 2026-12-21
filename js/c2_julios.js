@@ -24,7 +24,7 @@ function drawKSlash(){if(!P||!P.katana||!(P.atkT>0))return;const f=Math.min(3,((
 function katBreak(){const kp=katPose(),a=kp.di*Math.PI/4;for(let k=0;k<26;k++){const t=k/26;part({x:kp.x+Math.cos(a)*36*t+rnd(-1,1),y:kp.y+Math.sin(a)*36*t+rnd(-1,1),vx:rnd(-.4,.4),vy:-rnd(.2,1.1),l:50,L:50,c:pick(['#05030a','#1a0a24','#6a24a8','#b45cff']),s:1,g:-.004})}}
 function katForm(){P.katana=true;P.kForm=40;for(let k=0;k<40;k++){const a=rnd(0,6.28),r=rnd(30,60);part({x:P.x+Math.cos(a)*r,y:P.y-16+Math.sin(a)*r*.6,vx:-Math.cos(a)*r/30,vy:-Math.sin(a)*r*.6/30,l:30,L:30,c:pick(['#05030a','#6a24a8','#d690ff']),s:1,g:0})}}
 /* habilidades da Lâmina: Corte Sombrio (PULSO) e Lua Negra (golpe carregado) */
-{const _dp=doPulse;doPulse=function(p,sc){if(p.katana&&sc.kSkill)return sc.kSkill(p);return _dp(p,sc)}}
+{const _dp=doPulse;doPulse=function(p,sc){if(p.katana&&sc.kUse)return sc.kUse(KSK[G.prog.kSel||0].id);return _dp(p,sc)}}
 
 /* ---------- desenho do Julios (fase B: braço de almas maior que o corpo) ---------- */
 function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J.y-(J.z||0)),s=J.flip?-1:1;
@@ -42,7 +42,7 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   const J=sc.J=mk('julios',L.feed[0]+40,L.WL+70,{face:'d',hp:JUL.A,max:JUL.A,phase:'A',st:'intro',t:0,cd:60,vx:0,vy:0,hitT:0,big:0,speed:1.2,dodgeCd:0});J.draw=function(){drawJulios(this)};
   sc.actors=[P,J];sc.luas=[];sc.flasks=[];sc.pools=[];sc.rings=[];sc.souls=[];sc.done=false;sc.fin=null;sc.choke=0;sc.cyc=0;
   P.x=L.door[0];P.y=L.H-30;P.face='u';P.katana=false;camSnap(sc,P.x,P.y-30);G.fade=1;saveCk('c2reactor',{phase:a&&a.phase||'A'});
-  if(a&&a.phase==='B'){J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.WL+80;P.y=L.H-60}
+  if(a&&a.phase==='B'){sc.rxCrack=3;sc.rxBroken=1;G.prog.kUnlock=1;J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.WL+80;P.y=L.H-60}
   (async()=>{G.cut=true;MUS.state('tension',1);await fadeTo(0,30);
    if(J.phase==='A'){if(!G.prog.seen.julIn){G.prog.seen.julIn=1;
      await narr('Hakkai correu pelo corredor central até uma câmara ampla, dominada por um reator cilíndrico.');
@@ -64,6 +64,9 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   const m=J.st==='rec'?1.6:J.st==='stun'?2:1,d=Math.round(n*m*10)/10;J.hp-=d;J.hitT=8;J.shiver=true;addNum(d,J.x,J.y-50,m>1?'#ffffff':'#ffe08a');burst(J.x,J.y-22,8,P.katana?['#d690ff','#1a0a24','#ffffff']:['#ffffff','#ffe08a'],1.8,14,1);if(P.katana)P.ten=Math.min(100,P.ten+5);
   if(J.phase==='A'&&J.hp<=J.max*.5&&!sc.grabbing)sc.grab();
   if(J.phase==='B'&&J.hp<=0&&J.st!=='final'){J.hp=0;J.st='final';J.t=0;sfx.heavy();G.slow=20;toast(TOUCH?'Agora! ESQUIVA através dele!':'Agora! X para o corte final!')}},
+ kUse(id){const p=P;if(id==='lua')return this.kLua(p);return this.kSkill(p)},
+ /* Lua Negra: meia-lua de chamas negras à distância (custa 15) */
+ kLua(p){const sc=this;if(G.cut||sc.fin)return;if(p.ten<15){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return}p.ten-=15;p.atkT=10;p.combo=1;sc.luas.push({x:p.x+(p.fx||1)*8,y:p.y+(p.fy||0)*8,vx:(p.fx||1)*4.6,vy:(p.fy||0)*4.6,t:0,hit:0});sfx.violet&&sfx.violet();sfx.swing()},
  /* Corte Sombrio: avanço cortante (custa 20 de Tensão) */
  kSkill(p){const sc=this,J=sc.J;if(G.cut||sc.fin)return;if(p.ten<20){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return}p.ten-=20;const fx=p.fx||1,fy=p.fy||0,sx=p.x,sy=p.y;p.iframe=Math.max(p.iframe,18);sfx.dash();sfx.violet&&sfx.violet();
   let hit=false;for(let i=1;i<=8;i++){const nx=sx+fx*9*i,ny=sy+fy*9*i;if(blocked(nx,ny,sc))break;p.x=nx;p.y=ny;part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:14,L:14,vx:0,vy:0,g:0});if(!hit&&J&&!J.dead&&dist(p.x,p.y-10,J.x,J.y-22)<30){hit=true}}
@@ -99,13 +102,13 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   sc.speedMul=sc.pools.some(p=>dist(P.x,P.y,p.x,p.y)<p.r)?.65:1;
   for(const r of sc.rings){r.r+=3.2;if(!r.hit&&!G.cut&&Math.abs(dist(P.x,P.y,r.x,r.y)-r.r)<r.w&&!(P.iframe>0)){r.hit=1;hurt(r.dmg,r.x,r.y)}}sc.rings=sc.rings.filter(r=>r.r<r.max);
   /* Lua Negra: o golpe carregado com a lâmina lança uma meia-lua de chamas negras */
-  if(P.katana&&P.combo===4&&P.atkT===17&&!sc.luaT){sc.luaT=1;if(P.ten>=15){P.ten-=15;sc.luas.push({x:P.x,y:P.y,vx:(P.fx||1)*4.6,vy:(P.fy||0)*4.6,t:0,hit:0});sfx.violet&&sfx.violet()}}if(P.atkT===0)sc.luaT=0;
   for(const l of sc.luas){l.t++;l.x+=l.vx;l.y+=l.vy;if(l.t%2===0)part({x:l.x,y:l.y-14,vx:0,vy:-.3,l:12,L:12,c:pick(['#05030a','#6a24a8']),s:1,g:0});if(!l.hit&&J&&!J.dead&&dist(l.x,l.y-14,J.x+(J.big?(J.flip?-16:16):0),J.y-22)<26){l.hit=1;sc.hitJ(4*pwr(),true);burst(l.x,l.y-14,14,['#05030a','#d690ff'],2,16,1)}}sc.luas=sc.luas.filter(l=>l.t<46&&!l.hit);
   /* Lâmina Negra: dreno contínuo */
   if(P.katana&&!G.cut&&!sc.fin){P.ten=Math.max(0,P.ten-.17);G.tenLabel='LÂMINA';if(P.ten<=0){P.hp-=.14;if(G.t%120===0)addWord('A LÂMINA TE CONSOME',P.x,P.y-52,'#d690ff');if(P.hp<=0){P.hp=0;P.dead=true;sc.onDeath()}}}
   /* almas libertas */
   for(const s of sc.souls){s.t++;s.x+=s.vx+Math.sin(s.t*.05+s.ph)*.3;s.y+=s.vy}sc.souls=sc.souls.filter(s=>s.y>-40);
-  if(sc.suck)for(let i=0;i<3;i++){const sx=rnd(10,L.W-10),sy=rnd(20,150);part({x:sx,y:sy,vx:(J.x-sx)/40,vy:(J.y-30-sy)/40,l:40,L:40,c:pick(['#bfe8ff','#ffffff','#8ad0ff']),s:1,g:0,add:1})}
+  if(sc.suck)for(let i=0;i<(sc.suck>1?6:3);i++){const sx=sc.suck>1?L.feed[0]+rnd(-36,36):rnd(10,L.W-10),sy=sc.suck>1?L.core[1]+rnd(46,140):rnd(20,150);part({x:sx,y:sy,vx:(J.x+(J.flip?-8:8)-sx)/30,vy:(J.y-30-sy)/30,l:30,L:30,c:pick(['#bfe8ff','#ffffff','#8ad0ff','#5aff7a']),s:1,g:0,add:1})}
+  if(sc.rxBroken&&sc.t%9===0)part({x:L.feed[0]+rnd(-40,40),y:L.core[1]+rnd(50,140),vx:rnd(-.6,.6),vy:rnd(-1.2,.2),l:16,L:16,c:pick(['#fff6a0','#5aff7a']),s:1,g:.05,add:1});
   camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-26,.16)},
  /* ---------- o estrangulamento e a Lâmina Negra ---------- */
  async grab(){const sc=this,J=sc.J,L=sc.L;sc.grabbing=1;G.cut=true;obj('');sc.flasks=[];sc.pools=[];sc.rings=[];J.st='cut';
@@ -124,12 +127,22 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   await say('jinichi','(Traço da alma?! Mas já?!)','fear');
   await say('julios','— SEU VERME! VOCÊ ACHA QUE ISSO É PODER?','angry');
   await say('julios','— EU VOU TE MOSTRAR O PODER DO SACRIFÍCIO!','angry');
-  sc.focus=null;await zoomReset(10);J.speed=3;await walkTo(J,L.feed[0],L.feed[1]+6,3);J.face='u';sc.suck=1;sfx.rift&&sfx.rift();
-  for(let i=0;i<70;i++){J.big=Math.min(1,i/60);if(i%10===0)shake(2,8);await wait(1)}sc.suck=0;J.face='d';
+  sc.focus=null;await zoomReset(10);J.speed=3;await walkTo(J,L.feed[0],L.feed[1]+8,3);J.face='u';
+  /* foco no Julios: ele quebra o vidro do reator e suga as almas */
+  const rcx=L.feed[0],rcy=L.core[1]+96;sc.focus={x:rcx,y:J.y-28};await zoomTo(1.6,rcx,J.y-58,22,.6);
+  await narr('Julios cravou a mão que restava no vidro do reator.');
+  for(let k=1;k<=3;k++){J.pose='raise';await wait(14);J.pose='atk1';sc.rxCrack=k;sfx.clang();sfx.glass();shake(3+k,12);burst(rcx+rnd(-20,20),rcy+rnd(-30,20),10+k*6,['#c8ffd0','#ffffff','#5aff7a'],1.8+k*.4,18,1);G.flash={a:.25*k,c:'#5aff7a'};await wait(18)}
+  sc.rxBroken=1;sfx.explode&&sfx.explode();sfx.glass();shake(8,30);G.flash={a:.9,c:'#c8ffd0'};
+  for(let i=0;i<60;i++)part({x:rcx+rnd(-40,40),y:rcy+rnd(-50,40),vx:rnd(-2.6,2.6),vy:rnd(-2.8,1),l:40,L:40,c:pick(['#c8ffd0','#ffffff','#7ae8e8','#5aff7a']),s:1,g:.08});
+  await say('julios','— VENHAM! TODAS VOCÊS!','angry');
+  sc.suck=2;J.face='d';J.pose='raise';sfx.rift&&sfx.rift();
+  for(let i=0;i<110;i++){J.big=Math.min(1,i/100);J.shiver=true;if(i%14===0){shake(2+i/30,10);G.flash={a:.15,c:'#5aff7a'}}if(i%22===0)sfx.heart&&sfx.heart();await wait(1)}
+  sc.suck=0;J.shiver=false;J.pose=null;J.armPose='up';sfx.roar&&sfx.roar();shake(9,34);G.flash={a:.7,c:'#ffffff'};await wait(30);J.armPose='idle';
   await frameOn(sc,[J],1.8,16);await say('julios','— Isso é o ápice da alquimia! O sofrimento de mil almas em um único golpe!','angry');
   sc.focus=null;await zoomReset(10);await say('hakkai','— Tsk. Que nojento.','cold');
-  J.phase='B';J.hp=J.max=JUL.B;J.st='idle';J.t=0;J.speed=1;sc.cyc=0;MUS.state('combat',1);G.tenLabel='LÂMINA';saveCk('c2reactor',{phase:'B'});
-  obj('Termine o que começou');hint(TOUCH?'PULSO: Corte Sombrio · segure GOLPE: Lua Negra · a lâmina consome a Tensão':'C: Corte Sombrio · segure Z: Lua Negra · a lâmina consome a Tensão');setTimeout(()=>hint(''),5000);G.cut=false},
+  J.phase='B';J.hp=J.max=JUL.B;J.st='idle';J.t=0;J.speed=1;sc.cyc=0;MUS.state('combat',1);G.tenLabel='LÂMINA';G.prog.kUnlock=1;saveCk('c2reactor',{phase:'B'});
+  if(!G.prog.seen.kTut){G.prog.seen.kTut=1;await kTutorial()}
+  obj('Termine o que começou');hint('A Lâmina Negra consome sua Tensão: ataque sem parar');setTimeout(()=>hint(''),5000);G.cut=false},
  /* ---------- o corte final ---------- */
  async finish(){const sc=this,J=sc.J;sc.fin=1;G.cut=true;G.bossBar=null;obj('');const dir=Math.sign(J.x-P.x)||1,tx=J.x+dir*46,ty=J.y+4;
   for(let i=0;i<8;i++){P.x+=(tx-P.x)/(8-i);P.y+=(ty-P.y)/(8-i);ghost(P);await wait(1)}
@@ -152,7 +165,10 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
  draw(){const sc=this,L=sc.L,J=sc.J;hDraw(sc,'rgba(4,14,10,.4)',{floor(){
    drawKatana(true);
    /* potes girando dentro do vidro do reator */
-   const cx=L.feed[0],top=L.core[1]+46,bot=L.core[1]+148;for(let i=0;i<14;i++){const a=G.t*.05+i*.45,x=cx+Math.cos(a)*40,yy=top+((i*29+G.t*.6)%(bot-top));if(Math.sin(a)<0)continue;ctx.fillStyle='#bfe8ff';ctx.fillRect(Math.round(x)-2,Math.round(yy)-3,4,6);ctx.globalCompositeOperation='lighter';glow(x,yy,5,'#bfe8ff',.4);ctx.globalCompositeOperation='source-over'}
+   const cx=L.feed[0],top=L.core[1]+46,bot=L.core[1]+148;
+   if(sc.rxCrack){ctx.strokeStyle='#e8fff0';ctx.lineWidth=1;const segs=[[0,70,-14,52,-26,40],[0,70,12,50,30,46],[0,70,-6,96,-22,118],[0,70,16,92,28,110],[-14,52,-30,64],[12,50,22,30],[-6,96,6,124]];for(let k=0;k<Math.min(segs.length,sc.rxCrack*3);k++){const g=segs[k];ctx.beginPath();ctx.moveTo(cx+g[0],L.core[1]+g[1]);for(let q=2;q<g.length;q+=2)ctx.lineTo(cx+g[q],L.core[1]+g[q+1]);ctx.stroke()}}
+   if(sc.rxBroken){ctx.fillStyle='rgba(4,14,8,.75)';ctx.beginPath();ctx.moveTo(cx-24,top+12);ctx.lineTo(cx+20,top+6);ctx.lineTo(cx+30,top+60);ctx.lineTo(cx+6,top+86);ctx.lineTo(cx-28,top+70);ctx.closePath();ctx.fill();ctx.fillStyle='#c8ffd0';for(let k=0;k<10;k++)ctx.fillRect(cx-30+((k*37)%60),top+70+((k*13)%30),2,1)}
+   if(!sc.rxBroken)for(let i=0;i<14;i++){const a=G.t*.05+i*.45,x=cx+Math.cos(a)*40,yy=top+((i*29+G.t*.6)%(bot-top));if(Math.sin(a)<0)continue;ctx.fillStyle='#bfe8ff';ctx.fillRect(Math.round(x)-2,Math.round(yy)-3,4,6);ctx.globalCompositeOperation='lighter';glow(x,yy,5,'#bfe8ff',.4);ctx.globalCompositeOperation='source-over'}
    for(const p of sc.pools){ctx.globalAlpha=Math.min(1,(p.T-p.t)/40)*.7;ctx.fillStyle='#1a4a24';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.5,0,0,7);ctx.fill();ctx.fillStyle='#5aff7a';ctx.globalAlpha*=.5;ctx.beginPath();ctx.ellipse(p.x-3,p.y-1,p.r*.5,p.r*.2,0,0,7);ctx.fill();ctx.globalAlpha=1}
    for(const f of sc.flasks){const k=f.t/f.T;TELE.mark(()=>{ctx.globalAlpha=.3+.4*k;ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(f.tx,f.ty,17,8.5,0,0,7);ctx.stroke();ctx.globalAlpha=1})}
    if(J.phase==='A'&&J.st==='dashW')TELE.mark(()=>{ctx.globalAlpha=.5;ctx.strokeStyle='#ff5a3a';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(J.x,J.y);ctx.lineTo(J.x+J.dx*90,J.y+J.dy*90);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1});
@@ -174,19 +190,19 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
    ===================================================================== */
 SCN.c2clock={enter(a){const sc=this,L=C2LAY.clock;hBase(sc,L,'ck_plaza');sc.bounds={x:10,y:L.F+8,w:L.W-20,h:L.H-L.F-16};
   sc.props=[propObj(C2ENV.ck_bench,L.bench[0],L.bench[1],{noFade:true})];for(const x of[90,390])sc.props.push(propObj(C2ENV.gaslamp||PROP.lamp,x-6,L.F+40-50,{base:L.F+40}));
-  const bx=L.bench[0]+35,by=L.bench[1]+14;P.x=bx-14;P.y=by+2;P.face='d';P.katana=false;P.dirty=true;sc.ji=mk('jinichi',bx+14,by+2,{face:'d'});sc.lu=mk('lucios',-20,L.F+80,{face:'r'});
-  sc.actors=[P,sc.ji,sc.lu];camSnap(sc,L.W/2,L.H/2);sc.focus={x:L.W/2,y:L.H/2-10};G.fade=1;G.hud=false;saveCk('c2clock',{});MUS.state('sad',1.5);
+  const bx=L.bench[0]+35,by=L.bench[1]+32;P.x=bx-13;P.y=by;P.face='d';P.pose='crouch';P.katana=false;P.dirty=true;sc.ji=mk('jinichi',bx+13,by,{face:'d',pose:'crouch'});sc.lu=mk('lucios',-20,by+10,{face:'r'});
+  sc.actors=[P,sc.ji,sc.lu];sc.focus={x:bx,y:VIEW.h/2+30};camSnap(sc,sc.focus.x,sc.focus.y-30);G.fade=1;G.hud=false;saveCk('c2clock',{});MUS.state('sad',1.5);
   (async()=>{G.cut=true;await fadeTo(0,50);await narr('O relógio de Belt estava prestes a marcar a virada.');
    await narr('Lúcios chegou ao ponto de encontro, o manto balançando com o vento gélido da noite.');
-   sc.lu.face='r';await walkTo(sc.lu,bx-60,by+30,1);sc.lu.face='s';sc.lu.flip=false;await wait(30);
+   sc.lu.face='r';await walkTo(sc.lu,bx-56,by+10,1);sc.lu.face='s';sc.lu.flip=false;await wait(30);
    await narr('Os dois rapazes estavam sentados no banco de pedra, sujos de óleo e sangue seco.');
    await narr('Hakkai tinha um corte no nariz e marcas roxas de dedos no pescoço. Jinichi parecia entediado, limpando a poeira das mangas.');
-   await frameOn(sc,[sc.lu,P,sc.ji],1.7,24);
+   await zoomTo(1.35,bx-20,by-30,24,.4);
    await narr('Lúcios não perguntou o que aconteceu. A aura de Hakkai, embora exausta, estava diferente.');
    for(let i=0;i<12;i++){sfx.bell&&sfx.bell();shake(1,6);await wait(22)}
    await say('lucios','— Temos que ir.','cold');
    await say('lucios','— Vamos para Aetheria.','cold');
-   await wait(30);await fadeTo(1,60);G.prog.c2done=1;saveCk('c2clock',{});c2Finale()})()},
+   await wait(30);await zoomReset(20);await fadeTo(1,60);G.prog.c2done=1;saveCk('c2clock',{});c2Finale()})()},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);if(sc.t%9===0)part({x:rnd(0,sc.L.W),y:sc.L.F+rnd(0,160),vx:rnd(.1,.4),vy:-rnd(.05,.2),l:90,L:90,c:'#6a7a7a',s:2,g:0});camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-30,.08)},
  draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.ck_plaza;if(bg){bgExtend(bg);ctx.drawImage(bg,0,0)}
   /* ponteiros quase na meia-noite */
@@ -195,4 +211,33 @@ SCN.c2clock={enter(a){const sc=this,L=C2LAY.clock;hBase(sc,L,'ck_plaza');sc.boun
   sortDraw(sc.actors,sc.props);drawPts();lighting('rgba(6,8,22,.5)',[{x:cx,y:cy,r:90,a:.7,c:'#fff0c0',ca:.1},{x:90,y:L.F-4,r:70,a:.6,c:'#ffd884',ca:.1},{x:390,y:L.F-4,r:70,a:.6,c:'#ffd884',ca:.1},{x:P.x,y:P.y-20,r:60,a:.35}]);
   viewBegin();fogLayer(G.t*.2,VIEW.h*.6,.1,90)}};
 function c2Finale(){const V=progView(),S=G.stats||{};G.hud=true;openMenu({title:'CAPÍTULO 2 · CONCLUÍDO',sub:'PRÓXIMO DESTINO: AETHERIA',stats:[['NÍVEL',V.lv],['INIMIGOS DERROTADOS',S.brasas||0],['MOEDAS',coins()],['QUEDAS',S.deaths||0]],
- items:[{t:'VOLTAR À PRAÇA',fn:()=>{closeMenu();G.fade=0;G.cut=false;G.hud=true;const sc=G.scene;if(sc)sc.focus=null;obj('Capítulo 3 — em breve')}},{t:'TÍTULO',fn:()=>go('title')}]})}
+ items:[{t:'VOLTAR À PRAÇA',fn:()=>{closeMenu();G.fade=0;G.cut=false;G.hud=true;P.pose=null;const sc=G.scene;if(sc){sc.focus=null;if(sc.ji)sc.ji.pose=null}obj('Capítulo 3 — em breve')}},{t:'TÍTULO',fn:()=>go('title')}]})}
+
+/* =====================================================================
+   HABILIDADES DA LÂMINA — painel sob o retrato do HUD:
+   [⟳] troca a habilidade marcada · [✦] usa a marcada · teclado: V troca, C usa
+   ===================================================================== */
+const KSK=[{id:'corte',n:'CORTE SOMBRIO',c:20,d:'Avança cortando tudo no caminho, invulnerável durante o avanço.'},{id:'lua',n:'LUA NEGRA',c:15,d:'Lança uma meia-lua de chamas negras à distância.'}];
+{const _bi=buildIcons;buildIcons=function(){_bi();
+ mkIco('sk_corte',12,12,(pb,M)=>{const m=M();m.poly([[1,10],[9,1],[11,2],[3,11]]);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'));lineP(pb,2,10,10,2,PK('#ffffff'))});
+ mkIco('sk_lua',12,12,(pb,M)=>{const m=M();m.ell(6,6,5.5,5.5);const c=M();c.ell(8.5,5,4.5,4.6);m.sub(c);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'))})}}
+function kSel(dir=1){if(!G.prog.kUnlock)return;G.prog.kSel=((G.prog.kSel||0)+dir+KSK.length)%KSK.length;sfx.menu();kHud(true);const s=KSK[G.prog.kSel];if(P)addWord(s.n,P.x,P.y-56,'#d690ff')}
+function kUseBtn(){if(G.cut||G.paused||!P||!P.katana)return;const sc=G.scene;if(sc&&sc.kUse)sc.kUse(KSK[G.prog.kSel||0].id)}
+let KH=null;
+function kHud(force){const on=!!(G.prog&&G.prog.kUnlock&&P&&P.katana&&G.name==='c2reactor'&&((G.hud&&!G.cut)||(KH&&KH.classList.contains('tut'))));
+ if(!KH){KH=document.createElement('div');KH.id='hsk';KH.innerHTML='<button id="hskSel" type="button" aria-label="Trocar habilidade"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 0 1 5.6 3.8L15 4v5h-5l1.9-1.9A4 4 0 0 0 4.2 6.6L2.3 5.9A6 6 0 0 1 8 2zm-6 7h5l-1.9 1.9a4 4 0 0 0 7.7-1.5l1.9.7A6 6 0 0 1 2.4 10.2L1 12z"/></svg></button><div id="hskP"><img id="hskI" alt=""><div><b id="hskN"></b><em id="hskC"></em></div></div><button id="hskUse" type="button" aria-label="Usar habilidade"><svg viewBox="0 0 16 16"><path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></button>';$('ui').appendChild(KH);
+  for(const b of KH.querySelectorAll('button'))b.addEventListener('pointerdown',e=>e.stopPropagation());
+  $('hskSel').onclick=e=>{e.currentTarget.blur();kSel(1)};$('hskUse').onclick=e=>{e.currentTarget.blur();kUseBtn()};force=true}
+ if(KH.hidden!==!on){KH.hidden=!on;force=true}if(!on)return;
+ if(force||G.t%20===0){const hud=$('hud').getBoundingClientRect(),ui=$('ui').getBoundingClientRect();KH.style.left=(hud.left-ui.left)+'px';KH.style.top=(hud.bottom-ui.top+4)+'px'}
+ const s=KSK[G.prog.kSel||0];if(force||KH._s!==s.id){KH._s=s.id;$('hskI').src=ICO['sk_'+s.id]||'';$('hskN').textContent=s.n;$('hskC').textContent=s.c+' TENSÃO'}
+ KH.classList.toggle('low',P.ten<s.c)}
+addEventListener('keydown',e=>{if(e.repeat||!G.prog||!G.prog.kUnlock||G.paused)return;if(e.key.toLowerCase()==='v')kSel(1)});
+addEventListener("DOMContentLoaded",()=>{const _su=syncUI;syncUI=function(){_su();kHud()}});
+function kTutorial(){return new Promise(r=>{G.paused=true;sfx.menu();const el=document.createElement('div');el.id='ktut';
+ el.innerHTML=`<div class="kt"><h3>HABILIDADES DA LÂMINA</h3><p>A Lâmina Negra destravou um painel embaixo da sua foto.</p>
+ <ul><li><i class="b">⟳</i><span>Troca a habilidade marcada no painel${TOUCH?'':' (tecla V)'}.</span></li><li><i class="b">✦</i><span>Usa a habilidade marcada e gasta Tensão${TOUCH?'':' (tecla C)'}.</span></li>
+ <li><img src="${ICO.sk_corte}" alt=""><span><b>Corte Sombrio</b> · 20 · avança cortando, invulnerável.</span></li><li><img src="${ICO.sk_lua}" alt=""><span><b>Lua Negra</b> · 15 · meia-lua de chamas à distância.</span></li></ul>
+ <button type="button">ENTENDI</button></div>`;$('ui').appendChild(el);G.hud=true;kHud(true);if(KH){KH.hidden=false;KH.classList.add('tut')}
+ const done=()=>{el.remove();G.paused=false;if(KH)setTimeout(()=>KH.classList.remove('tut'),3500);r()};el.querySelector('button').onclick=done;el.addEventListener('pointerdown',e=>e.stopPropagation());
+ const kd=e=>{const k=e.key.toLowerCase();if(k==='z'||k==='enter'||k===' '){removeEventListener('keydown',kd,true);e.preventDefault();done()}};addEventListener('keydown',kd,true)})}
