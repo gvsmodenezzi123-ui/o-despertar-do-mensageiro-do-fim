@@ -232,18 +232,18 @@ function kSel(dir=1){if(!G.prog.kUnlock)return;G.prog.kSel=((G.prog.kSel||0)+dir
 function kUseBtn(){if(G.cut||G.paused||!P||!P.katana)return;const sc=G.scene,id=KSK[G.prog.kSel||0].id;if(sc&&sc.kUse)sc.kUse(id);else if(sc)kUseAny(sc,id)}
 let KH=null;
 function kHud(force){const on=!!(G.prog&&G.prog.kUnlock&&P&&P.katana&&((G.hud&&!G.cut)||(KH&&KH.classList.contains('tut'))));
- if(!KH){KH=document.createElement('div');KH.id='hsk';KH.innerHTML='<button id="hskSel" type="button" aria-label="Trocar habilidade"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 0 1 5.6 3.8L15 4v5h-5l1.9-1.9A4 4 0 0 0 4.2 6.6L2.3 5.9A6 6 0 0 1 8 2zm-6 7h5l-1.9 1.9a4 4 0 0 0 7.7-1.5l1.9.7A6 6 0 0 1 2.4 10.2L1 12z"/></svg></button><div id="hskP"><img id="hskI" alt=""><div><b id="hskN"></b><em id="hskC"></em></div></div><button id="hskUse" type="button" aria-label="Usar habilidade"><svg viewBox="0 0 16 16"><path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></button>';$('ui').appendChild(KH);
+ if(!KH){KH=document.createElement('div');KH.id='hsk';KH.innerHTML='<button id="hskSel" type="button" aria-label="Trocar habilidade"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 0 1 5.6 3.8L15 4v5h-5l1.9-1.9A4 4 0 0 0 4.2 6.6L2.3 5.9A6 6 0 0 1 8 2zm-6 7h5l-1.9 1.9a4 4 0 0 0 7.7-1.5l1.9.7A6 6 0 0 1 2.4 10.2L1 12z"/></svg></button><button id="hskP" type="button" aria-label="Habilidade marcada (toque para trocar)"><img id="hskI" alt=""><span><b id="hskN"></b><em id="hskC"></em></span><i id="hskDots"></i></button>';$('ui').appendChild(KH);
   for(const b of KH.querySelectorAll('button'))b.addEventListener('pointerdown',e=>e.stopPropagation());
-  $('hskSel').onclick=e=>{e.currentTarget.blur();kSel(1)};$('hskUse').onclick=e=>{e.currentTarget.blur();kUseBtn()};force=true}
- if(KH.hidden!==!on){KH.hidden=!on;force=true}if(!on)return;
+  $('hskSel').onclick=e=>{e.currentTarget.blur();kSel(1)};$('hskP').onclick=e=>{e.currentTarget.blur();kSel(1)};force=true}
+ if(KH.hidden!==!on){KH.hidden=!on;force=true;const cp=document.querySelector('#caps span[data-a="pulse"]');if(cp)cp.textContent=on?'PODER':'PULSO'}if(!on)return;
  if(force||G.t%20===0){const hud=$('hud').getBoundingClientRect(),ui=$('ui').getBoundingClientRect();KH.style.left=(hud.left-ui.left)+'px';KH.style.top=(hud.bottom-ui.top+4)+'px'}
- const s=KSK[G.prog.kSel||0];if(force||KH._s!==s.id){KH._s=s.id;$('hskI').src=ICO['sk_'+s.id]||'';$('hskN').textContent=s.n;$('hskC').textContent=s.c+' TENSÃO'}
- KH.classList.toggle('low',!(P.buffT>0)&&P.ten<s.c);$('hskC').textContent=P.buffT>0?(Math.ceil(P.buffT/60)+'s DE DESPERTAR'):s.c+' TENSÃO'}
+ const s=KSK[G.prog.kSel||0];if(force||KH._s!==s.id){KH._s=s.id;$('hskI').src=ICO['sk_'+s.id]||'';$('hskN').textContent=s.n;$('hskC').textContent=s.c+' TENSÃO';$('hskDots').innerHTML=KSK.map((k,i)=>'<u class="'+(i===(G.prog.kSel||0)?'on':'')+'"></u>').join('')}
+ KH.classList.toggle('low',!(P.buffT>0)&&P.ten<s.c);{const cp=document.querySelector('#caps span[data-a="pulse"]');if(cp)cp.textContent=on?'PODER':'PULSO'}$('hskC').textContent=P.buffT>0?(Math.ceil(P.buffT/60)+'s DE DESPERTAR'):s.c+' TENSÃO'}
 addEventListener('keydown',e=>{if(e.repeat||!G.prog||!G.prog.kUnlock||G.paused)return;if(e.key.toLowerCase()==='v')kSel(1)});
 addEventListener("DOMContentLoaded",()=>{const _su=syncUI;syncUI=function(){_su();kHud()}});
 function kTutorial(){return new Promise(r=>{G.paused=true;sfx.menu();const el=document.createElement('div');el.id='ktut';
  el.innerHTML=`<div class="kt"><h3>HABILIDADES DA LÂMINA</h3><p>A Lâmina Negra destravou um painel embaixo da sua foto.</p>
- <ul><li><i class="b">⟳</i><span>Troca a habilidade marcada no painel${TOUCH?'':' (tecla V)'}.</span></li><li><i class="b">✦</i><span>Usa a habilidade marcada e gasta Tensão${TOUCH?'':' (tecla C)'}.</span></li>
+ <ul><li><i class="b">⟳</i><span>Toque no painel (ou no ⟳) para trocar a habilidade marcada${TOUCH?'':' · tecla V'}.</span></li><li><i class="b p">◉</i><span>O botão roxo de PULSO usa a habilidade marcada${TOUCH?'':' · tecla C'}.</span></li>
  <li><img src="${ICO.sk_corte}" alt=""><span><b>Corte Sombrio</b> · 20 · avança cortando, invulnerável.</span></li><li><img src="${ICO.sk_lua}" alt=""><span><b>Lua Negra</b> · 15 · meia-lua de chamas à distância.</span></li></ul>
  <button type="button">ENTENDI</button></div>`;$('ui').appendChild(el);G.hud=true;kHud(true);if(KH){KH.hidden=false;KH.classList.add('tut')}
  const done=()=>{el.remove();G.paused=false;if(KH)setTimeout(()=>KH.classList.remove('tut'),3500);r()};el.querySelector('button').onclick=done;el.addEventListener('pointerdown',e=>e.stopPropagation());
