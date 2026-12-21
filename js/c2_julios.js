@@ -38,11 +38,11 @@ function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J
 
 const JUL={A:110,B:150};
 SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.combat=true;sc.noPulse=true;sc.bounds={x:12,y:L.WL+30,w:L.W-24,h:L.H-L.WL-38};
-  sc.props=[propObj(C2ENV.rx_core,L.core[0],L.core[1],{noSolid:true})];sc.solids=[];
-  const J=sc.J=mk('julios',L.feed[0]+40,L.WL+70,{face:'d',hp:JUL.A,max:JUL.A,phase:'A',st:'intro',t:0,cd:60,vx:0,vy:0,hitT:0,big:0,speed:1.2,dodgeCd:0});J.draw=function(){drawJulios(this)};
+  sc.props=[propObj(C2ENV.rx_core,L.core[0],L.core[1],{noSolid:true,base:L.feed[1]+20,noFade:true})];sc.solids=[];
+  const J=sc.J=mk('julios',L.feed[0]+34,L.feed[1]+34,{face:'d',hp:JUL.A,max:JUL.A,phase:'A',st:'intro',t:0,cd:60,vx:0,vy:0,hitT:0,big:0,speed:1.2,dodgeCd:0});J.draw=function(){drawJulios(this)};
   sc.actors=[P,J];sc.luas=[];sc.flasks=[];sc.pools=[];sc.rings=[];sc.souls=[];sc.done=false;sc.fin=null;sc.choke=0;sc.cyc=0;
   P.x=L.door[0];P.y=L.H-30;P.face='u';P.katana=false;camSnap(sc,P.x,P.y-30);G.fade=1;saveCk('c2reactor',{phase:a&&a.phase||'A'});
-  if(a&&a.phase==='B'){sc.rxCrack=3;sc.rxBroken=1;G.prog.kUnlock=1;J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.katanaLock=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.WL+80;P.y=L.H-60}
+  if(a&&a.phase==='B'){sc.rxCrack=3;sc.rxBroken=1;G.prog.kUnlock=1;J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.katanaLock=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.feed[1]+34;P.y=L.H-60}
   (async()=>{G.cut=true;MUS.state('tension',1);await fadeTo(0,30);
    if(J.phase==='A'){if(!G.prog.seen.julIn){G.prog.seen.julIn=1;
      await narr('Hakkai correu pelo corredor central até uma câmara ampla, dominada por um reator cilíndrico.');
@@ -127,7 +127,7 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   await say('jinichi','(Traço da alma?! Mas já?!)','fear');
   await say('julios','— SEU VERME! VOCÊ ACHA QUE ISSO É PODER?','angry');
   await say('julios','— EU VOU TE MOSTRAR O PODER DO SACRIFÍCIO!','angry');
-  sc.focus=null;await zoomReset(10);J.speed=3;await walkTo(J,L.feed[0],L.feed[1]+8,3);J.face='u';
+  sc.focus=null;await zoomReset(10);J.speed=3;await walkTo(J,L.feed[0],L.feed[1]+30,3);J.face='u';
   /* foco no Julios: ele quebra o vidro do reator e suga as almas */
   const rcx=L.feed[0],rcy=L.core[1]+96;sc.focus={x:rcx,y:J.y-28};await zoomTo(1.6,rcx,J.y-58,22,.6);
   await narr('Julios cravou a mão que restava no vidro do reator.');
@@ -164,11 +164,6 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
  onDeath(){const sc=this;deathMenu(sc,()=>go('c2reactor',{phase:sc.J&&sc.J.phase==='B'?'B':'A'}))},
  draw(){const sc=this,L=sc.L,J=sc.J;hDraw(sc,'rgba(4,14,10,.4)',{floor(){
    drawKatana(true);
-   /* potes girando dentro do vidro do reator */
-   const cx=L.feed[0],top=L.core[1]+46,bot=L.core[1]+148;
-   if(sc.rxCrack){ctx.strokeStyle='#e8fff0';ctx.lineWidth=1;const segs=[[0,70,-14,52,-26,40],[0,70,12,50,30,46],[0,70,-6,96,-22,118],[0,70,16,92,28,110],[-14,52,-30,64],[12,50,22,30],[-6,96,6,124]];for(let k=0;k<Math.min(segs.length,sc.rxCrack*3);k++){const g=segs[k];ctx.beginPath();ctx.moveTo(cx+g[0],L.core[1]+g[1]);for(let q=2;q<g.length;q+=2)ctx.lineTo(cx+g[q],L.core[1]+g[q+1]);ctx.stroke()}}
-   if(sc.rxBroken){ctx.fillStyle='rgba(4,14,8,.75)';ctx.beginPath();ctx.moveTo(cx-24,top+12);ctx.lineTo(cx+20,top+6);ctx.lineTo(cx+30,top+60);ctx.lineTo(cx+6,top+86);ctx.lineTo(cx-28,top+70);ctx.closePath();ctx.fill();ctx.fillStyle='#c8ffd0';for(let k=0;k<10;k++)ctx.fillRect(cx-30+((k*37)%60),top+70+((k*13)%30),2,1)}
-   if(!sc.rxBroken)for(let i=0;i<14;i++){const a=G.t*.05+i*.45,x=cx+Math.cos(a)*40,yy=top+((i*29+G.t*.6)%(bot-top));if(Math.sin(a)<0)continue;ctx.fillStyle='#bfe8ff';ctx.fillRect(Math.round(x)-2,Math.round(yy)-3,4,6);ctx.globalCompositeOperation='lighter';glow(x,yy,5,'#bfe8ff',.4);ctx.globalCompositeOperation='source-over'}
    for(const p of sc.pools){ctx.globalAlpha=Math.min(1,(p.T-p.t)/40)*.7;ctx.fillStyle='#1a4a24';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.5,0,0,7);ctx.fill();ctx.fillStyle='#5aff7a';ctx.globalAlpha*=.5;ctx.beginPath();ctx.ellipse(p.x-3,p.y-1,p.r*.5,p.r*.2,0,0,7);ctx.fill();ctx.globalAlpha=1}
    for(const f of sc.flasks){const k=f.t/f.T;TELE.mark(()=>{ctx.globalAlpha=.3+.4*k;ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(f.tx,f.ty,17,8.5,0,0,7);ctx.stroke();ctx.globalAlpha=1})}
    if(J.phase==='A'&&J.st==='dashW')TELE.mark(()=>{ctx.globalAlpha=.5;ctx.strokeStyle='#ff5a3a';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(J.x,J.y);ctx.lineTo(J.x+J.dx*90,J.y+J.dy*90);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1});
@@ -177,7 +172,13 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
    if(J.st==='chargeW')TELE.mark(()=>{ctx.globalAlpha=.25;ctx.fillStyle='#ff5a3a';ctx.save();ctx.translate(J.x,J.y);ctx.rotate(Math.atan2(J.dy,J.dx));ctx.fillRect(0,-10,140,20);ctx.restore();ctx.globalAlpha=1});
    if(J.st==='sweepW')TELE.mark(()=>{ctx.globalAlpha=.25+.2*(J.t/30);ctx.fillStyle='#ff5a3a';ctx.beginPath();ctx.moveTo(J.x,J.y);ctx.ellipse(J.x,J.y,60,40,0,J.sa-1.4,J.sa+1.4);ctx.closePath();ctx.fill();ctx.globalAlpha=1});
    for(const r of sc.rings){ctx.globalAlpha=.75*(1-r.r/r.max);ctx.strokeStyle=r.c;ctx.lineWidth=r.w*.6;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,7);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=1}},
-  top(){drawKatana(false);drawKSlash();for(const l of sc.luas){const im=C2ENV.klua;if(im){ctx.save();ctx.translate(Math.round(l.x),Math.round(l.y-14));ctx.rotate(Math.round(Math.atan2(l.vy,l.vx)/(Math.PI/2))*Math.PI/2);ctx.drawImage(im,-(im.width>>1),-(im.height>>1));ctx.restore()}}for(const f of sc.flasks){const k=f.t/f.T,x=f.sx+(f.tx-f.sx)*k,y=f.sy+(f.ty-f.sy)*k-Math.sin(k*Math.PI)*40;ctx.fillStyle='#c8ffd0';ctx.fillRect(Math.round(x)-2,Math.round(y)-3,4,5);ctx.fillStyle='#2e8a3a';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,2,3)}
+  top(){
+   /* potes girando dentro do vidro do reator */
+   const cx=L.feed[0],top=L.core[1]+46,bot=L.core[1]+148;
+   if(sc.rxCrack){ctx.strokeStyle='#e8fff0';ctx.lineWidth=1;const segs=[[0,70,-14,52,-26,40],[0,70,12,50,30,46],[0,70,-6,96,-22,118],[0,70,16,92,28,110],[-14,52,-30,64],[12,50,22,30],[-6,96,6,124]];for(let k=0;k<Math.min(segs.length,sc.rxCrack*3);k++){const g=segs[k];ctx.beginPath();ctx.moveTo(cx+g[0],L.core[1]+g[1]);for(let q=2;q<g.length;q+=2)ctx.lineTo(cx+g[q],L.core[1]+g[q+1]);ctx.stroke()}}
+   if(sc.rxBroken){ctx.fillStyle='rgba(4,14,8,.75)';ctx.beginPath();ctx.moveTo(cx-24,top+12);ctx.lineTo(cx+20,top+6);ctx.lineTo(cx+30,top+60);ctx.lineTo(cx+6,top+86);ctx.lineTo(cx-28,top+70);ctx.closePath();ctx.fill();ctx.fillStyle='#c8ffd0';for(let k=0;k<10;k++)ctx.fillRect(cx-30+((k*37)%60),top+70+((k*13)%30),2,1)}
+   if(!sc.rxBroken)for(let i=0;i<14;i++){const a=G.t*.05+i*.45,x=cx+Math.cos(a)*40,yy=top+((i*29+G.t*.6)%(bot-top));if(Math.sin(a)<0)continue;ctx.fillStyle='#bfe8ff';ctx.fillRect(Math.round(x)-2,Math.round(yy)-3,4,6);ctx.globalCompositeOperation='lighter';glow(x,yy,5,'#bfe8ff',.4);ctx.globalCompositeOperation='source-over'}
+   drawKatana(false);drawKSlash();for(const l of sc.luas){const im=C2ENV.klua;if(im){ctx.save();ctx.translate(Math.round(l.x),Math.round(l.y-14));ctx.rotate(Math.round(Math.atan2(l.vy,l.vx)/(Math.PI/2))*Math.PI/2);ctx.drawImage(im,-(im.width>>1),-(im.height>>1));ctx.restore()}}for(const f of sc.flasks){const k=f.t/f.T,x=f.sx+(f.tx-f.sx)*k,y=f.sy+(f.ty-f.sy)*k-Math.sin(k*Math.PI)*40;ctx.fillStyle='#c8ffd0';ctx.fillRect(Math.round(x)-2,Math.round(y)-3,4,5);ctx.fillStyle='#2e8a3a';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,2,3)}
    if(sc.slash){const s=sc.slash;s.t--;const a=s.ang!=null?s.ang:(s.big?-.12:.3),Ln=s.len||(s.big?80:30),dx=Math.round(Math.cos(a)*Ln),dy=Math.round(Math.sin(a)*Ln),n=Math.max(Math.abs(dx),Math.abs(dy));if(!(s.t&1)||s.t>6)for(let k=-n;k<=n;k++){const px=Math.round(s.x+dx*k/n),py=Math.round(s.y+dy*k/n),w=Math.round((1-Math.abs(k)/n)*(s.big?3:2));ctx.fillStyle='#ffffff';ctx.fillRect(px,py-w,1,w*2+1);ctx.fillStyle='#b45cff';ctx.fillRect(px,py-w-1,1,1);ctx.fillRect(px,py+w+1,1,1)}if(s.t<=0)sc.slash=null}
    for(const s of sc.souls){ctx.globalAlpha=.8;ctx.fillStyle='#e8f8ff';ctx.fillRect(Math.round(s.x),Math.round(s.y),2,2);ctx.globalCompositeOperation='lighter';glow(s.x,s.y,6,'#bfe8ff',.5);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
    if(sc.warm){const w=sc.warm;w.t++;w.x+=(P.x+8-w.x)*.02;w.y+=(P.y-34-w.y)*.02;ctx.globalCompositeOperation='lighter';glow(w.x,w.y,14+Math.sin(w.t*.1)*2,'#ffd884',.9);glow(w.x,w.y,4,'#ffffff',1);ctx.globalCompositeOperation='source-over'}
