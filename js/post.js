@@ -187,9 +187,9 @@ function auraOf(img,v){let m=AURC.get(img);if(!m){m=[];AURC.set(img,m)}if(m[v])r
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=5&&(dx||dy))g.drawImage(s,4+dx,4+dy);
  g.globalCompositeOperation='destination-out';g.drawImage(img,4,4);g.globalCompositeOperation='source-over';
  const d=g.getImageData(0,0,w,h),D8=d.data,r=prng(9001+v*77+img.width*13+img.height);
- for(let i=0;i<D8.length;i+=4){if(!D8[i+3])continue;const n=r();if(n<.14){D8[i+3]=0;continue}const red=r()<.55;D8[i]=red?196:12;D8[i+1]=red?24:4;D8[i+2]=red?40:10;D8[i+3]=red?200+((r()*55)|0):235}
+ for(let i=0;i<D8.length;i+=4){if(!D8[i+3])continue;const n=r();if(n<.14){D8[i+3]=0;continue}const red=r()<.55,vi=v>=4;D8[i]=vi?(red?180:30):(red?196:12);D8[i+1]=vi?(red?92:8):(red?24:4);D8[i+2]=vi?(red?255:52):(red?40:10);D8[i+3]=red?200+((r()*55)|0):235}
  g.putImageData(d,0,0);return m[v]=c}
-function auraFx(a,img){if(!a.aura||a.lie||a.hidden)return;if(a.hitT>0&&(a.hitT&2))return;const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.9;ctx.drawImage(auraOf(img,(G.t>>3)&3),-img.width/2-4,-FY-4);ctx.globalAlpha=ga}
+function auraFx(a,img){if(!a.aura||a.lie||a.hidden)return;if(a.hitT>0&&(a.hitT&2))return;const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.9;ctx.drawImage(auraOf(img,((G.t>>3)&3)+(a.aura==='v'?4:0)),-img.width/2-4,-FY-4);ctx.globalAlpha=ga}
 
 /* Lâmina Negra / Katana Bruta: núcleo que devora luz, borda emissiva fina, rastro direcional.
    Sem alocação: rastro em buffer circular fixo. Chamada no lugar do cano quando P.blade. */

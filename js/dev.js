@@ -31,7 +31,7 @@ function devAeth(){openMenu({title:'DEV · CAPÍTULO 3',sub:'Aetheria',items:[
  {t:'Vale dos Ossos',fn:()=>{devA();aeState().camp=1;devGo('a3room',{id:'d4',at:[510,560]})}},{t:'Portões',fn:()=>{devA();const s=aeState();s.camp=1;devGo('a3room',{id:'d5',at:[60,300]})}},
  {t:'Magnólia',fn:()=>{devA();const s=aeState();s.camp=s.morning=1;devGo('a3mag',{arrive:true})}},{t:'Sala do trono',fn:()=>{devA();const s=aeState();s.camp=s.morning=s.mag=1;devGo('a3throne')}},
  {t:'Rota · chuva de projéteis',fn:()=>{devA();devGo('a3route',{skip:1})}},{t:'Rota · meteoro',fn:()=>{devA();devGo('a3route')}},{t:'Subida à ilha',fn:()=>{devA();devGo('a3ascent')}},
- {t:'Al-Zaman',fn:()=>{devA();devGo('a3zaman',{stage:0})}},{t:'Praça · ondas',fn:()=>{devA();devGo('a3zaman',{stage:1})}},{t:'Estein × Malik',fn:()=>{devA();G.prog.passiva=1;devGo('a3estein')}},{t:'A duna',fn:()=>{devA();G.prog.passiva=1;devGo('a3dune')}},
+ {t:'Al-Zaman',fn:()=>{devA();devGo('a3zaman',{stage:0})}},{t:'Praça · ondas',fn:()=>{devA();G.prog.passiva=0;devGo('a3zaman',{stage:1})}},{t:'Estein × Malik',fn:()=>{devA();G.prog.passiva=1;devGo('a3estein')}},{t:'A duna (cena)',fn:()=>{devA();G.prog.passiva=1;devGo('a3dune')}},
  {t:'Meia-noite / meio-dia',fn:()=>{const s=aeState();s.clk=s.clk>.5?.12:.7;toast(aePhase())}},{t:'VOLTAR',fn:devMenu}],back:true})}
 function devBelt(){openMenu({title:'DEV · BELT',sub:'Capítulo 2 · blocos 2 e 3',items:[
  {t:'Travessia da corrente',fn:()=>{devB(0);devGo('c2chain')}},{t:'Belt · chegada',fn:()=>{devB(0);devGo('belt',{arrive:true})}},

@@ -30,22 +30,33 @@ Object.assign(HUMT,{soldado:{hp:13,r:8,dmg:10,spd:1.25,xp:9,coin:3,wind:15,knife
 /* ---------- Tensão Passiva: estado jogável (liga/desliga no PULSO) ---------- */
 {const _p=pwr;pwr=function(){return _p()*(P&&P.passiva?1.4:1)*(P&&P.id==='estein'?2.4:1)}}
 {const _h=hurt;hurt=function(d,...r){if(P&&P.passiva)d*=.7;if(P&&P.id==='estein'&&P.guard){d*=.4;if(G.scene&&G.scene.onBlock)G.scene.onBlock()}const ok=_h(d,...r);if(ok&&P.passiva)P.ten=Math.max(0,P.ten-8);return ok}}
-/* Tensão Passiva: habilidade da barra de poderes (20 s) */
+/* ===== barra de poderes: duas TRANSFORMAÇÕES (Lâmina do Julgamento, Tensão Passiva) + golpes da lâmina =====
+   PODER usa a marcada. A lâmina não multiplica o dano base: o dano dela se SOMA a cada golpe. */
 const PASSIVA_T=1200;
-KSK.push({id:'passiva',n:'TENSÃO PASSIVA',c:30,d:'Por 20 s a Tensão gruda na pele: +40% de dano, +25% de velocidade, 30% menos dano recebido.'});
-{const _bi=buildIcons;buildIcons=function(){_bi();mkIco('sk_passiva',12,12,(pb,M)=>{const m=M();m.ell(6,6,5.5,5.5);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'));const i=M();i.ell(6,6,3,3);fill(pb,i,PK('#ffffff'))})}}
+KSK.unshift({id:'lamina',n:'LÂMINA DO JULGAMENTO',c:100,d:'Transformação (15 s): a lâmina se forma na mão. O dano dela se soma aos seus golpes e libera Corte Sombrio e Lua Negra.'});
+KSK.push({id:'passiva',n:'TENSÃO PASSIVA',c:30,d:'Transformação (20 s): a Tensão gruda na pele: +40% de dano, +25% de velocidade, 30% menos dano recebido.'});
+{const _bi=buildIcons;buildIcons=function(){_bi();
+ mkIco('sk_passiva',12,12,(pb,M)=>{const m=M();m.ell(6,6,5.5,5.5);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'));const i=M();i.ell(6,6,3,3);fill(pb,i,PK('#ffffff'))});
+ mkIco('sk_lamina',12,12,(pb,M)=>{const m=M();m.poly([[2,11],[10,1],[11,2],[3,11]]);paint(pb,m,RMP('#ffffff','#d690ff','#6a24a8','#1a0a24'));const g=M();g.rect(1,8,5,2);fill(pb,g,PK('#ffd25a'))})}}
 function kOk(i){const k=KSK[i];if(!k)return false;if(k.id==='passiva')return!!G.prog.passiva;return!!G.prog.kUnlock}
 kSel=function(dir=1){if(!G.prog.kUnlock&&!G.prog.passiva)return;let i=G.prog.kSel||0;for(let n=0;n<KSK.length;n++){i=(i+dir+KSK.length)%KSK.length;if(kOk(i))break}G.prog.kSel=i;sfx.menu();kHud(true);if(P)addWord(KSK[i].n,P.x,P.y-56,'#d690ff')};
-{const _kh=kHud;kHud=function(force){if(P&&P.id==='estein'){if(KH)KH.hidden=true;return}const fake=P&&!P.katana&&G.prog&&G.prog.passiva&&G.prog.kUnlock;if(fake)P.katana=true;try{_kh(force)}finally{if(fake)P.katana=false}}}
-function passivaOn(){if(!G.prog.passiva||P.id==='estein'||P.passivaT>0||G.cut)return false;if(!kPay(P,30))return false;P.passiva=true;P.passivaT=PASSIVA_T;sfx.violet(.8);burst(P.x,P.y-20,18,['#b45cff','#e5b8ff','#ffffff'],2,22,1);addWord('TENSÃO PASSIVA',P.x,P.y-56,'#e5b8ff');return true}
-{const _ka=kUseAny;kUseAny=function(sc,id){if(id==='passiva'){passivaOn();return}if(!P.katana){addWord('DESPERTE A LÂMINA',P.x,P.y-50,'#cfd6e4');sfx.fizzle();return}_ka(sc,id)}}
-{const _up=updPlayer;updPlayer=function(sc){_up(sc);if(sc&&sc.noPulse&&!P.katana&&G.prog&&G.prog.passiva&&!G.cut&&inp.p('pulse')&&KSK[G.prog.kSel||0].id==='passiva')passivaOn()}}
-{const _cb=c2Balance;c2Balance=function(sc){if(G.prog&&G.prog.passiva&&KSK[G.prog.kSel||0]&&KSK[G.prog.kSel||0].id==='passiva'&&P.buffT<=0&&P.ten<100)return;return _cb(sc)}}
-function passivaUpd(sc){if(P.passivaT>0){P.passivaT--;sc.speedMul=Math.max(sc.speedMul||1,1.25);if(P.buffT<=0)G.tenLabel='PASSIVA '+Math.ceil(P.passivaT/60)+'s';if(G.t%4===0)part({x:P.x+rnd(-7,7),y:P.y-rnd(4,36),vx:0,vy:-.5,l:16,L:16,c:pick(['#b45cff','#e5b8ff']),s:1,g:0,add:1});
-  if(P.passivaT===0){P.passiva=false;sc.speedMul=1;if(P.buffT<=0)G.tenLabel=null;addWord('A PELÍCULA SE DESFEZ',P.x,P.y-52,'#cfd6e4');sfx.fizzle()}}else P.passiva=false}
-{const _go=go;go=function(n,a){if(P){P.passiva=false;P.passivaT=0}return _go(n,a)}}
+{const _kh=kHud;kHud=function(force){if(P&&P.id==='estein'){if(KH)KH.hidden=true;return}if(G.prog&&!kOk(G.prog.kSel||0))G.prog.kSel=KSK.findIndex((k,i)=>kOk(i));const fake=P&&!P.katana&&G.prog&&G.prog.kUnlock;if(fake)P.katana=true;try{_kh(force)}finally{if(fake)P.katana=false}}}
+function kDmg(){return .8+((G.prog&&G.prog.lv)||1)*.06}
+/* o despertar com lâmina não dobra mais o dano base; a lâmina soma o dela */
+{const _p=pwr;pwr=function(){if(P&&P.katana&&P.buffT>0&&!P.katanaLock){const b=P.buffT;P.buffT=0;P.katana=false;let v;try{v=_p()}finally{P.buffT=b;P.katana=true}return v+kDmg()}return _p()}}
+function laminaOn(){if(P.katana){addWord('A LÂMINA JÁ ESTÁ NA MÃO',P.x,P.y-50,'#cfd6e4');return}if(P.ten<100){addWord('TENSÃO INCOMPLETA ('+Math.floor(P.ten)+'/100)',P.x,P.y-50,'#cfd6e4');sfx.fizzle();return}
+ P.balT=0;P.buffT=AWAKE_T;G.prog.c2bal=1;P.eyesV=true;P.band='hot';sfx.violet(1);MUS.sting();flash('#fff6c8',.5);shake(3,14);katForm();addWord('LÂMINA DO JULGAMENTO',P.x,P.y-60,'#d690ff');const sc=G.scene;if(sc&&sc.rings)sc.rings.push({x:P.x,y:P.y-10,r:6,max:60,c:'#d690ff'})}
+function passivaOn(){if(!G.prog.passiva||P.id==='estein'||G.cut)return;if(P.passivaT>0){addWord('JÁ ESTÁ ATIVA',P.x,P.y-50,'#cfd6e4');return}if(!kPay(P,30))return;P.passiva=true;P.passivaT=PASSIVA_T;P.aura='v';sfx.violet(.8);burst(P.x,P.y-20,18,['#b45cff','#e5b8ff','#ffffff'],2,22,1);addWord('TENSÃO PASSIVA',P.x,P.y-56,'#e5b8ff')}
+{const _ka=kUseAny;kUseAny=function(sc,id){if(P.id==='estein')return;if(id==='passiva')return passivaOn();if(id==='lamina')return laminaOn();if(!P.katana){addWord('ATIVE A LÂMINA PRIMEIRO',P.x,P.y-50,'#cfd6e4');sfx.fizzle();return}_ka(sc,id)}}
+addEventListener('DOMContentLoaded',()=>{const r=SCN.c2reactor;if(r&&r.kUse){const _k=r.kUse;r.kUse=function(id){if(id==='lamina'||id==='passiva'){addWord(id==='lamina'?'A LÂMINA JÁ ESTÁ NA MÃO':'AINDA NÃO',P.x,P.y-50,'#cfd6e4');return}return _k.call(this,id)}}});
+{const _up=updPlayer;updPlayer=function(sc){_up(sc);if(sc&&sc.noPulse&&!P.katana&&G.prog&&(G.prog.kUnlock||G.prog.passiva)&&!G.cut&&P.id!=='estein'&&inp.p('pulse')){inp.eat('pulse');kUseAny(sc,KSK[G.prog.kSel||0].id)}}}
+/* o despertar agora só vem pela barra (fora do Cap. 2 antigo): sem "segurar" e nunca no Estein */
+{const _cb=c2Balance;c2Balance=function(sc){if(P.id==='estein')return;if(G.prog&&G.prog.kUnlock&&P.buffT<=0){if(P.balT>0){P.balT=0;sc.speedMul=1}return}return _cb(sc)}}
+function passivaUpd(sc){if(P.passivaT>0){P.passivaT--;P.aura='v';sc.speedMul=Math.max(sc.speedMul||1,1.25);if(P.buffT<=0)G.tenLabel='PASSIVA '+Math.ceil(P.passivaT/60)+'s';
+  if(P.passivaT===0){P.passiva=false;P.aura=0;sc.speedMul=1;if(P.buffT<=0)G.tenLabel=null;addWord('A PELÍCULA SE DESFEZ',P.x,P.y-52,'#cfd6e4');sfx.fizzle()}}else{P.passiva=false;if(P.aura==='v')P.aura=0}}
+{const _go=go;go=function(n,a){if(P){P.passiva=false;P.passivaT=0;if(P.aura==='v')P.aura=0}return _go(n,a)}}
 function passivaHit(){if(P.passiva)P.ten=Math.min(100,P.ten+3)}
-function drawPassiva(a){if(!a.passiva)return;ctx.globalCompositeOperation='lighter';glow(a.x,a.y-20,26,'#b45cff',.35+.1*Math.sin(G.t*.2));ctx.globalCompositeOperation='source-over'}
+function drawPassiva(a){return;ctx.globalCompositeOperation='lighter';glow(a.x,a.y-20,26,'#b45cff',.35+.1*Math.sin(G.t*.2));ctx.globalCompositeOperation='source-over'}
 
 /* ---------- utilidades ---------- */
 function fallingOrb(sc,tx,ty,o={}){const h={tx,ty,sx:tx+(o.dx??140),sy:ty-(o.h??260),t:-(o.delay||0),T:o.T||48,r:o.r||18,dmg:o.dmg||16,big:o.big,c:o.c||'#ff8a3a'};sc.orbs.push(h);return h}
@@ -252,7 +263,7 @@ SCN.a3zaman={
  async exhausted(){const sc=this;G.cut=true;sc.wave=0;MUS.hush(1500,false);await wait(30);
   for(const a of sc.allies){a.goal=null;a.pose='slump'}P.pose='slump';await narr('O último soldado cai. Um a um, o vigor desaparece. Estein crava a espada no mármore e desaba sobre ela.');
   for(let i=0;i<3;i++){sfx.clang();addWord('CLAP',550+rnd(-20,20),200,'#ffd23a');await wait(30)}
-  const m=mk('malik',550,170,{face:'d'});sc.mk=m;sc.actors.push(m);await walkTo(m,550,320,.7);MUS.state('malik',1);
+  const m=mk('malik',550,170,{face:'d'});sc.mk=m;sc.actors.push(m);sc.focus=m;await zoomTo(1.4,m.x,m.y-24,20,.4);await walkTo(m,550,370,.7);await zoomReset(14);sc.focus={x:550,y:(370+P.y)/2};MUS.state('malik',1);
   await say('malik','— Vocês venceram duzentos e cinquenta soldados, mas já estão esgotados!','grin');
   sfx.heart();await narr('A mesma vibração abissal do Dragão Dourado que rasgou os céus da Terra.');await say('estein','— Malik...','angry');
   await say('malik','— O erro dos dragões é acreditar num rei que mal se importa com vocês. Askaddin é onde as esperanças de Magnólia vêm apodrecer.','cold');
@@ -269,7 +280,7 @@ SCN.a3zaman={
   /* o ar se rasga */
   G.hitstop=12;sfx.explode();flash('#ffffff',1);const sx=P.x;P.x=m.x;P.y=m.y+14;P.face='u';P.pose='atk3';shake(10,30,0,-1);MUS.sting();
   for(let i=0;i<30;i++){m.y-=4;m.pose='hurt';if(i%3===0)burst(m.x,m.y+10,8,['#cfd6e4','#8a8478'],1.6,14,1);await wait(1)}m.pose=null;chunks(m.x,m.y,10);
-  G.prog.passiva=1;P.passiva=true;P.passivaT=PASSIVA_T;G.prog.kSel=KSK.findIndex(k=>k.id==='passiva');P.ten=Math.max(P.ten,70);await say('jinichi','— Você finalmente conseguiu!','grin');
+  G.prog.passiva=1;P.passiva=true;P.passivaT=PASSIVA_T;P.aura='v';G.prog.kSel=KSK.findIndex(k=>k.id==='passiva');P.ten=Math.max(P.ten,70);await say('jinichi','— Você finalmente conseguiu!','grin');
   await narr('Uma silhueta violeta, densa e constante, envolve o corpo dele como uma segunda pele. Sem chamas, sem desperdício. Tensão Passiva.');
   await narr('A batalha final finalmente havia começado.');toast('NOVA HABILIDADE: TENSÃO PASSIVA (barra de poderes · 20 s)');P.pose=null;G.prog.ae.plaza=1;saveCk('a3estein',{});await fadeTo(1,30);go('a3estein',{})},
  malikUpd(){},
@@ -291,13 +302,13 @@ SCN.a3estein={
   sc.actors=[P,m];camSnap(sc,550,470);MUS.state('malik',1);obj('');fadeTo(0,20);G.cut=true;sc.intro()},
  onDeath(){const sc=this;deathMenu(sc,()=>go('a3estein',{retry:true}))},
  leave(){const h=this.hk;if(h){P.id=h.id;P.hpMax=hpBase();P.hp=P.hpMax;P.ten=h.ten}},
- async intro(){const sc=this;await narr('Askaddin geme sob o peso de dois deuses em colisão. O ar gélido vira um calor seco, eletrizado.');
+ async intro(){const sc=this,m=sc.m;sc.focus={x:m.x,y:m.y};await zoomTo(1.5,m.x,m.y-24,20,.5);await narr('Askaddin geme sob o peso de dois deuses em colisão. O ar gélido vira um calor seco, eletrizado.');
   await say('estein','— Ressonância: Vontade de Zeus...','angry');sc.zeus=1;sfx.violet(1);flash('#ffe08a',.6);shake(4,30);
-  await say('malik','— Um dragão de classe baixa acessando a Ressonância? Patético... e fascinante!','grin');
+  await say('malik','— Um dragão de classe baixa acessando a Ressonância? Patético... e fascinante!','grin');await zoomReset(14);sc.focus={x:(P.x+m.x)/2,y:(P.y+m.y)/2};
   await say('estein','— Os garotos são o futuro. É meu dever garantir que o Mensageiro viva!','angry');
   bossCard('MALIK','O REI DISSIDENTE');G.bossBar=()=>({n:'MALIK · POSTURA '+Math.round(sc.m.post)+'%',hp:sc.m.hp,max:sc.m.max});G.hud=true;
   tutBox('ESTEIN · VONTADE DE ZEUS',[['ATAQUE','Golpes de montante. Pesado (segure) quebra a postura.'],['GUARDA','Escudo de plasma: bloqueia 60% e enche a POSTURA do Malik. No tempo certo, enche muito.'],['PULSO','Punho de Zeus: área enorme, gasta 25 de Tensão.'],['POSTURA 100%','Malik fica atordoado e leva dano dobrado.']]);
-  sc.m.st='walk';G.cut=false},
+  sc.focus=null;sc.m.st='walk';G.cut=false},
  targets(){const sc=this,m=sc.m,L=[];if(m&&m.st!=='vanish'&&m.st!=='intro'&&m.st!=='gone')L.push({x:m.x,y:m.y-18,r:26,hit:(n,h)=>sc.hitM(n,h)});for(const s of sc.shots)L.push({x:s.x,y:s.y,r:6,hit:()=>{s.dead=1;burst(s.x,s.y,8,['#b45cff','#ffffff'],1.6,12,1)}});return L},
  hitM(n,heavy){const sc=this,m=sc.m,mul=m.st==='broken'?2:1,d=Math.round(n*mul*10)/10;m.hp=Math.max(sc.phaseEnd?1:0,m.hp-d);m.hitT=6;addNum(d,m.x,m.y-40,mul>1?'#ffffff':'#ffe08a');burst(m.x,m.y-20,6,['#ffe08a','#ffffff'],1.6,12,1);P.ten=Math.min(100,P.ten+2);
   if(m.st!=='broken'){m.post=Math.min(100,m.post+(heavy?14:3));if(m.post>=100)sc.breakP()}if(m.hp<=MK_MAX*.5&&!sc.phaseEnd){sc.phaseEnd=1;sc.morra()}},
@@ -334,15 +345,25 @@ SCN.a3estein={
   if(D.win==null){if(inp.h('pulse')){D.g=Math.min(100,D.g+.7);P.speed=.6;if(G.t%3===0)part({x:P.x+rnd(-8,8),y:P.y-rnd(10,40),vx:0,vy:-1,l:14,L:14,c:'#ffe08a',s:1,g:0,add:1})}else{P.speed=1.45;D.g=Math.max(0,D.g-.3)}
    if(P.hurtT===17)D.g=Math.max(0,D.g-25);if(D.g>=100){D.win=0;sfx.heart()}}
   else{D.win++;const k=1-D.win/60;if(!inp.h('pulse')||D.win>70){const ok=Math.abs(k)<.14;if(ok)sc.final();else{addWord(k>0?'CEDO DEMAIS':'TARDE DEMAIS',P.x,P.y-56,'#ff8a8a');D.g=40;D.win=null;sfx.fizzle()}}}},
- async final(){const sc=this,m=sc.m;sc.dis=null;G.cut=true;P.speed=1.45;obj('');await say('estein','— Eu vou primeiro, SEU REI FILHO DA PUTA!','angry');
-  sfx.explode();MUS.sting();G.hitstop=14;for(let i=0;i<12;i++){flash(i%2?'#ffffff':'#ffe08a',1);sc.bolt={x0:P.x,y0:P.y-20,x1:m.x,y1:m.y-20};await wait(2)}
-  await say('malik','— MALDITO!','angry');m.claw=1;shake(10,60,0,1);for(let i=0;i<40;i++){flash('#ffffff',1-i/40);await wait(1)}sc.bolt=null;m.claw=0;
-  m.hp=Math.round(MK_MAX*.18);m.burnt=1;G.bossBar=null;P.hidden=true;MUS.hush(2000,false);
-  await narr('Quando a poeira baixa, Malik continua de pé. A armadura desintegrada, metade do corpo carbonizada.');
-  await say('malik','— Tsk... você me ferrou bastante, seu desgraçado...','angry');
-  await narr('Onde Estein estava, só o cabo de uma espada quebrada e o cheiro de ozônio que o vento começa a levar.');sc.hilt=1;await wait(60);
-  await narr('O Rei Malik havia vencido.');MUS.unhush();P.hidden=false;sc.leave();G.prog.ae.estein=1;saveCk('a3dune',{});await fadeTo(1,40);go('a3dune',{})},
- update(){const sc=this,m=sc.m;sc.t++;if(!G.cut&&inp.p('guard'))P.guardT=G.t;updPlayer(sc);updActors(sc);camFollow(sc,P.x*.72+m.x*.28,P.y*.72+m.y*.28-30,.08);updRings(sc);
+ async final(){const sc=this,m=sc.m;sc.dis=null;G.cut=true;P.speed=1.45;obj('');sc.focus={x:P.x,y:P.y};await zoomTo(1.5,P.x,P.y-24,16,.5);await say('estein','— Eu vou primeiro, SEU REI FILHO DA PUTA!','angry');await zoomReset(8);
+  sc.focus={x:(P.x+m.x)/2,y:(P.y+m.y)/2};sfx.explode();MUS.sting();G.hitstop=14;for(let i=0;i<12;i++){flash(i%2?'#ffffff':'#ffe08a',1);sc.bolt={x0:P.x,y0:P.y-20,x1:m.x,y1:m.y-20};await wait(2)}
+  await say('malik','— MALDITO!','angry');m.claw=1;shake(10,60,0,1);for(let i=0;i<30;i++){flash('#ffffff',1-i/30);await wait(1)}sc.bolt=null;m.claw=0;
+  /* Malik é arremessado para longe */
+  const a=Math.atan2(m.y-P.y,m.x-P.x),hp0=m.hp,hp1=Math.round(MK_MAX*.18);sfx.boom();m.pose='hurt';
+  for(let i=0;i<34;i++){const sp=9*(1-i/34);m.x=clamp(m.x+Math.cos(a)*sp,160,940);m.y=clamp(m.y+Math.sin(a)*sp,200,690);if(i%3===0){burst(m.x,m.y,8,['#cfd6e4','#8a8478','#ffe08a'],1.8,14,1);chunks(m.x,m.y,2)}sc.focus={x:m.x,y:m.y};await wait(1)}
+  sfx.boom();shake(8,24,0,1);chunks(m.x,m.y,14);sc.rings.push({x:m.x,y:m.y,r:6,max:60,c:'#ffe08a'});m.pose='slump';G.bossBar=()=>({n:'MALIK',hp:m.hp,max:m.max});
+  /* foco em Estein: ele vira partículas */
+  MUS.hush(3000,false);sc.focus={x:P.x,y:P.y};await zoomTo(1.7,P.x,P.y-24,24,.6);await wait(20);sc.zeus=0;
+  for(let i=0;i<90;i++){P.alpha=1-i/90;if(i%2===0)for(let k=0;k<3;k++)part({x:P.x+rnd(-8,8),y:P.y-rnd(0,40),vx:rnd(-.4,.6),vy:-rnd(.3,1.2),l:50,L:50,c:pick(['#ffe08a','#bff4ff','#ffffff','#5a5058']),s:1,g:-.01,add:1});if(i%20===0)sfx.fizzle();await wait(1)}
+  P.hidden=true;P.alpha=null;sc.hilt=1;await narr('O corpo de Estein se desfaz em cinzas e luz. Fica só o cabo de uma espada quebrada e o cheiro de ozônio.');await zoomReset(14);
+  /* foco em Malik: o estrago do golpe final */
+  sc.focus={x:m.x,y:m.y};await zoomTo(1.6,m.x,m.y-24,24,.5);m.burnt=1;m.id='malik_b';m.pose=null;
+  for(let i=0;i<60;i++){m.hp=Math.round(hp0+(hp1-hp0)*ease(i/59));if(i%6===0)addNum(Math.round((hp0-hp1)/10),m.x+rnd(-10,10),m.y-40-rnd(0,10),'#ffffff');await wait(1)}
+  addWord('-'+(hp0-hp1)+' · CORTE DOS MIL MUNDOS',m.x,m.y-70,'#ffe08a');sfx.heavy();await wait(30);
+  await narr('Malik continua de pé. A armadura desintegrada, metade do corpo carbonizada, o braço de dragão tremendo.');
+  await say('malik','— Tsk... você me ferrou bastante, seu desgraçado...','angry');await zoomReset(14);
+  await narr('O Rei Malik havia vencido.');MUS.unhush();G.bossBar=null;G.prog.ae.estein=1;saveCk('a3dune',{});await fadeTo(1,40);sc.leave();go('a3dune',{})},
+ update(){const sc=this,m=sc.m;sc.t++;if(!G.cut&&inp.p('guard'))P.guardT=G.t;updPlayer(sc);updActors(sc);if(sc.focus)camFollow(sc,sc.focus.x,sc.focus.y-30,.12);else camFollow(sc,P.x*.72+m.x*.28,P.y*.72+m.y*.28-30,.08);updRings(sc);
   if(!G.cut){P.ten=Math.min(100,P.ten+.05);
    if(inp.p('pulse')&&!sc.dis){inp.eat('pulse');if(P.ten>=25){P.ten-=25;const x=P.x+P.fx*30,y=P.y+P.fy*20;sc.rings.push({x,y,r:6,max:70,c:'#ffe08a'});sfx.boom();shake(4,12);burst(x,y-10,24,['#ffe08a','#7ad8ff','#ffffff'],2.6,22,2);if(dist(x,y,m.x,m.y)<70&&m.st!=='vanish'&&!m.hidden)sc.hitM(5*pwr(),true)}else addWord('TENSÃO BAIXA',P.x,P.y-50,'#cfd6e4')}
    sc.mAI();sc.disUpd()}
@@ -365,10 +386,10 @@ SCN.a3estein={
    ===================================================================== */
 const DUNE_SURV=100*60;
 SCN.a3dune={
- enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.glass=[];sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;sc.shots=[];sc.spk=[];sc.roar=null;
+ enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.glass=[];sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;sc.over=1;sc.shots=[];sc.spk=[];sc.roar=null;
   if(P.id==='estein')P.id=G.prog.c2outfit?'hakkai_belt':'hakkai';P.hpMax=hpBase();if(!a||!a.retry)P.hp=P.hpMax;P.ten=Math.max(P.ten,60);
   sc.outFill=C2ENV.a_mtn;P.x=420;P.y=460;P.face='u';sc.ji=mk('jinichi',450,480,{face:'u'});sc.so=mk('sora',390,490,{face:'u'});const m=mk('malik_b',450,200,{face:'d',burnt:1});sc.m=m;
-  Object.assign(m,{hp:Math.round(MK_MAX*.3),max:MK_MAX,st:'intro',t:0,cd:60,hitT:0,hidden:true});sc.actors=[P,sc.ji,sc.so,m];sc.ji.cd=200;
+  Object.assign(m,{hp:Math.round(MK_MAX*.18),max:MK_MAX,st:'intro',t:0,cd:60,hitT:0,hidden:true});sc.actors=[P,sc.ji,sc.so,m];sc.ji.cd=200;
   camSnap(sc,P.x,P.y-30);MUS.state('desert',1);obj('');fadeTo(0,20);G.cut=true;G.hud=true;sc.intro(a&&a.retry)},
  onDeath(){deathMenu(this,()=>go('a3dune',{retry:true}))},
  async intro(retry){const sc=this,m=sc.m;
@@ -376,12 +397,14 @@ SCN.a3dune={
    await talkSeq([['hakkai','— Por que deixamos ele lá?! Juntos, a gente podia vencer!','angry'],['jinichi','— Cala a boca! Você mal segura a Tensão Passiva e acha que encara um Soberano?!','angry'],['hakkai','— Mas você consegue, Jinichi! Por que deixou ele morrer sozinho?!','angry'],
     ['sora','— Hakkai... pare. O Estein não ficou lá para vencer. Ficou para que a gente tivesse um amanhã.','n']]);
    MUS.state('malik',.5);await say('malik','— Fez para salvá-los e, ainda assim, foi em vão, não é?!','grin')}
-  m.hidden=false;burst(m.x,m.y-10,30,['#d8ccd2','#1e1e28','#ffd23a'],2.6,26,1);sfx.boom();sc.glass.push({x:m.x,y:m.y,r:30,t:0,life:99999});
-  if(!retry){await narr('Malik surge no topo da duna. As queimaduras ainda fumegam, mas a areia sob seus pés vira vidro negro.');
-   await say('jinichi','— Seu... MALDITO!','angry');sfx.explode();shake(6,30);sc.rings.push({x:sc.ji.x,y:sc.ji.y,r:6,max:80,c:'#7ad8ff'});burst(sc.ji.x,sc.ji.y-20,30,['#7ad8ff','#ffffff'],3,24,2);
-   await narr('O veredito final estava apenas começando.')}
-  MUS.state('askaddin',.5);bossCard('MALIK','FERIDO · A DUNA');G.bossBar=()=>({n:'MALIK',hp:sc.m.hp,max:sc.m.max});m.st='walk';G.cut=false;
-  if(!retry)tutBox('A DUNA',[['VENÇA','Derrube o HP do Malik...'],['OU SOBREVIVA','...até a Sora abrir a fuga.'],['VIDRO NEGRO','Áreas vitrificadas cortam: saia delas.'],['PULSO','Liga e desliga a Tensão Passiva.']]);saveCk('a3dune',{})},
+  sc.focus={x:m.x,y:m.y};await zoomTo(1.5,m.x,m.y-24,20,.5);m.hidden=false;burst(m.x,m.y-10,30,['#d8ccd2','#1e1e28','#ffd23a'],2.6,26,1);sfx.boom();
+  for(let i=0;i<4;i++){sc.glass.push({x:m.x+rnd(-26,26),y:m.y+rnd(-10,10),r:16+i*4,t:0,life:99999});await wait(10)}
+  await narr('Malik surge no topo da duna. As queimaduras do golpe de Estein ainda fumegam no peito, mas a areia sob seus pés vira vidro negro.');
+  await zoomReset(14);sc.focus={x:(P.x+m.x)/2,y:(P.y+m.y)/2};
+  await say('jinichi','— Seu... MALDITO!','angry');sc.ji.aura=1;sfx.explode();shake(6,30);sc.rings.push({x:sc.ji.x,y:sc.ji.y,r:6,max:80,c:'#7ad8ff'});burst(sc.ji.x,sc.ji.y-20,30,['#7ad8ff','#ffffff'],3,24,2);
+  await narr('A Tensão de Jinichi explode e abre uma cratera na areia. A onda de choque empurra Sora e Hakkai para trás.');
+  await narr('O Rei Dissidente dá um passo à frente, o sorriso de um predador que finalmente encurralou a presa.');await wait(30);
+  await narr('O veredito final estava apenas começando.');G.prog.ae.dune=1;saveCk('a3dune',{});await fadeTo(1,50);aeEnd2()},
  targets(){const sc=this,m=sc.m,L=[];if(m&&!m.hidden&&m.st!=='intro'&&m.st!=='leap')L.push({x:m.x,y:m.y-18,r:14,hit:(n,h)=>sc.hitM(n,h)});return L},
  hitM(n,heavy){const sc=this,m=sc.m,d=Math.round(n*10)/10;m.hp-=d;m.hitT=6;addNum(d,m.x,m.y-40,'#ffe08a');burst(m.x,m.y-20,6,['#ffe08a','#ffffff'],1.6,12,1);passivaHit();if(heavy&&m.st==='walk'){m.st='rec';m.t=0}if(m.hp<=0&&!sc.over){m.hp=0;sc.end(true)}},
  mAI(){const sc=this,m=sc.m;if(G.cut||!m||m.hidden)return;m.t++;if(m.hitT>0)m.hitT--;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;setFacing(m,dx,dy);
@@ -398,7 +421,7 @@ SCN.a3dune={
   if(won){m.pose='slump';sfx.boom();await narr('Malik cai de joelhos na areia vitrificada. A regeneração borbulha, lenta demais.');await say('malik','— Garoto... você tem o fedor do Dragão Dourado...','angry');await say('sora','— Agora! Apagão — corram para a fronteira!','angry')}
   else{await say('sora','— Agora! Apagão! Corram para a fronteira!','angry');sc.fogT=1;await narr('A névoa de Sora engole a duna. Malik perde a noção de distância, golpeando o ar.')}
   sc.fogT=1;await narr('Eles correm. Atrás deles, o rugido do Rei Dissidente rasga o vácuo das dunas.');G.prog.ae.dune=1;G.prog.ae.duneWin=won?1:0;await fadeTo(1,40);aeEnd2(won)},
- update(){const sc=this,m=sc.m;sc.t++;updPlayer(sc);updActors(sc);camFollow(sc,P.x,P.y-30,.1);updRings(sc);for(const a of sc.arcs)a.t--;sc.arcs=sc.arcs.filter(a=>a.t>0);
+ update(){const sc=this,m=sc.m;sc.t++;updPlayer(sc);updActors(sc);{const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1)}updRings(sc);for(const a of sc.arcs)a.t--;sc.arcs=sc.arcs.filter(a=>a.t>0);
   for(const s of sc.shots){s.t++;s.x+=s.vx;s.y+=s.vy;if(!s.dead&&!G.cut&&dist(s.x,s.y,P.x,P.y-14)<14){s.dead=1;hurt(18,s.x,s.y)}}sc.shots=sc.shots.filter(s=>!s.dead&&s.t<160);
   if(!G.cut&&!sc.over){aeHeatUpd(sc,.9);c2Balance(sc);passivaUpd(sc);mFxUpd(sc);sc.mAI();sc.surv++;obj('Malik: vença ou sobreviva · fuga em '+Math.max(0,Math.ceil((DUNE_SURV-sc.surv)/60))+'s');
    if(sc.surv>=DUNE_SURV)sc.end(false);
@@ -413,8 +436,8 @@ SCN.a3dune={
    top(){drawMalikExtra(m);drawPassiva(P);if(m.clawT>0){m.clawT--;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;const a=Math.atan2(m.ay,m.ax);for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(m.x,m.y-14,40+i*6,a-.6,a+.6);ctx.stroke()}ctx.lineWidth=1}}});
   viewBegin();if(sc.fogT){ctx.globalAlpha=.5;fogLayer(G.t*.4,VIEW.h*.2,1,VIEW.h*.8);ctx.globalAlpha=1}
   aeHeat(.9)}};
-function aeEnd2(won){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:won?'MALIK RECUOU — POR ENQUANTO':'VOCÊS SOBREVIVERAM AO REI DISSIDENTE',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
- items:[{t:'REVER A DUNA',fn:()=>{closeMenu();go('a3dune',{retry:true})}},{t:'TÍTULO',fn:()=>go('title')}]})}
+function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'O VEREDITO FINAL ESTAVA APENAS COMEÇANDO',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
+ items:[{t:'REVER A CENA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 
 /* o mapa da viagem agora segue para a rota */
 SCN.a3map.run=async function(){await wait(40);await banner('RUMO A ASKADDIN',150,true);await wait(160);await fadeTo(1,30);go('a3route',{})};
