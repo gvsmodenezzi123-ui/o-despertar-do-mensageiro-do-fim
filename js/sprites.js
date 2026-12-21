@@ -153,8 +153,8 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
   else{m.poly([[cx-B.sh+ln,top+.4],[cx+B.sh+ln,top+.4],[cx+B.wa,hip+1],[cx-B.wa,hip+1]]);m.ell(cx-B.sh+1.6+ln,top+1.6,1.9,1.7);m.ell(cx+B.sh-1.6+ln,top+1.6,1.9,1.7);if(sp.out==='coat')m.poly([[cx-B.wa,hip],[cx+B.wa,hip],[cx+B.wa+1,hip+4],[cx-B.wa-1,hip+4]])}
   paint(pb,m,sp.top,{cast:SEP});outfit(pb,sp,B,cx+ln,top,hip,dir,m)};
  const head=()=>{const n=M();n.rect(hcx-1.5,top-2.2,3,3);paint(pb,n,dkR(sp.skin,.86),{nohi:true});drawHead(pb,sp,Math.round(hcx*2)/2,hcy,B.r,dir,ex,{vio,dirty})};
- if(side){arm(sL,aL,true,-1);leg(hL,fL,true);if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);head();arm(sR,aR,false,1)}
- else{if(back&&sp.hs==='lucios'){}leg(hL,fL,false);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);arm(sL,aL,false,-1);arm(sR,aR,false,1);head()}
+ if(side){arm(sL,aL,true,-1);leg(hL,fL,true);if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);head();if(!sp.noArmR)arm(sR,aR,false,1)}
+ else{if(back&&sp.hs==='lucios'){}leg(hL,fL,false);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);arm(sL,aL,false,-1);if(!sp.noArmR)arm(sR,aR,false,1);head()}
  if(sp.umb&&pn!=='atk1'){const u=M(),ux=side?cx+1:cx+5,uy=top-19;u.ell(ux,uy,11,5.2);u.cut((x,y)=>y>uy+1.2);paint(pb,u,RMP('#8a8e9a','#5e626e','#40434e','#24262e'));const h2=M();h2.rect(ux,uy+1,1,14);fill(pb,h2,PK('#2a2a30'))}
  outline(pb);
  if(necro){const g=PK(v.includes('q')?'#ffffff':'#e8b4ff');for(const a of side?[aR]:[aL,aR]){pb.set(a[0],a[1]-2,g)}}

@@ -6,7 +6,8 @@
    ===================================================================== */
 {const SK=RMP('#fff0e0','#f0d0b4','#c89a7a','#8a6248');
  SPEC.julios=Object.assign({},SPEC.ped1,{b:'t',skin:SK,umb:false,hair:RMP('#f4f0e0','#d8d0b8','#a89e86','#6a6250'),top:RMP('#5a3a5a','#3e2640','#2a1a2c','#140c16'),shirt:RMP('#ffffff','#e0e8d8','#a8b8a0','#6a7a64'),pants:RMP('#3a2a3a','#261a28','#18101a','#0c080e'),cloth:RMP('#4a6a3a','#2e4a24','#1e3016','#0e180a'),shoe:RMP('#4a3c34','#2a201a','#18120e','#0a0706'),trim:PK('#e0b050'),out:'tactical',ex:'grin'});
- addEventListener('DOMContentLoaded',()=>Object.assign(NAMES,{julios:'JULIOS'}))}
+ SPEC.julios_b=Object.assign({},SPEC.julios,{noArmR:true});
+ addEventListener('DOMContentLoaded',()=>Object.assign(NAMES,{julios:'JULIOS',julios_b:'JULIOS'}))}
 for(const k of['c2reactor','c2clock'])if(!CKS.includes(k))CKS.push(k);
 
 /* ---------- Lâmina Negra: força enorme, mas consome a Tensão (e depois a vida) ---------- */
@@ -27,15 +28,20 @@ function katForm(){P.katana=true;P.kForm=40;for(let k=0;k<40;k++){const a=rnd(0,
 {const _dp=doPulse;doPulse=function(p,sc){if(p.katana&&G.prog.kUnlock){const id=KSK[G.prog.kSel||0].id;return sc.kUse?sc.kUse(id):kUseAny(sc,id)}return _dp(p,sc)}}
 
 /* ---------- desenho do Julios (fase B: braço de almas maior que o corpo) ---------- */
-function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J.y-(J.z||0)),s=J.flip?-1:1;
- if(J.big>0&&!J.dead){const pose=J.armPose||'idle',im=C2ENV['jarm_'+pose],M=C2LAY.fx['arm_'+pose];if(im&&M){const k=Math.min(1,J.big),sx=x-s*2,sy=y-32;ctx.save();ctx.translate(sx,sy);if(s<0)ctx.scale(-1,1);
-  if(k<1){ctx.globalAlpha=k;ctx.drawImage(im,-M.ax,-M.ay);ctx.globalAlpha=1}else ctx.drawImage(im,-M.ax,-M.ay);ctx.restore();
-  ctx.globalCompositeOperation='lighter';glow(sx+s*20,sy+10,18,'#5aff7a',.18+.1*Math.sin(G.t*.15));ctx.globalCompositeOperation='source-over'}}
+/* ombro "de verdade" do sprite (32×48, pés em y-3): lateral = cx+1, frente = cx+6.2; altura ≈ y-18 */
+function julShoulder(J){const x=Math.round(J.x),y=Math.round(J.y-(J.z||0));if(J.face==='s'){const s=J.flip?-1:1;return{x:x+s*1,y:y-18,s}}if(J.face==='u')return{x:x-6,y:y-17,s:-1};return{x:x+6,y:y-17,s:1}}
+function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J.y-(J.z||0));
+ if(J.armCut)J.id='julios_b';
+ const sh=julShoulder(J),big=J.big>0&&!J.dead,back=J.face==='u';
+ const arm=()=>{const pose=J.armPose||'idle',im=C2ENV['jarm_'+pose],M=C2LAY.fx['arm_'+pose];if(!im||!M)return;const k=Math.min(1,J.big);ctx.save();ctx.translate(sh.x,sh.y);if(sh.s<0)ctx.scale(-1,1);
+  if(k<1){ctx.globalAlpha=k;if((G.t>>1)&1&&k<.6)ctx.globalAlpha=k*.4}ctx.drawImage(im,-M.ax,-M.ay);ctx.globalAlpha=1;ctx.restore();
+  ctx.globalCompositeOperation='lighter';glow(sh.x+sh.s*16,sh.y+12,16,'#5aff7a',.16+.1*Math.sin(G.t*.15));ctx.globalCompositeOperation='source-over'};
+ if(big&&back)arm();
  drawActor(J);
+ if(J.armCut&&!big){ctx.fillStyle='#3a0a10';ctx.fillRect(sh.x-1,sh.y,3,6);ctx.fillStyle='#7a1a24';ctx.fillRect(sh.x-1,sh.y+5,3,2)}
+ if(big&&!back)arm();
  if(!J.armCut&&!J.lie&&(G.t>>4)%4===0){ctx.fillStyle='#fff6c8';ctx.fillRect(x+(J.flip?-3:2),y-40,1,1)}
- if(J.armCut&&!J.big){ctx.fillStyle='#5a0a14';ctx.fillRect(x+s*7-1,y-26,3,3)}
  if(J.hitT>0&&(J.hitT&2)){ctx.globalCompositeOperation='lighter';glow(x,y-24,22,'#ffffff',.4);ctx.globalCompositeOperation='source-over'}}
-
 const JUL={A:110,B:150};
 SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.combat=true;sc.noPulse=true;sc.bounds={x:12,y:L.WL+30,w:L.W-24,h:L.H-L.WL-38};
   sc.props=[propObj(C2ENV.rx_core,L.core[0],L.core[1],{noSolid:true,base:L.feed[1]+20,noFade:true})];sc.solids=[];
