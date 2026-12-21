@@ -119,6 +119,8 @@ function flash(c,a=1){G.flash={c,a:RM?a*.4:a}}
 /* a câmera pode passar da borda do mapa para manter o personagem no centro (nunca sob o HUD) */
 function camFollow(sc,x,y,k=.12){const vw=VIEW.w,vh=VIEW.h,pd=sc.camPad!=null?sc.camPad:.12,mx=vw*pd,my=vh*pd;const tx=sc.mapW<=vw?(sc.mapW-vw)/2:clamp(x-vw/2,-mx,sc.mapW-vw+mx),ty=sc.mapH<=vh?(sc.mapH-vh)/2:clamp(y-vh/2,-my,sc.mapH-vh+my);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 function camSnap(sc,x,y){camFollow(sc,x,y,1)}
+/* o que fica fora do cenário construído é preto puro (nada esticado) */
+function blackOut(sc){if(!sc||!(sc.mapW>0)||!(sc.mapH>0))return;const x0=cam.x-4,y0=cam.y-4,w=VIEW.w+8,h=VIEW.h+8;worldBegin();ctx.fillStyle='#000';if(x0<0)ctx.fillRect(x0,y0,-x0,h);if(x0+w>sc.mapW)ctx.fillRect(sc.mapW,y0,x0+w-sc.mapW,h);if(y0<0)ctx.fillRect(x0,y0,w,-y0);if(y0+h>sc.mapH)ctx.fillRect(x0,sc.mapH,w,y0+h-sc.mapH)}
 function worldBegin(){const s=G.sh;let ox=0,oy=0;if(s.t>0){const k=s.t/s.T;ox=(rnd(-1,1)*.6+s.dx*Math.cos(G.t*2.3))*s.m*k;oy=(rnd(-1,1)*.6+s.dy*Math.cos(G.t*2.3))*s.m*k}ctx.setTransform(1,0,0,1,Math.round(VIEW.x-cam.x+ox),Math.round(VIEW.y-cam.y+oy))}
 const screenBegin=()=>ctx.setTransform(1,0,0,1,0,0);
 const viewBegin=()=>ctx.setTransform(1,0,0,1,VIEW.x,VIEW.y);
