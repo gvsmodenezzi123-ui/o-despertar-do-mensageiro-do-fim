@@ -25,11 +25,13 @@ function devC2(){const rooms=Object.keys(C2R);openMenu({title:'DEV · CAPÍTULO 
 /* etapas de Belt: s = quanto da história já aconteceu */
 function devB(s){devBoot();const p=G.prog;p.c1done=1;p.c2boss=1;p.c2belt=s>=1?1:0;p.c2outfit=s>=2?1:0;p.c2b2=s>=3?1:0;p.c2roof=s>=4?1:0;p.c2inv=s>=4?{}:null;p.c2docks=s>=5?1:0;if(p.lv<10){p.lv=10;p.xp=XPN[9]}if(s>=2)P.id='hakkai_belt'}
 function devA(){devB(5);const p=G.prog;p.c2julios=1;p.kUnlock=1;if(p.lv<12){p.lv=12;p.xp=XPN[11]}P.hpMax=hpBase();P.hp=P.hpMax;aeState()}
-function devAeth(){openMenu({title:'DEV · AETHERIA',sub:'Arco de Aetheria · parte 1',items:[
+function devAeth(){openMenu({title:'DEV · AETHERIA',sub:'Arco de Aetheria',items:[
  {t:'Chegada pela fenda',fn:()=>{devA();G.prog.ae=null;aeState();devGo('a3room',{id:'d1',opening:true})}},{t:'Mar de Dunas',fn:()=>{devA();devGo('a3room',{id:'d1'})}},
  {t:'Desfiladeiro (caravana)',fn:()=>{devA();devGo('a3room',{id:'d2',at:[520,420]})}},{t:'Vila (noite)',fn:()=>{devA();devGo('a3room',{id:'d3',at:[60,330]})}},
  {t:'Vale dos Ossos',fn:()=>{devA();aeState().camp=1;devGo('a3room',{id:'d4',at:[510,560]})}},{t:'Portões',fn:()=>{devA();const s=aeState();s.camp=1;devGo('a3room',{id:'d5',at:[60,300]})}},
  {t:'Magnólia',fn:()=>{devA();const s=aeState();s.camp=s.morning=1;devGo('a3mag',{arrive:true})}},{t:'Sala do trono',fn:()=>{devA();const s=aeState();s.camp=s.morning=s.mag=1;devGo('a3throne')}},
+ {t:'Rota · chuva de projéteis',fn:()=>{devA();devGo('a3route',{skip:1})}},{t:'Rota · meteoro',fn:()=>{devA();devGo('a3route')}},{t:'Subida à ilha',fn:()=>{devA();devGo('a3ascent')}},
+ {t:'Al-Zaman',fn:()=>{devA();devGo('a3zaman',{stage:0})}},{t:'Praça · ondas',fn:()=>{devA();devGo('a3zaman',{stage:1})}},{t:'Estein × Malik',fn:()=>{devA();G.prog.passiva=1;devGo('a3estein')}},{t:'A duna',fn:()=>{devA();G.prog.passiva=1;devGo('a3dune')}},
  {t:'Meia-noite / meio-dia',fn:()=>{const s=aeState();s.clk=s.clk>.5?.12:.7;toast(aePhase())}},{t:'VOLTAR',fn:devC2}],back:true})}
 function devBelt(){openMenu({title:'DEV · BELT',sub:'Capítulo 2 · blocos 2 e 3',items:[
  {t:'Travessia da corrente',fn:()=>{devB(0);devGo('c2chain')}},{t:'Belt · chegada',fn:()=>{devB(0);devGo('belt',{arrive:true})}},
