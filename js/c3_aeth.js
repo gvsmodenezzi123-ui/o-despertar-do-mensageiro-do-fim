@@ -62,7 +62,10 @@ function aeHud(sc){const on=!!(sc&&sc.aeRoom&&G.hud&&!G.cut&&!G.menu);
 #aeh[hidden]{display:none}#aeL{opacity:.25;color:#d690ff}#aeL.on{opacity:1;animation:aeb .8s steps(2) infinite}@keyframes aeb{50%{filter:brightness(1.8)}}`;document.head.appendChild(st)}
 
 /* ---------- predadores do deserto ---------- */
-Object.assign(C2E,{escorp:{hp:24,r:13,dmg:11,xp:14},verme:{hp:30,r:11,dmg:15,xp:20}});
+Object.assign(C2E,{escorp:{hp:24,r:13,dmg:11,xp:20},verme:{hp:30,r:11,dmg:15,xp:30}});
+/* o nível não trava mais no 15 */
+while(XPN.length<40){const n=XPN.length;XPN.push(XPN[n-1]+500+(n-15)*90)}
+const MAG_LV=14;
 function aeAggro(sc){return(sc.leak?230:140)*(aeNight()>.5?.8:1)}
 function aeStep(sc,e,dx,dy,d,sp){const nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(!blocked(nx,e.y,sc))e.x=nx;if(!blocked(e.x,ny,sc))e.y=ny}
 function aeAi(sc,e){if(e.k!=='escorp'&&e.k!=='verme')return c2Ai(sc,e);const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;e.x+=e.vx;e.y+=e.vy;e.vx*=.78;e.vy*=.78;if(e.stun>0){e.stun--;return}
@@ -150,7 +153,7 @@ SCN.a3room={aeRoom:true,
   else if(sc.id==='d2'&&!G.prog.seen.ae_d2)sc.caravanHello()},
  music(){MUS.state(aeNight()>.5?'desertNight':'desert',2)},
  objective(){const S=aeState(),n=talisN();if(!S.camp)return(this.id==='d3'?'Acampe na vila — fogueira':'Atravesse o deserto rumo ao brilho dourado — leste')+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'');
-  if(!S.morning)return'Siga para os Portões de Magnólia — leste';return'Entre em Magnólia'+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'')},
+  if(progView().lv<MAG_LV)return'Magnólia exige nível '+MAG_LV+' (você: '+progView().lv+') — cace no deserto';if(!S.morning)return'Siga para os Portões de Magnólia — leste';return'Entre em Magnólia'+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'')},
  onDeath(){const sc=this;deathMenu(sc,()=>{const ck=G.ck;if(ck&&ck.name==='a3room')go('a3room',Object.assign({},ck.arg,{retry:true}));else go('a3room',{id:sc.id,retry:true})})},
  targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({x:e.x,y:e.y-10,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
   for(const p of sc.ep)L.push({x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#ece4e2','#ffffff'],1.4,12,1)}});return L},
@@ -201,6 +204,7 @@ SCN.a3room={aeRoom:true,
   if(n<6){await say('nomade','— '+n+' de seis. As dunas ainda escondem '+(6-n)+'. O vale guarda os dele só para quem cala os vermes.','n');return}
   await say('nomade','— Os seis... S vila agradece, mesmo morta. Leve a bênção do sol.','n');pr.talisDone=1;P.hpMax=hpBase();P.hp=P.hpMax;addCoins(150);sfx.ok();burst(P.x,P.y-20,24,['#ffe08a','#ffffff'],2.2,26,1);toast('Bênção do Sol: HP máximo +20 · +150 moedas');gainXP(80,P.x,P.y-40)},
  async toMagnolia(){const sc=this,S=aeState();if(!S.camp){bark('lucios','— Ainda não. Primeiro passamos a noite.',140);return}
+  if(progView().lv<MAG_LV){G.cut=true;POST.gateKick&&POST.gateKick();shake(3,14,-1,0);sfx.thud(1);for(let i=0;i<14;i++){move(P,-3,0,sc);await wait(1)}if(!G.prog.seen.magGate){G.prog.seen.magGate=1;await say('lucios','— A barreira dos dragões sente a sua Tensão. Fraco assim, Magnólia nem abre o portão.','cold');await say('jinichi','— Volta pro deserto e caça. Os bichos voltam sempre que você retorna às salas.','n')}else bark('lucios','— Ainda fraco.',100);toast('NÍVEL '+MAG_LV+' PARA ENTRAR EM MAGNÓLIA · VOCÊ: NÍVEL '+progView().lv);G.cut=false;return}
   if(!S.morning)await sc.morning();G.cut=true;await say('lucios','— Chegamos.','cold');await narr('Depois da última crista de duna, uma civilização que desafia a lógica do deserto morto.');await fadeTo(1,30);go('a3mag',{arrive:true})},
  update(){const sc=this,R=sc.R,S=aeState();sc.t++;sc.anyAware=0;
   updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1);
@@ -232,7 +236,7 @@ SCN.a3room={aeRoom:true,
   if(sc.rift&&R.rift)L.push({x:R.rift[0],y:R.rift[1]-30,r:90,a:.9,c:'#b45cff',ca:.25});if(sc.cig)L.push({x:sc.lu.x+4,y:sc.lu.y-30,r:20,a:.6,c:'#ff8a3a',ca:.3});for(const[x,y,k]of R.talis||[])if(!(G.prog.talis||{})[k]&&sc.talisOn(k))L.push({x,y:y-10,r:30,a:.6,c:'#ffe08a',ca:.12});return L},
  draw(){const sc=this,R=sc.R,n=aeNight();sc.ji.aura=0;
   const amb=`rgba(${Math.round(60-50*n)},${Math.round(20-12*n)},${Math.round(10+32*n)},${(.03+.72*n).toFixed(3)})`;sc.outDark=n*.72;
-  hDraw(sc,amb,{floor(){aePrints(sc);if(sc.rift&&R.rift)aeRift(R.rift[0],R.rift[1],G.t);if(R.fire)aeFire(R.fire[0],R.fire[1],G.t);
+  hDraw(sc,amb,{floor(){aePrints(sc);if(R.gate&&progView().lv<MAG_LV&&typeof POST!=='undefined'&&POST.gateAt){for(let yy=200;yy<370;yy+=3){ctx.globalAlpha=.3+.15*Math.sin(yy*.3-G.t*.2);ctx.fillStyle=(yy+G.t)%12<6?'#ffd25a':'#fff6c0';ctx.fillRect(808+Math.sin(yy*.15+G.t*.12)*3,yy,2,2)}ctx.globalAlpha=1;POST.gateAt(810,clamp(P.y,210,360)-14,.5)}if(sc.rift&&R.rift)aeRift(R.rift[0],R.rift[1],G.t);if(R.fire)aeFire(R.fire[0],R.fire[1],G.t);
     if(R.well){const[x,y]=R.well;for(let i=0;i<2;i++){const k=(G.t*.015+i/2)%1;ctx.strokeStyle=`rgba(150,230,255,${.4*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y-16,4+k*10,1.5+k*3,0,0,7);ctx.stroke()}}
     for(const[x,y,k]of R.talis||[])if(!(G.prog.talis||{})[k]&&sc.talisOn(k))aeTalisDraw(x,y,G.t);
     for(const r of sc.rings){ctx.strokeStyle=r.c;ctx.globalAlpha=QAL-r.r/r.max;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,7);ctx.stroke();ctx.globalAlpha=QAL;ctx.lineWidth=1}
@@ -327,7 +331,6 @@ SCN.a3throne={
    else{sfx.hurt();shake(2,10);await say('guardaD','— Quieto, humano!','angry');await narr('O grilhão aperta. Tente de novo — mais rápido.')}}},
  update(){const sc=this;sc.t++;updActors(sc);const f=sc.focus||{x:240,y:244};camFollow(sc,f.x,f.y-30,.1);},
  draw(){const sc=this;hDraw(sc,'rgba(30,10,10,.1)',{floor(){ctx.globalCompositeOperation='lighter';for(const x of[136,344])glow(x,150,22+Math.sin(G.t*.3+x)*2,'#ff9a3a',.6);for(let i=0;i<4;i++){ctx.globalAlpha=.06;ctx.fillStyle='#fff0c0';ctx.beginPath();ctx.moveTo(60+i*110,0);ctx.lineTo(90+i*110,0);ctx.lineTo(140+i*110,400);ctx.lineTo(100+i*110,400);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'},top(){const k=sc.k;/* coroa e barba do rei */ctx.fillStyle='#e8b84a';ctx.fillRect(Math.round(k.x-4),Math.round(k.y-44),9,2);for(const dx of[-4,0,4])ctx.fillRect(Math.round(k.x+dx),Math.round(k.y-47),1,3);ctx.fillStyle='#ff4a2a';ctx.fillRect(Math.round(k.x+1),Math.round(k.y-46),1,1);
-    ctx.fillStyle='#c0281a';ctx.fillRect(Math.round(k.x-3),Math.round(k.y-28),7,3);ctx.fillRect(Math.round(k.x-2),Math.round(k.y-25),5,2);
     if(sc.qte){const x=Math.round(P.x-16),y=Math.round(P.y-54);ctx.fillStyle='#0a0616';ctx.fillRect(x-1,y-1,34,6);ctx.fillStyle='#b45cff';ctx.fillRect(x,y,Math.round(32*sc.g),4);ctx.fillStyle='#ff5a5a';ctx.fillRect(x+Math.round(32*(1-sc.tq/240)),y+4,1,2)}}});viewBegin()}};
 
 /* ---------- mapa da viagem ---------- */
