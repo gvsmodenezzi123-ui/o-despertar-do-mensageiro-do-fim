@@ -27,9 +27,14 @@ function hVoid(k,W,H){let a=HMASK[k];if(!a){const c=C2ENV[k+'_m'];if(!c)return(x
  return(x,y)=>{const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=W||yi>=H)return true;return!a[yi*W+xi]}}
 function layProps(list){return list.filter(p=>C2ENV[p[0]]).map(p=>propObj(C2ENV[p[0]],p[1],p[2],{noSolid:p[3]==='nosolid'}))}
 function beltDress(){if(G.prog.c2outfit)P.id='hakkai_belt'}
-function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null}
+function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null;sc.camPad=.5}
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();const bg=C2ENV[sc.key];if(bg)ctx.drawImage(bg,0,0);if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+/* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
+function bgExtend(bg){const W=bg.width,H=bg.height,x0=Math.floor(cam.x)-2,y0=Math.floor(cam.y)-2,x1=Math.ceil(cam.x+VIEW.w)+2,y1=Math.ceil(cam.y+VIEW.h)+2;
+ if(x0<0)ctx.drawImage(bg,0,0,1,H,x0,0,-x0,H);if(x1>W)ctx.drawImage(bg,W-1,0,1,H,W,0,x1-W,H);
+ if(!bg._ec){const d=bg.getContext('2d').getImageData(0,0,W,H).data,av=y=>{let r=0,g=0,b=0,n=0;for(let x=0;x<W;x+=3){const i=(y*W+x)*4;if(d[i+3]<128)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return n?`rgb(${r/n*.8|0},${g/n*.8|0},${b/n*.8|0})`:null};bg._ec=[av(2),av(H-3)]}
+ if(y0<0&&bg._ec[0]){ctx.fillStyle=bg._ec[0];ctx.fillRect(x0,y0,x1-x0,-y0)}if(y1>H&&bg._ec[1]){ctx.fillStyle=bg._ec[1];ctx.fillRect(x0,H,x1-x0,y1-H)}}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();const bg=C2ENV[sc.key];if(bg){bgExtend(bg);ctx.drawImage(bg,0,0)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
@@ -147,11 +152,11 @@ SCN.c2flash={enter(){const sc=this;resetPlayerFlags();sc.mapW=VIEW.w;sc.mapH=VIE
   if(sc.ph==='truck'){const tx=w-((sc.t*6)%(w+80));ctx.globalCompositeOperation='lighter';glow(w*.95,cy-12,50+sc.t%20,'#fff8d8',.8);ctx.globalCompositeOperation='source-over'}
   if(sc.ph==='after'){ctx.globalCompositeOperation='lighter';glow(w*.78,ro-40,70,'#ffd884',.35);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#2a2a30';ctx.fillRect(Math.round(w*.78),ro-60,2,60);ctx.fillRect(Math.round(w*.78)-8,ro-60,10,3)}
   if(sc.ph!=='black')drawFlashCar(cx,cy,sc.ph==='after',sc.t);
-  if(sc.ph==='after'){cam.x=cam.y=0;worldBegin();sc.kid.x=cx+44;sc.kid.y=cy+12;drawActor(sc.kid);viewBegin()}
+  if(sc.ph==='after'){cam.x=cam.y=0;worldBegin();sc.kid.x=cx+92;sc.kid.y=cy+14;drawActor(sc.kid);viewBegin()}
   if(sc.ph==='black'){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h)}
   if(sc.flash>0){ctx.fillStyle=`rgba(255,255,255,${sc.flash})`;ctx.fillRect(0,0,w,h)}
   ctx.globalAlpha=sc.ph==='after'?.25:.12;ctx.fillStyle=sc.ph==='after'?'#000010':'#ff9a4a';ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}};
-function drawFlashCar(cx,cy,flip,t){ctx.save();ctx.translate(cx,cy);if(flip){ctx.rotate(Math.PI*.96);ctx.translate(0,8)}const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+function drawFlashCar(cx,cy,flip,t){ctx.save();ctx.translate(cx,cy);ctx.scale(2,2);if(flip){ctx.rotate(Math.PI*.96);ctx.translate(0,8)}const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
  R(-30,-14,60,12,'#0a0608');R(-29,-13,58,10,flip?'#5a2a24':'#a83a2a');R(-29,-13,58,2,flip?'#7a3a30':'#d85a44');R(-29,-5,58,2,'#5a1a14');
  R(-18,-24,32,11,'#0a0608');R(-17,-23,30,10,flip?'#5a2a24':'#a83a2a');R(-15,-22,12,8,'#2a3a4a');R(-1,-22,12,8,'#2a3a4a');
  if(!flip){R(-14,-21,3,2,'#6a8498');R(0,-21,3,2,'#6a8498');ctx.fillStyle='#f0c8a0';ctx.fillRect(4,-19,4,4);ctx.fillStyle='#2e2e34';ctx.fillRect(4,-21,4,2);ctx.fillStyle='#f0c8a0';ctx.fillRect(-8,-19,4,4);ctx.fillStyle='#4a2a1e';ctx.fillRect(-9,-21,6,3);ctx.fillStyle='#ffffff';ctx.fillRect(-14,-20,3,3)}
@@ -166,7 +171,7 @@ function drawFlashCar(cx,cy,flip,t){ctx.save();ctx.translate(cx,cy);if(flip){ctx
 SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.combat=true;sc.mapH=L.H;sc.bounds={x:4,y:40,w:L.W-8,h:L.ST-44};
   sc.props=layProps(L.props);sc.en=[];sc.trail=[];sc.rast=100;sc.vents=L.vents.map(([x,y],i)=>({x,y,ph:i*47}));
   sc.ck=a&&a.ck!=null?a.ck:0;const b0=L.B[sc.ck];P.x=b0.x0+(sc.ck?24:70);P.y=(b0.rt+b0.rb)/2;P.face='s';P.flip=false;P.z=0;
-  sc.ji=mk('jinichi',P.x-18,P.y+8,{face:'s'});sc.col=mk('coletor',P.x+150,L.ST+30,{face:'s',speed:1.3});sc.col.jars=1;sc.actors=[P,sc.ji,sc.col];
+  sc.ji=mk('jinichi',P.x-18,P.y+8,{face:'s'});sc.col=mk('coletor',P.x+150,L.ST+34,{face:'s',speed:1.3});sc.col.jars=1;sc.actors=[P,sc.ji,sc.col];
   sc.fight=null;sc.fought=G.prog.c2roofFight||0;sc.done=false;camSnap(sc,P.x+40,P.y);MUS.state('combat',1);saveCk('beltRoof',{ck:sc.ck});G.fade=1;
   (async()=>{G.cut=true;await fadeTo(0,24);if(sc.ck===0&&!G.prog.seen.roofIn){G.prog.seen.roofIn=1;await narr('No presente, o ar de Belt era cinzento e carregado de fuligem.');
     await say('jinichi','— Rápido, Hakkai. O fluxo que sai dos potes é volátil: sobe em minutos e se dilui no ar.','n');
@@ -179,10 +184,10 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   sc.trail.push({x:P.x,y:P.y,z:P.z||0});if(sc.trail.length>18)sc.trail.shift();if(!G.cut&&!sc.ji.leap&&!sc.ji.goal&&!sc.fight&&(dist(sc.ji.x,sc.ji.y,P.x,P.y)>22||P.leap)){const q=sc.trail[0];const mv=dist(sc.ji.x,sc.ji.y,q.x,q.y+6)>.5;if(mv){setFacing(sc.ji,q.x-sc.ji.x,q.y+6-sc.ji.y)}sc.ji.x=q.x;sc.ji.y=q.y+6;sc.ji.z=q.z;sc.ji.moving=mv;if(mv)sc.ji.anim++}
   /* saltos entre prédios */
   if(!G.cut&&!P.leap&&!sc.fight){const dx=(inp.h('right')||stickV.x>.4)?1:(inp.h('left')||stickV.x<-.4)?-1:0;
-   for(const g of L.gaps){if(P.y<g[2]||P.y>g[3])continue;if(dx>0&&P.x>=g[0]-6&&P.x<g[0]+2){sfx.dash();leapTo(P,g[1]+8,P.y,22,24);break}if(dx<0&&P.x<=g[1]+6&&P.x>g[1]-2){sfx.dash();leapTo(P,g[0]-8,P.y,22,24);break}}}
+   for(const g of L.gaps){const dy=g[5]-g[3];if(dx>0&&P.y>=g[2]&&P.y<=g[3]&&P.x>=g[0]-6&&P.x<g[0]+2){sfx.dash();leapTo(P,g[1]+8,clamp(P.y+dy,g[4],g[5]),24,dy<0?40:26);break}if(dx<0&&P.y>=g[4]&&P.y<=g[5]&&P.x<=g[1]+6&&P.x>g[1]-2){sfx.dash();leapTo(P,g[0]-8,clamp(P.y-dy,g[2],g[3]),24,dy>0?40:26);break}}}
   /* coletor corre na rua lá embaixo, sempre um pouco à frente */
   const col=sc.col;if(!G.cut&&!sc.done){const want=P.x+120,sp=clamp(1.15+(want-col.x)*.012,.6,2.1)*(sc.fight?.25:1);col.x=Math.min(L.W-70,col.x+sp);col.moving=true;col.anim+=1.2;col.face='s';col.flip=false;
-   if(sc.t%3===0)part({x:col.x+rnd(-4,4),y:col.y-14,vx:rnd(-.2,.2),vy:-rnd(.4,.9),l:70,L:70,c:pick(['#bfe8ff','#e8f8ff','#8ad0ff']),s:1,g:-.004,add:1});
+   if(sc.t%2===0)part({x:col.x+rnd(-4,4),y:col.y-14,vx:rnd(-.2,.2),vy:-rnd(1.1,1.8),l:150,L:150,c:pick(['#bfe8ff','#e8f8ff','#8ad0ff']),s:1,g:-.002,add:1});
    const gap=col.x-P.x;if(!sc.fight){if(gap>220)sc.rast-=.35;else if(gap<170)sc.rast=Math.min(100,sc.rast+.15)}
    if(sc.rast<=0){sc.lost()}}
   /* checkpoint por prédio */
@@ -196,12 +201,13 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   if(sc.fight&&!G.cut&&!humAlive(sc)&&sc.en.every(e=>e.gone||e.t>40)){sc.fight=null;sc.fought=1;G.prog.c2roofFight=1;sc.ji.lock=false;sc.bounds={x:4,y:40,w:L.W-8,h:L.ST-44};obj('Siga o coletor pelos telhados');sc.rast=Math.max(sc.rast,70);toast('A trilha ainda brilha. Corra!')}
   /* fim: telhado do armazém */
   const WB=L.B[L.B.length-1];if(!sc.done&&P.x>WB.x0+40&&!P.leap)sc.catch();
-  camFollow(sc,(sc.focus||P).x+(sc.focus?0:50),sc.focus?sc.focus.y:Math.min(L.ST+48-VIEW.h/2,P.y-46+VIEW.h/2),.1)},
+  camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-24,.16)},
+ onDeath(){const sc=this;deathMenu(sc,()=>go('beltRoof',{ck:sc.ck}))},
  async lost(){const sc=this;if(sc.losing)return;sc.losing=1;G.cut=true;sfx.fizzle();await say('jinichi','— Perdemos a trilha! Volta, ela ainda tá fresca no último telhado.','angry');await fadeTo(1,20);sc.losing=0;go('beltRoof',{ck:sc.ck})},
  async catch(){const sc=this,L=sc.L,col=sc.col;sc.done=true;G.cut=true;obj('');sc.ji.lock=true;
-  col.goal=null;col.x=Math.max(col.x,1760);await walkTo(col,1860,L.ST+34,2.2);col.face='s';col.flip=true;col.moving=false;
+  col.goal=null;col.x=Math.max(col.x,1780);await walkTo(col,1862,L.ST+38,2.2);col.face='s';col.flip=true;col.moving=false;
   await say('jinichi','— Beco sem saída. Agora!','grin');
-  sc.focus={x:1820,y:L.ST-20};leapTo(sc.ji,1846,L.ST+30,30,40);await leapTo(P,1826,L.ST+38,32,44);shake(3,10);
+  sc.focus={x:1830,y:L.ST+10};leapTo(sc.ji,1846,L.ST+32,34,50);await leapTo(P,1826,L.ST+40,36,56);shake(3,10);
   sfx.dash();await walkTo(sc.ji,col.x-6,col.y,4);sfx.heavy();col.lie=true;sc.ji.pose='fist';shake(4,14);burst(col.x,col.y-6,14,['#ffffff','#8a8478'],2,18,1);
   await narr('Num borrão, Jinichi aplicou uma chave de braço e imobilizou o coletor contra o chão úmido.');
   await walkTo(P,col.x-16,col.y+4,1.4);P.face='s';P.flip=false;P.pose='fist';await frameOn(sc,[P,col,sc.ji],2,18);
@@ -215,7 +221,7 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   await say('hakkai','— E se o mandante estiver lá... eu mesmo faço questão de finalizá-lo.','angry');
   G.prog.c2roof=1;G.prog.c2inv=G.prog.c2inv||{};gainXP(50);sc.focus=null;await zoomReset(12);
   await timeCard('20:45','INVESTIGAÇÃO');go('belt',{at:[924,206],hunt:1})},
- draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg)ctx.drawImage(bg,0,0);
+ draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);ctx.drawImage(bg,0,0)}
   for(const v of sc.vents){if(v.st==='warn')TELE.mark(()=>{ctx.globalAlpha=.4+.3*Math.sin(G.t*.5);ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v.x,v.y,13,0,7);ctx.stroke();ctx.globalAlpha=1})}
   sortDraw(sc.actors,sc.props,sc.en);humTele(sc);
   /* potes do coletor */
@@ -224,7 +230,8 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   lighting('rgba(8,12,24,.4)',[{x:P.x,y:P.y-20,r:70,a:.45},{x:c.x,y:c.y-14,r:46,a:.6,c:'#bfe8ff',ca:.1}]);
   viewBegin();fogLayer(G.t*.3,VIEW.h*.55,.08,90);
   if(!sc.done){const w=Math.min(110,VIEW.w*.42),x=Math.round((VIEW.w-w)/2),y=16;ctx.fillStyle='rgba(7,5,13,.8)';ctx.fillRect(x-2,y-8,w+4,13);ctx.fillStyle='#1a2a3a';ctx.fillRect(x,y,w,3);ctx.fillStyle=sc.rast<30&&(G.t>>3)&1?'#ff8a8a':'#bfe8ff';ctx.fillRect(x,y,Math.round(w*sc.rast/100),3);
-   ctx.font='6px "Press Start 2P",monospace';ctx.fillStyle='#cfe8ff';ctx.textAlign='center';ctx.fillText('RASTRO DAS ALMAS',VIEW.w/2,y-2);ctx.textAlign='left'}}};
+   ctx.font='6px "Press Start 2P",monospace';ctx.fillStyle='#cfe8ff';ctx.textAlign='center';ctx.fillText('RASTRO DAS ALMAS',VIEW.w/2,y-2);ctx.textAlign='left';
+   const sx=c.x-cam.x,sy=c.y-cam.y;if(sy>VIEW.h-14||sx<0||sx>VIEW.w){const ax=clamp(sx,18,VIEW.w-18),ay=VIEW.h-26+Math.sin(G.t*.2)*2;ctx.fillStyle='rgba(7,5,13,.7)';ctx.fillRect(ax-24,ay-12,48,9);ctx.fillStyle='#bfe8ff';ctx.textAlign='center';ctx.fillText('COLETOR',ax,ay-5);ctx.textAlign='left';ctx.beginPath();ctx.moveTo(ax-6,ay);ctx.lineTo(ax+6,ay);ctx.lineTo(ax,ay+8);ctx.fill()}}}};
 
 /* =====================================================================
    INVESTIGAÇÃO em Belt (20:45): taverna e cais
@@ -261,7 +268,7 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
    if(sc.alert>=100)sc.spotted();
    if(pd<18&&da>1.4)sc.grab();
    if(sc.t%3===0)part({x:c.x+rnd(-3,3),y:c.y-18,vx:rnd(-.1,.1),vy:-rnd(.3,.6),l:50,L:50,c:pick(['#bfe8ff','#8ad0ff']),s:1,g:-.003,add:1})}
-  camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-20,.1)},
+  camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-20,.16)},
  async spotted(){const sc=this;if(sc.sp)return;sc.sp=1;G.cut=true;sfx.danger&&sfx.danger();addWord('!',sc.col.x,sc.col.y-48,'#ff5a5a');await say('coletor2','— Quem tá aí?!','fear');await say('jinichi','— Droga, ele nos viu. Recua e tenta de novo.','angry');await fadeTo(1,20);sc.sp=0;go('c2docks',G.ck&&G.ck.name==='c2docks'&&G.ck.arg?G.ck.arg:{})},
  async grab(){const sc=this,c=sc.col,L=sc.L;sc.done=true;G.cut=true;obj('');sfx.dash();await narr('Na surdina absoluta, encurralaram o rapaz contra uma parede de ferro corrugado.');
   await fadeTo(1,14);c.x=1080;c.y=L.G0+14;c.face='d';c.moving=false;P.x=1062;P.y=L.G0+40;P.face='u';sc.ji.x=1094;sc.ji.y=L.G0+34;sc.ji.face='u';camSnap(sc,1080,L.G0+10);await fadeTo(0,14);
@@ -303,7 +310,7 @@ SCN.c2gate={enter(a){const sc=this,L=C2LAY.gate;hBase(sc,L,'h_gate');sc.bounds={
   sc.ji.face='s';sc.ji.flip=true;await say('jinichi','— O chefe fica pra você, Hakkai. Mas os capangas? Esses são todos meus.','grin');
   sc.focus=null;await zoomReset(10);P.pose='fist';sc.ji.pose='fist';await wait(14);sfx.boom();shake(7,22);sc.open=1;burst(240,sc.L.F,30,['#5aff7a','#c8ffd0','#8a8478'],2.6,30,1);
   await narr('Eles chutaram as portas duplas.');P.pose=null;sc.ji.pose=null;await fadeTo(1,24);go('c2hall',{})},
- update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);follow(sc,sc.ji,26);camFollow(sc,(sc.focus||P).x,camTop(sc,0,40),.08)},
+ update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);follow(sc,sc.ji,26);camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-30,.14)},
  draw(){const sc=this;hDraw(sc,'rgba(8,14,20,.42)',{floor(){if(sc.open){ctx.fillStyle='#04100a';ctx.fillRect(194,56,92,94);ctx.globalCompositeOperation='lighter';glow(240,120,60,'#5aff7a',.5);ctx.globalCompositeOperation='source-over'}else{ctx.globalCompositeOperation='lighter';glow(240,sc.L.F-4,20+Math.sin(G.t*.1)*4,'#5aff7a',.35);ctx.globalCompositeOperation='source-over'}
    for(let i=0;i<3;i++){const y=((G.t*.3+i*60)%200);ctx.globalAlpha=.25*(1-y/200);ctx.strokeStyle='#7ae8e8';ctx.beginPath();ctx.ellipse(67,112-y*1.6,30,20,0,0,7);ctx.stroke();ctx.globalAlpha=1}}});viewBegin();fogLayer(G.t*.25,VIEW.h*.55,.1,90)},
  lights(sc){return[{x:150,y:sc.L.F-20,r:70,a:.55,c:'#ffd884',ca:.08},{x:330,y:sc.L.F-20,r:70,a:.55,c:'#ffd884',ca:.08},{x:240,y:sc.L.F-6,r:sc.open?110:50,a:.6,c:'#5aff7a',ca:.12},{x:P.x,y:P.y-20,r:50,a:.35}]}};
@@ -311,11 +318,21 @@ SCN.c2gate={enter(a){const sc=this,L=C2LAY.gate;hBase(sc,L,'h_gate');sc.bounds={
 /* =====================================================================
    O GALPÃO — Jinichi segura a plateia, Hakkai abre caminho
    ===================================================================== */
-const HALL_SHOOT=[150,280,410,540,660,770];
-const HALL_WAVES=[{x:140,n:[['guarda',3]]},{x:400,n:[['guarda',2],['capanga',2]]},{x:640,n:[['guarda',4]]}];
+const HALL_SHOOT=[120,220,320,420,520,620,720,800];
+const HALL_WAVES=[{x:120,n:[['guarda',3],['capanga',2]]},{x:320,n:[['guarda',3],['capanga',3]]},{x:520,n:[['guarda',4],['capanga',2]]},{x:680,n:[['guarda',5],['capanga',3]]}];
+function jiZap(sc,e,d=5){const j=sc.ji;e.hp-=d;e.hitT=10;e.shiver=true;e.st='rec';e.t=0;const a=Math.atan2(e.y-j.y,e.x-j.x);e.vx+=Math.cos(a)*3;e.vy+=Math.sin(a)*3;sfx.static&&sfx.static();burst(e.x,e.y-16,10,['#ffe070','#ffffff'],1.8,14,1);addNum(d,e.x,e.y-34,'#ffe070');sc.arcs.push({x0:j.x,y0:j.y-22,x1:e.x,y1:e.y-16,t:9});
+ if(e.hp<=0){e.dead=true;e.lie=true;e.shiver=false;e.st='dead';e.t=0;sfx.thud(1);coinDrop(e.x,e.y,HUMT[e.k].coin);G.stats.brasas++}}
+function hallJi(sc){const j=sc.ji,L=sc.L;if(j.poseT>0&&--j.poseT===0)j.pose=null;if(G.cut||j.leap||j.st==='up'||j.st==='down')return;
+ if(j.st==='zap'){j.t++;j.pose='fist';if(j.t%5===0)sc.arcs.push({x0:j.x,y0:j.y-22,x1:j.tg.x,y1:j.tg.y-18,t:5});if(j.t===24){const s=j.tg;s.down=1;s.fall={t:0};sfx.hit();shake(2,8);gainXP(6,s.x,s.y-30);coinDrop(clamp(s.x,20,L.W-20),L.WL+24,4)}
+  if(j.t>36){j.pose=null;j.st='down';j.tg=null;sfx.dash();leapTo(j,clamp(P.x-40,30,L.W-40),clamp(P.y+12,L.WL+14,L.H-64),34,34).then(()=>{j.st='ground';j.cd=50;shake(1.5,6)})}return}
+ j.upCd=(j.upCd==null?260:j.upCd)-1;const alive=sc.sh.filter(s=>!s.down&&Math.abs(s.x-P.x)<240);
+ if(alive.length&&j.upCd<=0){const s=alive.reduce((b,q)=>Math.abs(q.x-P.x)<Math.abs(b.x-P.x)?q:b);j.upCd=560;j.st='up';j.moving=false;sfx.dash();leapTo(j,s.x-16,s.y+2,38,74).then(()=>{j.st='zap';j.t=0;j.tg=s;j.face='s';j.flip=false});return}
+ const foes=(sc.en||[]).filter(e=>!e.dead&&!(e.z>0));let tg=null,bd=1e9;for(const e of foes){const d=dist(e.x,e.y,j.x,j.y);if(d<bd){bd=d;tg=e}}j.cd=(j.cd||0)-1;
+ if(tg){const dx=tg.x-j.x,dy=tg.y-j.y,d=Math.hypot(dx,dy)||1;setFacing(j,dx,dy);if(d>16){move(j,dx/d*1.6,dy/d*1.6,sc);j.moving=true;j.anim++}else{j.moving=false;if(j.cd<=0){j.cd=90;j.pose='fist';j.poseT=14;jiZap(sc,tg)}}}
+ else{const tx=clamp(P.x-34,20,L.W-40),ty=clamp(P.y+10,L.WL+12,L.H-64),d=dist(j.x,j.y,tx,ty);if(d>20){move(j,(tx-j.x)/d*1.5,(ty-j.y)/d*1.5,sc);setFacing(j,tx-j.x,ty-j.y);j.moving=true;j.anim++}else j.moving=false}}
 SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=true;sc.noPulse=false;sc.bounds={x:6,y:L.WL+6,w:L.W-12,h:L.H-L.WL-60};
   sc.props=[];for(const[k,x,y]of[['g_crate',96,180],['g_machine',230,140],['g_barrel',330,268],['g_crate',360,150],['g_machine',520,250],['g_barrel',600,150],['g_crate',700,262],['g_barrel',760,190],['g_machine',300,236]])sc.props.push(propObj(C2ENV[k],x,y));
-  sc.en=[];sc.sh=HALL_SHOOT.map((x,i)=>Object.assign(mk('guarda',x,66,{face:'d'}),{sh:1,cd:90+i*40,st:'idle',t:0}));sc.bolts=[];sc.wave=0;sc.wall=HALL_WAVES[0].x+260;
+  sc.en=[];sc.arcs=[];sc.sh=HALL_SHOOT.map((x,i)=>Object.assign(mk('guarda',x,66,{face:'d'}),{sh:1,cd:120+i*50,st:'idle',t:0}));sc.bolts=[];sc.wave=0;sc.wall=HALL_WAVES[0].x+260;
   sc.ints=[];sc.font=mkFont(sc,790,236,()=>{G.prog.c2hallClear=1;saveCk('c2hall',{at:[790,262]})},{off:true});
   P.x=40;P.y=220;P.face='s';sc.ji=mk('jinichi',30,204,{face:'s'});sc.actors=[P,sc.ji,...sc.sh];
   if(G.prog.c2hallClear){sc.wave=HALL_WAVES.length;sc.wall=L.W;for(const s of sc.sh){s.down=1;s.hidden=true}fontOn(sc.font,true);if(a&&a.at){P.x=a.at[0];P.y=a.at[1];sc.ji.x=P.x-24;sc.ji.y=P.y+4}}sc.done=false;camSnap(sc,P.x,P.y);MUS.state('combat',1);saveCk('c2hall',a&&a.at?{at:a.at}:{});G.fade=1;
@@ -330,31 +347,30 @@ SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=t
   const W_=HALL_WAVES[sc.wave];if(W_&&!W_.on&&P.x>W_.x&&!G.cut){W_.on=1;let k=0;for(const[t,n]of W_.n)for(let i=0;i<n;i++){const e=humSpawn(sc,t,Math.min(L.W-40,P.x+120+k*14),L.WL+24+((k*47)%130));e.z=30;k++}sfx.warn();toast('Guardas!')}
   if(W_&&W_.on&&!humAlive(sc)){sc.wave++;const n=HALL_WAVES[sc.wave];sc.wall=n?n.x+260:L.W;if(!n){obj('Chegue à porta da câmara do reator');fontOn(sc.font,true);toast('A fonte de latão voltou a correr')}}
   for(const e of sc.en)if(e.z>0){e.z=Math.max(0,e.z-2);if(e.z===0)burst(e.x,e.y,6,['#8a8478'],1,12,1)}
-  /* Jinichi derruba os atiradores, um a um */
-  const j=sc.ji;if(!G.cut){const alive=sc.sh.filter(s=>!s.down);if(alive.length&&sc.t%200===100){const s=alive.reduce((b,q)=>Math.abs(q.x-P.x)<Math.abs(b.x-P.x)?q:b);sc.zapT={s,t:0};j.x=s.x-14;j.y=s.y+2;j.z=0;sfx.static&&sfx.static();burst(j.x,j.y-10,10,['#ffe070','#ffffff'],2,14,1)}
-   else if(!sc.zapT){const tx=clamp(P.x-30,20,L.W-60),ty=clamp(P.y+14,L.WL+10,L.H-60);if(dist(j.x,j.y,tx,ty)>40&&j.y>L.WL){j.x+=(tx-j.x)*.05;j.y+=(ty-j.y)*.05;j.moving=true;j.anim++}else if(j.y<=L.WL){j.y=ty;j.x=tx}}}
-  if(sc.zapT){const z=sc.zapT;z.t++;if(z.t===20){z.s.down=1;z.s.fall={t:0};sfx.hit();shake(2,8);gainXP(6,z.s.x,z.s.y-30);coinDrop(clamp(z.s.x,20,L.W-20),L.WL+20,4)}if(z.t>40){sc.zapT=null;j.x=clamp(P.x-30,20,L.W-60);j.y=clamp(P.y+14,L.WL+10,L.H-60)}}
+  /* Jinichi luta no chão e salta até a passarela para derrubar os atiradores */
+  stepLeaps([sc.ji]);hallJi(sc);for(const a of sc.arcs)a.t--;sc.arcs=sc.arcs.filter(a=>a.t>0);
   for(const s of sc.sh){if(s.fall){s.fall.t++;s.y=66+Math.min(1,s.fall.t/24)**2*70;s.lie=s.fall.t>20;if(s.fall.t>60)s.hidden=true;continue}
    if(G.cut||Math.abs(s.x-P.x)>220){s.st='idle';continue}s.t++;
    if(s.st==='idle'&&--s.cd<=0){s.st='aim';s.t=0;s.tx=P.x;s.ty=P.y;sfx.fire()}
-   else if(s.st==='aim'){if(s.t<26){s.tx+=(P.x-s.tx)*.08;s.ty+=(P.y-s.ty)*.08}if(s.t>44){s.st='idle';s.cd=150+Math.random()*90;sc.bolts.push({x:s.x,y:s.y-18,tx:s.tx,ty:s.ty,t:0,T:22})}}}
+   else if(s.st==='aim'){if(s.t<26){s.tx+=(P.x-s.tx)*.08;s.ty+=(P.y-s.ty)*.08}if(s.t>44){s.st='idle';s.cd=170+Math.random()*110;sc.bolts.push({x:s.x,y:s.y-18,tx:s.tx,ty:s.ty,t:0,T:22})}}}
   for(const b of sc.bolts){b.t++;if(b.t%2===0)part({x:b.x+(b.tx-b.x)*b.t/b.T,y:b.y+(b.ty-b.y)*b.t/b.T,vx:0,vy:0,l:12,L:12,c:'#5aff7a',s:1,g:0,add:1});if(b.t===b.T){burst(b.tx,b.ty,14,['#5aff7a','#c8ffd0','#1a4a24'],2,20,1);sfx.boom();if(dist(P.x,P.y,b.tx,b.ty)<16)hurt(8,b.tx,b.ty)}}
   sc.bolts=sc.bolts.filter(b=>b.t<b.T);
   if(!sc.done&&!G.cut&&sc.wave>=HALL_WAVES.length&&P.x>L.door[0]-70)sc.end();
-  camFollow(sc,(sc.focus||P).x+(sc.focus?0:30),camTop(sc,30,30),.1)},
- async end(){const sc=this,L=sc.L;sc.done=true;G.cut=true;obj('');await walkTo(P,L.door[0]-18,L.WL+16,1.2);P.face='u';
-  for(const s of sc.sh)if(!s.down){s.down=1;s.fall={t:0}}sfx.static&&sfx.static();shake(3,16);
-  sc.ji.x=L.door[0]+30;sc.ji.y=L.WL+26;sc.ji.face='s';sc.ji.flip=true;await frameOn(sc,[P,sc.ji],1.8,18);
+  camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-(sc.focus?0:52),.16)},
+ async end(){const sc=this,L=sc.L;sc.done=true;G.cut=true;obj('');await until(()=>!sc.ji.leap);await walkTo(P,L.door[0]-18,L.WL+16,1.2);P.face='u';
+  for(const s of sc.sh)if(!s.down){s.down=1;s.fall={t:0}}
+  await walkTo(sc.ji,L.door[0]+30,L.WL+26,2.2);sc.ji.face='s';sc.ji.flip=true;await frameOn(sc,[P,sc.ji],1.8,18);
   await narr('Atrás da porta redonda, centenas de vozes abafadas. Gritos sem boca.');
   P.shiver=true;await narr('E, no meio delas, uma assinatura de Fluxo que Hakkai conhecia de cor.');P.shiver=false;
   await say('hakkai','— Ele está aí dentro, Jinichi.','angry');
-  await say('jinichi','— Então vai. Eu seguro a porta. O chefe é seu.','grin');
+  await say('jinichi','— Então vai. Eu seguro essa porta. Ninguém entra atrás de você.','grin');
   sfx.hiss&&sfx.hiss();shake(4,40);sc.doorOpen=1;await wait(40);G.prog.c2hall=1;G.prog.c2hallClear=1;gainXP(60);saveCk('c2hall',{at:[790,262]});
-  await fadeTo(1,40);c2Block3End()},
+  await walkTo(P,L.door[0],L.WL+6,1);await fadeTo(1,30);go('c2reactor',{})},
+ onDeath(){deathMenu(this,()=>go('c2hall',G.ck&&G.ck.name==='c2hall'&&G.ck.arg?G.ck.arg:{}))},
  draw(){const sc=this,L=sc.L;hDraw(sc,'rgba(6,16,10,.42)',{floor(){ctx.globalCompositeOperation='lighter';glow(888,78,50+Math.sin(G.t*.08)*6,'#5aff7a',sc.doorOpen?.9:.35);ctx.globalCompositeOperation='source-over';
    for(const s of sc.sh)if(!s.down&&s.st==='aim')TELE.mark(()=>{const k=Math.min(1,s.t/44);ctx.globalAlpha=.3+.4*k;ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.tx,s.ty,16-k*4,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(s.tx-3,s.ty);ctx.lineTo(s.tx+3,s.ty);ctx.moveTo(s.tx,s.ty-3);ctx.lineTo(s.tx,s.ty+3);ctx.stroke();ctx.globalAlpha=1})},
    top(){humTele(sc);for(const s of sc.sh)if(!s.down){ctx.globalCompositeOperation='lighter';glow(s.x,s.y-28,5,'#5aff7a',.55);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#1a2a1a';ctx.fillRect(Math.round(s.x)+2,Math.round(s.y)-22,10,3);if(s.st==='aim'){ctx.globalCompositeOperation='lighter';glow(s.x+12,s.y-21,6+s.t/8,'#5aff7a',.8);ctx.globalCompositeOperation='source-over'}}
-    if(sc.zapT){const z=sc.zapT,j=sc.ji;ctx.strokeStyle=pick(['#fff6a0','#ffe070','#ffffff']);ctx.beginPath();let x=j.x,y=j.y-20;ctx.moveTo(x,y);for(let k=0;k<5;k++){x+=(z.s.x-j.x)/5+rnd(-3,3);y+=(z.s.y-20-j.y+20)/5+rnd(-3,3);ctx.lineTo(x,y)}ctx.stroke();ctx.globalCompositeOperation='lighter';glow(z.s.x,z.s.y-16,16,'#ffe070',.7);ctx.globalCompositeOperation='source-over'}
+    for(const a of sc.arcs){ctx.strokeStyle=pick(['#fff6a0','#ffe070','#ffffff']);ctx.lineWidth=1;ctx.beginPath();let x=a.x0,y=a.y0;ctx.moveTo(x,y);for(let k=1;k<=5;k++){x=a.x0+(a.x1-a.x0)*k/5+(k<5?rnd(-3,3):0);y=a.y0+(a.y1-a.y0)*k/5+(k<5?rnd(-3,3):0);ctx.lineTo(x,y)}ctx.stroke();ctx.globalCompositeOperation='lighter';glow(a.x1,a.y1,12,'#ffe070',.6);ctx.globalCompositeOperation='source-over'}
     if(!G.cut&&sc.wall<L.W&&sc.wall-cam.x<VIEW.w+20){ctx.globalAlpha=.25+.15*Math.sin(G.t*.2);ctx.fillStyle='#5aff7a';ctx.fillRect(sc.wall,L.WL+4,2,L.H-L.WL-8);ctx.globalAlpha=1}}})},
  lights(sc){const L=[{x:888,y:80,r:sc.doorOpen?160:90,a:.6,c:'#5aff7a',ca:.14},{x:P.x,y:P.y-20,r:60,a:.4},{x:sc.ji.x,y:sc.ji.y-20,r:40,a:.4,c:'#ffe070',ca:.06}];for(const b of sc.bolts)L.push({x:b.tx,y:b.ty,r:30,a:.5,c:'#5aff7a',ca:.1});for(let x=55;x<900;x+=90)L.push({x,y:22,r:40,a:.3,c:'#5aff7a',ca:.04});return L}};
 function c2Block3End(){const V=progView();openMenu({title:'CAPÍTULO 2 · CONTINUA',sub:'A SEGUIR: JULIOS, O ALQUIMISTA',stats:[['NÍVEL',V.lv],['MOEDAS',coins()],['HORA','22:56']],

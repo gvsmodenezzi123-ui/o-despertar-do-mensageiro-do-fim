@@ -15,7 +15,7 @@ SPEC.hakkai_belt=Object.assign({},SPEC.hakkai,{top:RMP('#4a4a58','#2a2a34','#181
 /* ---------------- A CORRENTE INVISÍVEL ---------------- */
 const CHN={W:1560,H:320,y0:160};
 const chY=x=>CHN.y0+Math.sin(x/230)*26+Math.sin(x/97)*6;
-SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;sc.mapW=CHN.W;sc.mapH=CHN.H;sc.bounds={x:8,y:40,w:CHN.W-16,h:CHN.H-60};sc.solids=[];sc.props=[];sc.combat=false;sc.noPulse=true;
+SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;sc.camPad=.5;sc.mapW=CHN.W;sc.mapH=CHN.H;sc.bounds={x:8,y:40,w:CHN.W-16,h:CHN.H-60};sc.solids=[];sc.props=[];sc.combat=false;sc.noPulse=true;
   P.x=36;P.y=chY(36);P.face='r';P.flip=false;P.z=0;P.hidden=false;P.alpha=null;sc.ck=36;sc.t=0;sc.wind={st:'calm',t:0,next:200,dir:1};sc.fall=null;sc.wave=0;sc.done=false;
   sc.lu=mk('lucios',60,chY(60)+2,{face:'r'});sc.ji=mk('jinichi',84,chY(84)-2,{face:'r'});sc.actors=[P,sc.lu,sc.ji];
   G.hud=true;MUS.state('psico',1);camSnap(sc,P.x,P.y-30);G.fade=1;saveCk('c2chain',{});
@@ -57,7 +57,7 @@ SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;sc.mapW=CHN.W;sc
 /* ---------------- BELT ---------------- */
 const BELT={W:1200,H:440,BASE:196,CANAL:376,TAILOR:[355,206],TAVERN:[650,206],ALLEY:[900,948],grates:[[180,240],[520,330],[780,245],[1080,330]],chim:[[93,33],[256,29],[375,29],[420,18],[566,36],[659,18],[767,50],[789,20],[903,18],[977,21],[1093,53],[1162,46]]};
 function beltReady(){return C2.envNew&&C2ENV.belt&&C2ENV.belt_m}
-SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=BELT.W;sc.mapH=BELT.H;sc.bounds={x:4,y:56,w:BELT.W-8,h:BELT.CANAL-56};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;
+SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.camPad=.5;sc.mapW=BELT.W;sc.mapH=BELT.H;sc.bounds={x:4,y:56,w:BELT.W-8,h:BELT.CANAL-56};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;
   if(!sc.alpha&&beltReady()){const d=C2ENV.belt_m.getContext('2d').getImageData(0,0,BELT.W,BELT.H).data;sc.alpha=new Uint8Array(BELT.W*BELT.H);for(let i=0;i<sc.alpha.length;i++)sc.alpha[i]=d[i*4]>127?1:0}
   sc.voidAt=(x,y)=>{if(!sc.alpha)return y<BELT.BASE+6||y>BELT.CANAL-12;const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=BELT.W||yi>=BELT.H)return true;return!sc.alpha[yi*BELT.W+xi]};
   if(G.prog.c2outfit)P.id='hakkai_belt';
@@ -127,7 +127,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
   /* beco: Jinichi segura antes da roupa nova; depois dispara o evento */
   if(!G.cut&&P.x>BELT.ALLEY[0]&&P.x<BELT.ALLEY[1]&&P.y<BELT.BASE+4){if(!G.prog.c2outfit){if(!sc.nag||sc.t-sc.nag>160){sc.nag=sc.t;bark('jinichi','— Roupa primeiro, Hakkai.',110)}shoveTo(P.x,BELT.BASE+20,14)}else if(!G.prog.c2b2&&!sc.alleyOn)sc.alley()}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();
-  if(beltReady())ctx.drawImage(C2ENV.belt,0,0);else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
+  if(beltReady()){bgExtend(C2ENV.belt);ctx.drawImage(C2ENV.belt,0,0)}else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
   /* potes de alma do coletor */
   if(sc.col&&!sc.col.hidden){const c=sc.col;for(let i=0;i<4;i++){const jx=c.x-10+i*6,jy=c.y-6+(i%2)*3;ctx.fillStyle='rgba(200,230,255,.35)';ctx.fillRect(jx,jy-7,5,7);ctx.globalCompositeOperation='lighter';glow(jx+2,jy-3,6,'#bfe8ff',.5+.2*Math.sin(G.t*.2+i));ctx.globalCompositeOperation='source-over'}}
   sortDraw(sc.actors,sc.props);drawPts();

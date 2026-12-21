@@ -30,7 +30,7 @@ function devBelt(){openMenu({title:'DEV · BELT',sub:'Capítulo 2 · blocos 2 e 
  {t:'Beco do coletor',fn:()=>{devB(2);devGo('belt',{at:[924,212]})}},{t:'Flashback · 20:00',fn:()=>{devB(3);devGo('c2flash')}},
  {t:'Telhados',fn:()=>{devB(3);devGo('beltRoof',{ck:0})}},{t:'Investigação · 20:45',fn:()=>{devB(4);devGo('belt',{at:[924,206],hunt:1})}},
  {t:'Estaleiros · 21:10',fn:()=>{devB(4);G.prog.c2inv={tav:1,cais:1};devGo('c2docks')}},{t:'Portão · 22:00',fn:()=>{devB(5);devGo('c2gate')}},
- {t:'Galpão',fn:()=>{devB(5);devGo('c2hall')}},{t:'+100 moedas',fn:()=>{devBoot();addCoins(100);toast('+100 moedas')}},{t:'VOLTAR',fn:devC2}],back:true})}
+ {t:'Galpão',fn:()=>{devB(5);G.prog.c2hallClear=0;devGo('c2hall')}},{t:'Julios',fn:()=>{devB(5);devGo('c2reactor')}},{t:'Julios · abominação',fn:()=>{devB(5);devGo('c2reactor',{phase:'B'})}},{t:'Relógio · 23:59',fn:()=>{devB(5);G.prog.c2julios=1;devGo('c2clock')}},{t:'+100 moedas',fn:()=>{devBoot();addCoins(100);toast('+100 moedas')}},{t:'VOLTAR',fn:devC2}],back:true})}
 function devTools(){const pr=G.prog||newProg();openMenu({title:'DEV · FERRAMENTAS',sub:'Nível '+pr.lv+' · '+(DEV.god?'INVENCÍVEL':'normal'),items:[
  {t:'Nível +1',fn:()=>{devBoot();if(G.prog.lv<XPN.length)gainXP(XPN[G.prog.lv]-G.prog.xp);devTools()}},
  {t:'Nível 8 (covil)',fn:()=>{devBoot();if(G.prog.xp<XPN[7])gainXP(XPN[7]-G.prog.xp);devTools()}},

@@ -116,7 +116,8 @@ const until=c=>new Promise(r=>waiters.push({c,r}));
 const fadeTo=(v,f)=>{const s=G.fade;let i=0;return wait(f,()=>{i++;G.fade=s+(v-s)*Math.min(1,i/f)})};
 function shake(m,t,dx=0,dy=0){if(RM)m*=.3;const s=G.sh;if(s.t<=0||m>=s.m*(s.t/s.T)){s.m=m;s.t=t;s.T=t;s.dx=dx;s.dy=dy}}
 function flash(c,a=1){G.flash={c,a:RM?a*.4:a}}
-function camFollow(sc,x,y,k=.12){const vw=VIEW.w,vh=VIEW.h;const tx=sc.mapW<=vw?(sc.mapW-vw)/2:clamp(x-vw/2,0,sc.mapW-vw),ty=sc.mapH<=vh?(sc.mapH-vh)/2:clamp(y-vh/2,0,sc.mapH-vh);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
+/* a câmera pode passar da borda do mapa para manter o personagem no centro (nunca sob o HUD) */
+function camFollow(sc,x,y,k=.12){const vw=VIEW.w,vh=VIEW.h,pd=sc.camPad!=null?sc.camPad:.12,mx=vw*pd,my=vh*pd;const tx=sc.mapW<=vw?(sc.mapW-vw)/2:clamp(x-vw/2,-mx,sc.mapW-vw+mx),ty=sc.mapH<=vh?(sc.mapH-vh)/2:clamp(y-vh/2,-my,sc.mapH-vh+my);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 function camSnap(sc,x,y){camFollow(sc,x,y,1)}
 function worldBegin(){const s=G.sh;let ox=0,oy=0;if(s.t>0){const k=s.t/s.T;ox=(rnd(-1,1)*.6+s.dx*Math.cos(G.t*2.3))*s.m*k;oy=(rnd(-1,1)*.6+s.dy*Math.cos(G.t*2.3))*s.m*k}ctx.setTransform(1,0,0,1,Math.round(VIEW.x-cam.x+ox),Math.round(VIEW.y-cam.y+oy))}
 const screenBegin=()=>ctx.setTransform(1,0,0,1,0,0);
