@@ -367,7 +367,7 @@ function hallJi(sc){const j=sc.ji,L=sc.L;if(j.poseT>0&&--j.poseT===0)j.pose=null
  const foes=(sc.en||[]).filter(e=>!e.dead&&!(e.z>0));let tg=null,bd=1e9;for(const e of foes){const d=dist(e.x,e.y,j.x,j.y);if(d<bd){bd=d;tg=e}}j.cd=(j.cd||0)-1;
  if(tg){const dx=tg.x-j.x,dy=tg.y-j.y,d=Math.hypot(dx,dy)||1;setFacing(j,dx,dy);if(d>16){move(j,dx/d*1.6,dy/d*1.6,sc);j.moving=true;j.anim++}else{j.moving=false;if(j.cd<=0){j.cd=90;j.pose='fist';j.poseT=14;jiZap(sc,tg)}}}
  else{const tx=clamp(P.x-34,20,L.W-40),ty=clamp(P.y+10,L.WL+12,L.H-64),d=dist(j.x,j.y,tx,ty);if(d>20){move(j,(tx-j.x)/d*1.5,(ty-j.y)/d*1.5,sc);setFacing(j,tx-j.x,ty-j.y);j.moving=true;j.anim++}else j.moving=false}}
-SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=true;sc.noPulse=false;sc.bounds={x:6,y:L.WL+6,w:L.W-12,h:L.H-L.WL-60};
+SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=true;sc.noPulse=true;sc.bounds={x:6,y:L.WL+6,w:L.W-12,h:L.H-L.WL-60};
   sc.props=[];for(const[k,x,y]of[['g_crate',96,180],['g_machine',230,140],['g_barrel',330,268],['g_crate',360,150],['g_machine',520,250],['g_barrel',600,150],['g_crate',700,262],['g_barrel',760,190],['g_machine',300,236]])sc.props.push(propObj(C2ENV[k],x,y));
   sc.en=[];sc.arcs=[];sc.sh=HALL_SHOOT.map((x,i)=>Object.assign(mk('guarda',x,66,{face:'d'}),{sh:1,cd:120+i*50,st:'idle',t:0}));sc.bolts=[];sc.wave=0;sc.wall=HALL_WAVES[0].x+260;
   sc.ints=[];sc.font=mkFont(sc,790,236,()=>{G.prog.c2hallClear=1;saveCk('c2hall',{at:[790,262]})},{off:true});

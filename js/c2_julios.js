@@ -24,7 +24,7 @@ function drawKSlash(){if(!P||!P.katana||!(P.atkT>0))return;const f=Math.min(3,((
 function katBreak(){const kp=katPose(),a=kp.di*Math.PI/4;for(let k=0;k<26;k++){const t=k/26;part({x:kp.x+Math.cos(a)*36*t+rnd(-1,1),y:kp.y+Math.sin(a)*36*t+rnd(-1,1),vx:rnd(-.4,.4),vy:-rnd(.2,1.1),l:50,L:50,c:pick(['#05030a','#1a0a24','#6a24a8','#b45cff']),s:1,g:-.004})}}
 function katForm(){P.katana=true;P.kForm=40;for(let k=0;k<40;k++){const a=rnd(0,6.28),r=rnd(30,60);part({x:P.x+Math.cos(a)*r,y:P.y-16+Math.sin(a)*r*.6,vx:-Math.cos(a)*r/30,vy:-Math.sin(a)*r*.6/30,l:30,L:30,c:pick(['#05030a','#6a24a8','#d690ff']),s:1,g:0})}}
 /* habilidades da Lâmina: Corte Sombrio (PULSO) e Lua Negra (golpe carregado) */
-{const _dp=doPulse;doPulse=function(p,sc){if(p.katana&&sc.kUse)return sc.kUse(KSK[G.prog.kSel||0].id);return _dp(p,sc)}}
+{const _dp=doPulse;doPulse=function(p,sc){if(p.katana&&G.prog.kUnlock){const id=KSK[G.prog.kSel||0].id;return sc.kUse?sc.kUse(id):kUseAny(sc,id)}return _dp(p,sc)}}
 
 /* ---------- desenho do Julios (fase B: braço de almas maior que o corpo) ---------- */
 function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J.y-(J.z||0)),s=J.flip?-1:1;
@@ -37,12 +37,12 @@ function drawJulios(J){if(J.hidden)return;const x=Math.round(J.x),y=Math.round(J
  if(J.hitT>0&&(J.hitT&2)){ctx.globalCompositeOperation='lighter';glow(x,y-24,22,'#ffffff',.4);ctx.globalCompositeOperation='source-over'}}
 
 const JUL={A:110,B:150};
-SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.combat=true;sc.noPulse=false;sc.bounds={x:12,y:L.WL+30,w:L.W-24,h:L.H-L.WL-38};
+SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.combat=true;sc.noPulse=true;sc.bounds={x:12,y:L.WL+30,w:L.W-24,h:L.H-L.WL-38};
   sc.props=[propObj(C2ENV.rx_core,L.core[0],L.core[1],{noSolid:true})];sc.solids=[];
   const J=sc.J=mk('julios',L.feed[0]+40,L.WL+70,{face:'d',hp:JUL.A,max:JUL.A,phase:'A',st:'intro',t:0,cd:60,vx:0,vy:0,hitT:0,big:0,speed:1.2,dodgeCd:0});J.draw=function(){drawJulios(this)};
   sc.actors=[P,J];sc.luas=[];sc.flasks=[];sc.pools=[];sc.rings=[];sc.souls=[];sc.done=false;sc.fin=null;sc.choke=0;sc.cyc=0;
   P.x=L.door[0];P.y=L.H-30;P.face='u';P.katana=false;camSnap(sc,P.x,P.y-30);G.fade=1;saveCk('c2reactor',{phase:a&&a.phase||'A'});
-  if(a&&a.phase==='B'){sc.rxCrack=3;sc.rxBroken=1;G.prog.kUnlock=1;J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.WL+80;P.y=L.H-60}
+  if(a&&a.phase==='B'){sc.rxCrack=3;sc.rxBroken=1;G.prog.kUnlock=1;J.phase='B';J.armCut=true;J.big=1;J.hp=J.max=JUL.B;P.katana=true;P.katanaLock=true;P.ten=100;J.st='idle';J.t=0;J.x=L.feed[0];J.y=L.WL+80;P.y=L.H-60}
   (async()=>{G.cut=true;MUS.state('tension',1);await fadeTo(0,30);
    if(J.phase==='A'){if(!G.prog.seen.julIn){G.prog.seen.julIn=1;
      await narr('Hakkai correu pelo corredor central até uma câmara ampla, dominada por um reator cilíndrico.');
@@ -66,9 +66,9 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   if(J.phase==='B'&&J.hp<=0&&J.st!=='final'){J.hp=0;J.st='final';J.t=0;sfx.heavy();G.slow=20;toast(TOUCH?'Agora! ESQUIVA através dele!':'Agora! X para o corte final!')}},
  kUse(id){const p=P;if(id==='lua')return this.kLua(p);return this.kSkill(p)},
  /* Lua Negra: meia-lua de chamas negras à distância (custa 15) */
- kLua(p){const sc=this;if(G.cut||sc.fin)return;if(p.ten<15){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return}p.ten-=15;p.atkT=10;p.combo=1;sc.luas.push({x:p.x+(p.fx||1)*8,y:p.y+(p.fy||0)*8,vx:(p.fx||1)*4.6,vy:(p.fy||0)*4.6,t:0,hit:0});sfx.violet&&sfx.violet();sfx.swing()},
+ kLua(p){const sc=this;if(G.cut||sc.fin)return;if(!kPay(p,15))return;p.atkT=10;p.combo=1;sc.luas.push({x:p.x+(p.fx||1)*8,y:p.y+(p.fy||0)*8,vx:(p.fx||1)*4.6,vy:(p.fy||0)*4.6,t:0,hit:0});sfx.violet&&sfx.violet();sfx.swing()},
  /* Corte Sombrio: avanço cortante (custa 20 de Tensão) */
- kSkill(p){const sc=this,J=sc.J;if(G.cut||sc.fin)return;if(p.ten<20){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return}p.ten-=20;const fx=p.fx||1,fy=p.fy||0,sx=p.x,sy=p.y;p.iframe=Math.max(p.iframe,18);sfx.dash();sfx.violet&&sfx.violet();
+ kSkill(p){const sc=this,J=sc.J;if(G.cut||sc.fin)return;if(!kPay(p,20))return;const fx=p.fx||1,fy=p.fy||0,sx=p.x,sy=p.y;p.iframe=Math.max(p.iframe,18);sfx.dash();sfx.violet&&sfx.violet();
   let hit=false;for(let i=1;i<=8;i++){const nx=sx+fx*9*i,ny=sy+fy*9*i;if(blocked(nx,ny,sc))break;p.x=nx;p.y=ny;part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:14,L:14,vx:0,vy:0,g:0});if(!hit&&J&&!J.dead&&dist(p.x,p.y-10,J.x,J.y-22)<30){hit=true}}
   sc.slash={t:14,x:(sx+p.x)/2,y:(sy+p.y)/2-14,ang:Math.atan2(p.y-sy,p.x-sx),len:Math.hypot(p.x-sx,p.y-sy)/2+10};shake(3,10);
   if(hit){G.hitstop=8;sc.hitJ(5*pwr(),true);addWord('CORTE SOMBRIO',J.x,J.y-60,'#d690ff')}},
@@ -104,7 +104,7 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   /* Lua Negra: o golpe carregado com a lâmina lança uma meia-lua de chamas negras */
   for(const l of sc.luas){l.t++;l.x+=l.vx;l.y+=l.vy;if(l.t%2===0)part({x:l.x,y:l.y-14,vx:0,vy:-.3,l:12,L:12,c:pick(['#05030a','#6a24a8']),s:1,g:0});if(!l.hit&&J&&!J.dead&&dist(l.x,l.y-14,J.x+(J.big?(J.flip?-16:16):0),J.y-22)<26){l.hit=1;sc.hitJ(4*pwr(),true);burst(l.x,l.y-14,14,['#05030a','#d690ff'],2,16,1)}}sc.luas=sc.luas.filter(l=>l.t<46&&!l.hit);
   /* Lâmina Negra: dreno contínuo */
-  if(P.katana&&!G.cut&&!sc.fin){P.ten=Math.max(0,P.ten-.17);G.tenLabel='LÂMINA';if(P.ten<=0){P.hp-=.14;if(G.t%120===0)addWord('A LÂMINA TE CONSOME',P.x,P.y-52,'#d690ff');if(P.hp<=0){P.hp=0;P.dead=true;sc.onDeath()}}}
+  if(P.katanaLock&&!G.cut&&!sc.fin){P.ten=Math.max(0,P.ten-.17);G.tenLabel='LÂMINA';if(P.ten<=0){P.hp-=.14;if(G.t%120===0)addWord('A LÂMINA TE CONSOME',P.x,P.y-52,'#d690ff');if(P.hp<=0){P.hp=0;P.dead=true;sc.onDeath()}}}
   /* almas libertas */
   for(const s of sc.souls){s.t++;s.x+=s.vx+Math.sin(s.t*.05+s.ph)*.3;s.y+=s.vy}sc.souls=sc.souls.filter(s=>s.y>-40);
   if(sc.suck)for(let i=0;i<(sc.suck>1?6:3);i++){const sx=sc.suck>1?L.feed[0]+rnd(-36,36):rnd(10,L.W-10),sy=sc.suck>1?L.core[1]+rnd(46,140):rnd(20,150);part({x:sx,y:sy,vx:(J.x+(J.flip?-8:8)-sx)/30,vy:(J.y-30-sy)/30,l:30,L:30,c:pick(['#bfe8ff','#ffffff','#8ad0ff','#5aff7a']),s:1,g:0,add:1})}
@@ -122,7 +122,7 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   sfx.violet&&sfx.violet();G.flash={a:1,c:'#ffffff'};G.hitstop=24;shake(7,26);sc.slash={t:20,x:J.x+(J.flip?-6:6),y:J.y-28};await wait(2);
   J.armCut=true;J.pose='hurt';sfx.scream&&sfx.scream();J.vx=J.flip?4:-4;for(let i=0;i<14;i++){P.z=Math.max(0,P.z-1.2);await wait(1)}P.z=0;P.pose=null;P.lie=true;
   await narr('Um corte seco e invisível. O braço que segurava Hakkai caiu na altura do cotovelo.');
-  P.lie=false;P.face='d';sfx.violet&&sfx.violet();katForm();P.ten=100;await wait(30);G.flash={a:.7,c:'#b45cff'};burst(P.x,P.y-20,30,['#05030a','#6a24a8','#d690ff'],2.6,30,1);shake(4,20);await wait(14);
+  P.lie=false;P.face='d';sfx.violet&&sfx.violet();katForm();P.katanaLock=true;P.ten=100;await wait(30);G.flash={a:.7,c:'#b45cff'};burst(P.x,P.y-20,30,['#05030a','#6a24a8','#d690ff'],2.6,30,1);shake(4,20);await wait(14);
   await narr('Entre suas mãos, uma lâmina negra e irregular. Uma katana bruta, feita de fogo líquido.');
   await say('jinichi','(Traço da alma?! Mas já?!)','fear');
   await say('julios','— SEU VERME! VOCÊ ACHA QUE ISSO É PODER?','angry');
@@ -148,7 +148,7 @@ SCN.c2reactor={enter(a){const sc=this,L=C2LAY.reactor;hBase(sc,L,'rx_room');sc.c
   for(let i=0;i<8;i++){P.x+=(tx-P.x)/(8-i);P.y+=(ty-P.y)/(8-i);ghost(P);await wait(1)}
   G.flash={a:1,c:'#ffffff'};G.hitstop=40;sfx.violet&&sfx.violet();shake(8,30);sc.slash={t:30,x:J.x,y:J.y-30,big:1};await wait(2);
   P.face='s';P.flip=dir<0;await wait(30);
-  katBreak();P.katana=false;
+  katBreak();P.katana=false;P.katanaLock=false;
   await narr('A katana de chamas negras se desfez em fumaça. Por um segundo, houve silêncio.');
   J.dead=true;J.lie=true;J.big=0;burst(J.x,J.y-20,30,['#05030a','#5aff7a','#3a1a3e'],2.4,30,1);sfx.thud(1);
   await narr('Então Julios desabou. O corte tinha sido tão limpo que a Tensão Negativa nem teve tempo de reagir.');
@@ -222,16 +222,16 @@ const KSK=[{id:'corte',n:'CORTE SOMBRIO',c:20,d:'Avança cortando tudo no caminh
  mkIco('sk_corte',12,12,(pb,M)=>{const m=M();m.poly([[1,10],[9,1],[11,2],[3,11]]);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'));lineP(pb,2,10,10,2,PK('#ffffff'))});
  mkIco('sk_lua',12,12,(pb,M)=>{const m=M();m.ell(6,6,5.5,5.5);const c=M();c.ell(8.5,5,4.5,4.6);m.sub(c);paint(pb,m,RMP('#f2d8ff','#b45cff','#6a24a8','#1a0a24'))})}}
 function kSel(dir=1){if(!G.prog.kUnlock)return;G.prog.kSel=((G.prog.kSel||0)+dir+KSK.length)%KSK.length;sfx.menu();kHud(true);const s=KSK[G.prog.kSel];if(P)addWord(s.n,P.x,P.y-56,'#d690ff')}
-function kUseBtn(){if(G.cut||G.paused||!P||!P.katana)return;const sc=G.scene;if(sc&&sc.kUse)sc.kUse(KSK[G.prog.kSel||0].id)}
+function kUseBtn(){if(G.cut||G.paused||!P||!P.katana)return;const sc=G.scene,id=KSK[G.prog.kSel||0].id;if(sc&&sc.kUse)sc.kUse(id);else if(sc)kUseAny(sc,id)}
 let KH=null;
-function kHud(force){const on=!!(G.prog&&G.prog.kUnlock&&P&&P.katana&&G.name==='c2reactor'&&((G.hud&&!G.cut)||(KH&&KH.classList.contains('tut'))));
+function kHud(force){const on=!!(G.prog&&G.prog.kUnlock&&P&&P.katana&&((G.hud&&!G.cut)||(KH&&KH.classList.contains('tut'))));
  if(!KH){KH=document.createElement('div');KH.id='hsk';KH.innerHTML='<button id="hskSel" type="button" aria-label="Trocar habilidade"><svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 0 1 5.6 3.8L15 4v5h-5l1.9-1.9A4 4 0 0 0 4.2 6.6L2.3 5.9A6 6 0 0 1 8 2zm-6 7h5l-1.9 1.9a4 4 0 0 0 7.7-1.5l1.9.7A6 6 0 0 1 2.4 10.2L1 12z"/></svg></button><div id="hskP"><img id="hskI" alt=""><div><b id="hskN"></b><em id="hskC"></em></div></div><button id="hskUse" type="button" aria-label="Usar habilidade"><svg viewBox="0 0 16 16"><path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></button>';$('ui').appendChild(KH);
   for(const b of KH.querySelectorAll('button'))b.addEventListener('pointerdown',e=>e.stopPropagation());
   $('hskSel').onclick=e=>{e.currentTarget.blur();kSel(1)};$('hskUse').onclick=e=>{e.currentTarget.blur();kUseBtn()};force=true}
  if(KH.hidden!==!on){KH.hidden=!on;force=true}if(!on)return;
  if(force||G.t%20===0){const hud=$('hud').getBoundingClientRect(),ui=$('ui').getBoundingClientRect();KH.style.left=(hud.left-ui.left)+'px';KH.style.top=(hud.bottom-ui.top+4)+'px'}
  const s=KSK[G.prog.kSel||0];if(force||KH._s!==s.id){KH._s=s.id;$('hskI').src=ICO['sk_'+s.id]||'';$('hskN').textContent=s.n;$('hskC').textContent=s.c+' TENSÃO'}
- KH.classList.toggle('low',P.ten<s.c)}
+ KH.classList.toggle('low',!(P.buffT>0)&&P.ten<s.c);$('hskC').textContent=P.buffT>0?(Math.ceil(P.buffT/60)+'s DE DESPERTAR'):s.c+' TENSÃO'}
 addEventListener('keydown',e=>{if(e.repeat||!G.prog||!G.prog.kUnlock||G.paused)return;if(e.key.toLowerCase()==='v')kSel(1)});
 addEventListener("DOMContentLoaded",()=>{const _su=syncUI;syncUI=function(){_su();kHud()}});
 function kTutorial(){return new Promise(r=>{G.paused=true;sfx.menu();const el=document.createElement('div');el.id='ktut';
@@ -241,3 +241,47 @@ function kTutorial(){return new Promise(r=>{G.paused=true;sfx.menu();const el=do
  <button type="button">ENTENDI</button></div>`;$('ui').appendChild(el);G.hud=true;kHud(true);if(KH){KH.hidden=false;KH.classList.add('tut')}
  const done=()=>{el.remove();G.paused=false;if(KH)setTimeout(()=>KH.classList.remove('tut'),3500);r()};el.querySelector('button').onclick=done;el.addEventListener('pointerdown',e=>e.stopPropagation());
  const kd=e=>{const k=e.key.toLowerCase();if(k==='z'||k==='enter'||k===' '){removeEventListener('keydown',kd,true);e.preventDefault();done()}};addEventListener('keydown',kd,true)})}
+
+/* =====================================================================
+   DESPERTAR (Equilíbrio de Tensão): 15 s. Depois do Julios, a Lâmina do
+   Julgamento surge junto e libera as habilidades; quando o despertar
+   assenta, a lâmina some. Na luta contra o Julios ela fica até o fim.
+   ===================================================================== */
+const AWAKE_T=900;
+function kPay(p,c){if(p.buffT>0){p.buffT=Math.max(1,p.buffT-c*4);return true}if(p.ten<c){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return false}p.ten-=c;return true}
+c2Balance=function(sc){if(P.katanaLock)return;if(P.buffT>0){P.buffT--;sc.speedMul=1.5;P.ten=P.buffT/(AWAKE_T/100);G.tenLabel=Math.ceil(P.buffT/60)+'s';if(P.moving&&G.t%3===0)ghost(P);if(G.t%4===0)part({x:P.x+rnd(-6,6),y:P.y-rnd(6,34),vx:0,vy:-.6,l:16,L:16,c:pick(['#ffd06a','#e5b8ff']),s:1,g:0,add:1});
+  if(P.buffT===0){sc.speedMul=1;G.tenLabel=null;P.eyesV=false;P.band=true;P.ten=0;if(P.katana){katBreak();P.katana=false}addWord('O FLUXO ASSENTOU',P.x,P.y-52,'#cfd6e4');sfx.fizzle()}return}
+ if(P.ten>=100&&!G.prog.seen.bal){G.prog.seen.bal=1;wprompt('pulse',P,'SEGURE');bark('hakkai','— Se eu segurar o Fluxo no ponto certo...',150)}
+ if(inp.h('pulse')&&P.ten>=100){P.balT=(P.balT||0)+1;sc.speedMul=.4;if(P.balT%6===0){sfx.heart();part({x:P.x+rnd(-24,24),y:P.y-rnd(0,40),vx:0,vy:0,l:12,L:12,c:'#ffe08a',s:1,g:0,add:1})}
+  if(P.hurtT>0){P.balT=0;P.ten=70;sc.speedMul=1;addWord('DESEQUILIBROU',P.x,P.y-52,'#ff8aa0');sfx.fizzle();return}
+  if(P.balT>=45){P.balT=0;P.buffT=AWAKE_T;G.prog.c2bal=1;WP=null;P.eyesV=true;P.band='hot';sc.speedMul=1.5;sfx.violet(1);MUS.sting();flash('#fff6c8',.5);shake(3,14);(sc.rings||(sc.rings=[])).push({x:P.x,y:P.y-10,r:6,max:60,c:'#ffe08a'});
+   if(G.prog.kUnlock){katForm();addWord('LÂMINA DO JULGAMENTO',P.x,P.y-60,'#d690ff')}else addWord('EQUILÍBRIO DE TENSÃO',P.x,P.y-56,'#ffe08a')}}
+ else{if(P.balT>0){P.balT=0;sc.speedMul=1}if(inp.p('pulse')&&!P.katana&&(!sc.balMsg||G.t-sc.balMsg>90)){sc.balMsg=G.t;addWord(P.ten<100?'TENSÃO INCOMPLETA':'SEGURE',P.x,P.y-52,'#bbb');sfx.fizzle()}}};
+/* no despertar a lâmina multiplica menos (o despertar já dobra o dano) */
+{const _pw=pwr;pwr=function(){const v=_pw();return P&&P.katana&&P.buffT>0?v/2.4*1.6:v}}
+/* habilidades fora da sala do reator: valem para qualquer alvo da cena */
+const KP=[],KX=[];
+function kUseAny(sc,id){const p=P;if(G.cut)return;
+ if(id==='lua'){if(!kPay(p,15))return;p.atkT=10;p.combo=1;KP.push({x:p.x+(p.fx||1)*8,y:p.y+(p.fy||0)*8,vx:(p.fx||1)*4.6,vy:(p.fy||0)*4.6,t:0,hit:new Set()});sfx.violet&&sfx.violet();sfx.swing();return}
+ if(!kPay(p,20))return;const fx=p.fx||1,fy=p.fy||0,sx=p.x,sy=p.y;p.iframe=Math.max(p.iframe,18);sfx.dash();sfx.violet&&sfx.violet();
+ for(let i=1;i<=8;i++){const nx=sx+fx*9*i,ny=sy+fy*9*i;if(blocked(nx,ny,sc))break;p.x=nx;p.y=ny;part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:14,L:14,vx:0,vy:0,g:0})}
+ const ex=p.x,ey=p.y,L2=(ex-sx)**2+(ey-sy)**2||1;let n=0;
+ if(sc.targets)for(const t of sc.targets()){const k=clamp(((t.x-sx)*(ex-sx)+(t.y+10-sy)*(ey-sy))/L2,0,1),qx=sx+(ex-sx)*k,qy=sy+(ey-sy)*k-10;if(dist(qx,qy,t.x,t.y)<t.r+16){t.hit(5*pwr(),true);n++}}
+ KX.push({t:14,x:(sx+ex)/2,y:(sy+ey)/2-14,ang:Math.atan2(ey-sy,ex-sx),len:Math.hypot(ex-sx,ey-sy)/2+10});shake(3,10);if(n){G.hitstop=8;addWord('CORTE SOMBRIO',ex,ey-56,'#d690ff')}}
+function kTick(sc){for(const l of KP){l.t++;l.x+=l.vx;l.y+=l.vy;if(l.t%2===0)part({x:l.x,y:l.y-14,vx:0,vy:-.3,l:12,L:12,c:pick(['#05030a','#6a24a8']),s:1,g:0});
+  if(sc&&sc.targets)for(const t of sc.targets()){if(l.hit.has(t.x+'_'+t.y))continue;if(dist(l.x,l.y-14,t.x,t.y)<t.r+8){l.hit.add(t.x+'_'+t.y);t.hit(4*pwr(),true);burst(l.x,l.y-14,10,['#05030a','#d690ff'],2,14,1);l.dead=l.hit.size>=3}}}
+ for(let i=KP.length-1;i>=0;i--)if(KP[i].t>46||KP[i].dead)KP.splice(i,1);for(let i=KX.length-1;i>=0;i--)if(--KX[i].t<=0)KX.splice(i,1)}
+function kDrawAny(){if(!P)return;if(G.name!=='c2reactor'&&P.katana){drawKatana(P.face==='u');drawKSlash()}
+ for(const l of KP){const im=C2ENV.klua;if(im){ctx.save();ctx.translate(Math.round(l.x),Math.round(l.y-14));ctx.rotate(Math.round(Math.atan2(l.vy,l.vx)/(Math.PI/2))*Math.PI/2);ctx.drawImage(im,-(im.width>>1),-(im.height>>1));ctx.restore()}}
+ for(const s of KX){const a=s.ang,Ln=s.len,dx=Math.round(Math.cos(a)*Ln),dy=Math.round(Math.sin(a)*Ln),n=Math.max(1,Math.abs(dx),Math.abs(dy));if(!(s.t&1)||s.t>6)for(let k=-n;k<=n;k++){const px=Math.round(s.x+dx*k/n),py=Math.round(s.y+dy*k/n),w=Math.round((1-Math.abs(k)/n)*2);ctx.fillStyle='#ffffff';ctx.fillRect(px,py-w,1,w*2+1);ctx.fillStyle='#b45cff';ctx.fillRect(px,py-w-1,1,1);ctx.fillRect(px,py+w+1,1,1)}}}
+{const _dp=drawPts;drawPts=function(){kDrawAny();_dp()}}
+{const _up=updPlayer;updPlayer=function(sc){_up(sc);if(sc&&sc.noPulse&&P.katana&&G.prog.kUnlock&&!G.cut&&inp.p('pulse')){const id=KSK[G.prog.kSel||0].id;sc.kUse?sc.kUse(id):kUseAny(sc,id)}kTick(sc);if(sc&&sc.combat&&G.prog&&G.prog.c2bal&&sc!==SCN.c2room&&!(sc===SCN.c2reactor&&P.katanaLock)&&!G.cut)c2Balance(sc)}}
+{const _go=go;go=function(n,a){if(P){P.katana=false;P.katanaLock=false;P.kForm=0}KP.length=0;KX.length=0;return _go(n,a)}}
+
+/* árvore de poderes vira uma trilha de um caminho só */
+SKILLS.length=0;[[10,78],[27,52],[44,74],[61,46],[76,70],[90,40]].forEach(([x,y],i)=>SKILLS.push({x,y,core:i===0?1:0}));SKL.length=0;for(let i=0;i<5;i++)SKL.push([i,i+1]);
+{const _ie=invEntries;invEntries=function(){if(INV.tab!==3)return _ie();const pr=G.prog||{},aw=progView().awake;return[
+ aw?{n:'Pulso Exponencial',d:'Desperto no Voto de Sacrifício. A Tensão dobra a cada batida e explode num único golpe.',core:1,open:1}:{n:'???',d:'Um poder dorme no peito de Hakkai.',core:1,lock:1},
+ pr.c2bal?{n:'Equilíbrio de Tensão',d:'Com a Tensão cheia, segure PULSO até assentar: 15 s de despertar — mais rápido e com o dobro de dano.'+(pr.kUnlock?' A Lâmina do Julgamento surge junto.':''),open:1}:{n:'???',d:'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1},
+ pr.kUnlock?{n:'Lâmina do Julgamento (uma versão feia e incompleta)',d:'Katana bruta de chamas negras, nascida no estrangulamento de Julios. Surge com o despertar e libera Corte Sombrio e Lua Negra.',open:1}:{n:'???',d:'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1},
+ {n:'???',d:'O caminho continua. Ainda fora do seu alcance.',lock:1},{n:'???',d:'O caminho continua. Ainda fora do seu alcance.',lock:1},{n:'???',d:'O fim da trilha.',lock:1}]}}
