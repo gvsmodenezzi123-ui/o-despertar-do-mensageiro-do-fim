@@ -220,6 +220,64 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ihelp{grid-column:1/-1;text-align:center;font-size:17px;color:#8a80a8}
 @media (max-width:640px){.iv{grid-template-columns:1fr}.iv-ch{flex-direction:row;flex-wrap:wrap;justify-content:center}.iv-col{margin-top:0}}
 </style>
+<style id="ui3">
+/* ===== sem rolagem: tudo cabe na tela ===== */
+#menu{overflow:hidden!important}
+#mwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:max(8px,calc(var(--s)*3));width:100%}
+#menu.title #mwrap{justify-content:flex-end;height:100%}
+#mitems.c2{grid-template-columns:repeat(2,minmax(0,1fr));width:min(96%,max(440px,calc(var(--s)*200)))}
+#mitems.c3{grid-template-columns:repeat(3,minmax(0,1fr));width:min(98%,max(600px,calc(var(--s)*290)))}
+#mitems.c2 button,#mitems.c3 button{font-size:max(9px,calc(var(--s)*3.4));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mtext{max-height:none!important;overflow:visible!important}
+#inv{overflow:hidden}
+.iv{max-height:none!important;overflow:visible!important}
+.iv-main{min-height:0!important}
+#ibody{overflow:hidden!important}
+#ibody.tree{min-height:260px}
+.ipg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px;font:16px VT323,monospace;color:#cbb8ff}
+.ipg button{font:10px "Press Start 2P",monospace;color:var(--gold);background:linear-gradient(#22183a,#120c22);border:none;box-shadow:inset 0 0 0 1px rgba(243,201,107,.5);padding:6px 12px;cursor:pointer}
+.iv-col{grid-template-columns:repeat(4,1fr)!important}
+.iv-col .coin b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;background:var(--ico-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-1px}
+@media (min-aspect-ratio:5/4){.iv{grid-template-columns:minmax(180px,30%) 1fr!important}.iv-ch{flex-direction:column!important;flex-wrap:nowrap!important}.iv-col{margin-top:auto!important;grid-template-columns:repeat(2,1fr)!important}}
+/* ===== moedas e efeitos no HUD ===== */
+#hcx{display:flex;align-items:center;gap:max(4px,calc(var(--s)*1.4));margin-top:max(1px,calc(var(--s)*.4));min-height:max(10px,calc(var(--s)*3.4))}
+#hco{display:flex;align-items:center;gap:max(3px,var(--s));font:max(13px,calc(var(--s)*4.2)) VT323,monospace;color:#ffe7a0;text-shadow:1px 1px 0 #000}
+#hco i{width:max(8px,calc(var(--s)*2.8));height:max(8px,calc(var(--s)*2.8));background:var(--ico-coin) center/contain no-repeat;image-rendering:pixelated}
+#hco.pop{animation:cpop .35s steps(3)}@keyframes cpop{40%{transform:scale(1.35);color:#fff}}
+#hbf{display:flex;gap:max(3px,var(--s))}
+#hbf em{font:normal max(6px,calc(var(--s)*1.9)) "Press Start 2P",monospace;color:#0c0816;background:var(--c);padding:max(1px,calc(var(--s)*.4)) max(3px,var(--s));clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+/* ===== loja ===== */
+#shop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;z-index:6;background:radial-gradient(ellipse at 30% 20%,rgba(90,50,20,.5),rgba(4,2,12,.92) 70%)}
+#shop[hidden]{display:none}
+#shop .sp{width:min(94vw,720px);background:linear-gradient(160deg,#1e1428,#0c0818 60%,#1a1020);box-shadow:inset 0 0 0 1px rgba(243,201,107,.6),0 0 0 3px #07050d,0 10px 40px rgba(0,0,0,.6);padding:14px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);color:#efe8ff}
+#shop header{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(243,201,107,.3);margin-bottom:10px}
+#spf{width:52px;height:52px;image-rendering:pixelated;background:radial-gradient(circle at 40% 35%,#4a3020,#0c0816 75%);box-shadow:inset 0 0 0 2px var(--gold);clip-path:polygon(16% 0,100% 0,100% 84%,84% 100%,0 100%,0 16%)}
+#snm2{display:block;font:11px "Press Start 2P",monospace;color:var(--gold);letter-spacing:.06em}
+#sgr{margin:4px 0 0;font:18px VT323,monospace;color:#cbb8ff}
+#scn{margin-left:auto;display:flex;align-items:center;gap:6px;font:22px VT323,monospace;color:#ffe7a0;background:#0a0716;padding:2px 10px;box-shadow:inset 0 0 0 1px rgba(243,201,107,.4)}
+#scn i,#sdp i{display:inline-block;width:12px;height:12px;background:var(--ico-coin) center/contain no-repeat;image-rendering:pixelated}
+#sclose{font:12px "Press Start 2P",monospace;color:var(--gold);background:linear-gradient(#22183a,#120c22);border:none;box-shadow:inset 0 0 0 1px rgba(243,201,107,.55);width:34px;height:34px;cursor:pointer}
+#shop .sb{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+#sls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#sls li{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(90deg,#1a1230,#0f0a1e);box-shadow:inset 0 0 0 1px rgba(183,124,255,.25);font:19px VT323,monospace;cursor:pointer}
+#sls li img{width:22px;image-rendering:pixelated}
+#sls li b{margin-left:auto;font-weight:normal;color:#ffe7a0}
+#sls li b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:4px;background:var(--ico-coin) center/contain no-repeat;image-rendering:pixelated}
+#sls li.on{box-shadow:inset 0 0 0 2px var(--gold);background:linear-gradient(90deg,#2e2048,#140e26)}
+#sls li.no b{color:#7a6a7a}
+.sd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px;background:linear-gradient(#1c1432,#0f0a1e);box-shadow:inset 0 0 0 1px rgba(243,201,107,.35)}
+#sdi{width:56px;height:56px;image-rendering:pixelated;background:radial-gradient(#2a1e48,#0c0818);box-shadow:inset 0 0 0 1px rgba(243,201,107,.5);padding:8px;object-fit:contain}
+#sdn{margin:0;font:10px/1.4 "Press Start 2P",monospace;color:#fff}
+#sdd{margin:0;font:18px/1.05 VT323,monospace;color:#cbb8ff;flex:1}
+.sbuy{display:flex;align-items:center;gap:12px}
+#sdp{font:22px VT323,monospace;color:#ffe7a0;display:flex;align-items:center;gap:4px}
+#sbuy{font:10px "Press Start 2P",monospace;color:#1a0e04;background:linear-gradient(#ffe7a0,var(--gold) 60%,#c98d2e);border:none;padding:10px 14px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+#sbuy:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+#sown{font:15px VT323,monospace;color:#8a7aa8}
+@media (max-aspect-ratio:1/1){#shop .sb{grid-template-columns:1fr}.sd{flex-direction:row;flex-wrap:wrap;text-align:left}#sdd{flex-basis:100%}}
+/* ===== legendas dos botões de toque ===== */
+#caps span{font:max(6px,calc(var(--s)*2)) "Press Start 2P",monospace!important;color:var(--gold)!important;letter-spacing:.08em;text-shadow:1px 1px 0 #000!important}
+</style>
 </head>
 <body>
 <canvas id="cv" width="320" height="200" aria-label="O Despertar do Mensageiro do Fim — Capítulo 1"></canvas>
@@ -266,7 +324,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/c2_art.js"></script>
 <script src="js/c2_env.js"></script>
 <script src="js/c2_psico.js"></script>
-<script src="js/c2_belt.js"></script>
+<script src="js/c2_belt.js"></script><script src="js/econ.js"></script><script src="js/c2_lay.js"></script><script src="js/c2_hunt.js"></script>
 <script src="js/post.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>

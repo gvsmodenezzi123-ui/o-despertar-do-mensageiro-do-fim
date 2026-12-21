@@ -48,7 +48,7 @@ const INV={on:false,tab:0,sel:0};const TABS=['ITENS','MEMÓRIAS','CÓDICE','PODE
 const SKILLS=[{x:50,y:12,core:1},{x:22,y:36},{x:50,y:40},{x:78,y:36},{x:12,y:64},{x:34,y:66},{x:50,y:70},{x:66,y:66},{x:88,y:64},{x:30,y:90},{x:50,y:94},{x:70,y:90}],SKL=[[0,1],[0,2],[0,3],[1,4],[1,5],[2,6],[3,7],[3,8],[5,9],[6,10],[7,11]];
 function openInv(){if(INV.on||G.menu||!P||G.name==='title'||G.name==='prologue')return;INV.on=true;G.paused=true;INV.sel=0;$('inv').hidden=false;sfx.menu();renderInv()}
 function closeInv(){INV.on=false;$('inv').hidden=true;G.paused=false;sfx.menu()}
-function invEntries(){const pr=G.prog;if(INV.tab===0)return Object.keys(ITEMS).map(k=>({k,ico:k,n:ITEMS[k].n,c:pr.items[k]||0,d:ITEMS[k].d,use:true}));
+function invEntries(){const pr=G.prog;if(INV.tab===0)return Object.keys(ITEMS).filter(k=>(typeof ITEM_BASE==='undefined'||ITEM_BASE.includes(k))||pr.items[k]>0||(pr.got&&pr.got[k])).map(k=>({k,ico:k,n:ITEMS[k].n,c:pr.items[k]||0,d:ITEMS[k].d,use:true}));
  if(INV.tab===1)return MEMS.map((m,i)=>{const g=G.col.mem.includes(i);return{ico:'mem',n:g?m.t:'Memória ???',d:g?m.x:'Ainda não encontrada.',got:g}});
  if(INV.tab===2)return CODEX.filter(c=>!c.req||G.prog[c.req]).map(c=>{if(c.pg==null)return{ico:'page',n:c.t,d:c.x,got:true};const g=G.col.pages.includes(c.pg),p=PAGES[c.pg];return{ico:'page',n:c.t,d:c.x+(g?'  ·  Conto de Ninar: '+p.x:'  ·  (Conto de Ninar desta entrada ainda perdido.)'),got:true,pg:g}});
  const aw=progView().awake;return SKILLS.map((s,i)=>i===0&&aw?{n:'Pulso Exponencial',d:'Desperto no Voto de Sacrifício. A Tensão dobra a cada batida e explode num único golpe.',core:1,open:1}:i===1&&G.prog.c2bal?{n:'Equilíbrio de Tensão',d:'Com a Tensão cheia, segure PULSO até assentar: 10 s mais rápido e com o dobro de dano.',open:1}:i===2&&G.prog.c2boss?{n:'Tensão Passiva (instável)',d:'Jinichi mostrou o caminho: manter o Fluxo constante sem queimar os dedos. Ainda fora do seu alcance.',open:1}:{n:'???',d:i===0?'Um poder dorme no peito de Hakkai.':'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1})}
@@ -58,17 +58,22 @@ function renderInv(){const pr=G.prog,el=$('inv'),V=progView(),aw=V.awake;
  const g=$('ipf').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,96);g.drawImage(bustFrame(P.id==='hakkai_belt'?'hakkai_belt':'hakkai',P.necro?'cry':'n',(P.eyesV?'v':'')+(P.necro?'n':''),96),0,0);
  $('ilv').textContent='NV '+V.lv;$('ittl').textContent=aw?'Mensageiro do Fim':'2º ano · Colégio Meiryo';$('ixp').style.width=Math.round(V.xpK*100)+'%';$('ixpt').textContent=V.next==null?'XP MÁXIMO':'XP '+V.xp+' / '+V.next;
  $('ist').innerHTML=stats().map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- $('icol').innerHTML=`<div>Memórias<b>${V.mem}/${V.memT}</b></div><div>Contos<b>${V.pages}/${V.pagesT}</b></div><div>Salvos<b>${V.saved}/${V.savedT}</b></div>`;
+ $('icol').innerHTML=`<div>Memórias<b>${V.mem}/${V.memT}</b></div><div>Contos<b>${V.pages}/${V.pagesT}</b></div><div>Salvos<b>${V.saved}/${V.savedT}</b></div><div class="coin">Moedas<b>${(G.prog&&G.prog.coins)||0}</b></div>`;
  const E=invEntries();INV.sel=Math.min(INV.sel,E.length-1);const body=$('ibody');
  if(INV.tab===0){body.className='grid';body.innerHTML=E.map((e,i)=>`<button type="button" data-i="${i}" class="slot ${i===INV.sel?'on':''} ${e.c===0?'dim':''}" title="${e.n}"><img src="${ICO[e.ico]}" alt=""><span>${e.c?'×'+e.c:''}</span></button>`).join('')}
- else if(invList()){body.className='list';body.innerHTML=E.map((e,i)=>`<button type="button" data-i="${i}" class="ent ${i===INV.sel?'on':''} ${e.got===false?'dim':''}"><img src="${ICO[e.ico]}" alt="">${e.n}${e.pg?'<em>✦ conto</em>':''}</button>`).join('')}
+ else if(invList()){body.className='list';const pg=Math.floor(INV.sel/INV_PG),np=Math.ceil(E.length/INV_PG);body.innerHTML=E.slice(pg*INV_PG,pg*INV_PG+INV_PG).map((e,j)=>{const i=pg*INV_PG+j;return`<button type="button" data-i="${i}" class="ent ${i===INV.sel?'on':''} ${e.got===false?'dim':''}"><img src="${ICO[e.ico]}" alt="">${e.n}${e.pg?'<em>✦ conto</em>':''}</button>`}).join('')+(np>1?`<div class="ipg"><button type="button" data-pg="-1">◂</button><span>${pg+1} / ${np}</span><button type="button" data-pg="1">▸</button></div>`:'')}
  else{body.className='tree';let svg='<svg viewBox="0 0 100 104" preserveAspectRatio="none">'+SKL.map(([a,b])=>`<line x1="${SKILLS[a].x}" y1="${SKILLS[a].y}" x2="${SKILLS[b].x}" y2="${SKILLS[b].y}"/>`).join('')+'</svg>';
   body.innerHTML=svg+E.map((e,i)=>`<button type="button" data-i="${i}" class="node ${e.open?'open':''} ${e.core?'core':''} ${i===INV.sel?'on':''}" style="left:${SKILLS[i].x}%;top:${SKILLS[i].y}%"><img src="${ICO[e.open||e.core?'core':'lock']}" alt=""></button>`).join('')}
  const e=E[INV.sel];$('iname').textContent=e?e.n+(e.c!=null?'  ×'+e.c:''):'';$('idesc').textContent=e?e.d:'';const ic=e?ICO[e.ico||(e.open||e.core?'core':'lock')]:'';const di=$('idico');if(ic)di.src=ic;di.style.visibility=ic?'visible':'hidden';
  const ub=$('iuse');ub.hidden=!(e&&e.use);ub.disabled=!(e&&e.c>0);
  $('ihelp').textContent=TOUCH?'Toque para escolher · USAR para consumir':'Setas: escolher · Z: usar · Q/E: abas · I ou Esc: fechar';
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{INV.tab=+b.dataset.t;INV.sel=0;sfx.menu();renderInv()});el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(INV.sel===+b.dataset.i&&INV.tab===0){invUse();return}INV.sel=+b.dataset.i;sfx.menu();renderInv()})
- const on=body.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})}
+ el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const n=E.length;INV.sel=clamp((Math.floor(INV.sel/INV_PG)+(+b.dataset.pg))*INV_PG,0,n-1);sfx.menu();renderInv()});
+ fitBox(el.querySelector('.iv'))}
+const INV_PG=7;
+/* nada rola: o painel encolhe por inteiro até caber na tela */
+function fitBox(el,mw,mh,box){if(!el)return;el.style.transform='';el.style.transformOrigin='center center';const W0=mw||innerWidth*.96,H0=mh||innerHeight*.94,w=el.scrollWidth,h=el.scrollHeight;const k=Math.min(1,W0/Math.max(1,w),H0/Math.max(1,h));if(k>=.999)return;
+ const r=el.getBoundingClientRect(),B=box||{left:0,top:0,width:innerWidth,height:innerHeight},dx=B.left+B.width/2-(r.left+r.width/2),dy=B.top+B.height/2-(r.top+Math.max(r.height,h)/2)+(Math.max(r.height,h)-r.height)/2;el.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`}
 function invUse(){const e=invEntries()[INV.sel];if(e&&e.use&&useItem(e.k))renderInv()}
 function updInv(){if(!INV.on)return;const n=invEntries().length,body=$('ibody'),cols=INV.tab===0?Math.max(1,Math.floor((body.clientWidth-20)/76)):1;let ch=false;
  if(inp.p('right')){INV.sel=(INV.sel+1)%n;ch=true}if(inp.p('left')){INV.sel=(INV.sel+n-1)%n;ch=true}if(inp.p('down')){INV.sel=Math.min(n-1,INV.sel+cols);ch=true}if(inp.p('up')){INV.sel=Math.max(0,INV.sel-cols);ch=true}

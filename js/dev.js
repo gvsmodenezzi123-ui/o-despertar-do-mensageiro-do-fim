@@ -21,7 +21,16 @@ function devC1(){openMenu({title:'DEV · CAPÍTULO 1',sub:'',items:[
 function devC2(){const rooms=Object.keys(C2R);openMenu({title:'DEV · CAPÍTULO 2',sub:'',items:[
  {t:'Abertura do capítulo',fn:()=>{closeMenu();devBoot();G.prog.c1done=1;startC2()}},{t:'Caverna',fn:()=>devGo('c2cave')}]
  .concat(rooms.map(id=>({t:'Sala: '+(C2R[id].n||id),fn:()=>devGo('c2room',{id,at:devC2At(id)})})))
- .concat([{t:'Travessia da corrente',fn:()=>{devBoot();G.prog.c2boss=1;devGo('c2chain')}},{t:'Belt · chegada',fn:()=>{devBoot();G.prog.c2boss=1;G.prog.c2belt=0;G.prog.c2outfit=0;G.prog.c2b2=0;devGo('belt',{arrive:true})}},{t:'Belt · roupa nova',fn:()=>{devBoot();G.prog.c2boss=1;G.prog.c2belt=1;G.prog.c2outfit=1;G.prog.c2b2=0;devGo('belt',{at:[700,260]})}},{t:'Quimera (chefe vivo)',fn:()=>{devBoot();G.prog.c2boss=0;if(G.prog.lv<8){G.prog.lv=8;G.prog.xp=XPN[7]}devGo('c2room',{id:'covil',at:devC2At('covil')})}},{t:'VOLTAR',fn:devMenu}]),back:true})}
+ .concat([{t:'Quimera (chefe vivo)',fn:()=>{devBoot();G.prog.c2boss=0;if(G.prog.lv<8){G.prog.lv=8;G.prog.xp=XPN[7]}devGo('c2room',{id:'covil',at:devC2At('covil')})}},{t:'BELT E A CAÇADA ▸',fn:devBelt},{t:'VOLTAR',fn:devMenu}]),back:true})}
+/* etapas de Belt: s = quanto da história já aconteceu */
+function devB(s){devBoot();const p=G.prog;p.c1done=1;p.c2boss=1;p.c2belt=s>=1?1:0;p.c2outfit=s>=2?1:0;p.c2b2=s>=3?1:0;p.c2roof=s>=4?1:0;p.c2inv=s>=4?{}:null;p.c2docks=s>=5?1:0;if(p.lv<10){p.lv=10;p.xp=XPN[9]}if(s>=2)P.id='hakkai_belt'}
+function devBelt(){openMenu({title:'DEV · BELT',sub:'Capítulo 2 · blocos 2 e 3',items:[
+ {t:'Travessia da corrente',fn:()=>{devB(0);devGo('c2chain')}},{t:'Belt · chegada',fn:()=>{devB(0);devGo('belt',{arrive:true})}},
+ {t:'Alfaiataria',fn:()=>{devB(1);devGo('beltTailor')}},{t:'Taverna (loja)',fn:()=>{devB(2);devGo('beltTav')}},
+ {t:'Beco do coletor',fn:()=>{devB(2);devGo('belt',{at:[924,212]})}},{t:'Flashback · 20:00',fn:()=>{devB(3);devGo('c2flash')}},
+ {t:'Telhados',fn:()=>{devB(3);devGo('beltRoof',{ck:0})}},{t:'Investigação · 20:45',fn:()=>{devB(4);devGo('belt',{at:[924,206],hunt:1})}},
+ {t:'Estaleiros · 21:10',fn:()=>{devB(4);G.prog.c2inv={tav:1,cais:1};devGo('c2docks')}},{t:'Portão · 22:00',fn:()=>{devB(5);devGo('c2gate')}},
+ {t:'Galpão',fn:()=>{devB(5);devGo('c2hall')}},{t:'+100 moedas',fn:()=>{devBoot();addCoins(100);toast('+100 moedas')}},{t:'VOLTAR',fn:devC2}],back:true})}
 function devTools(){const pr=G.prog||newProg();openMenu({title:'DEV · FERRAMENTAS',sub:'Nível '+pr.lv+' · '+(DEV.god?'INVENCÍVEL':'normal'),items:[
  {t:'Nível +1',fn:()=>{devBoot();if(G.prog.lv<XPN.length)gainXP(XPN[G.prog.lv]-G.prog.xp);devTools()}},
  {t:'Nível 8 (covil)',fn:()=>{devBoot();if(G.prog.xp<XPN[7])gainXP(XPN[7]-G.prog.xp);devTools()}},

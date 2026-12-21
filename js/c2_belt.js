@@ -68,19 +68,30 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
   sc.actors=[P,sc.ji].concat(sc.cit);if(!G.prog.c2belt)sc.actors.push(sc.lu);
   sc.col=null;sc.puffs=[];
   P.x=a.at?a.at[0]:30;P.y=a.at?a.at[1]:270;P.face='r';P.hidden=false;camSnap(sc,P.x,P.y-30);G.hud=true;MUS.state('explore',1);saveCk('belt',{at:[P.x,P.y]});G.fade=1;
-  sc.ints=[{x:BELT.TAILOR[0],y:BELT.TAILOR[1],r:22,label:'Entrar na alfaiataria',fn:()=>sc.tailor(),off:!!G.prog.c2outfit},
-   {x:BELT.TAVERN[0],y:BELT.TAVERN[1],r:22,label:'Olhar a taverna',fn:async()=>{await narr('Risadas, vapor de grelha e cheiro de carvão. Ninguém olhou para os três estranhos.');if(talkOnce('belt_tav',6)){await say('jinichi','— Aqui se compra e se vende de tudo. Até o que não devia.','n')}}},
+  const door=async n=>{G.cut=true;sfx.door();await fadeTo(1,16);go(n,{})};
+  sc.ints=[{x:BELT.TAILOR[0],y:BELT.TAILOR[1],r:22,label:'Entrar na alfaiataria',fn:()=>door('beltTailor')},
+   {x:BELT.TAVERN[0],y:BELT.TAVERN[1],r:22,label:'Entrar na taverna',fn:()=>door('beltTav')},
    {a:sc.cit[0],r:24,label:'Falar',fn:async()=>{await say('belt1','— Engrenagens debaixo da rua. Elas nunca param. Nem à noite.','n');talkOnce('belt_c1',5)}},
    {a:sc.cit[1],r:24,label:'Falar',fn:async()=>{await say('belt2','— Postes a gás e resíduo de Fluxo. Brilham amarelo, mas cheiram a defunto.','n');talkOnce('belt_c2',5)}},
    {a:sc.cit[2],r:24,label:'Falar',fn:async()=>{await say('belt3','— Catadores de resíduo? Tem centenas. Não chega perto deles, garoto.','n');talkOnce('belt_c3',5)}}];
   if(!G.prog.seen.codexBelt){G.prog.seen.codexBelt=1;G.prog.belt=1}
+  sc.night=!!(G.prog.c2roof);sc.inf=null;sc.kio=null;
+  if(G.prog.c2roof&&!G.prog.c2docks){sc.kio=mk('quiosque',1000,352,{face:'u'});sc.actors.push(sc.kio);sc.ints.push({a:sc.kio,r:24,label:'Comprar no quiosque',fn:()=>openShop('cais')});
+   if(!(G.prog.c2inv||{}).cais){sc.inf=mk('belt3',1140,352,{face:'l'});sc.actors.push(sc.inf);sc.ints.push({a:sc.inf,r:24,label:'Interrogar o estivador',fn:()=>sc.docksInf()})}}
   (async()=>{await fadeTo(0,24);if(a.arrive&&!G.prog.c2belt){G.cut=true;
     await narr('Belt era um espetáculo de contradições.');await narr('Calcário gasto, postes a gás, agulhas góticas furando o céu verde.');
     await say('lucios','— Preciso me separar de vocês por algumas horas. Tenho uma compra a fazer num distrito menos... público.','cold');
     await say('lucios','— Jinichi, leve o garoto para se vestir decentemente. Relógio central, à meia-noite.','cold');
     sc.lu.face='l';sc.lu.flip=true;await walkTo(sc.lu,-30,300,1.4);sc.lu.hidden=true;G.prog.c2belt=1;
     await say('jinichi','— Vem. A alfaiataria fica logo ali.','grin');G.cut=false}
-   obj(G.prog.c2outfit?(G.prog.c2b2?'Belt — encontre o relógio à meia-noite':'Explore Belt com Jinichi'):'Vá à alfaiataria com Jinichi')})()},
+   if(a.hunt&&!G.prog.seen.invIn){G.prog.seen.invIn=1;G.cut=true;await narr('Os minutos seguintes foram uma maratona de frustrações.');await say('jinichi','— Tabernas e o cais. Quem sabe alguma coisa costuma beber ou carregar.','n');G.cut=false}
+   obj(beltObj())})()},
+ async docksInf(){const sc=this;G.cut=true;await frameOn(sc,[P,sc.inf],2,16);
+  await say('hakkai','— Os coletores. Pra onde eles levam os potes?','angry');
+  await say('belt3','— Pergunta perigosa pra fazer na beira d’água, garoto.','n');
+  await say('belt3','— Já vi carregadores cortando caminho pelos estaleiros desativados, no leste. Sempre depois das nove.','n');
+  await say('belt3','— Mas eu não vi nada. Entendeu?','cold');sc.focus=null;await zoomReset(12);
+  (G.prog.c2inv||(G.prog.c2inv={})).cais=1;sc.ints=sc.ints.filter(i=>i.a!==sc.inf);gainXP(15);G.cut=false;obj(beltObj());if(G.prog.c2inv.tav)beltInvDone()},
  async tailor(){const sc=this;if(G.prog.c2outfit)return;G.cut=true;obj('');sfx.door();await fadeTo(1,20);
   await narr('Entre rolos de seda e couros exóticos, Hakkai escolheu o que seria sua nova pele.');
   P.id='hakkai_belt';G.prog.c2outfit=1;sc.ints[0].off=true;P.x=BELT.TAILOR[0];P.y=BELT.TAILOR[1]+10;P.face='d';sc.ji.x=P.x+30;sc.ji.y=P.y+4;camSnap(sc,P.x,P.y-30);
@@ -102,7 +113,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
   sc.aura=1;sc.ji.aura=1;await say('jinichi','— Você é um pé no saco, sabia?','n');
   await say('jinichi','— Se ele usa dissipação de vento, não foi longe. Mas o Lúcios não pode saber disso.','n');
   await say('jinichi','— Rápido: libertamos quem tiver que libertar e voltamos ao relógio como se nada tivesse acontecido.','grin');sc.ji.aura=0;sc.focus=null;await zoomReset(14);
-  G.prog.c2b2=1;gainXP(40);await banner('A CAÇADA EM BELT COMEÇA',140,true);saveCk('belt',{at:[924,200]});G.cut=false;c2Block2End()},
+  G.prog.c2b2=1;gainXP(40);await banner('A CAÇADA EM BELT COMEÇA',140,true);saveCk('belt',{at:[924,200]});await fadeTo(1,40);go('c2flash',{})},
  shotF(x,y){this.focus={x,y:y+40};return zoomTo(2,x,y,20,.55)},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1);
   /* Jinichi acompanha */
@@ -119,7 +130,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.mapW=
   /* potes de alma do coletor */
   if(sc.col&&!sc.col.hidden){const c=sc.col;for(let i=0;i<4;i++){const jx=c.x-10+i*6,jy=c.y-6+(i%2)*3;ctx.fillStyle='rgba(200,230,255,.35)';ctx.fillRect(jx,jy-7,5,7);ctx.globalCompositeOperation='lighter';glow(jx+2,jy-3,6,'#bfe8ff',.5+.2*Math.sin(G.t*.2+i));ctx.globalCompositeOperation='source-over'}}
   sortDraw(sc.actors,sc.props);drawPts();
-  const L=[];for(const p of sc.props)L.push({x:p.px+6,y:p.py+6,r:46,a:.75,c:'#ffd884',ca:.12});L.push({x:P.x,y:P.y-20,r:50,a:.4});lighting('rgba(10,14,26,.32)',L);
+  const L=[];for(const p of sc.props)L.push({x:p.px+6,y:p.py+6,r:46,a:.75,c:'#ffd884',ca:.12});L.push({x:P.x,y:P.y-20,r:50,a:.4});if(sc.kio)L.push({x:sc.kio.x,y:sc.kio.y-20,r:40,a:.6,c:'#ffb050',ca:.1});lighting(sc.night?'rgba(6,8,22,.52)':'rgba(10,14,26,.32)',L);
   viewBegin();fogLayer(G.t*.18,VIEW.h*.62,.07,90)}};
 function c2Block2End(){const V=progView();openMenu({title:'CAPÍTULO 2 · BELT',sub:'A CAÇADA VEM A SEGUIR',stats:[['NÍVEL',V.lv],['VISUAL','SOBRETUDO DE BELT'],['QUEDAS',G.stats.deaths||0]],
  items:[{t:'CONTINUAR EM BELT',fn:()=>{closeMenu();obj('Belt — encontre o relógio à meia-noite')}},{t:'TÍTULO',fn:()=>go('title')}]})}
