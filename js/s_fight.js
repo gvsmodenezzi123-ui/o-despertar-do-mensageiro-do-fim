@@ -107,7 +107,7 @@ SCN.corridor={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=C
 /* ---------------- 6.2 / 6.3 / 6.4 / O PÁTIO ---------------- */
 const COVERS=[[96,130,'p'],[448,128,'p'],[250,196,'c'],[372,250,'c']];
 SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};
-  resetDragon();sc.aim=null;sc.beam=null;sc.beamT=0;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.aim=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.charge=0;sc.imp=0;
+  resetDragon();sc.focus=null;sc.aim=null;sc.beam=null;sc.beamT=0;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.aim=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.charge=0;sc.imp=0;
   sc.haru=mk('haru',P.x,P.y,{v:'f'});sc.lu=mk('lucios',-30,290);sc.ji=mk('jinichi',-30,300);sc.lu.hidden=sc.ji.hidden=true;sc.actors=[P,sc.haru,sc.lu,sc.ji];
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:P2.car2;return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
   sc.solids=RUBS.map(([x,y,i])=>{const im=PROP.chunk[i];return{x:x+2,y:y+im.height-10,w:im.width-4,h:8,rub:true,hp:3,img:im,ix:x,iy:y}}).concat(sc.covers.map(c=>{const s={x:c.x+3,y:c.base-10,w:c.w-6,h:8,cover:c};c.solid=s;return s}));
@@ -116,10 +116,10 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   G.bossBar=()=>D.alive&&!D.fly&&!G.cut?{n:'EXECUTOR DE AETHERIA',hp:D.hp,max:D.max}:null;
   if(sc.phase===2)sc.intro2();else if(sc.phase===4){sc.setup3(true);sc.bar.on=false;sc.lu.hidden=sc.ji.hidden=true;sc.start4(a.vn||0)}else sc.setup3(true)},
  async intro2(){const sc=this;G.cut=true;P.x=500;P.y=290;Object.assign(sc.haru,{x:516,y:294,follow:true,pose:null,down:false});
-  Object.assign(D,{eyeA:0,still:true,hy:214,ty:214,hx:280,tx:280,wingK:0,hp:0});sc.focus={x:280,y:150};camSnap(sc,280,90);G.fade=1;MUS.stop();A.loop('drone');await fadeTo(0,50);
+  Object.assign(D,{eyeA:0,still:true,hy:214,ty:214,hx:280,tx:280,wingK:0,hp:0});sc.focus={x:280,y:188};camSnap(sc,280,148);G.fade=1;MUS.stop();A.loop('drone');await fadeTo(0,50);
   await narr('O pátio. O que restou dele.');sfx.heart();
   await narr('Sobre os escombros, uma massa dourada respirava devagar.');
-  for(let i=0;i<70;i++){D.ty=214-i;if(i%14===0)sfx.rubble();await wait(1)}
+  for(let i=0;i<70;i++){sc.focus.y=188-i*.48;D.ty=214-i;if(i%14===0)sfx.rubble();await wait(1)}
   sfx.danger();await zoomTo(2,D.hx,D.hy+6,26,.65,'0,10,4');for(let i=0;i<40;i++){D.eyeA=i/40;await wait(1)}sfx.heart();await wait(30);
   D.still=false;for(let i=0;i<34;i++){D.wingK=1.4;await wait(1)}
   zoomReset(10);MUS.sting();sfx.roar();shake(7,70,0,1);flash('#fff6c8',.5);chunks(D.x-60,214,10);chunks(D.x+60,214,10);for(let k=0;k<4;k++)sc.rings.push({x:D.hx,y:D.hy+20,r:10+k*14,max:260,c:k%2?'#ffd23a':'#fff6c8'});for(let k=0;k<30;k++)part({x:rnd(40,520),y:rnd(200,320),vx:rnd(-.3,.3),vy:-rnd(.6,1.6),l:60,L:60,c:pick(['#8a8680','#b0aca4']),s:2,g:0});
@@ -296,7 +296,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   if(D.alive){dragonShadow(D,204);drawDragon(D)}if(D.alive&&D.eye>0){ctx.globalCompositeOperation='lighter';for(const s of[-1,1])glow(D.hx+s*14,D.hy+1,10+D.eye*.2,'#3dff9c',.9);ctx.globalCompositeOperation='source-over'}
   for(const h of sc.hz)if(h.k==='lane'&&h.t>h.tele&&h.t<=h.tele+h.act){ctx.globalAlpha=.65;ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.moveTo(D.hx-7,D.hy+30);ctx.lineTo(D.hx+7,D.hy+30);ctx.lineTo(h.x+h.w,h.y);ctx.lineTo(h.x,h.y);ctx.fill();ctx.globalAlpha=1}
   if(sc.bar.on){const k=clamp(sc.bar.hp/100,0,1);for(let x=14;x<204;x+=3){const y=262+Math.sin(x*.12+G.t*.1)*1.4;ctx.globalAlpha=(.16+.14*Math.sin(x*.3+G.t*.2))*(.4+k*.6);ctx.fillStyle='#7fe0ff';ctx.fillRect(x,y-30,2,30)}ctx.globalAlpha=.6+.3*k;ctx.fillStyle='#dffaff';ctx.fillRect(14,261,190,1);ctx.globalAlpha=1}
-  const objs=sc.actors.concat(sc.props,enemyObjs(sc),sc.solids.filter(s=>s.rub).map(s=>({y:s.y+s.h,draw(){ctx.drawImage(SCENERY.prop(s.img,'rubble'),s.ix,s.iy);if(s.hp<3){ctx.fillStyle='#2a2826';ctx.fillRect(s.ix+s.img.width/2,s.iy+3,1,s.img.height-8)}}})),sc.covers.filter(c=>!c.dead).map(c=>({y:c.base,x:c.x,draw(){ctx.globalAlpha=behind(c.x,c.base-c.im.height,c.w,c.im.height,c.base)?.5:1;ctx.drawImage(SCENERY.prop(c.im,'cover'),c.x,c.base-c.im.height);ctx.globalAlpha=1;if(c.hp<2){ctx.fillStyle='#2a2826';ctx.fillRect(c.x+c.w/2,c.base-c.im.height+6,1,c.im.height-10)}}})));sortDraw(objs);
+  const objs=sc.actors.concat(sc.props,enemyObjs(sc),sc.solids.filter(s=>s.rub).map(s=>({y:s.y+s.h,draw(){ctx.drawImage(SCENERY.prop(s.img,'rubble'),s.ix,s.iy);if(s.hp<3){ctx.fillStyle='#2a2826';ctx.fillRect(s.ix+s.img.width/2,s.iy+3,1,s.img.height-8)}}})),sc.covers.filter(c=>!c.dead).map(c=>({y:c.base,x:c.x,draw(){ctx.globalAlpha=D.alive&&Math.abs(D.hx-c.x-c.w/2)<c.w/2+18&&D.hy>c.base-c.im.height-18&&D.hy<c.base+26?.23:behind(c.x,c.base-c.im.height,c.w,c.im.height,c.base)?.5:1;ctx.drawImage(SCENERY.prop(c.im,'cover'),c.x,c.base-c.im.height);ctx.globalAlpha=1;if(c.hp<2){ctx.fillStyle='#2a2826';ctx.fillRect(c.x+c.w/2,c.base-c.im.height+6,1,c.im.height-10)}}})));sortDraw(objs);
   /* Voto: a cúpula violeta segura a garra acima do corpo de Hakkai */
   if(D.armTop&&D.arm){if(sc.dome){const pu=.5+.5*Math.sin(G.t*.3),hit=sc.domeHit>0?sc.domeHit--/8:0;ctx.globalCompositeOperation='lighter';glow(P.x,P.y-16,34,'#7d22c0',.35+pu*.15+hit*.4);ctx.globalCompositeOperation='source-over';
     ctx.strokeStyle=hit?'#ffffff':'#d690ff';ctx.globalAlpha=.55+pu*.25+hit*.3;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(P.x,P.y-4,30,28,0,Math.PI,0);ctx.stroke();ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(P.x,P.y-4,26,24,0,Math.PI,0);ctx.stroke();ctx.globalAlpha=1;

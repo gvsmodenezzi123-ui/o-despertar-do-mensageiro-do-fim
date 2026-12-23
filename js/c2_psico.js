@@ -242,7 +242,7 @@ function drawQ0(c){const x=Math.round(c.x),y=Math.round(c.y),fl=c.face<0,z=c.z||
  if(c.hitT>0)c.hitT--;if(!c.dead&&c.hitT>0&&(c.hitT&2))ctx.drawImage(silhouette(fr,'#ffffff'),QA.body[0],QA.body[1]);else blit(fr,QA.body[0],QA.body[1]);
  if(!c.dead){const w=qImg(QWN[wp]);if(w)blit(w,QA.wing[0],QA.wing[1])}ctx.restore();
  if(!c.dead){const s=fl?-1:1;ctx.globalCompositeOperation='lighter';glow(x+s*QA.eye[0],y+QA.eye[1]-z,9,'#ff2a2a',.7);if(c.st==='fire')ART.charge(x+s*QA.mouth[0],y+QA.mouth[1]-z,22,'#52ddff',c.t/48);if(c.st==='fire')glow(x+s*QA.mouth[0],y+QA.mouth[1]-z,12+c.t*.6,'#3ad8ff',.5+Math.min(.4,c.t/50));ctx.globalCompositeOperation='source-over'}
- if(c.st==='stun')for(let i=0;i<4;i++){const a=G.t*.12+i*1.6;ctx.fillStyle='#ffe08a';ctx.fillRect(Math.round(x+(fl?-1:1)*60+Math.cos(a)*12),Math.round(y-84+Math.sin(a)*4),2,2)}}
+ STAGE.beast(c);if(c.st==='stun')for(let i=0;i<4;i++){const a=G.t*.12+i*1.6;ctx.fillStyle='#ffe08a';ctx.fillRect(Math.round(x+(fl?-1:1)*60+Math.cos(a)*12),Math.round(y-84+Math.sin(a)*4),2,2)}}
 /* ---------- a cena de sala ---------- */
 SCN.c2room={enter(a){const sc=this,R=C2R[a.id];c2RoomArt(R);resetPlayerFlags();sc.id=a.id;sc.R=R;sc.mapW=R.W;sc.mapH=R.H+(R.ext||0);sc.combat=true;sc.noPulse=true;sc.speedMul=1;if(!sc.en){sc.en=[];sc.ep=[];sc.hz=[]}keep(sc.en,NO,ENP);keep(sc.ep,NO,EPP);hzClear(sc.hz);sc.rings=[];sc.drops=[];sc.t=0;sc.focus=null;sc.camLock=null;sc.echo=null;sc.aura=0;sc.crater=null;sc.imp=0;sc.leaving=0;sc.gating=0;sc.supp=false;sc.watchSerpes=false;
   G.prog.c2=1;P.band=true;P.dirty=true;P.necro=false;P.eyesV=false;P.hpMax=hpBase();if(a.retry)P.hp=Math.max(P.hp,P.hpMax*.8);G.hud=true;
@@ -358,7 +358,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];c2RoomArt(R);resetPlayerFlags();s
   if(sc.ji)sc.ji.aura=sc.aura;
   sortDraw(sc.actors,sc.props,sc.en,q&&q.st!=='hide'?q:null);
   if(q&&q.eyes&&q.st==='hide'){ctx.globalCompositeOperation='lighter';glow(462,54,8,'#ff2a2a',.9);glow(478,54,8,'#ff2a2a',.9);ctx.globalCompositeOperation='source-over'}
-  for(const hz of sc.hz)if(hz.k==='qfb'&&hz.t>=0){ctx.globalCompositeOperation='lighter';glow(hz.x,hz.y,14,'#3ad8ff',.9);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hz.x,hz.y,3,0,7);ctx.fill()}
+  for(const hz of sc.hz)if(hz.k==='qfb'&&hz.t>=0){ctx.globalCompositeOperation='lighter';glow(hz.x,hz.y,14,'#3ad8ff',.9);STAGE.sparks(hz.x,hz.y,13,'#63ddff',G.t,9);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hz.x,hz.y,3,0,7);ctx.fill()}
   for(const p of sc.ep){ctx.fillStyle='#3aff8a';ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill();ctx.globalCompositeOperation='lighter';glow(p.x,p.y,7,'#3aff8a',.6);ctx.globalCompositeOperation='source-over'}
   if(P.balT>0){const k=P.balT/45;ctx.strokeStyle='#ffe08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y-20,16,-1.57,-1.57+6.28*k);ctx.stroke();ctx.lineWidth=1}
   c2Ghosts(sc.ghosts);drawPts();

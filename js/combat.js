@@ -27,7 +27,7 @@ function frameOf(a){let pn=a.pose,f=0;
  const dir=a.lie?'s':a.face||'d';return charFrame(a.id,dir,pn,f,vOf(a))}
 function ghost(p){part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:12,L:12,vx:0,vy:0,g:0})}
 function drawActor(a){if(a.hidden)return;const x=Math.round(a.x+(a.shiver?rnd(-.7,.7):0)),y=Math.round(a.y),z=Math.round(a.z||0);
- ART.shadow(a,x,y,z);if(a===P)ART.playerTrail(a,x,y-z);ART.energy(a,x,y-z);
+ ART.shadow(a,x,y,z);if(a===P)ART.playerTrail(a,x,y-z);ART.energy(a,x,y-z);STAGE.hero(a,x,y-z);
  const img=frameOf(a);if(a.alpha!=null)ctx.globalAlpha=a.alpha;
  if(a.lie){ctx.save();ctx.translate(x,y-5-z);ctx.rotate(a.lieR||-Math.PI/2);ctx.drawImage(img,-img.width/2,-FY+8);ctx.restore()}
  else{const q=a.sq||0,sx=(a.flip?-1:1)*(1+.14*q),sy=1-.1*q;if(Math.abs(q)>.02)a.sq*=.78;else a.sq=0;ctx.save();ctx.translate(x,y-z);ctx.scale(sx,sy);if(a.aura)auraFx(a,img);ctx.drawImage(img,-img.width/2,-FY);rimFx(a,img);ctx.restore()}

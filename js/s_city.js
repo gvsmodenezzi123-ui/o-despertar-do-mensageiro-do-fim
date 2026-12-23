@@ -122,9 +122,7 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   viewBegin();fogLayer(G.t*.2,VIEW.h*.4,.15);fogLayer(-G.t*.15,VIEW.h*.6,.13)}};
 
 /* ---------------- A GALERIA E O PORTÃO ---------------- */
-PN.sleeve=(t,w,h)=>{grad(w,h,'#ffe0b8','#ff9a6a');const k=ease(Math.min(1,t/24));ctx.fillStyle='#2a3046';ctx.fillRect(0,Math.round(h*.45),w,h);ctx.fillStyle='#3a4260';for(let i=0;i<4;i++)ctx.fillRect(0,Math.round(h*.45+i*12),w,1);
- ctx.save();ctx.translate(Math.round(w*.62),Math.round(h*.62));ctx.scale(-.8,.8);ctx.drawImage(handCU('grip',SKIN),-35,-35);ctx.restore();const hx=w*.3+k*w*.16;ctx.save();ctx.translate(Math.round(hx),Math.round(h*.6));ctx.scale(.8,.8);ctx.drawImage(handCU('grip',SKIN),-35,-35);ctx.restore();
- if(t%40<20){ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(Math.round(w*.6),Math.round(h*.5),3,1)}vign(w,h,.35,'60,20,0')};
+PN.sleeve=STAGE.sleeve;
 PN.impact=(t,w,h)=>{const k=Math.min(1,t/50);grad(w,h,'#3a2a14','#100804');ctx.fillStyle='#1a120c';ctx.fillRect(0,h*.55,w,h);for(let i=0;i<5;i++){ctx.fillStyle='#24180e';ctx.fillRect(Math.round(w*.1+i*w*.18),Math.round(h*.25),Math.round(w*.12),Math.round(h*.3))}
  ctx.globalCompositeOperation='lighter';glow(w/2,h*.6,w*.6*k,'#ffd23a',.7);glow(w/2,h*.62,w*.25,'#ffffff',.8*(1-k*.5));ctx.globalCompositeOperation='source-over';
  for(let i=0;i<16;i++){const a=-Math.PI*(.1+.8*((i*7)%16)/16),r=k*w*(.3+((i*13)%7)/10),x=w/2+Math.cos(a)*r,y=h*.6+Math.sin(a)*r*.7+k*k*30;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(t*.1+i);if(i%3===0)ctx.drawImage(silhouette(charFrame('ped'+(i%5),'s','hurt',0,''),'#0a0604'),-16,-24);else{ctx.fillStyle='#3a2e24';ctx.fillRect(-3,-2,6+(i%4),4)}ctx.restore()}vign(w,h,.5)};

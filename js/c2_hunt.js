@@ -31,7 +31,7 @@ function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(G.name.startsWith('a3'))STAGE.aether(sc);if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}

@@ -147,7 +147,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   await narr('Uma rachadura dourada rasgou as nuvens.');sfx.crack();shake(3,20);await narr('Mil trens descarrilando de uma vez.');
   cine(PN.dragonEye,{fade:4});await wait(20);sfx.roar();shake(3,40);await wait(30);
   await narr('E de dentro da fenda, uma anomalia mergulhou.');sfx.roar();await narr('Um dragão colossal.');await narr('Escamas de ouro. Olhos de esmeralda.');
-  cine(PN.dive,{fade:2});sfx.roar();await wait(46);sfx.boom();sfx.explode();shake(9,40,0,1);cine(PN.impact,{fade:1});await wait(70);await narr('Caiu no pátio como um meteoro.');
+  cine(PN.dive,{fade:2});sfx.roar();await wait(46);sfx.boom();sfx.explode();shake(9,40,0,1);cine(STAGE.fall,{fade:1});await wait(70);await narr('Caiu no pátio como um meteoro.');
   cine(PN.breath,{fade:2});sfx.fire();sfx.roar();shake(4,40);await narr('As mandíbulas se abriram.');sfx.fire();shake(5,30);await narr('Uma torrente de chamas douradas varreu a fachada do colégio.');await narr('Derretendo o ferro.');
   sfx.glass();flash('#ffffff',1);A.loop('tinnitus');CINE=null;G.cine=false;G.fade=1;await wait(90);A.stop('tinnitus');go('corridor',{})},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
