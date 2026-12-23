@@ -336,6 +336,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="sa"></div>
 <script src="js/core.js"></script>
 <script src="js/art.js"></script>
+<script src="js/scenery.js"></script>
 <script src="js/pixel.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/world.js"></script>
@@ -368,7 +369,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script>
 (()=>{const $r=id=>document.getElementById(id),status=$r('rmStatus'),start=$r('rmStart'),gate=$r('remasterGate'),toggle=$r('rmToggle'),preview=$r('rmPreview');let map=null,enabled=true;
 function setMap(src){start.disabled=true;status.textContent='Carregando imagem…';const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=660;c.height=500;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if(im.width/im.height>1.43&&im.width/im.height<1.58){const k=im.width/1536;const xs=[10,420,710,1016],ys=[10,370,466,620,973],xd=[0,180,480,660],yd=[0,92,156,344,500];for(let i=0;i<3;i++)for(let j=0;j<4;j++)g.drawImage(im,xs[i]*k,ys[j]*k,(xs[i+1]-xs[i])*k,(ys[j+1]-ys[j])*k,xd[i],yd[j],xd[i+1]-xd[i],yd[j+1]-yd[j]);}else g.drawImage(im,0,0,660,500);map=c;preview.src=c.toDataURL('image/webp');preview.hidden=false;status.textContent='Cenário carregado. Toque em jogar.';start.disabled=false};im.onerror=()=>{status.textContent='Não foi possível abrir o cenário. Selecione a imagem.'};im.src=src}
-const scene=SCN.scramble,original=scene.draw;scene.draw=function(){if(!enabled||!map)return original.call(this);const old=ENV.scr;ENV.scr=map;try{return original.call(this)}finally{ENV.scr=old}};
+const scene=SCN.scramble,original=scene.draw;scene.draw=function(){if(!enabled||!map)return original.call(this);const old=ENV.scr;map.customPreview=true;ENV.scr=map;try{return original.call(this)}finally{ENV.scr=old}};
 start.onclick=()=>{try{devGo('scramble',{});gate.hidden=true;toggle.hidden=false}catch(e){status.textContent='Erro ao iniciar: '+e.message}};
 toggle.onclick=()=>{enabled=!enabled;toggle.textContent='Arte: '+(enabled?'remaster':'original')};
 $r('rmInput').onchange=e=>{const f=e.target.files[0];if(f){const rd=new FileReader();rd.onload=()=>setMap(rd.result);rd.readAsDataURL(f)}};

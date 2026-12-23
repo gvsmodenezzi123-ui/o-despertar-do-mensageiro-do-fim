@@ -211,7 +211,7 @@ SCN.c2clock={enter(a){const sc=this,L=C2LAY.clock;hBase(sc,L,'ck_plaza');sc.boun
    await say('lucios','— Vamos para Aetheria.','cold');
    await wait(30);await zoomReset(20);await fadeTo(1,60);G.prog.c2done=1;saveCk('c2clock',{});c2Finale()})()},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);if(sc.t%9===0)part({x:rnd(0,sc.L.W),y:sc.L.F+rnd(0,160),vx:rnd(.1,.4),vy:-rnd(.05,.2),l:90,L:90,c:'#6a7a7a',s:2,g:0});camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-30,.08)},
- draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.ck_plaza;if(bg){bgExtend(bg);ctx.drawImage(ART.map(bg,sc.key),0,0)}
+ draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.ck_plaza;if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}
   /* ponteiros quase na meia-noite */
   const[cx,cy]=L.face;ctx.strokeStyle='#1a0e08';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx-1,cy-20);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx-2,cy-30);ctx.stroke();
   ctx.globalCompositeOperation='lighter';glow(cx,cy,52,'#fff0c0',.35);ctx.globalCompositeOperation='source-over';

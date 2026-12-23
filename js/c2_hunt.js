@@ -31,7 +31,7 @@ function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);ctx.drawImage(ART.map(bg,sc.key),0,0)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
@@ -158,7 +158,7 @@ SCN.c2flash={enter(){const sc=this;resetPlayerFlags();sc.mapW=VIEW.w;sc.mapH=VIE
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();const hz=Math.round(h*.58),ro=Math.round(h*.68);
   if(sc.ph==='after'){const g=ctx.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#0a0c1e');g.addColorStop(1,'#2a2440');ctx.fillStyle=g;ctx.fillRect(0,0,w,hz)}
   else{const g=ctx.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#4a2a5a');g.addColorStop(.55,'#c8604a');g.addColorStop(1,'#ffb060');ctx.fillStyle=g;ctx.fillRect(0,0,w,hz);ctx.globalCompositeOperation='lighter';glow(w*.72,hz-8,40,'#ffd884',.9);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff0c0';ctx.beginPath();ctx.arc(w*.72,hz-6,10,0,7);ctx.fill()}
-  const night=sc.ph==='after';
+  const night=sc.ph==='after';SCENERY.travel(w,hz,sc.off||0,night);
   for(const[k,col,hh,sp]of[[0,night?'#14142a':'#5a2a4a',26,.2],[1,night?'#0e0e1e':'#3a1a34',16,.5]]){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,hz);for(let x=0;x<=w;x+=4){const X=x+(sc.off||0)*sp;ctx.lineTo(x,hz-hh*(.5+.5*Math.sin(X*.013+k*3)*Math.sin(X*.031+k)))}ctx.lineTo(w,hz);ctx.fill()}
   ctx.fillStyle=night?'#0c0c14':'#2a1a24';ctx.fillRect(0,hz,w,ro-hz);
   for(let i=0;i<14;i++){const x=((i*53-(sc.off||0)*.9)%(w+60)+w+60)%(w+60)-30,th=18+(i*7)%14;ctx.fillStyle=night?'#06060c':'#1a0e18';ctx.fillRect(x-1,hz+4-th,3,th);ctx.beginPath();ctx.arc(x,hz+4-th,7+(i%3),0,7);ctx.fill()}
@@ -238,7 +238,7 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   await say('hakkai','— E se o mandante estiver lá... eu mesmo faço questão de finalizá-lo.','angry');
   G.prog.c2roof=1;G.prog.c2inv=G.prog.c2inv||{};gainXP(50);sc.focus=null;await zoomReset(12);
   await timeCard('20:45','INVESTIGAÇÃO');go('belt',{at:[924,206],hunt:1})},
- draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);ctx.drawImage(ART.map(bg,sc.key),0,0)}
+ draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}
   for(const v of sc.vents){if(v.st==='warn')TELE.mark(()=>{ctx.globalAlpha=.4+.3*Math.sin(G.t*.5);ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v.x,v.y,13,0,7);ctx.stroke();ctx.globalAlpha=1})}
   sortDraw(sc.actors,sc.props,sc.en);humTele(sc);
   /* potes do coletor */

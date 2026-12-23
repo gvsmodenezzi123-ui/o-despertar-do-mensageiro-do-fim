@@ -469,5 +469,5 @@ SCN.a3isle={enter(){const sc=this;sc.t=0;sc.mapW=0;G.hud=false;G.cut=true;MUS.st
   await say('hakkai','— Aquilo... é um reino inteiro?','shock');await narr('Torres negras e muralhas de aço brotam da pedra voadora. O Reino de Askaddin. A ilha de Malik.');
   await say('estein','— Bem-vindo ao domínio do Rei Dissidente. Prepare o fôlego: a subida vai ser o menor dos nossos problemas.','n');await fadeTo(1,30);G.hud=true;go('a3ascent',{})},
  update(){this.t++},
- draw(){const w=VIEW.w,h=VIEW.h,im=C2ENV.a_isle;viewBegin();ctx.fillStyle='#140a26';ctx.fillRect(0,0,w,h);if(!im)return;const k=Math.max(w/im.width,h/im.height)*(1.06-Math.min(.06,this.t/4000)),iw=im.width*k,ih=im.height*k,py=Math.max(0,(ih-h))*(1-Math.min(1,this.t/400));
+ draw(){const w=VIEW.w,h=VIEW.h,im=SCENERY.bake(C2ENV.a_isle,'a_isle');viewBegin();ctx.fillStyle='#140a26';ctx.fillRect(0,0,w,h);if(!im)return;const k=Math.max(w/im.width,h/im.height)*(1.06-Math.min(.06,this.t/4000)),iw=im.width*k,ih=im.height*k,py=Math.max(0,(ih-h))*(1-Math.min(1,this.t/400));
   ctx.drawImage(im,Math.round((w-iw)/2),Math.round(h-ih+py),Math.round(iw),Math.round(ih));ctx.globalCompositeOperation='lighter';for(const[fx,fy]of[[.4,.62],[.58,.74],[.75,.62]])glow((w-iw)/2+iw*fx,h-ih+py+ih*fy,22+Math.sin(G.t*.1)*3,'#7ae8f0',.35);ctx.globalCompositeOperation='source-over'}};

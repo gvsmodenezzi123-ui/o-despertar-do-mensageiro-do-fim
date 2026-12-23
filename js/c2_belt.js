@@ -42,7 +42,7 @@ SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;sc.camPad=.5;sc.
   for(const m of[sc.lu,sc.ji]){const tx=Math.min(CHN.W-30,Math.max(m.x,P.x+(m===sc.ji?70:36)));if(!G.cut&&tx>m.x+1){m.x+=Math.min(1.3,tx-m.x);m.moving=true;m.anim++;m.face='r';m.flip=false}else m.moving=false;m.y=chY(m.x)+(m===sc.ji?-2:2)}
   updActors(sc);camFollow(sc,P.x+40,P.y-30,.1);
   if(!sc.done&&P.x>CHN.W-60){sc.done=true;(async()=>{G.cut=true;obj('');await narr('Passo a passo, a disciplina venceu o vazio.');await fadeTo(1,30);go('belt',{arrive:true})})()}},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);SCENERY.gulf(w,h,G.t);worldBegin();
   /* plataformas das pontas */
   ART.ledge(0,chY(0),false);ART.ledge(CHN.W,chY(CHN.W),true);
   /* elos translúcidos: só ficam nítidos quando o Fluxo passa (onda) ou perto de Hakkai */
@@ -126,8 +126,8 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.camPa
   if(sc.t%10===0)for(const[cx,cy]of BELT.chim)part({x:cx+rnd(-2,2),y:cy,vx:rnd(.05,.3),vy:-rnd(.2,.45),l:90,L:90,c:pick(['#4a4a52','#3a3a40','#5a5a62']),s:2,g:-.002});
   /* beco: Jinichi segura antes da roupa nova; depois dispara o evento */
   if(!G.cut&&P.x>BELT.ALLEY[0]&&P.x<BELT.ALLEY[1]&&P.y<BELT.BASE+4){if(!G.prog.c2outfit){if(!sc.nag||sc.t-sc.nag>160){sc.nag=sc.t;bark('jinichi','— Roupa primeiro, Hakkai.',110)}shoveTo(P.x,BELT.BASE+20,14)}else if(!G.prog.c2b2&&!sc.alleyOn)sc.alley()}},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();
-  if(beltReady()){bgExtend(C2ENV.belt);ctx.drawImage(ART.map(C2ENV.belt,'belt'),0,0)}else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);SCENERY.gulf(w,h,G.t);worldBegin();
+  if(beltReady()){bgExtend(C2ENV.belt);SCENERY.draw(C2ENV.belt,'belt')}else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
   /* potes de alma do coletor */
   if(sc.col&&!sc.col.hidden){const c=sc.col;for(let i=0;i<4;i++){const jx=c.x-10+i*6,jy=c.y-6+(i%2)*3;ctx.fillStyle='rgba(200,230,255,.35)';ctx.fillRect(jx,jy-7,5,7);ctx.globalCompositeOperation='lighter';glow(jx+2,jy-3,6,'#bfe8ff',.5+.2*Math.sin(G.t*.2+i));ctx.globalCompositeOperation='source-over'}}
   sortDraw(sc.actors,sc.props);drawPts();
