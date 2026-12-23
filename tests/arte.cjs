@@ -96,10 +96,22 @@ try{
  ctx.restore();
 }finally{Math.random=savedRandom;G.t=oldTime}
 if(before!==snapshot()||depth!==0)throw Error('Efeito alterou o combate ou a pilha do Canvas')
+if(!(await FACES.ready).every(Boolean))throw Error('Prancha ausente');
 for(const id of Object.keys(SPEC)){
- const neutral=FACES.frame(id,'n','',64,0);
- if(neutral.width!==64 || neutral.toBuffer('image/png').equals(FACES.frame(id,'angry','',64,2).toBuffer('image/png')))throw Error('Retrato sem reação '+id)
+ if(FACES.select(id,'n')==='voz')throw Error('Sem retrato '+id);
 }
+const portraits=new Set(),tile=document.createElement('canvas');
+tile.width=tile.height=96;
+for(const key of FACES.keys){
+ FACES.display(tile,key);
+ portraits.add(tile.toBuffer('image/png').toString('base64'))
+}
+if(portraits.size!==120)throw Error('Retratos repetidos ou ausentes '+portraits.size);
+for(const [id,ex,v,expected] of [
+ ['hakkai','angry','v','desperto.angry'],['hakkai_belt','cold','v','passiva'],
+ ['jinichi','angry','r','jinichi.red'],['tia','fear','','tia.fear'],['st2','shock','','st2.shock']
+])if(FACES.select(id,ex,v)!==expected)throw Error('Expressão incorreta '+id);
+console.log(portraits.size,'ilustrações');
 for(const a of Object.keys(CTLA))for(const on of [true,false])ctlBtn(a,17,on);
 console.log(Object.keys(SPEC).length,'retratos OK');
 console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')

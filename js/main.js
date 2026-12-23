@@ -9,16 +9,20 @@ const dlg={on:false,res:null,chunks:[],ci:0,full:'',i:0,ch:null,who:null};
 const NAMES={teacher:'PROF. MORI',hakkai:'HAKKAI',haru:'HARU',kuro:'KURO',lucios:'LÚCIOS',jinichi:'JINICHI',obaa:'VIZINHA',st1:'COLEGA',st2:'COLEGA',st3:'COLEGA',belt1:'CIDADÃO',belt2:'CIDADÃ',belt3:'ESTIVADOR',coletor:'COLETOR'};
 const NCOL={hakkai:'#dfe8ff',haru:'#ffae5e',kuro:'#c4bdf0',lucios:'#8fc6ff',jinichi:'#ffe070',obaa:'#d8b8f0',st1:'#cfd6e4',st2:'#cfd6e4',st3:'#cfd6e4'};
 const MCX=document.createElement('canvas').getContext('2d');
-function portraitV(who){if(who==='hakkai')return(P&&P.eyesV?'v':'')+(P&&P.necro?'n':'')+(P&&P.dirty?'d':'');if(who==='haru'&&(G.name==='yard'||G.name==='epi'))return'd';return''}
+function portraitV(who){
+ if(who==='jinichi'&&G.name==='a3dune')return 'r';
+ if(who==='hakkai')return(P&&(P.eyesV||P.passiva)?'v':'')+(P&&P.necro?'n':'')+(P&&P.dirty?'d':'');if(who==='haru'&&(G.name==='yard'||G.name==='epi'))return'd';return''}
+const roleFaces={'ATENDENTE':'atendente','ZELADOR':'zelador','ENFERMEIRA':'enfermeira','BARISTA':'barista','BIBLIOTECÁRIA':'bibliotecaria','CLIENTE':'ped1'};
 function speakerId(who){
+ if(roleFaces[dlg.role])return roleFaces[dlg.role];
  let id=who;
  if(who==='hakkai'&&P?.id?.startsWith('hakkai'))id=P.id;
- if(who==='malik'&&G.name==='a3dune')id='malik_b';
- if(who==='julios'&&G.scene?.J?.big)id='julios_b';
+ if(who==='malik'&&G.scene?.m?.id==='malik_b')id='malik_b';
+ if(who==='julios'&&(G.scene?.J?.big||G.scene?.J?.armCut))id='julios_b';
  return id
 }
 function subFace(who,ex,v){
- FACES.show($('spc'),speakerId(who),ex,v,true)
+ FACES.show($('spc'),speakerId(who),ex,v)
 }
 /* legenda: uma frase inteira por vez (até duas linhas).
    prefere pontuação e só separa por palavras se ainda faltar espaço. */
@@ -42,7 +46,7 @@ function chunkText(text,who){
  return pages.length?pages:[text]}
 function showChunk(){dlg.full=dlg.chunks[dlg.ci]||'';dlg.i=0;$('stx').textContent='';$('smore').hidden=true}
 function whoOf(who){if(!who)return{id:null,name:''};const i=who.indexOf(':');return i<0?{id:who,name:NAMES[who]||who.toUpperCase()}:{id:who.slice(0,i),name:who.slice(i+1)}}
-function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
+function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.role=W.name;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
  const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':'';
  if(who)subFace(who,ex||(SPEC[who]&&SPEC[who].ex)||'n',portraitV(who));
  dlg.chunks=chunkText(text,who);dlg.ci=0;showChunk()})}
@@ -166,7 +170,7 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  buildIcons();$('pf').addEventListener('click',()=>openInv());$('iclose').addEventListener('click',()=>closeInv());$('iuse').addEventListener('click',()=>invUse());
  POST.setQ(QL,true);texInit();propsInit();buildRoom();buildStreet();buildAlley();buildArena();buildWorld2();dragonInit();carsInit();enemySprites();for(const v of Object.values(ESPR))if(Array.isArray(v))v.forEach(ART.relief);newPlayer();G.stats=newStats();c1UseEnv();prewarm();
  const hot=window.claude&&window.claude.hot;if(hot){try{hot.snapshot(()=>({ck:G.ck}))}catch(e){}}
- const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
+ const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;FACES.ready.then(()=>{go('title');requestAnimationFrame(frame)})};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
 /* ===== controles de toque no mesmo desenho do HUD (placas chanfradas, aro dourado) ===== */
 const CTLA={atk:'#ff6a5a',dash:'#6ac8ff',pulse:'#c08aff',guard:'#c8ccd8'};
 function octo(m,c,r){const k=r*.42;m.poly([[c-k,c-r],[c+k,c-r],[c+r,c-k],[c+r,c+k],[c+k,c+r],[c-k,c+r],[c-r,c+k],[c-r,c-k]])}
