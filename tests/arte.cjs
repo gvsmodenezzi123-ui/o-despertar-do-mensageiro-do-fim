@@ -21,7 +21,7 @@ function surface(w=300,h=150){
  return c
 }
 document.createElement=k=>k==='canvas'?surface():raw()
-document.getElementById=k=>['cv','spc','pf'].includes(k)?(els[k]??=surface(36,36)):byId(k)
+document.getElementById=k=>['cv','spc','pf','ipf','spf'].includes(k)?(els[k]??=surface(36,36)):byId(k)
 global.Image=Image;global.ImageData=ImageData
 global.saveFrame=(name,c)=>{
  if(process.env.FRAMES){
@@ -96,6 +96,12 @@ try{
  ctx.restore();
 }finally{Math.random=savedRandom;G.t=oldTime}
 if(before!==snapshot()||depth!==0)throw Error('Efeito alterou o combate ou a pilha do Canvas')
+for(const id of Object.keys(SPEC)){
+ const neutral=FACES.frame(id,'n','',64,0);
+ if(neutral.width!==64 || neutral.toBuffer('image/png').equals(FACES.frame(id,'angry','',64,2).toBuffer('image/png')))throw Error('Retrato sem reação '+id)
+}
+for(const a of Object.keys(CTLA))for(const on of [true,false])ctlBtn(a,17,on);
+console.log(Object.keys(SPEC).length,'retratos OK');
 console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')
 process.exit(0)
 }

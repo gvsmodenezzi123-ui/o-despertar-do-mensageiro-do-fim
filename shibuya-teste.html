@@ -308,11 +308,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ktut b{color:#fff;font-weight:normal}
 #ktut button{font:10px "Press Start 2P",monospace;color:#1a0e04;background:linear-gradient(#ffe7a0,var(--gold) 60%,#c98d2e);border:none;padding:10px 16px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 </style>
+<link rel="stylesheet" href="interface.css">
 </head>
 <body>
 <canvas id="cv" width="320" height="200" aria-label="O Despertar do Mensageiro do Fim — Capítulo 1"></canvas>
 <div id="ui">
- <div id="hud" hidden><div id="pfw"><div class="pfr"><canvas id="pf" width="36" height="36"></canvas></div><span id="hlv">NV 1</span></div><div class="bars"><div class="hnm"><b>SHIN HAKKAI</b><span id="hhpn"></span></div><div class="row" id="rhp"><div class="bar" id="bhp"><s id="bhpg"></s><i></i></div></div><div class="row" id="rten"><span class="tg">TENSÃO</span><div class="bar" id="bten"><i></i></div><span id="lten"></span></div><div class="row" id="rrk"><span class="tg">RISCO</span><div class="bar" id="brk"><i></i><b></b></div></div><div class="xpb"><i id="bxp"></i></div></div></div>
+ <div id="hud" hidden><div id="pfw"><div class="pfr"><canvas id="pf" width="64" height="64"></canvas></div><span id="hlv">NV 1</span></div><div class="bars"><div class="hnm"><b>SHIN HAKKAI</b><span id="hhpn"></span></div><div class="row" id="rhp"><div class="bar" id="bhp"><s id="bhpg"></s><i></i></div></div><div class="row" id="rten"><span class="tg">TENSÃO</span><div class="bar" id="bten"><i></i></div><span id="lten"></span></div><div class="row" id="rrk"><span class="tg">RISCO</span><div class="bar" id="brk"><i></i><b></b></div></div><div class="xpb"><i id="bxp"></i></div></div></div>
  <div id="bossbar" hidden><div class="bbh"><i class="orn"></i><span id="bbn"></span><i class="orn"></i></div><div class="bar" id="bbb"><s id="bbg"></s><i></i></div></div>
  <div id="tut" hidden><div class="tc"><div class="tr"><span class="ico ih"></span><p><b>VIDA</b></p></div><div class="tr"><span class="ico it"></span><p><b>TENSÃO</b> — enche ao acertar. Pulso gasta 30.</p></div><div class="tr"><span class="ico ir"></span><p><b>RISCO</b> — cada Pulso aquece o corpo. Em 100, rompe.</p></div><p id="tutk"></p><p class="tg">▸ GOLPE para continuar</p></div></div>
  <div id="inv" hidden><div class="iv">
@@ -326,7 +327,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  <div id="qte" hidden><p id="qte-a"></p><b id="qte-b"></b></div>
  <div id="ban"><p></p></div>
  <div id="hint"></div>
- <div id="sub" hidden><div id="schoice" hidden></div><canvas id="spc" width="16" height="16"></canvas><span id="snm"></span><span id="stx"></span><span id="smore" hidden>▸</span></div>
+ <div id="sub" hidden><div id="schoice" hidden></div><canvas id="spc" width="64" height="64"></canvas><span id="snm"></span><span id="stx"></span><span id="smore" hidden>▸</span></div>
  <div id="toast"></div>
  <div id="bcard"><div class="bk"><small id="bc2"></small><b id="bc1"></b></div></div>
 <div id="menu" hidden><h1 id="mt"></h1><h2 id="ms"></h2><dl id="mstats"></dl><div id="mtext" hidden></div><div id="mitems"></div><div id="mhelp"></div></div>
@@ -366,6 +367,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/edges.js"></script>
 <script src="js/post.js"></script>
 <script src="js/dev.js"></script>
+<script src="js/portraits.js"></script>
 <script src="js/main.js"></script>
 <style>#remasterGate{position:fixed;inset:0;z-index:9999;background:#100b1e;color:#f4e8ff;display:grid;place-items:center;font:16px system-ui;touch-action:auto;overflow:auto}#remasterGate[hidden]{display:none}#remasterGate section{width:min(88%,520px);padding:20px;text-align:center}#remasterGate button,#remasterGate label{display:block;box-sizing:border-box;width:100%;background:#302047;border:1px solid #c596ff;color:#fff;border-radius:8px;padding:12px;margin:8px 0;font:inherit}#remasterGate button:disabled{opacity:.45}#remasterGate input{max-width:100%}#remasterGate img{max-width:90%;max-height:30vh;object-fit:contain}#rmToggle{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:50%;transform:translateX(-50%);z-index:9998;background:#160d2a;color:#fff;border:1px solid #9660c0;border-radius:6px;padding:5px 9px;font:12px system-ui;touch-action:manipulation}</style>
 <div id="remasterGate"><section><h2>CHŪMON · Shibuya Remaster</h2><p id="rmStatus">Carregando cenário experimental…</p><img id="rmPreview" alt="" hidden><button id="rmStart" disabled>JOGAR · SHIBUYA</button><label>Selecionar imagem do cenário <input id="rmInput" type="file" accept="image/*"></label><p>Versão de avaliação gráfica · jogo original preservado</p></section></div><button id="rmToggle" hidden>Arte: remaster</button>

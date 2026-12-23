@@ -60,10 +60,10 @@ function econHud(force){if(!HCO){const bars=document.querySelector('#hud .bars')
 /* ---------- loja ---------- */
 const SHOP={on:false,sel:0,id:null};
 function openShop(id){const S=SHOPS[id];if(!S||SHOP.on)return;SHOP.on=true;SHOP.id=id;SHOP.sel=0;G.paused=true;sfx.menu();
- let el=$('shop');if(!el){el=document.createElement('div');el.id='shop';el.innerHTML='<div class="sp"><header><canvas id="spf" width="36" height="36"></canvas><div><b id="snm2"></b><p id="sgr"></p></div><span id="scn"><i></i><b></b></span><button id="sclose" aria-label="Fechar">✕</button></header><div class="sb"><ul id="sls"></ul><section class="sd"><img id="sdi" alt=""><h3 id="sdn"></h3><p id="sdd"></p><div class="sbuy"><span id="sdp"></span><button id="sbuy">COMPRAR</button></div><small id="sown"></small></section></div></div>';$('ui').appendChild(el);
+ let el=$('shop');if(!el){el=document.createElement('div');el.id='shop';el.innerHTML='<div class="sp"><header><canvas id="spf" width="64" height="64"></canvas><div><b id="snm2"></b><p id="sgr"></p></div><span id="scn"><i></i><b></b></span><button id="sclose" aria-label="Fechar">✕</button></header><div class="sb"><ul id="sls"></ul><section class="sd"><img id="sdi" alt=""><h3 id="sdn"></h3><p id="sdd"></p><div class="sbuy"><span id="sdp"></span><button id="sbuy">COMPRAR</button></div><small id="sown"></small></section></div></div>';$('ui').appendChild(el);
   $('sclose').onclick=()=>closeShop();$('sbuy').onclick=()=>buySel();el.addEventListener('pointerdown',e=>e.stopPropagation())}
  el.hidden=false;$('snm2').textContent=S.name;$('sgr').textContent='“'+S.greet+'”';
- try{const g=$('spf').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,36,36);g.drawImage(bustFrame(S.who,'n','',36),0,0)}catch(e){}
+ FACES.show($('spf'),S.who,'smile');
  renderShop()}
 function closeShop(){if(!SHOP.on)return;SHOP.on=false;$('shop').hidden=true;G.paused=false;sfx.menu();econHud(true)}
 function renderShop(){const S=SHOPS[SHOP.id],ul=$('sls');ul.innerHTML='';
