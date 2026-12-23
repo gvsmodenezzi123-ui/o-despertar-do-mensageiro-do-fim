@@ -340,6 +340,7 @@ const SCENERY=(()=>{
      if(rand()<.4)b(xx-2,6+j,4,2,rand()<.13?mint:'#56805c');
     }
    }
+   if(key==='t1')RELICS.cave(g,light);
    if(gap)for(const x of [gap[0]-8,gap[1]+8])lantern(x,end-14,mint);
    for(const [x,y] of [...R.trees||[],...R.rocks||[],...R.columns||[]]){
     oval(x+4,y+1,16,5,'#100e265f');leaves(x-8,y-1,14,'#224938','#7f9e63');
@@ -489,9 +490,7 @@ const SCENERY=(()=>{
       mosaic(x+12,y+dy+2,4,'#b86650');
      }
     }
-    if(key==='a_d5')for(const y of [201,353]){
-     trim(818,y,82,'#985128');for(let x=823;x<w;x+=29)lantern(x,y-9);
-    }
+    if(key==='a_d5')RELICS.gate(g,light);
    }else if(key==='a_d2'){
     for(const r of [51,64,71])ring(g,798,513,r,r*.39,'#5c9b88ab');
     for(let i=0;i<26;i++)leaves(789+rand()*134-67,536+rand()*13,10,'#687541','#bbbd58');
@@ -512,10 +511,9 @@ const SCENERY=(()=>{
      l(x,y,x+8,y+12,'#7737446e',5);l(x,y-2,x+7,y+8,'#fff4cc',3);
     }
     light(828,232,'#ffa870',80);
-   }else{
-    // Restos de um observatório soterrado, visíveis também na cena da duna.
-    for(const X of key==='a_route'?[320,1000,1770]:[449]){
-     const Y=key==='a_route'?215:398;
+   }else if(key==='a_route'){
+    for(const X of [320,1000,1770]){
+     const Y=215;
      for(const r of [108,112,165,169])ring(g,X,Y,r,r*.53,'#87334969');
      for(let i=0;i<24;i++){
       const a=i*Math.PI/12,x=X+Math.cos(a)*136,y=Y+Math.sin(a)*72;
@@ -530,6 +528,7 @@ const SCENERY=(()=>{
 
   function palace(){
    if(key==='a_magnolia'){
+    RELICS.market(g,light);
     for(let x=63;x<1360;x+=80){
      if(x%240===143){
       glass(x+37,58,24,78,'#206777');
@@ -646,6 +645,7 @@ const SCENERY=(()=>{
   if(!im||!name||/scorp|lizard|worm|mann|^a_fire/.test(name))return im;
   if(decorated.has(im))return decorated.get(im);
   const w=im.width,h=im.height,[cv,g]=mkC(w,h),b=(x,y,W,H,c)=>box(g,x,y,W,H,c);
+  if(RELICS.sculpt(g,name,w,h)){decorated.set(im,cv);return cv}
   g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';
   fade(g,0,0,w,h,'#fff3c62b','#180e2869');
   const data=g.getImageData(0,0,w,h),p=data.data;
@@ -700,6 +700,7 @@ const SCENERY=(()=>{
    b(1,h*.35,w-2,2,'#ffc67da8');b(1,h*.35+2,w-2,2,'#25132686');
    for(let x=3;x<w;x+=13)b(x,h*.59,3,1,gold);
   }
+  RELICS.finish(g,name,w,h);
   decorated.set(im,cv);return cv;
  }
  const names=new WeakMap();

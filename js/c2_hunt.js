@@ -27,11 +27,11 @@ function hVoid(k,W,H){let a=HMASK[k];if(!a){const c=C2ENV[k+'_m'];if(!c)return(x
  return(x,y)=>{const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=W||yi>=H)return true;return!a[yi*W+xi]}}
 function layProps(list){return list.filter(p=>C2ENV[p[0]]).map(p=>propObj(C2ENV[p[0]],p[1],p[2],{noSolid:p[3]==='nosolid'}))}
 function beltDress(){if(G.prog.c2outfit)P.id='hakkai_belt'}
-function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null;sc.camPad=.5}
+function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null;}
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(G.name.startsWith('a3'))STAGE.aether(sc);if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}

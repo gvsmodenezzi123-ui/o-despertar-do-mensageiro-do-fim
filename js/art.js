@@ -247,9 +247,9 @@ const ART = (() => {
   // Partículas analíticas: o mesmo quadro congelado sempre produz a mesma arte.
   function energy(a,x,y){
     if(a.lie||a.hidden)return;
-    const blue=a.id==='jinichi'&&G.name==='a3dune'&&a.aura;
+    const crimson=a.id==='jinichi'&&G.name==='a3dune'&&a.aura;
     const violet=a===P&&a.passiva, burnt=a.id==='malik_b';
-    if(!blue&&!violet&&!burnt)return;
+    if(!crimson&&!violet&&!burnt)return;
     const t=RM?12:G.t;
     ctx.save();
     ctx.globalAlpha=a.alpha??1;
@@ -261,13 +261,13 @@ const ART = (() => {
         if(p>21)pixel(ctx,sx-2,sy-2,'#39203755',4,3);
       }
     }else{
-      const color=blue?'#5edbff':'#ba75ff';
-      for(let i=0;i<(blue?14:7);i++){
+      const color=crimson?'#fb1232':'#ba75ff';
+      for(let i=0;i<(crimson?14:7);i++){
         const p=(i*13+t)%36,side=i%2?1:-1;
         const px=x+side*(9+(i%5)*2+p*.14),py=y-6-p;
-        const len=blue?4+i%6:2+i%3;
+        const len=crimson?4+i%6:2+i%3;
         for(let j=0;j<len;j++){
-          pixel(ctx,px+side*j*.34,py-j,j<len/2?'#fffaff':color,j<len/2?2:1);
+          pixel(ctx,px+side*j*.34,py-j,j<len/2?(crimson?'#100611':'#fffaff'):color,j<len/2?2:1);
         }
       }
     }
@@ -317,13 +317,14 @@ const ART = (() => {
       }
     }
     if(!ji.aura)return;
-    for(let i=0;i<90;i++){
-      const a=i*tau/90,r=43+Math.sin(i*27)*5;
-      const x=ji.x+Math.cos(a)*r,y=ji.y+Math.sin(a)*r*.38;
-      pixel(ctx,x,y,'#984e4d99',4,2);pixel(ctx,x,y+2,'#ffe5ad',4);
-      if(i%4===0){
-        const lift=RM?6:7+Math.sin(i+G.t*.09)*4;
-        pixel(ctx,x,y-lift,'#914143',3,3);pixel(ctx,x,y-lift,'#ffce8c',3);
+    // Fissuras assimétricas abertas pelo impacto na areia.
+    for(let i=0;i<9;i++){
+      const a=i*2.4;
+      for(let r=3;r<18+(i*13)%33;r++){
+        const x=ji.x+Math.cos(a)*r+Math.sin(r*.72+i)*1.5;
+        const y=ji.y+Math.sin(a)*r*.44;
+        pixel(ctx,x,y,'#2a0b17',3,2);
+        if(r%7<5)pixel(ctx,x,y,'#eb1926',2);
       }
     }
   }

@@ -33,7 +33,7 @@ global.saveFrame=(name,c)=>{
 global.requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>8}),500)
 if(process.argv[2]!=="desktop"){innerWidth=process.argv[2]=='land'?844:390;innerHeight=process.argv[2]=='land'?390:844;matchMedia=x=>({matches:x.includes('coarse')})}
 let seed=1; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
-for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInThisContext(fs.readFileSync(f,'utf8'),{filename:f})
+for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInThisContext(fs.readFileSync(f.split('?')[0],'utf8'),{filename:f})
 
 setTimeout(()=>{
  ready.forEach(f=>f())
@@ -42,6 +42,17 @@ setTimeout(()=>{
 
 async function run(){
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
+// As duas orientações, mapas menores que a vista, troca de sala e tremor.
+for(const view of [208,295,398,450,540])for(const size of [250,420,450,900]){
+ for(const target of [-400,0,size/2,size,size+400]){
+  const pos=cameraAxis(-500,target,size,view,.16);
+  if(size<view?Math.abs(pos-(size-view)/2)>.5:pos<0||pos+view>size)throw Error('Câmera fora do mapa');
+  if(size>=view)for(const shake of [-12,12]){
+   const v=shakeAxis(cameraAxis(size,target,size,view,1),shake,size,view);
+   if(v<0||v+view>size)throw Error('Tremor fora do mapa')
+  }
+ }
+}
 let iCase=0;
 A.init=()=>{};
 function submenu(){devC1();G.menu.items.find(i=>i.t.startsWith('Salas')).fn()}
@@ -56,6 +67,7 @@ for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
 if(iCase!==62)throw Error('Total inesperado de casos '+iCase)
 devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
 for(let j=0;j<3000&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
+if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
 if(!G.menu?.title.includes('CONTINUA')||!G.scene.over||!G.prog.ae.dune)throw Error('Final da duna')
 devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
 devGo('a3room',{id:'d1',at:[380,340]})

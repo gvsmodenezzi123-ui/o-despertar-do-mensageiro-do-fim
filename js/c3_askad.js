@@ -48,7 +48,7 @@ function passivaDrain(){const lv=(G.prog&&G.prog.lv)||1,mx=(G.prog&&G.prog.passX
 function passivaOn(){if(!G.prog.passiva||P.id==='estein'||G.cut)return;
  if(P.passiva){P.passiva=false;P.aura=0;addWord('PASSIVA DESLIGADA',P.x,P.y-50,'#cfd6e4');sfx.fizzle();return}
  if(P.ten<20){addWord('TENSÃO BAIXA',P.x,P.y-50,'#cfd6e4');sfx.fizzle();return}
- P.passiva=true;P.aura='v';sfx.violet(.8);burst(P.x,P.y-20,18,['#b45cff','#e5b8ff','#ffffff'],2,22,1);addWord('TENSÃO PASSIVA',P.x,P.y-56,'#e5b8ff')}
+ P.passStart=G.t;P.passiva=true;P.aura='v';sfx.violet(.8);burst(P.x,P.y-20,18,['#b45cff','#e5b8ff','#ffffff'],2,22,1);addWord('TENSÃO PASSIVA',P.x,P.y-56,'#e5b8ff')}
 /* golpes da lâmina: ela se forma na mão só para o golpe e some depois */
 {const _ka=kUseAny;kUseAny=function(sc,id){if(P.id==='estein')return;if(id==='passiva')return passivaOn();
  if(P.ten<(id==='lua'?15:20)){addWord('SEM TENSÃO',P.x,P.y-48,'#bbb');sfx.fizzle();return}
@@ -80,7 +80,7 @@ let MONT=null;function montC(){if(MONT)return MONT;const c=document.createElemen
 function drawMontante(a,swing){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0));const fx=a.fx!=null?a.fx:(a.flip?-1:1),fy=a.fy||0,base=Math.atan2(fy,fx);let ang,px=x+fx*4,py=y-20;
  if(swing){const T=a===P?14:14,k=a===P?1-(P.atkT||0)/14:1-(a.swing||0)/14;ang=base-1.6+k*3;ctx.globalAlpha=.5*(1-k*.6);ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,34,base-1.6,ang);ctx.stroke();ctx.strokeStyle='#ffe08a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,30,base-1.6,ang);ctx.stroke();ctx.globalAlpha=1}
  else{ang=a.flip?-2.3:-.85;px=x+(a.flip?5:-5);py=y-14}
- ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.drawImage(montC(),-6,-4);ctx.restore()}
+ ctx.save();ctx.translate(px,py);ctx.rotate(ang);if(swing){STAGE.bolt(3,0,36,0,'#6cecff',G.t);STAGE.shine(32,0,16,'#ffe08a')}ctx.drawImage(montC(),-6,-4);ctx.restore()}
 /* barba de Malik e queimaduras */
 function drawMalikExtra(m){if(m.hidden)return;const x=Math.round(m.x),y=Math.round(m.y);ctx.globalCompositeOperation='lighter';glow(x,y-20,30,'#ffc83a',.22+.06*Math.sin(G.t*.1));ctx.globalCompositeOperation='source-over';
  if(G.t%5===0)part({x:x+rnd(-10,10),y:y-rnd(4,40),vx:0,vy:-.7,l:18,L:18,c:pick(['#ffd23a','#1e1e28','#5a3a8a']),s:1,g:0});if(m.burnt&&G.t%6===0)part({x:x+rnd(-6,4),y:y-rnd(10,30),vx:0,vy:-.4,l:30,L:30,c:'#5a5058',s:1,g:0})}
@@ -96,7 +96,7 @@ function mFxUpd(sc){for(const k of sc.spk){k.t++;if(k.t===24){sfx.glass();burst(
  updOrbs(sc)}
 function mFxDraw(sc){for(const k of sc.spk){if(k.t<0)continue;if(k.t<24){ART.target(k.x,k.y,9,4,k.t/24,'#db86ff');ctx.strokeStyle=`rgba(180,92,255,${.3+.4*Math.sin(G.t*.8)})`;ctx.beginPath();ctx.ellipse(k.x,k.y,9,4,0,0,7);ctx.stroke()}else{const h=Math.min(1,(k.t-24)/4)*(1-Math.max(0,(k.t-48)/12))*22;ctx.fillStyle='#0a0a12';ctx.beginPath();ctx.moveTo(k.x-6,k.y);ctx.lineTo(k.x,k.y-h);ctx.lineTo(k.x+6,k.y);ctx.fill();ctx.fillStyle='#5a5070';ctx.beginPath();ctx.moveTo(k.x-1,k.y-1);ctx.lineTo(k.x,k.y-h);ctx.lineTo(k.x+2,k.y-1);ctx.fill()}}
  if(sc.roar){const R=sc.roar;ctx.strokeStyle=`rgba(255,210,58,${1-R.r/170})`;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(R.x,R.y,R.r,R.r*.5,0,0,7);ctx.stroke();ctx.lineWidth=1}drawOrbs(sc)}
-function mShotDraw(s){if(s.claw){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(-8,0,14,-1.1,1.1);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-8,0,12,-.9,.9);ctx.stroke();ctx.restore();return true}return false}
+function mShotDraw(s){STAGE.shot(s);if(s.claw){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(-8,0,14,-1.1,1.1);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-8,0,12,-.9,.9);ctx.stroke();ctx.restore();return true}return false}
 /* a ilha flutuante de Askaddin no céu (sobreposição em tela) */
 function drawAskaddinSky(k,yOff=0){const w=VIEW.w,h=VIEW.h,cx=w*.62,cy=h*.18+yOff;ctx.globalAlpha=k;ctx.fillStyle='#14182a';ctx.beginPath();ctx.moveTo(cx-170,cy);ctx.lineTo(cx+170,cy);ctx.lineTo(cx+120,cy+26);ctx.lineTo(cx+40,cy+58);ctx.lineTo(cx-30,cy+50);ctx.lineTo(cx-120,cy+24);ctx.closePath();ctx.fill();
  for(const[dx,hh,ww]of[[-120,30,10],[-90,52,8],[-40,70,12],[0,96,10],[30,60,14],[80,74,9],[120,40,12]]){ctx.fillRect(cx+dx,cy-hh,ww,hh);ctx.fillRect(cx+dx+ww/2-1,cy-hh-8,2,8)}
@@ -288,7 +288,7 @@ SCN.a3zaman={
   /* o ar se rasga */
   G.hitstop=12;sfx.explode();flash('#ffffff',1);const sx=P.x;P.x=m.x;P.y=m.y+14;P.face='u';P.pose='atk3';shake(10,30,0,-1);MUS.sting();
   for(let i=0;i<30;i++){m.y-=4;m.pose='hurt';if(i%3===0)burst(m.x,m.y+10,8,['#cfd6e4','#8a8478'],1.6,14,1);await wait(1)}m.pose=null;chunks(m.x,m.y,10);
-  G.prog.passiva=1;P.passiva=true;P.aura='v';G.prog.kSel=KSK.findIndex(k=>k.id==='passiva');P.ten=Math.max(P.ten,70);await say('jinichi','— Você finalmente conseguiu!','grin');
+  G.prog.passiva=1;P.passStart=G.t;P.passiva=true;P.aura='v';G.prog.kSel=KSK.findIndex(k=>k.id==='passiva');P.ten=Math.max(P.ten,70);await say('jinichi','— Você finalmente conseguiu!','grin');
   await narr('Uma silhueta violeta, densa e constante, envolve o corpo dele como uma segunda pele. Sem chamas, sem desperdício. Tensão Passiva.');
   await narr('A batalha final finalmente havia começado.');toast('NOVA HABILIDADE: TENSÃO PASSIVA — barra de poderes (PODER liga/desliga)');P.pose=null;G.prog.ae.plaza=1;saveCk('a3estein',{});await fadeTo(1,30);go('a3estein',{})},
  malikUpd(){},
@@ -354,8 +354,8 @@ SCN.a3estein={
    if(P.hurtT===17)D.g=Math.max(0,D.g-25);if(D.g>=100){D.win=0;sfx.heart()}}
   else{D.win++;const k=1-D.win/60;if(!inp.h('pulse')||D.win>70){const ok=Math.abs(k)<.14;if(ok)sc.final();else{addWord(k>0?'CEDO DEMAIS':'TARDE DEMAIS',P.x,P.y-56,'#ff8a8a');D.g=40;D.win=null;sfx.fizzle()}}}},
  async final(){const sc=this,m=sc.m;sc.dis=null;G.cut=true;P.speed=1.45;obj('');sc.focus={x:P.x,y:P.y};await zoomTo(1.5,P.x,P.y-24,16,.5);await say('estein','— Eu vou primeiro, SEU REI FILHO DA PUTA!','angry');await zoomReset(8);
-  sc.focus={x:(P.x+m.x)/2,y:(P.y+m.y)/2};sfx.explode();MUS.sting();G.hitstop=14;for(let i=0;i<12;i++){flash(i%2?'#ffffff':'#ffe08a',1);sc.bolt={x0:P.x,y0:P.y-20,x1:m.x,y1:m.y-20};await wait(2)}
-  await say('malik','— MALDITO!','angry');m.claw=1;shake(10,60,0,1);for(let i=0;i<30;i++){flash('#ffffff',1-i/30);await wait(1)}sc.bolt=null;m.claw=0;
+  sc.focus={x:(P.x+m.x)/2,y:(P.y+m.y)/2};sfx.explode();MUS.sting();G.hitstop=14;for(let i=0;i<12;i++){flash('#ffe08a',.13+.26*(1-i/12));sc.bolt={x0:P.x,y0:P.y-20,x1:m.x,y1:m.y-20};await wait(2)}
+  await say('malik','— MALDITO!','angry');m.claw=1;shake(10,60,0,1);for(let i=0;i<30;i++){flash('#ffffff',.55*(1-i/30));await wait(1)}sc.bolt=null;m.claw=0;
   /* Malik é arremessado para longe */
   const a=Math.atan2(m.y-P.y,m.x-P.x),hp0=m.hp,hp1=Math.round(MK_MAX*.18);sfx.boom();m.pose='hurt';
   for(let i=0;i<34;i++){const sp=9*(1-i/34);m.x=clamp(m.x+Math.cos(a)*sp,160,940);m.y=clamp(m.y+Math.sin(a)*sp,200,690);if(i%3===0){burst(m.x,m.y,8,['#cfd6e4','#8a8478','#ffe08a'],1.8,14,1);chunks(m.x,m.y,2)}sc.focus={x:m.x,y:m.y};await wait(1)}
@@ -409,7 +409,7 @@ SCN.a3dune={
   for(let i=0;i<4;i++){sc.glass.push({x:m.x+rnd(-26,26),y:m.y+rnd(-10,10),r:16+i*4,t:0,born:sc.t,life:99999});await wait(10)}
   await narr('Malik surge no topo da duna. As queimaduras do golpe de Estein ainda fumegam no peito, mas a areia sob seus pés vira vidro negro.');
   await zoomReset(14);sc.focus={x:440,y:420};
-  await say('jinichi','— Seu... MALDITO!','angry');sc.ji.aura='ice';sc.recoil=sc.t;sfx.explode();shake(6,30);sc.rings.push({x:sc.ji.x,y:sc.ji.y,r:6,max:80,c:'#7ad8ff'});burst(sc.ji.x,sc.ji.y-20,30,['#7ad8ff','#ffffff'],3,24,2);
+  await say('jinichi','— Seu... MALDITO!','angry');sc.ji.aura='red';sc.recoil=sc.t;sfx.explode();shake(6,30);burst(sc.ji.x,sc.ji.y-20,30,['#ff1329','#10060d','#86091c'],3,24,2);
   await narr('A Tensão de Jinichi explode e abre uma cratera na areia. A onda de choque empurra Sora e Hakkai para trás.');
   await narr('O Rei Dissidente dá um passo à frente, o sorriso de um predador que finalmente encurralou a presa.');await wait(30);
   await narr('O veredito final estava apenas começando.');G.prog.ae.dune=1;saveCk('a3dune',{});await fadeTo(1,50);aeEnd2()},
@@ -449,7 +449,7 @@ SCN.a3dune={
     if(m.spots)for(const[x,y]of m.spots){ctx.strokeStyle=`rgba(255,140,40,${.4+.4*Math.sin(G.t*.6)})`;ctx.beginPath();ctx.ellipse(x,y,22,11,0,0,7);ctx.stroke()}
     if(m.st==='leap'&&m.t<56){ctx.strokeStyle='#ff5a3a';ctx.beginPath();ctx.ellipse(m.tx,m.ty,40,20,0,0,7);ctx.stroke()}
     if(m.st==='claw'&&m.t<26){const a=Math.atan2(m.ay,m.ax);ctx.fillStyle=`rgba(255,70,50,${.15+.15*Math.sin(G.t*.7)})`;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.arc(m.x,m.y,70,a-.7,a+.7);ctx.fill()}
-    drawRings(sc);for(const a of sc.arcs){ctx.strokeStyle=G.t&2?'#bff4ff':'#7ad8ff';ctx.beginPath();ctx.moveTo(a.x0,a.y0);for(let i=1;i<5;i++)ctx.lineTo(a.x0+(a.x1-a.x0)*i/5+rnd(-4,4),a.y0+(a.y1-a.y0)*i/5+rnd(-4,4));ctx.lineTo(a.x1,a.y1);ctx.stroke()}},
+    drawRings(sc);for(const a of sc.arcs){ctx.strokeStyle=G.t&2?'#ff1428':'#13050d';ctx.beginPath();ctx.moveTo(a.x0,a.y0);for(let i=1;i<5;i++)ctx.lineTo(a.x0+(a.x1-a.x0)*i/5+rnd(-4,4),a.y0+(a.y1-a.y0)*i/5+rnd(-4,4));ctx.lineTo(a.x1,a.y1);ctx.stroke()}},
    top(){drawMalikExtra(m);drawPassiva(P);if(m.clawT>0){m.clawT--;ctx.strokeStyle='#ffd23a';ctx.lineWidth=2;const a=Math.atan2(m.ay,m.ax);for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(m.x,m.y-14,40+i*6,a-.6,a+.6);ctx.stroke()}ctx.lineWidth=1}}});
   viewBegin();if(sc.fogT){ctx.globalAlpha=.5;fogLayer(G.t*.4,VIEW.h*.2,1,VIEW.h*.8);ctx.globalAlpha=1}
   aeHeat(.9)}};
@@ -470,4 +470,4 @@ SCN.a3isle={enter(){const sc=this;sc.t=0;sc.mapW=0;G.hud=false;G.cut=true;MUS.st
   await say('estein','— Bem-vindo ao domínio do Rei Dissidente. Prepare o fôlego: a subida vai ser o menor dos nossos problemas.','n');await fadeTo(1,30);G.hud=true;go('a3ascent',{})},
  update(){this.t++},
  draw(){const w=VIEW.w,h=VIEW.h,im=SCENERY.bake(C2ENV.a_isle,'a_isle');viewBegin();ctx.fillStyle='#140a26';ctx.fillRect(0,0,w,h);if(!im)return;const k=Math.max(w/im.width,h/im.height)*(1.06-Math.min(.06,this.t/4000)),iw=im.width*k,ih=im.height*k,py=Math.max(0,(ih-h))*(1-Math.min(1,this.t/400));
-  ctx.drawImage(im,Math.round((w-iw)/2),Math.round(h-ih+py),Math.round(iw),Math.round(ih));ctx.globalCompositeOperation='lighter';for(const[fx,fy]of[[.4,.62],[.58,.74],[.75,.62]])glow((w-iw)/2+iw*fx,h-ih+py+ih*fy,22+Math.sin(G.t*.1)*3,'#7ae8f0',.35);ctx.globalCompositeOperation='source-over'}};
+  ctx.drawImage(im,Math.round((w-iw)/2),Math.round(h-ih+py),Math.round(iw),Math.round(ih));STAGE.island((w-iw)/2,h-ih+py,iw,ih,this.t)}};

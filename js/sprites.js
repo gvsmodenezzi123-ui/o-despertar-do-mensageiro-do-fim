@@ -254,6 +254,7 @@ function dragonInit(){if(DRG.body)return;
  DRG.claw={};for(const k of[1,1.6,2.1]){const w=Math.ceil(36*k),h=Math.ceil(32*k),pb=new PB(w,h),M=()=>new MK(w,h);const tl=M();tl.chain([[10*k,13*k],[7*k,22*k],[5*k,29*k]],2.8*k,.6);tl.chain([[18*k,14*k],[18*k,23*k],[18*k,30*k]],2.9*k,.6);tl.chain([[26*k,13*k],[29*k,22*k],[31*k,29*k]],2.8*k,.6);tl.chain([[5*k,9*k],[2*k,14*k],[1.5*k,18*k]],2*k,.5);paint(pb,tl,IVORY,{deep:true});
   const pl=M();pl.ell(18*k,10*k,9.5*k,6.6*k);paint(pb,pl,GOLD,{tex:scaleTex(GOLD),deep:true});for(const x of[10,18,26]){const kn=M();kn.ell(x*k,13*k,2.6*k,2.2*k);paint(pb,kn,tintR(GOLD,'#fffbe0',.2))}outline(pb);DRG.claw[k]=pb.canvas()}
  {const pb=new PB(34,30),m=new MK(34,30);m.poly([[2,15],[16,4],[32,15],[16,27]]);paint(pb,m,GOLD,{tex:scaleTex(GOLD),deep:true});const s=new MK(34,30);s.poly([[16,7],[19,15],[16,24],[13,15]]);paint(pb,s,IVORY);outline(pb);DRG.spade=pb.canvas()}
+ STAGE.dragon(DRG);
 }
 function segAt(r){r=Math.round(clamp(r,5,13));return DRG.seg[r]}
 const TUBEC=new Map();
@@ -272,7 +273,7 @@ function tube(pts,r1,r2,R=GOLD,ridge=false){const bx=Math.round(pts[0][0]),by=Ma
    if(ridge&&i%2===0){const s=new MK(w,h),tx=lp[i][0]-nx*r,ty=lp[i][1]-ny*r;s.poly([[tx+dx/L*2.4,ty+dy/L*2.4],[tx-nx*5,ty-ny*5],[tx-dx/L*2.4,ty-dy/L*2.4]]);paint(pb,s,IVORY)}}
   outline(pb);c={cv:pb.canvas(),x:x0,y:y0,dx:x0-bx,dy:y0-by,r1,r2,rg:ridge,k:Array.from(TUBK.subarray(0,n*2))};if(TUBEC.size>700)TUBEC.clear();TUBEC.set(hk,c)}
  ctx.drawImage(c.cv,c.x,c.y)}
-function limb(x1,y1,x2,y2,r1,r2,bend=1){const ex=(x1+x2)/2+(x2>x1?-1:1)*4*bend,ey=(y1+y2)/2-6*bend;tube([[x1,y1],[ex,ey],[x2,y2]],r1,r2)}
+function limb(x1,y1,x2,y2,r1,r2,bend=1){const ex=(x1+x2)/2+(x2>x1?-1:1)*4*bend,ey=(y1+y2)/2-6*bend;STAGE.scales([[x1,y1],[ex,ey],[x2,y2]],r1,r2)}
 /* d: {x,y corpo; hx,hy cabeça; mouth 0..1; wing fase; arm:{tx,ty,lift,big}; gone} */
 /* sombra de contato: núcleo escuro sob cada pata + mancha larga; a garra erguida projeta sombra que cresce ao descer */
 function dragonShadow(d,gy){const a=d.gone?.22:.5,fy=d.y+48+(d.fly?Math.max(0,96-d.y)*0:0);if(d.fly&&d.y<40)return;const k=d.fly?clamp((d.y+40)/140,0,1):1;
@@ -301,7 +302,7 @@ function drawDragon(d){dragonInit();const t=G.t&~3,br=d.still?0:Math.sin(t*.045)
  else if(!d.gone){limb(x+34,y+6,x+46,y+34,10,7);ctx.drawImage(DRG.claw[1],Math.round(x+46-18),Math.round(y+30))}
  if(d.gone){const sx=x+40,sy=y+16;for(let i=0;i<4;i++){ctx.fillStyle=pick(['#d690ff','#7d22c0','#ffffff']);ctx.fillRect(Math.round(sx+rnd(-6,6)),Math.round(sy+rnd(-4,6)),2,2)}}
  // pescoço (do peito até a cabeça, arqueado)
- {const nx=x,ny=y-4,hx=x+Math.round((d.hx-x)/2)*2,hy=y+Math.round((d.hy-18-y)/2)*2,cxp=(nx+hx)/2,cyp=(ny+hy)/2-10,P=[];for(let i=0;i<=6;i++){const u=i/6,v=1-u;P.push([v*v*nx+2*v*u*cxp+u*u*hx,v*v*ny+2*v*u*cyp+u*u*hy])}tube(P,14,10,GOLD,true)}
+ {const nx=x,ny=y-4,hx=x+Math.round((d.hx-x)/2)*2,hy=y+Math.round((d.hy-18-y)/2)*2,cxp=(nx+hx)/2,cyp=(ny+hy)/2-10,P=[];for(let i=0;i<=6;i++){const u=i/6,v=1-u;P.push([v*v*nx+2*v*u*cxp+u*u*hx,v*v*ny+2*v*u*cyp+u*u*hy])}STAGE.scales(P,17,11)}
  const hd=DRG.heads[Math.min(3,Math.round((d.mouth||0)*3))];ctx.drawImage(hd,Math.round(d.hx-hd.width/2),Math.round(d.hy-32*1.35));
  ctx.globalCompositeOperation='lighter';for(const s of[-1,1])glow(d.hx+s*14,d.hy+1,16,'#22ff88',.6*(d.eyeA==null?1:d.eyeA));if(d.mouth>.6)glow(d.hx,d.hy+28,28,'#ffd23a',d.mouth*.6);ctx.globalCompositeOperation='source-over'}
 
