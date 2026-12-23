@@ -340,12 +340,7 @@ SCN.a3map={enter(){const sc=this;sc.t=0;G.hud=false;G.cut=true;MUS.state('desert
  draw(){const sc=this,w=VIEW.w,h=VIEW.h,t=sc.t;viewBegin();ctx.fillStyle='#2a1c34';ctx.fillRect(0,0,w,h);
   const mx=w*.08,my=h*.1,mw=w*.84,mh=h*.8;ctx.fillStyle='#e8dcc4';ctx.fillRect(mx,my,mw,mh);ctx.fillStyle='#d8c8a8';for(let i=0;i<60;i++)ctx.fillRect(mx+((i*137)%mw),my+((i*71)%mh),2,1);
   ctx.strokeStyle='#8a6a4a';ctx.lineWidth=2;ctx.strokeRect(mx+4,my+4,mw-8,mh-8);ctx.lineWidth=1;SCENERY.folio(mx,my,mw,mh);
-  for(let i=0;i<9;i++){const x=mx+mw*(.2+(i*.09)%0.7),y=my+mh*(.3+((i*.37)%.6));ctx.strokeStyle='#b8a080';ctx.beginPath();ctx.arc(x,y,10+i%3*4,3.4,6);ctx.stroke()}
-  const ax=mx+mw*.18,ay=my+mh*.72,bx=mx+mw*.8,by=my+mh*.28;ctx.fillStyle='#e8b84a';ctx.fillRect(ax-8,ay-14,16,14);ctx.fillStyle='#5ac8d8';ctx.fillRect(ax-10,ay-2,20,3);
-  ctx.fillStyle='#2a3a6a';ctx.beginPath();ctx.ellipse(bx,by,22,8,0,0,7);ctx.fill();ctx.fillRect(bx-8,by-16,4,12);ctx.fillRect(bx+2,by-20,4,16);ctx.fillStyle='#7ae8f0';for(const d of[-12,0,12])ctx.fillRect(bx+d,by+7,2,3);
-  const k=Math.min(1,t/300);ctx.strokeStyle='#8a2a2a';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ax,ay);for(let i=0;i<=40*k;i++){const u=i/40;ctx.lineTo(ax+(bx-ax)*u,ay+(by-ay)*u+Math.sin(u*9)*10)}ctx.stroke();ctx.setLineDash([]);
-  const u=k,px=ax+(bx-ax)*u,py=ay+(by-ay)*u+Math.sin(u*9)*10;ctx.fillStyle='#b45cff';ctx.beginPath();ctx.arc(px,py,3+Math.sin(t*.2),0,7);ctx.fill();
-  ctx.font='8px "Press Start 2P",monospace';ctx.fillStyle='#4a2a1a';ctx.fillText('MAGNÓLIA',ax-30,ay+14);ctx.fillText('ASKADDIN',bx-30,by+24)}};
+  STAGE.atlas(mx,my,mw,mh,t)}};
 function aeEnd(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · AETHERIA',sub:'A SEGUIR: A ROTA PARA ASKADDIN',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
  items:[{t:'VOLTAR A MAGNÓLIA',fn:()=>{closeMenu();go('a3mag',{at:[1300,415]})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 

@@ -523,5 +523,65 @@ const STAGE=(()=>{
    ctx.restore();
   }
  }
- return {scales,dragon,eye,entrance,fire,fall,sleeve,phone,chimera,beast,hero,alchemy,aether,framing,shot,bolt,arc,shine,sparks};
+ // Cartografia de Magnólia e Askaddin. O traçado cresce no tempo da narração.
+ function atlas(x,y,w,h,t){
+  const pen='#754939',a=x+.21*w,b=y+.68*h,u=x+.76*w,v=y+.32*h;
+  ctx.save();ctx.beginPath();ctx.rect(x+6,y+6,w-12,h-12);ctx.clip();
+  for(let i=0;i<7;i++){
+   const X=x+w*(.13+i*.065),Y=y+h*(.31+.05*Math.sin(i*2));
+   poly(ctx,'#ad8965',X-7,Y,X+1,Y-9,X+8,Y);
+   poly(ctx,'#e8d1a0',X-5,Y,X+1,Y-8,X,Y-1);
+   stroke(ctx,X-7,Y,X+1,Y-9,pen);
+  }
+  for(let i=0;i<6;i++)arc(x+w*(.53+.067*i),y+h*(.73+.06*Math.sin(i*2)),9,4,'#ad8965',3.3,2.3);
+  for(let j=-1;j<=1;j++){
+   const X=a+j*7,Y=b-11+4*Math.abs(j);
+   dot(ctx,X-3,Y,pen,7,b-Y);dot(ctx,X-2,Y,'#e7a84a',4,b-Y);
+   poly(ctx,pen,X-5,Y,X,Y-7,X+5,Y);poly(ctx,'#f2c74c',X-3,Y-1,X,Y-6,X+2,Y-1);
+   dot(ctx,X-1,Y+2,'#433348',2,4);
+  }
+  stroke(ctx,a-12,b,a+12,b,'#459090',2);
+  poly(ctx,'#332442',u-16,v-2,u+16,v-2,u+10,v+4,u,v+8,u-11,v+4);
+  for(let j=-2;j<=2;j++){
+   const X=u+j*5,Y=v-15+Math.abs(j)*4;
+   dot(ctx,X-2,Y,'#392f51',5,v-Y);
+   stroke(ctx,X-2,Y,X-2,v-2,'#68648b');
+   poly(ctx,'#30213d',X-3,Y,X,Y-5,X+3,Y);dot(ctx,X,Y+1,ice,1,3);
+   if(j%2)dot(ctx,X,v+5,'#38a2aa',2,4+Math.floor(Math.sin(t*.12)*2));
+  }
+  const k=clamp(t/300,0,1);
+  let X=a,Y=b;
+  for(let i=0;i<=Math.floor(k*90);i++){
+   const f=i/90;X=a+(u-a)*f;Y=b+(v-b)*f-Math.sin(f*12.566)*h*.048;
+   if(i%6<3)dot(ctx,X,Y,'#953736',2,2);
+  }
+  arc(X,Y,5+Math.sin(t*.12),5+Math.sin(t*.12),'#883133');
+  oval(ctx,X,Y,3,3,'#542448');oval(ctx,X,Y,1,1,white);
+  ctx.restore();
+  ctx.save();ctx.textAlign='center';ctx.font='7px "Press Start 2P",monospace';ctx.fillStyle='#492735';
+  ctx.fillText('MAGNÓLIA',a,Math.min(y+h-7,b+12),Math.min(58,w*.36));
+  ctx.fillText('ASKADDIN',u,v+20,Math.min(58,w*.39));ctx.restore();
+ }
+ function island(x,y,w,h,t){
+  ctx.save();
+  for(const [fx,fy] of [[.42,.65],[.58,.74],[.74,.65]]){
+   const X=x+w*fx,Y=y+h*fy,l=13+Math.sin(t*.13+fx*21)*3;
+   shine(X,Y,26,ice,.5);
+   poly(ctx,'#6ae4ff77',X-5,Y,X+5,Y,X+2,Y+l,X,Y+l*1.6,X-3,Y+l);
+   poly(ctx,'#eaffff',X-2,Y,X+2,Y,X,Y+l);
+   for(let i=0;i<6;i++)dot(ctx,X+Math.sin(i*32)*4,Y+(i*11+t*.75)%31,ice,1,2);
+  }
+  // Bancos de nuvens em dois planos, à frente dos propulsores.
+  for(let j=0;j<2;j++)for(let i=0;i<5;i++){
+   const X=((i*113+t*(.13+j*.17)+j*53)%(VIEW.w+100))-50;
+   const Y=VIEW.h*(.84+j*.12)+Math.sin(i*17+t*.012)*5;
+   for(let r=0;r<4;r++){
+    const p=X+r*10,q=Y+Math.cos(r*2+i)*4;
+    oval(ctx,p,q,15,6,j?'#8a77af72':'#d7cafa40');
+    arc(p,q,15,6,'#ffeaff77',3.45,1.6);
+   }
+  }
+  ctx.restore();
+ }
+ return {atlas,island,scales,dragon,eye,entrance,fire,fall,sleeve,phone,chimera,beast,hero,alchemy,aether,framing,shot,bolt,arc,shine,sparks};
 })();
