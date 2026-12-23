@@ -166,8 +166,8 @@ function newPt(){return{x:0,y:0,vx:0,vy:0,l:0,L:1,c:'#fff',s:1,g:0,gy:null,b:0,a
 for(let i=0;i<640;i++)PFREE.push(newPt());for(let i=0;i<48;i++)FFREE.push({k:'n',s:'',x:0,y:0,t:0,c:'#fff',sc:1,big:false});
 function spawnPt(x,y,vx,vy,l,L,c,s,g,add){if(pts.length>=PCAP)return null;const q=PFREE.length?PFREE.pop():newPt();q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.l=l;q.L=L;q.c=c;q.s=s;q.g=g;q.add=add;q.gy=null;q.b=0;q.img=null;q.flip=false;pts.push(q);return q}
 function part(o){const q=spawnPt(o.x,o.y,o.vx||0,o.vy||0,o.l,o.L||o.l,o.c,o.s||1,o.g||0,o.add||0);if(q){if(o.gy!=null){q.gy=o.gy;q.b=o.b||.35}if(o.img){q.img=o.img;q.flip=!!o.flip}}}
-function clearFx(){while(pts.length)PFREE.push(pts.pop());while(fx.length)FFREE.push(fx.pop())}
-function burst(x,y,n,cols,sp=1.5,life=24,s=2,g=0){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(.2,1)*sp;if(!spawnPt(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(life*.5,life),life,cols[(Math.random()*cols.length)|0],s,g,0))return}}
+function clearFx(){POWERS.clear();while(pts.length)PFREE.push(pts.pop());while(fx.length)FFREE.push(fx.pop())}
+function burst(x,y,n,cols,sp=1.5,life=24,s=2,g=0){if(n>=10&&G.scene?.combat&&/^#[0-9a-f]{6}$/i.test(cols[0]))POWERS.hit(x,y,cols[0],Math.min(31,n+5));for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(.2,1)*sp;if(!spawnPt(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(life*.5,life),life,cols[(Math.random()*cols.length)|0],s,g,0))return}}
 /* detritos com peso: sobem, caem com gravidade, quicam no chão e param */
 const CHK=['#8a8680','#6a6660','#b0aca4','#4a4640'],CHS=[1,2,2,3],EMBC=['#fff2a8','#ffd23a','#ff9f1a'],ASH=['#8d8a94','#6c6873','#b6b2bd'];
 function chunks(x,y,n,cols){cols=cols||CHK;for(let i=0;i<n;i++){const a=rnd(-2.9,-.25),v=rnd(1.2,3.4);const q=spawnPt(x+rnd(-4,4),y-2,Math.cos(a)*v,Math.sin(a)*v,rnd(50,80),80,cols[(Math.random()*cols.length)|0],CHS[(Math.random()*4)|0],.22,0);if(!q)return;q.gy=y+rnd(-3,5);q.b=.35}}
@@ -179,7 +179,7 @@ const addWord=(s,x,y,c)=>fxGet('w',s,x,y,c,1);
 /* remoção por troca com o último (O(1)) e devolução ao pool: sem splice, sem lixo */
 function updFxPts(){for(let i=pts.length;i--;){const q=pts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;q.vx*=.98;if(q.gy!==null&&q.y>q.gy&&q.vy>0){q.y=q.gy;q.vy*=-(q.b||.35);q.vx*=.6;if(Math.abs(q.vy)<.4){q.vy=0;q.g=0}}if(--q.l<=0){const last=pts.pop();if(last!==q)pts[i]=last;PFREE.push(q)}}
  for(let i=fx.length;i--;){const f=fx[i];f.t++;f.y-=f.k==='w'?.3:.45;if(f.t>(f.big?120:55)){fx.splice(i,1);FFREE.push(f)}}if(typeof POST!=="undefined")POST.tick()}
-function drawPts(){const x0=cam.x-8,x1=cam.x+VIEW.w+8,y0=cam.y-8,y1=cam.y+VIEW.h+8;for(let i=0;i<pts.length;i++){const q=pts[i];if(q.x<x0||q.x>x1||q.y<y0||q.y>y1)continue;ctx.globalAlpha=clamp(q.l/q.L,0,1);if(q.img){ctx.globalAlpha*=.42;if(q.flip){ctx.save();ctx.translate(Math.round(q.x),0);ctx.scale(-1,1);ctx.drawImage(q.img,-16,Math.round(q.y)-FY);ctx.restore()}else ctx.drawImage(q.img,Math.round(q.x)-16,Math.round(q.y)-FY)}else{if(q.add)ctx.globalCompositeOperation='lighter';ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;
+function drawPts(){POWERS.field(G.scene);const x0=cam.x-8,x1=cam.x+VIEW.w+8,y0=cam.y-8,y1=cam.y+VIEW.h+8;for(let i=0;i<pts.length;i++){const q=pts[i];if(q.x<x0||q.x>x1||q.y<y0||q.y>y1)continue;ctx.globalAlpha=clamp(q.l/q.L,0,1);if(q.img){ctx.globalAlpha*=.42;if(q.flip){ctx.save();ctx.translate(Math.round(q.x),0);ctx.scale(-1,1);ctx.drawImage(q.img,-16,Math.round(q.y)-FY);ctx.restore()}else ctx.drawImage(q.img,Math.round(q.x)-16,Math.round(q.y)-FY)}else{if(q.add)ctx.globalCompositeOperation='lighter';ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;
  for(const f of fx){if(f.t<3&&!f.big)continue;const a=f.t>40&&!f.big?1-(f.t-40)/15:1;ctx.globalAlpha=clamp(a,0,1);text(f.s,f.x,f.y,f.c,(f.sc||1)*US,'c');ctx.globalAlpha=1}drawWP()}
 
 /* ---------- luz ---------- */
@@ -192,7 +192,7 @@ const LHC=new Map();function holeSpr(r,a){const ai=Math.round(a*20),ri=r<=48?Mat
 const LC=document.createElement('canvas'),lx=LC.getContext('2d');
 /* escurece a cena (amb) e abre buracos de luz; luzes coloridas somadas por cima.
    lights: {x,y,r,a(intensidade do buraco),c(cor aditiva),ca(alpha aditivo)} em coordenadas do mundo */
-const LCS={};function lighting(amb,lights){const key=VIEW.w+'x'+VIEW.h;let E=LCS[key];if(!E){const c=document.createElement('canvas');c.width=VIEW.w;c.height=VIEW.h;E=LCS[key]={c,x:c.getContext('2d')}}const LC=E.c,lx=E.x;
+const LCS={};function lighting(amb,lights){lights=POWERS.lighting(G.scene,lights);const key=VIEW.w+'x'+VIEW.h;let E=LCS[key];if(!E){const c=document.createElement('canvas');c.width=VIEW.w;c.height=VIEW.h;E=LCS[key]={c,x:c.getContext('2d')}}const LC=E.c,lx=E.x;
  lx.globalCompositeOperation='source-over';lx.clearRect(0,0,LC.width,LC.height);lx.fillStyle=amb;lx.fillRect(0,0,LC.width,LC.height);lx.globalCompositeOperation='destination-out';
  for(const L of lights){const x=L.x-cam.x,y=L.y-cam.y;if(x<-L.r||y<-L.r||x>VIEW.w+L.r||y>VIEW.h+L.r)continue;lx.drawImage(holeSpr(L.r,L.a==null?1:L.a),x-L.r,y-L.r,L.r*2,L.r*2)}
  viewBegin();ctx.drawImage(LC,0,0);worldBegin();ctx.globalCompositeOperation='lighter';for(const L of lights)if(L.c)glow(L.x,L.y,L.r*(L.cr||.7),L.c,L.ca==null?.22:L.ca);ctx.globalCompositeOperation='source-over'}

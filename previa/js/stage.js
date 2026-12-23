@@ -366,7 +366,11 @@ const STAGE=(()=>{
   if(a.passiva||awakening||a.eyesV&&G.name==='yard'){
    const k=a.passiva?clamp((t-(a.passStart??0))/40,0,1):1;
    const size=awakening?42:a.passiva?23:29;
-   sigil(x,y,size,violet);
+   // A energia sobe em duas espirais abertas, deixando os pés visíveis.
+   for(let i=0;i<2;i++){
+    const u=((RM?0:t)+i*26)%52/52;
+    arc(x,y-5-u*26,size*(.86-u*.38),6+u*4,'#b076ffab',u*6.28+i*3,2.6,2);
+   }
    if(k<1)arc(x,y-8,k*68,k*32,'#eccaff',0,6.29,2);
    shine(x,y-20,size*1.33,violet,.43);
    for(let i=0;i<12;i++){

@@ -50,3 +50,36 @@ SCN.amostra={
  },
  update(){},draw(){viewBegin();grad(VIEW.w,VIEW.h,'#17142a','#080617')}
 };
+
+// Atalhos para as próprias rotinas da campanha, sem estoque ou save compartilhado.
+function powerMenu(){
+ const start=(t,fn)=>({t,fn:()=>{
+  closeMenu();A.init();G.paused=false;G.stats=newStats();G.prog=newProg();newPlayer();fn()
+ }});
+ function training(id){
+  devA();G.prog.passiva=1;G.prog.kSel=KSK.findIndex(k=>k.id===id);
+  devGo('a3room',{id:'d1',at:[380,336]});
+  const sc=G.scene;
+  sc.actors=[P];sc.ji.hidden=sc.lu.hidden=true;sc.en.length=0;
+  Object.assign(P,{ten:100,face:'s',flip:false,fx:1,fy:0});
+  c2Spawn(sc,'escorp',id==='corte'?438:500,336,prng(372));
+  obj('Treino · '+KSK[G.prog.kSel].n);
+  (async()=>{
+   await wait(44);
+   if(G.scene===sc&&!G.cut&&!P.dead&&!P.passiva)kUseAny(sc,id)
+  })()
+ }
+ openMenu({title:'PODERES',sub:'Escolha uma técnica ou combate',items:[
+  start('Lua Negra',()=>training('lua')),start('Corte Sombrio',()=>training('corte')),
+  start('Tensão Passiva',()=>training('passiva')),
+  start('Barreira de Lucios',()=>{devGo('yard',{phase:3});P.ten=100}),
+  start('Dragão · fogo',()=>{devGo('yard',{phase:3});D.cd=145;G.scene.atkLane(true);P.ten=100}),
+  start('Pulso desperto',()=>devGo('yard',{phase:4,vn:4})),
+  start('Quimera',()=>{G.prog.lv=8;G.prog.xp=XPN[7];devGo('c2room',{id:'covil',at:devC2At('covil')})}),
+  start('Julios · mutação',()=>{devB(5);devGo('c2reactor',{phase:'B'})}),
+  start('Aliados',()=>{devA();devGo('a3zaman',{stage:1})}),
+  start('Estein × Malik',()=>{devA();G.prog.passiva=1;devGo('a3estein')}),
+  start('Jinichi · duna',()=>{devA();G.prog.passiva=1;devGo('a3dune')}),
+  {t:'Voltar',fn:()=>go('title')}
+ ]})
+}
