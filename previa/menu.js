@@ -84,29 +84,35 @@ function powerMenu(){
  ]})
 }
 
-function portraitMenu(page=0,mode=0,sel=0){
- const all=Object.keys(SPEC),count=Math.ceil(all.length/8),ids=all.slice(page*8,page*8+8);
- const emotions=[['Natural','n'],['Alegria','smile'],['Raiva','angry'],['Susto','shock'],['Tristeza','cry'],['Dor','pain'],['Foco','cold']];
- const next=i=>portraitMenu(page,(mode+1)%emotions.length,i);
- const items=ids.map((id,i)=>({t:NAMES[id]||id.replaceAll('_',' ').toUpperCase(),fn:()=>next(i)}));
- items.push({t:'◀',fn:()=>portraitMenu((page+count-1)%count,mode)},
- {t:'EXPRESSÃO',fn:()=>next(ids.length+1)},
- {t:'▶',fn:()=>portraitMenu((page+1)%count,mode)},
- {t:'VOLTAR',fn:()=>go('title')});
- openMenu({title:'RETRATOS · '+(page+1)+'/'+count,sub:emotions[mode][0],back:true,items,sel});
- const owner=G.menu,buttons=$('mitems').children;
- const faces=ids.map((id,i)=>{
-  const c=document.createElement('canvas');c.width=c.height=64;
-  buttons[i].prepend(c);return c
- });
- buttons[ids.length].setAttribute('aria-label','Página anterior');
- buttons[ids.length+2].setAttribute('aria-label','Próxima página');
- function anim(){
-  if(G.menu!==owner)return;
-  ids.forEach((id,i)=>FACES.show(faces[i],id,emotions[mode][1]));
-  if(!RM)requestAnimationFrame(anim)
+function portraitMenu(page=0,sel=0){
+ const names={hakkai_pj:'Hakkai · pijama',hakkai_belt:'Hakkai · Belt',desperto:'Hakkai desperto',passiva:'Tensão passiva',voz:'Voz',bibliotecaria:'Bibliotecária',malik_b:'Malik · duna',julios_b:'Julios · mutação',npc1:'Morador',npc2:'Moradora',npc3:'Morador'};
+ const moods={angry:'Raiva',smile:'Sorriso',grin:'Alegria',pain:'Dor',cry:'Lágrimas',shock:'Susto',worry:'Preocupação',cold:'Foco',fear:'Medo',closed:'Sono',red:'Tensão',sadsmile:'Despedida'};
+ const title=key=>{const [id]=key.split('.');return names[id]||NAMES[id]||(id.startsWith('ped')?'Pedestre':id.toUpperCase())};
+ const keys=FACES.keys,total=keys.length,count=Math.ceil(total/8),group=keys.slice(page*8,page*8+8);
+ function insert(i,key){
+  const c=document.createElement('canvas');c.width=c.height=248;
+  FACES.display(c,key);$('mitems').children[i].prepend(c)
  }
- anim();fitMenu()
+ function large(index){
+  const key=keys[index],m=moods[key.split('.')[1]];
+  openMenu({title:title(key)+(m?' · '+m:''),back:true,items:[
+   {t:'◀',fn:()=>large((index+total-1)%total)},
+   {t:(index+1)+' / '+total,fn:()=>large((index+1)%total)},
+   {t:'▶',fn:()=>large((index+1)%total)},
+   {t:'VOLTAR',fn:()=>portraitMenu(Math.floor(index/8),index%8)}
+  ]});
+  insert(1,key);fitMenu()
+ }
+ const items=group.map((key,i)=>({t:title(key),fn:()=>large(page*8+i)}));
+ items.push({t:'◀',fn:()=>portraitMenu((page+count-1)%count)},
+  {t:'AMPLIAR',fn:()=>large(page*8)},{t:'▶',fn:()=>portraitMenu((page+1)%count)},
+  {t:'VOLTAR',fn:()=>go('title')});
+ openMenu({title:'RETRATOS · '+(page+1)+'/'+count,back:true,items,sel});
+ group.forEach((key,i)=>insert(i,key));
+ const buttons=$('mitems').children;
+ buttons[group.length].setAttribute('aria-label','Página anterior');
+ buttons[group.length+2].setAttribute('aria-label','Próxima página');
+ fitMenu()
 }
 function previewInventory(){
  closeMenu();G.paused=false;A.init();G.stats=newStats();G.prog=newProg();newPlayer();
