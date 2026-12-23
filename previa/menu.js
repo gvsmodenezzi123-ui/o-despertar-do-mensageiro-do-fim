@@ -83,3 +83,32 @@ function powerMenu(){
   {t:'Voltar',fn:()=>go('title')}
  ]})
 }
+
+function portraitMenu(page=0,mode=0,sel=0){
+ const all=Object.keys(SPEC),count=Math.ceil(all.length/8),ids=all.slice(page*8,page*8+8);
+ const emotions=[['Natural','n'],['Alegria','smile'],['Raiva','angry'],['Susto','shock'],['Tristeza','cry'],['Dor','pain'],['Foco','cold']];
+ const next=i=>portraitMenu(page,(mode+1)%emotions.length,i);
+ const items=ids.map((id,i)=>({t:NAMES[id]||id.replaceAll('_',' ').toUpperCase(),fn:()=>next(i)}));
+ items.push({t:'◀',fn:()=>portraitMenu((page+count-1)%count,mode)},
+ {t:'EXPRESSÃO',fn:()=>next(ids.length+1)},
+ {t:'▶',fn:()=>portraitMenu((page+1)%count,mode)},
+ {t:'VOLTAR',fn:()=>go('title')});
+ openMenu({title:'RETRATOS · '+(page+1)+'/'+count,sub:emotions[mode][0],back:true,items,sel});
+ const owner=G.menu,buttons=$('mitems').children;
+ const faces=ids.map((id,i)=>{
+  const c=document.createElement('canvas');c.width=c.height=64;
+  buttons[i].prepend(c);return c
+ });
+ buttons[ids.length].setAttribute('aria-label','Página anterior');
+ buttons[ids.length+2].setAttribute('aria-label','Próxima página');
+ function anim(){
+  if(G.menu!==owner)return;
+  ids.forEach((id,i)=>FACES.show(faces[i],id,emotions[mode][1]));
+  if(!RM)requestAnimationFrame(anim)
+ }
+ anim();fitMenu()
+}
+function previewInventory(){
+ closeMenu();G.paused=false;A.init();G.stats=newStats();G.prog=newProg();newPlayer();
+ devA();devGo('a3room',{id:'d1',at:[380,340]});openInv()
+}
