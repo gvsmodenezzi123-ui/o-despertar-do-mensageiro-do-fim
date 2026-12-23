@@ -15,6 +15,7 @@ function previewMenu(){
   jump('Estein × Malik',()=>{devA();G.prog.passiva=1;devGo('a3estein')}),
   jump('Duna',()=>{devA();G.prog.passiva=1;devGo('a3dune')}),
   jump('Antes do despertar',()=>{devGo('yard',{phase:3});G.scene.climax()}),
+  jump('Mapa da viagem',()=>{devA();devGo('a3map')}),jump('Ilha de Malik',()=>{devA();devGo('a3isle')}),
   {t:'Mais cenas',fn:devMenu},{t:'Voltar',fn:()=>go('title')}
  ]});
 }
