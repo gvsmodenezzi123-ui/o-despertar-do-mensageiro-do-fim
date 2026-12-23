@@ -47,7 +47,7 @@
 }
 #mitems button,#schoice button{min-height:34px;padding:clamp(9px,4 * var(--s),18px) 8px;line-height:1.35}
 #mitems button.on,#schoice button.on,#itab button.on,#sbuy:enabled,#iuse:enabled,#ktut button{
- background:var(--brass);color:#251430;text-shadow:none;box-shadow:inset 0 2px #fff4c0,inset 0 -3px #955333
+ border-image:none;background:var(--brass);color:#251430;text-shadow:none;box-shadow:inset 0 2px #fff4c0,inset 0 -3px #955333
 }
 #mitems button.on::before,#schoice button.on::before{content:"◆ ";font-family:monospace}
 button:focus-visible{outline:2px solid #abfff2;outline-offset:-4px}
@@ -101,9 +101,9 @@ button:disabled{opacity:.56}
 #menu.title #mitems:has(button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr));width:min(98%,550px)}
 #menu.title #mitems button{font-size:clamp(8px,3.2 * var(--s),12px);padding:6px 2px;min-height:30px}
 #menu.title #mitems:has(button:nth-child(5)) button:last-child:nth-child(odd){grid-column:1/-1}
-#mitems:has(canvas){grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,680px)}
-#mitems:has(canvas) button{font:clamp(13px,5 * var(--s),19px) VT323,monospace;padding:4px 1px;white-space:normal;overflow-wrap:anywhere}
-#mitems:has(canvas) button::before{content:none}
+#menu #mitems:has(canvas){grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,680px)}
+#menu #mitems:has(canvas) button{font:clamp(13px,5 * var(--s),19px) VT323,monospace;padding:4px 1px;white-space:normal;overflow-wrap:anywhere}
+#menu #mitems:has(canvas) button::before{content:none}
 #mitems canvas{display:block;width:min(100%,11vh,104px);margin:auto;image-rendering:pixelated}
 #inv .iv-col{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){#inv .iv-col{grid-template-columns:repeat(4,minmax(0,1fr))}}
