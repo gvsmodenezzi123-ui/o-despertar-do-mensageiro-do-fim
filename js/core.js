@@ -117,11 +117,24 @@ const fadeTo=(v,f)=>{const s=G.fade;let i=0;return wait(f,()=>{i++;G.fade=s+(v-s
 function shake(m,t,dx=0,dy=0){if(RM)m*=.3;const s=G.sh;if(s.t<=0||m>=s.m*(s.t/s.T)){s.m=m;s.t=t;s.T=t;s.dx=dx;s.dy=dy}}
 function flash(c,a=1){G.flash={c,a:RM?a*.4:a}}
 /* a câmera pode passar da borda do mapa para manter o personagem no centro (nunca sob o HUD) */
-function camFollow(sc,x,y,k=.12){const vw=VIEW.w,vh=VIEW.h,pd=sc.camPad!=null?sc.camPad:.12,mx=vw*pd,my=vh*pd;const tx=sc.mapW<=vw?(sc.mapW-vw)/2:clamp(x-vw/2,-mx,sc.mapW-vw+mx),ty=sc.mapH<=vh?(sc.mapH-vh)/2:clamp(y-vh/2,-my,sc.mapH-vh+my);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
+// A interpolação também respeita a borda ao girar o aparelho.
+function cameraAxis(pos,target,size,view,k){
+ const end=size-view;
+ if(end<=0)return Math.round(end/2);
+ return clamp(lerp(pos,clamp(target-view/2,0,end),k),0,end);
+}
+function camFollow(sc,x,y,k=.12){
+ cam.x=cameraAxis(cam.x,x,sc.mapW,VIEW.w,k);
+ cam.y=cameraAxis(cam.y,y,sc.mapH,VIEW.h,k);
+}
 function camSnap(sc,x,y){camFollow(sc,x,y,1)}
 /* o que fica fora do cenário construído é preto puro (nada esticado) */
 function blackOut(sc){if(!sc||!(sc.mapW>0)||!(sc.mapH>0))return;const x0=cam.x-4,y0=cam.y-4,w=VIEW.w+8,h=VIEW.h+8;worldBegin();const of=sc.outFill;ctx.fillStyle=of?(typeof of==='string'?of:(of.__pat||(of.__pat=ctx.createPattern(of,'repeat')))):'#000';const R=(x,y,w,h)=>{ctx.fillRect(x,y,w,h);if(sc.outDark>0){const f=ctx.fillStyle;ctx.fillStyle=sc.outDark>1?sc.outDarkC:'rgba(6,4,20,'+sc.outDark+')';ctx.fillRect(x,y,w,h);ctx.fillStyle=f}};if(x0<0)R(x0,y0,-x0,h);if(x0+w>sc.mapW)R(sc.mapW,y0,x0+w-sc.mapW,h);const xa=Math.max(0,x0),xb=Math.min(x0+w,sc.mapW);if(y0<0&&xb>xa)R(xa,y0,xb-xa,-y0);if(y0+h>sc.mapH&&xb>xa)R(xa,sc.mapH,xb-xa,y0+h-sc.mapH)}
-function worldBegin(){const s=G.sh;let ox=0,oy=0;if(s.t>0){const k=s.t/s.T;ox=(rnd(-1,1)*.6+s.dx*Math.cos(G.t*2.3))*s.m*k;oy=(rnd(-1,1)*.6+s.dy*Math.cos(G.t*2.3))*s.m*k}ctx.setTransform(1,0,0,1,Math.round(VIEW.x-cam.x+ox),Math.round(VIEW.y-cam.y+oy))}
+function shakeAxis(pos,offset,size,view){
+ if(size>=view&&pos>=0&&pos<=size-view)return clamp(pos-offset,0,size-view);
+ return pos-offset;
+}
+function worldBegin(){const s=G.sh;let ox=0,oy=0;if(s.t>0){const k=s.t/s.T;ox=(rnd(-1,1)*.6+s.dx*Math.cos(G.t*2.3))*s.m*k;oy=(rnd(-1,1)*.6+s.dy*Math.cos(G.t*2.3))*s.m*k}ctx.setTransform(1,0,0,1,Math.round(VIEW.x-shakeAxis(cam.x,ox,G.scene?.mapW,VIEW.w)),Math.round(VIEW.y-shakeAxis(cam.y,oy,G.scene?.mapH,VIEW.h)))}
 const screenBegin=()=>ctx.setTransform(1,0,0,1,0,0);
 const viewBegin=()=>ctx.setTransform(1,0,0,1,VIEW.x,VIEW.y);
 
