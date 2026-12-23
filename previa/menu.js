@@ -110,5 +110,7 @@ function portraitMenu(page=0,mode=0,sel=0){
 }
 function previewInventory(){
  closeMenu();G.paused=false;A.init();G.stats=newStats();G.prog=newProg();newPlayer();
- devA();devGo('a3room',{id:'d1',at:[380,340]});openInv()
+ devA();devGo('a3room',{id:'d1',at:[380,340]});
+ Object.assign(G.prog.items,{onigiri:3,cha:2,curativo:1,pao:2,erva:4,frag:1});
+ P.hp=Math.max(1,P.hpMax-42);openInv()
 }
