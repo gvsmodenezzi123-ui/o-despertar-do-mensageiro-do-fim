@@ -37,7 +37,7 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
   for(const p of sc.peds)pedStep(p,sc,DG.W)
   if(G.t%40===0)sc.obaa.anim+=8;
   if(!G.cut&&P.x>=DG.W-14){G.cut=true;(async()=>{await fadeTo(1,26);go('scramble',{})})()}},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();ctx.drawImage(ENV.dogen,0,0);
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();ctx.drawImage(ART.map(ENV.dogen,'dogen'),0,0);
   for(const hs of ENV.dgHouses)if(hs.lit){ctx.globalCompositeOperation='lighter';glow(hs.lx||hs.x+23,hs.ly||44,16,'#ffd8a0',.25);ctx.globalCompositeOperation='source-over'}
   {const kx=364;ctx.fillStyle='#e8eef0';ctx.fillRect(kx,52,58,44);ctx.fillStyle='#3a9a5a';ctx.fillRect(kx,46,58,6);ctx.fillStyle='#e84a4a';ctx.fillRect(kx,52,58,3);ctx.fillStyle='#bfe8f4';ctx.fillRect(kx+4,60,22,34);ctx.fillRect(kx+32,60,22,34);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(kx+6,62,3,30);text('KONBINI',kx+29,47,'#ffffff',1,'c');ctx.globalCompositeOperation='lighter';glow(kx+29,74,40,'#e8fff4',.25);ctx.globalCompositeOperation='source-over'}
   const ob=sc.obaa;sortDraw(sc.props.concat(sc.actors,[{y:ob.y+1,draw(){const k=Math.sin(G.t*.12)*3;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ob.x+6,ob.y-22);ctx.lineTo(ob.x+10+k,ob.y);ctx.stroke();ctx.fillStyle='#c8a860';ctx.fillRect(Math.round(ob.x+7+k),Math.round(ob.y-2),6,3)}}]));
@@ -72,7 +72,7 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
  drawTV(){const x=24,y=4,w=132,h=48,tv=this.tv;if(tv.st>0){for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=3){ctx.fillStyle=Math.random()<.5?'#b45cff':(Math.random()<.5?'#2a0a40':'#e8c4ff');ctx.fillRect(x+xx,y+yy,3,2)}ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#b45cff',.4);ctx.globalCompositeOperation='source-over';return}
   const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#2a4a7a');g.addColorStop(1,'#14243e');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='#7a8aa8';ctx.fillRect(x+70,y+6,50,26);ctx.fillStyle='#c8d0dc';for(let i=0;i<4;i++)ctx.fillRect(x+74+i*11,y+20-((i*7)%10),8,12+((i*7)%10));ctx.drawImage(bustFrame('ped1','n','',36),x+18,y+4);
   ctx.fillStyle='#c83a3a';ctx.fillRect(x,y+h-12,w,12);ctx.save();ctx.beginPath();ctx.rect(x,y+h-12,w,12);ctx.clip();const msg='URGENTE · NÉVOA INCOMUM SOBRE TÓQUIO · VISIBILIDADE ABAIXO DE 50 METROS · ';const tw=textW(msg,1),o=(G.t*.6)%tw;text(msg+msg,x+2-o,y+h-9,'#ffffff',1);ctx.restore();ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,70,'#6a9aff',.18);ctx.globalCompositeOperation='source-over'},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();ctx.drawImage(ENV.scr,0,0);sc.drawTV();
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();ctx.drawImage(ART.map(ENV.scr,'scr'),0,0);sc.drawTV();
   for(const b of ENV.scrBlds){ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,48,22,b.sign,.25);ctx.globalCompositeOperation='source-over'}
   const sig=[[146,146],[484,146],[146,352],[484,352]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.L.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?236:300));
   if(!sc.pg.got){ctx.fillStyle='#5a4a3a';ctx.fillRect(40,120,40,4);ctx.fillRect(42,124,2,6);ctx.fillRect(76,124,2,6);ctx.drawImage(P2.page,53,106+Math.sin(G.t*.08)*1.5)}
@@ -114,7 +114,7 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   await narr('E sumiram pelos telhados.');
   await fadeTo(1,30);A.stop('wind');go('street',{})},
  update(){updActors(this);camFollow(this,(this.lu.hidden?160:this.lu.x),Math.max(150,this.lu.hidden?180:this.lu.y),.05);if(this.melt>0&&G.t%3===0)part({x:80+rnd(-14,14),y:200+rnd(-3,3),vx:0,vy:-.3,l:30,L:30,c:pick(['#ff9f1a','#ffd23a']),s:1,g:0,add:1});if(this.open>0&&G.t%2===0)ember(80+rnd(-4,4),rnd(150,210),pick(['#ff5a2a','#ff9f1a']))},
- draw(){worldBegin();ctx.drawImage(ENV.alley,0,0);
+ draw(){worldBegin();ctx.drawImage(ART.map(ENV.alley,'alley'),0,0);
   if(this.melt){ctx.globalCompositeOperation='lighter';glow(80,202,40*this.melt,'#ff7a1a',.5);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff9f1a';ctx.globalAlpha=.55*this.melt;ctx.beginPath();ctx.ellipse(80,204,22*this.melt,5*this.melt,0,0,7);ctx.fill();ctx.globalAlpha=1}
   rift(80,168,70,this.open,'#ff6a3a','#ff2a1a',true,2);sortDraw(this.props.concat(this.actors));drawPts();
   if(this.pulse){for(let i=0;i<3;i++){const r=((G.t*1.4+i*50)%150);ctx.strokeStyle='#b45cff';ctx.globalAlpha=Math.max(0,.5-r/300);ctx.beginPath();ctx.arc(440,180,r+30,Math.PI*.7,Math.PI*1.3);ctx.stroke()}ctx.globalAlpha=1}
@@ -174,7 +174,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   const ox1=-((cam.x*.25)%900),ox2=-((cam.x*.5)%1100);for(let x=ox1-900;x<w;x+=900)ctx.drawImage(ENV.sky1,Math.round(x),Math.round(-cam.y*.3+10));fogLayer(cam.x*.3+G.t*.05,10,.8);
   for(let x=ox2-1100;x<w;x+=1100)ctx.drawImage(ENV.sky2,Math.round(x),Math.round(-cam.y*.5+10));
   const R=sc.roof;if(R.on){for(const[k,dx]of[[0,0],[1,-14]]){const x=R.x+dx-cam.x,ph=(G.t*.06+k*.7)%1,y=-cam.y*.5+40-Math.sin(ph*Math.PI)*16;ctx.drawImage(silhouette(charFrame(k?'jinichi':'lucios','s',ph<.5?'dash':'idle',0,''),'#4a4e58'),Math.round(x),Math.round(y))}}
-  fogLayer(cam.x*.6+G.t*.08,30,.6);worldBegin();ctx.drawImage(ENV.street,0,0);
+  fogLayer(cam.x*.6+G.t*.08,30,.6);worldBegin();ctx.drawImage(ART.map(ENV.street,'street'),0,0);
   for(const s of sc.shops){const b=s.b;if(b.x>cam.x+w+20||b.x+b.w<cam.x-20)continue;if(s.s>0){const sh=Math.round(50*s.s);ctx.fillStyle='#6a6c72';ctx.fillRect(b.x+4,64,b.w-8,sh);ctx.fillStyle='#4a4c52';for(let y=66;y<64+sh;y+=4)ctx.fillRect(b.x+4,y,b.w-8,1)}if(s.on<1){ctx.fillStyle=`rgba(10,10,16,${(1-s.on)*.6})`;ctx.fillRect(b.x+4,40,b.w-8,74)}
    if(s.on>.05){const f=(.55+.25*Math.sin(G.t*.05+b.x))*s.on;ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,46,26,b.sign,.25*f);if(b.lit)glow(b.x+b.w/2,90,34,'#ffd8a0',.15*s.on);ctx.globalCompositeOperation='source-over'}}
   ctx.strokeStyle='#2a2a30';ctx.lineWidth=1;for(let x=110;x<1010;x+=230){for(const dy of[14,18]){ctx.beginPath();ctx.moveTo(x+5,dy);ctx.quadraticCurveTo(x+120,dy+14,x+235,dy);ctx.stroke()}}

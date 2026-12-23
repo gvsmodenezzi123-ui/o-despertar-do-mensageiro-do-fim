@@ -1,0 +1,71 @@
+// Na raiz do projeto, com Node 22+
+// npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
+// node tests/arte.cjs
+// FRAMES=/tmp/quadros node tests/arte.cjs  (salva PNGs opcionais)
+// Canvas 2D real, DOM e armazenamento simulados. Não acessa saves do jogador.
+if(!process.argv[2]){
+ for(const mode of ['desktop','phone','land']){
+  require('child_process').execFileSync(process.execPath,[__filename,mode],{stdio:'inherit'})
+ }
+ process.exit(0)
+}
+const ready=[];
+const fs=require('fs'),vm=require('vm');process.chdir(require('path').join(__dirname,'..'))
+const noop=()=>{},els={},data={},el=()=>new Proxy({children:[],style:{setProperty:noop,getPropertyValue:()=>''},classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},dataset:{},getContext:s=>s==='2d'?el():null,querySelector:el,querySelectorAll:()=>[],appendChild(b){this.children.push(b)},getBoundingClientRect:()=>({width:400,height:240}),clientWidth:400,clientHeight:240,offsetWidth:20,offsetHeight:20,createLinearGradient:el,createRadialGradient:el,measureText:s=>({width:s.length*6}),firstChild:null,getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(a,k)=>k in a?a[k]:['parentNode','firstElementChild'].includes(k)?el():noop})
+Object.assign(global,{location:{search:""},window:global,innerWidth:1280,innerHeight:720,matchMedia:()=>({matches:false}),getComputedStyle:()=>({fontSize:'12px'}),document:Object.assign(el(),{documentElement:el(),head:el(),body:el(),getElementById:k=>els[k]??=Object.assign(el(),{firstChild:k==='menu'?null:el()}),createElement:el}),localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k],removeItem:k=>delete data[k]},addEventListener:(ev,f)=>{if(ev==='DOMContentLoaded')ready.push(f)},requestAnimationFrame:noop})
+const {createCanvas,Image,ImageData}=require('@napi-rs/canvas')
+const raw=document.createElement,byId=document.getElementById
+function surface(w=300,h=150){
+ const c=createCanvas(w,h);c.style=el().style;c.addEventListener=noop;c.classList=el().classList;c.getBoundingClientRect=el().getBoundingClientRect
+ const get=c.getContext.bind(c); c.getContext=(s,...a)=>s==='2d'?get(s,...a):null
+ return c
+}
+document.createElement=k=>k==='canvas'?surface():raw()
+document.getElementById=k=>['cv','spc','pf'].includes(k)?(els[k]??=surface(36,36)):byId(k)
+global.Image=Image;global.ImageData=ImageData
+global.saveFrame=(name,c)=>{
+ if(process.env.FRAMES){
+  const dir=require('path').resolve(process.env.FRAMES,process.argv[2])
+  fs.mkdirSync(dir,{recursive:true})
+  fs.writeFileSync(dir+'/'+name+'.png',c.toBuffer('image/png'))
+ }
+}
+global.requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>8}),500)
+if(process.argv[2]!=="desktop"){innerWidth=process.argv[2]=='land'?844:390;innerHeight=process.argv[2]=='land'?390:844;matchMedia=x=>({matches:x.includes('coarse')})}
+let seed=1; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
+for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInThisContext(fs.readFileSync(f,'utf8'),{filename:f})
+
+setTimeout(()=>{
+ ready.forEach(f=>f())
+ vm.runInThisContext('('+run.toString()+')()').catch(e=>{console.error(e);process.exit(1)})
+},800)
+
+async function run(){
+let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
+let iCase=0;
+A.init=()=>{};
+function submenu(){devC1();G.menu.items.find(i=>i.t.startsWith('Salas')).fn()}
+function extra(){openMenu({items:['title','c2flash','a3map','a3isle'].map(n=>({t:n,fn:()=>{devA();devGo(n)}}))})}
+for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
+ m();for(let {t,fn} of G.menu.items){if(/▸|^VOLTAR|^\+|Meia/.test(t))continue
+ try{G.prog=newProg();G.stats=newStats();newPlayer();G.fade=0;G.paused=false;closeMenu();fn()
+ for(let j=0;j<90;j++){step();if(j===1||j===89)render();await Promise.resolve()}
+ G.fade=0;render();if(depth!==0)throw Error('Canvas depth '+depth);saveFrame(m.name+iCase++,cv)
+
+ }catch(e){console.error(t);throw e}}}
+if(iCase!==62)throw Error('Total inesperado de casos '+iCase)
+devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
+for(let j=0;j<3000&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
+if(!G.menu?.title.includes('CONTINUA')||!G.scene.over||!G.prog.ae.dune)throw Error('Final da duna')
+devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
+devGo('a3room',{id:'d1',at:[380,340]})
+let sc=G.scene;G.cut=false;closeDlg();G.fade=0;G.paused=false;closeMenu();
+sc.actors=[P];sc.ji.hidden=sc.lu.hidden=true;P.ten=100;P.fx=1;P.fy=0;P.face='s';P.flip=false;P.x=380;P.y=336;sc.en.length=0;
+c2Spawn(sc,'escorp',500,336,prng(372));let mob=sc.en[0];Object.assign(mob,{st:'raise',t:6,face:-1,ax:-1,ay:0,mv:0});
+camSnap(sc,440,305);kUseAny(sc,'lua')
+for(let j=0;j<11;j++){step();await Promise.resolve();camSnap(sc,440,305);render();if(j===9)saveFrame('lua',cv)}
+
+if(P.ten!==85||KP.length!==1||depth!==0)throw Error('Lua Negra ou pilha do Canvas')
+console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')
+process.exit(0)
+}

@@ -23,11 +23,11 @@ function updActors(sc){for(const a of sc.actors)if(a!==P){if(a.goal)stepGoal(a);
 function vOf(a){if(a!==P)return a.v||'';return(P.eyesV?'v':'')+(P.necro?((G.t>>4)&1?'nq':'n'):'')+(P.dirty?'d':'')+(P.cry?'c':'')}
 function frameOf(a){let pn=a.pose,f=0;
  if(a===P&&!pn){if(P.dashT>0)pn='dash';else if(P.atkT>4)pn=P.combo===4?'atk3':'atk'+(P.combo||1);else if(P.hurtT>10)pn='hurt';else if(P.guard)pn='guard'}
- if(!pn)pn=a.moving?'walk':'idle';if(pn==='walk')f=(a.anim>>3)&3;else if(pn==='idle')f=(G.t>>5)&1;
+ if(!pn)pn=a.moving?'walk':'idle';if(a===P&&pn.startsWith('atk'))f=P.atkT>10?1:P.atkT<8?2:0;else if(pn==='walk')f=(a.anim>>3)&3;else if(pn==='idle')f=(G.t>>5)&1;
  const dir=a.lie?'s':a.face||'d';return charFrame(a.id,dir,pn,f,vOf(a))}
 function ghost(p){part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:12,L:12,vx:0,vy:0,g:0})}
 function drawActor(a){if(a.hidden)return;const x=Math.round(a.x+(a.shiver?rnd(-.7,.7):0)),y=Math.round(a.y),z=Math.round(a.z||0);
- ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y,a.lie?13:7,a.lie?3:2.6,0,0,6.3);ctx.fill();
+ ART.shadow(a,x,y,z);if(a===P)ART.playerTrail(a,x,y-z);ART.energy(a,x,y-z);
  const img=frameOf(a);if(a.alpha!=null)ctx.globalAlpha=a.alpha;
  if(a.lie){ctx.save();ctx.translate(x,y-5-z);ctx.rotate(a.lieR||-Math.PI/2);ctx.drawImage(img,-img.width/2,-FY+8);ctx.restore()}
  else{const q=a.sq||0,sx=(a.flip?-1:1)*(1+.14*q),sy=1-.1*q;if(Math.abs(q)>.02)a.sq*=.78;else a.sq=0;ctx.save();ctx.translate(x,y-z);ctx.scale(sx,sy);if(a.aura)auraFx(a,img);ctx.drawImage(img,-img.width/2,-FY);rimFx(a,img);ctx.restore()}

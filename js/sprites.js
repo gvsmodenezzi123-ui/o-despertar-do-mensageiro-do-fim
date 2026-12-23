@@ -38,6 +38,12 @@ function POSE(n,f,dir){const p={bob:0,L:[0,0],R:[0,0],hl:[0,0],hr:[0,0],lean:0,e
  else if(n==='atk1'){if(side){p.hr=[10,-6.5];p.hl=[3,-6];p.lean=1;p.L=[-2,0];p.R=[2,0]}else if(dir==='u'){p.hr=[-1.5,-10];p.hl=[0,-3]}else{p.hr=[-3,4.5];p.hl=[0,-2]}}
  else if(n==='atk2'){if(side){p.hl=[11,-7];p.hr=[3,-6];p.lean=2;p.L=[3,0];p.R=[-2,0]}else if(dir==='u'){p.hl=[1.5,-10];p.hr=[0,-3]}else{p.hl=[3,4.5];p.hr=[0,-2]}}
  else if(n==='atk3'){if(side){p.R=[9,-8];p.L=[-2,0];p.hl=[-1,-8];p.hr=[2,-8];p.lean=-1}else if(dir==='u'){p.hl=[1,-11];p.hr=[-1,-11];p.bob=-1}else{p.hl=[2,5.5];p.hr=[-2,5.5];p.bob=1}}
+ if(n.startsWith('atk')&&f){
+   // Antecipação e retorno, sem mover a origem do golpe ou o pé de apoio.
+   const k=f===1?.48:.74;p.lean=side?(f===1?-1:p.lean*k):0;
+   p.bob=f===1?1:0;p.hy=f===1?0:-.5;
+   for(const hand of [p.hl,p.hr]){hand[0]*=k;hand[1]*=k}
+ }
  else if(n==='dash'){if(side){p.lean=3;p.hl=[-6,-3];p.hr=[-7,-2];p.L=[-4,-1];p.R=[3,0]}else{p.hl=[-1,-3];p.hr=[1,-3];p.bob=1}}
  else if(n==='hurt'){p.ex='pain';p.bob=1;if(side){p.lean=-2;p.hl=[-3,-7];p.hr=[-2,-6]}else{p.hl=[-1,-7];p.hr=[1,-7]}}
  else if(n==='guard'){if(side){p.hl=[5,-10];p.hr=[6,-9]}else{p.hl=[3.6,-10];p.hr=[-3.6,-10]}p.bob=1}
@@ -156,9 +162,10 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
  if(side){arm(sL,aL,true,-1);leg(hL,fL,true);if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);head();if(!sp.noArmR)arm(sR,aR,false,1)}
  else{if(back&&sp.hs==='lucios'){}leg(hL,fL,false);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);arm(sL,aL,false,-1);if(!sp.noArmR)arm(sR,aR,false,1);head()}
  if(sp.umb&&pn!=='atk1'){const u=M(),ux=side?cx+1:cx+5,uy=top-19;u.ell(ux,uy,11,5.2);u.cut((x,y)=>y>uy+1.2);paint(pb,u,RMP('#8a8e9a','#5e626e','#40434e','#24262e'));const h2=M();h2.rect(ux,uy+1,1,14);fill(pb,h2,PK('#2a2a30'))}
+ ART.wardrobe(pb,id,dir,cx+ln,top,hip);
  outline(pb);
  if(necro){const g=PK(v.includes('q')?'#ffffff':'#e8b4ff');for(const a of side?[aR]:[aL,aR]){pb.set(a[0],a[1]-2,g)}}
- return pb.canvas()}
+ return ART.relief(pb.canvas())}
 function outfit(pb,sp,B,cx,top,hip,dir,tm){const side=dir==='s',back=dir==='u',M=()=>new MK(FW,FH),D=sp.top[3],o=sp.out;if(o==='tee'){if(!back&&!side){const n=M();n.ell(cx,top+.2,2.4,1.4);paint(pb,n,sp.skin,{nohi:true})}lineP(pb,cx-B.wa,hip-.5,cx+B.wa,hip-.5,D);return}
  if(o==='blazer'||o==='girl'||o==='open'||o==='coat'){
   if(back){lineP(pb,cx,top+1.5,cx,hip,dk(sp.top[1],.72));const c=M();c.ell(cx,top+.2,2.6,1.2);paint(pb,c,sp.shirt,{nohi:true});return}
@@ -185,7 +192,7 @@ function buildCrouch(sp,B,dir,ex,v){const pb=new PB(FW,FH),cx=16,M=()=>new MK(FW
  paint(pb,legs,sp.out==='girl'?sp.skin:sp.pants,{cast:SEP});if(sp.out==='girl'){const s=M();s.poly([[cx-B.wa-1,hip-2],[cx+B.wa+1,hip-2],[cx+B.wa+2,hip+1.6],[cx-B.wa-2,hip+1.6]]);paint(pb,s,sp.skirt)}
  const sh=M();sh.ell(cx-3,FY-.6,2.2,1.5);sh.ell(cx+3,FY-.6,2.2,1.5);paint(pb,sh,sp.shoe);
  const a=M();a.cap(cx-B.sh+.4,top+1.6,cx-1.4,hip-4,B.ar);a.cap(cx+B.sh-.4,top+1.6,cx+1.4,hip-4,B.ar);paint(pb,a,sp.top,{cast:SEP});const hn=M();hn.ell(cx-1,hip-4,1.5,1.4);hn.ell(cx+1,hip-4,1.5,1.4);paint(pb,hn,sp.skin,{nohi:true});
- drawHead(pb,sp,cx,top-B.r+.4,B.r,dir==='u'?'u':'d',ex==='n'?'fear':ex,{});outline(pb);return pb.canvas()}
+ drawHead(pb,sp,cx,top-B.r+.4,B.r,dir==='u'?'u':'d',ex==='n'?'fear':ex,{});outline(pb);return ART.relief(pb.canvas())}
 const CHC=new Map();
 function charFrame(id,dir,pn,f,v=''){const key=id+'|'+dir+'|'+pn+'|'+f+'|'+v;let c=CHC.get(key);if(!c){c=buildChar(id,dir,pn,f,v);CHC.set(key,c)}return c}
 
@@ -205,7 +212,7 @@ function buildBust(id,ex,v,size){const sp=SPEC[id],pb=new PB(size,size),s=size/4
  const n=M();n.rect(cx-4*s,30*s,8*s,8*s);paint(pb,n,dkR(sp.skin,.84),{nohi:true});
  drawHead(pb,sp,cx,cy,r,'d',ex,{big:true,vio,dirty});
  if(sp.hs==='haru'||sp.hs==='kuro'){const bl=PK('#ff9aa0');for(const x of[cx-8*s,cx-7*s,cx+6*s,cx+7*s])pb.set(x,cy+5.6*s,mixc(pb.get(x,cy+5.6*s)||sp.skin[1],bl,.5))}
- outline(pb);return pb.canvas()}
+ outline(pb);return ART.relief(pb.canvas())}
 const BUC=new Map();
 function bustFrame(id,ex,v='',size=48){if(id==='hakkai_pj')id='hakkai';if(!SPEC[id])id='ped1';const key=id+ex+v+size;let c=BUC.get(key);if(!c){c=buildBust(id,ex||SPEC[id].ex,v,size);BUC.set(key,c)}return c}
 
@@ -219,13 +226,13 @@ function dragonInit(){if(DRG.body)return;
  {const pb=new PB(124,84),m=new MK(124,84);m.ell(62,46,46,26);m.ell(36,32,18,15);m.ell(88,32,18,15);m.ell(62,60,32,16);paint(pb,m,GOLD,{tex:scaleTex(GOLD),deep:true});
   const b=new MK(124,84);b.ell(62,56,20,13);b.ell(62,44,14,9);paint(pb,b,BELLY,{deep:true});b.each((x,y)=>{if(y%4===0&&b.has(x,y-1))pb.set(x,y,BELLY[2])});
   for(let i=0;i<9;i++){const x=26+i*9;let y=0;while(y<84&&!m.has(x,y))y++;const s=new MK(124,84);s.poly([[x-3.5,y+4],[x+.5,y-6-(i%2)*2],[x+3.5,y+4]]);paint(pb,s,IVORY)}
-  lineP(pb,40,40,48,50,GOLD[3]);lineP(pb,84,40,76,50,GOLD[3]);outline(pb);DRG.body=pb.canvas()}
+  lineP(pb,40,40,48,50,GOLD[3]);lineP(pb,84,40,76,50,GOLD[3]);outline(pb);DRG.body=ART.relief(pb.canvas())}
  DRG.wings=[0,.33,.66,1].map(f=>{const pb=new PB(150,110),sh=[140,74],wr=[84,34-f*20],t=[[6,22-f*22],[10,66-f*14],[42,94-f*6],[90,104],[128,96]];
   const sc=(a,b)=>[(a[0]+b[0])/2+(wr[0]-(a[0]+b[0])/2)*.2,(a[1]+b[1])/2+(wr[1]-(a[1]+b[1])/2)*.2];
   const m=new MK(150,110);m.poly([sh,wr,t[0],sc(t[0],t[1]),t[1],sc(t[1],t[2]),t[2],sc(t[2],t[3]),t[3],sc(t[3],t[4]),t[4]]);paint(pb,m,MEMB,{deep:true});
   for(const ti of t.slice(0,4)){lineP(pb,wr[0],wr[1],(wr[0]+ti[0])/2+3,(wr[1]+ti[1])/2+4,MEMB[3],1);lineP(pb,(wr[0]+ti[0])/2+3,(wr[1]+ti[1])/2+4,ti[0],ti[1],MEMB[2],1)}
   const bn=new MK(150,110);bn.cap(sh[0],sh[1],wr[0],wr[1],5,3.4);for(const ti of t.slice(0,3))bn.cap(wr[0],wr[1],ti[0],ti[1],2.8,.9);paint(pb,bn,GOLD,{tex:scaleTex(GOLD)});
-  const cl=new MK(150,110);cl.poly([[wr[0]-2,wr[1]-2],[wr[0]-6,wr[1]-10],[wr[0]+2,wr[1]-3]]);paint(pb,cl,IVORY);outline(pb);return pb.canvas()});
+  const cl=new MK(150,110);cl.poly([[wr[0]-2,wr[1]-2],[wr[0]-6,wr[1]-10],[wr[0]+2,wr[1]-3]]);paint(pb,cl,IVORY);outline(pb);return ART.relief(pb.canvas())});
  DRG.heads=[0,1,2,3].map(mo=>{const K=1.35,W2=Math.ceil(64*K),H2=Math.ceil(76*K),pb=new PB(W2,H2),j=mo*3;
   const Mk=()=>{const m=new MK(W2,H2);return{m,ell:(x,y,rx,ry)=>m.ell(x*K,y*K,rx*K,ry*K),poly:a=>m.poly(a.map(q=>[q[0]*K,q[1]*K])),chain:(a,r1,r2)=>m.chain(a.map(q=>[q[0]*K,q[1]*K]),r1*K,r2*K)}};
   const P=(x,y,c)=>pb.set(x*K,y*K,c);
@@ -242,7 +249,7 @@ function dragonInit(){if(DRG.body)return;
   for(const [x,y] of[[28,46],[29,46],[35,46],[36,46]])P(x,y,GOLD[3]);
   outline(pb);
   const ey=Mk();ey.poly([[16,32.5],[27,31],[25.5,35.5],[17.5,35.2]]);ey.poly([[48,32.5],[37,31],[38.5,35.5],[46.5,35.2]]);fill(pb,ey.m,PK('#1fd876'));ey.m.each((x,y)=>{if(!ey.m.has(x,y-1))pb.set(x,y,PK('#0a6a3a'));else if(!ey.m.has(x,y+2))pb.set(x,y,PK('#9affc8'));else pb.set(x,y,PK('#e4fff0'))});
-  return pb.canvas()});
+  return ART.relief(pb.canvas())});
  DRG.seg={};for(const r of[5,6,7,8,9,10,11,12,13]){const s=r*2+8,pb=new PB(s,s),m=new MK(s,s);m.ell(s/2,s/2,r,r*.92);paint(pb,m,GOLD,{tex:scaleTex(GOLD),deep:true});const sp=new MK(s,s);sp.poly([[s/2-2.4,s/2-r+3],[s/2,s/2-r-3],[s/2+2.4,s/2-r+3]]);paint(pb,sp,IVORY);outline(pb);DRG.seg[r]=pb.canvas()}
  DRG.claw={};for(const k of[1,1.6,2.1]){const w=Math.ceil(36*k),h=Math.ceil(32*k),pb=new PB(w,h),M=()=>new MK(w,h);const tl=M();tl.chain([[10*k,13*k],[7*k,22*k],[5*k,29*k]],2.8*k,.6);tl.chain([[18*k,14*k],[18*k,23*k],[18*k,30*k]],2.9*k,.6);tl.chain([[26*k,13*k],[29*k,22*k],[31*k,29*k]],2.8*k,.6);tl.chain([[5*k,9*k],[2*k,14*k],[1.5*k,18*k]],2*k,.5);paint(pb,tl,IVORY,{deep:true});
   const pl=M();pl.ell(18*k,10*k,9.5*k,6.6*k);paint(pb,pl,GOLD,{tex:scaleTex(GOLD),deep:true});for(const x of[10,18,26]){const kn=M();kn.ell(x*k,13*k,2.6*k,2.2*k);paint(pb,kn,tintR(GOLD,'#fffbe0',.2))}outline(pb);DRG.claw[k]=pb.canvas()}

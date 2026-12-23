@@ -187,9 +187,9 @@ function auraOf(img,v){let m=AURC.get(img);if(!m){m=[];AURC.set(img,m)}if(m[v])r
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=5&&(dx||dy))g.drawImage(s,4+dx,4+dy);
  g.globalCompositeOperation='destination-out';g.drawImage(img,4,4);g.globalCompositeOperation='source-over';
  const d=g.getImageData(0,0,w,h),D8=d.data,r=prng(9001+v*77+img.width*13+img.height);
- for(let i=0;i<D8.length;i+=4){if(!D8[i+3])continue;const n=r();if(n<.14){D8[i+3]=0;continue}const red=r()<.55,vi=v>=4;D8[i]=vi?(red?180:30):(red?196:12);D8[i+1]=vi?(red?92:8):(red?24:4);D8[i+2]=vi?(red?255:52):(red?40:10);D8[i+3]=red?200+((r()*55)|0):235}
+ for(let i=0;i<D8.length;i+=4){if(!D8[i+3])continue;const n=r();if(n<.14){D8[i+3]=0;continue}const red=r()<.55,vi=v>=4;if(v>=8){D8[i]=red?178:50;D8[i+1]=red?249:173;D8[i+2]=255;D8[i+3]=220;continue}D8[i]=vi?(red?180:30):(red?196:12);D8[i+1]=vi?(red?92:8):(red?24:4);D8[i+2]=vi?(red?255:52):(red?40:10);D8[i+3]=red?200+((r()*55)|0):235}
  g.putImageData(d,0,0);return m[v]=c}
-function auraFx(a,img){if(!a.aura||a.lie||a.hidden)return;if(a.hitT>0&&(a.hitT&2))return;const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.9;ctx.drawImage(auraOf(img,((G.t>>3)&3)+(a.aura==='v'?4:0)),-img.width/2-4,-FY-4);ctx.globalAlpha=ga}
+function auraFx(a,img){if(!a.aura||a.lie||a.hidden)return;if(a.hitT>0&&(a.hitT&2))return;const ga=ctx.globalAlpha;ctx.globalAlpha=ga*.9;ctx.drawImage(auraOf(img,((G.t>>3)&3)+(a.aura==='v'?4:a.aura==='ice'?8:0)),-img.width/2-4,-FY-4);ctx.globalAlpha=ga}
 
 /* Lâmina Negra / Katana Bruta: núcleo que devora luz, borda emissiva fina, rastro direcional.
    Sem alocação: rastro em buffer circular fixo. Chamada no lugar do cano quando P.blade. */
@@ -233,7 +233,7 @@ const ATLAS={list:[],pack(name,imgs){const L=imgs.filter(i=>i&&i.width&&!i.__a).
   const a={name,cv:c,n:pos.length/3,w:AW,h:AH};this.list.push(a);return a}};
 function blit(im,x,y){const a=im.__a;if(a)ctx.drawImage(a.cv,a.sx,a.sy,im.width,im.height,x,y,im.width,im.height);else ctx.drawImage(im,x,y)}
 function packCh1(){if(ATLAS.list.some(a=>a.name==='cap1'))return;const L=[];for(const k in ESPR){const v=ESPR[k];if(Array.isArray(v))L.push(...v);else L.push(v)}ATLAS.pack('cap1',L)}
-function packCh2(){if(ATLAS.list.some(a=>a.name==='cap2'))return true;if(Object.keys(C2I).length<Object.keys(C2ART).length)return false;ATLAS.pack('cap2',Object.values(C2I));return true}
+function packCh2(){if(ATLAS.list.some(a=>a.name==='cap2'))return true;if(Object.keys(C2I).length<Object.keys(C2ART).length)return false;ATLAS.pack('cap2',Object.values(C2I).map(ART.relief));return true}
 /* pré-aquecimento: texturas de todas as salas e os dois atlas ficam prontos antes de precisar.
    Roda em fatias ociosas, uma sala por vez, para não travar nada. */
 function prewarm(){const p2=()=>{if(!packCh2())jobs.push(p2)},jobs=[packCh1,p2,()=>c2Init()].concat(Object.keys(C2R).map(id=>()=>c2RoomArt(C2R[id])));

@@ -44,7 +44,7 @@ SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;sc.camPad=.5;sc.
   if(!sc.done&&P.x>CHN.W-60){sc.done=true;(async()=>{G.cut=true;obj('');await narr('Passo a passo, a disciplina venceu o vazio.');await fadeTo(1,30);go('belt',{arrive:true})})()}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();
   /* plataformas das pontas */
-  for(const[x0,x1]of[[-40,72],[CHN.W-72,CHN.W+40]]){ctx.fillStyle='#24573c';ctx.fillRect(x0,chY(Math.max(0,x0))-40,x1-x0,80);ctx.fillStyle='#306c48';ctx.fillRect(x0,chY(Math.max(0,x0))-40,x1-x0,3);ctx.fillStyle='#2d1f1c';ctx.fillRect(x0,chY(Math.max(0,x0))+40,x1-x0,26);ctx.fillStyle='#1a1726';ctx.fillRect(x0+8,chY(Math.max(0,x0))+66,x1-x0-16,14)}
+  ART.ledge(0,chY(0),false);ART.ledge(CHN.W,chY(CHN.W),true);
   /* elos translúcidos: só ficam nítidos quando o Fluxo passa (onda) ou perto de Hakkai */
   for(let x=0;x<CHN.W;x+=30){const y=chY(x),wv=Math.exp(-((x-sc.wave+200)**2)/9000),near=Math.max(0,1-Math.abs(x-P.x)/90),a=.16+wv*.6+near*.35;
    ctx.globalAlpha=Math.min(1,a);ctx.lineWidth=3;ctx.strokeStyle=(x/30)%2?'#9fe8ff':'#d8fff8';ctx.beginPath();if((x/30)%2)ctx.ellipse(x,y,17,9,0,0,7);else{ctx.moveTo(x-14,y);ctx.lineTo(x+14,y)}ctx.stroke();
@@ -127,7 +127,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;sc.camPa
   /* beco: Jinichi segura antes da roupa nova; depois dispara o evento */
   if(!G.cut&&P.x>BELT.ALLEY[0]&&P.x<BELT.ALLEY[1]&&P.y<BELT.BASE+4){if(!G.prog.c2outfit){if(!sc.nag||sc.t-sc.nag>160){sc.nag=sc.t;bark('jinichi','— Roupa primeiro, Hakkai.',110)}shoveTo(P.x,BELT.BASE+20,14)}else if(!G.prog.c2b2&&!sc.alleyOn)sc.alley()}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();
-  if(beltReady()){bgExtend(C2ENV.belt);ctx.drawImage(C2ENV.belt,0,0)}else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
+  if(beltReady()){bgExtend(C2ENV.belt);ctx.drawImage(ART.map(C2ENV.belt,'belt'),0,0)}else{ctx.fillStyle='#5a554c';ctx.fillRect(0,BELT.BASE,BELT.W,BELT.CANAL-BELT.BASE)}
   /* potes de alma do coletor */
   if(sc.col&&!sc.col.hidden){const c=sc.col;for(let i=0;i<4;i++){const jx=c.x-10+i*6,jy=c.y-6+(i%2)*3;ctx.fillStyle='rgba(200,230,255,.35)';ctx.fillRect(jx,jy-7,5,7);ctx.globalCompositeOperation='lighter';glow(jx+2,jy-3,6,'#bfe8ff',.5+.2*Math.sin(G.t*.2+i));ctx.globalCompositeOperation='source-over'}}
   sortDraw(sc.actors,sc.props);drawPts();

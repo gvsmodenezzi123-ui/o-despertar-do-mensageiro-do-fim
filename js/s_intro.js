@@ -162,7 +162,7 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
  async door(){const S=this.st;if(!S.phone||!S.uni){await narr(!S.phone?'Ele tateou o bolso vazio. O celular ficou no quarto.':'De pijama? Nem pensar.');G.cut=false;return}
   sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await banner('VINTE MINUTOS DEPOIS...',100);go('dogen',{})},
  update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-20,.1)},
- draw(){worldBegin();ctx.drawImage(ENV.apt,0,0);const S=this.st;
+ draw(){worldBegin();ctx.drawImage(ART.map(ENV.apt,'apt'),0,0);const S=this.st;
   ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(180,200,255,.07)';ctx.beginPath();ctx.moveTo(121,50);ctx.lineTo(175,50);ctx.lineTo(214,160);ctx.lineTo(132,164);ctx.fill();ctx.globalCompositeOperation='source-over';
   for(let i=0;i<4;i++){ctx.globalAlpha=.5;ctx.fillStyle='#d8e0ec';ctx.fillRect(Math.round(122+((G.t*.1+i*13)%46)),12+i*9,9,2)}ctx.globalAlpha=1;
   ctx.drawImage(ENV.bed,8,74);if(this.inBed){{const f=charFrame('hakkai_pj','d','idle',0,G.cine?'p':'h');ctx.drawImage(f,33-f.width/2,71)}ctx.drawImage(ENV.blanket[0],10,100)}else ctx.drawImage(ENV.blanket[1],10,118);

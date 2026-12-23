@@ -31,7 +31,7 @@ function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();const bg=C2ENV[sc.key];if(bg){bgExtend(bg);ctx.drawImage(bg,0,0)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);ctx.drawImage(ART.map(bg,sc.key),0,0)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
@@ -73,7 +73,7 @@ function humUpdate(sc){if(!sc.en)return;const live=sc.en.filter(e=>!e.dead),atk=
  for(let i=0;i<sc.en.length;i++)for(let j=i+1;j<sc.en.length;j++){const a=sc.en[i],c=sc.en[j];if(a.dead||c.dead)continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<16){const p=(16-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;c.x+=dx/d*p;c.y+=dy/d*p}}
  if(sc.knives){for(const k of sc.knives){k.t++;k.x+=k.vx;k.y+=k.vy;if(!k.dead&&!G.cut&&dist(k.x,k.y,P.x,P.y-14)<9){k.dead=1;hurt(6,k.x,k.y)}if(sc.voidAt&&sc.voidAt(k.x,k.y+14))k.dead=1}sc.knives=sc.knives.filter(k=>!k.dead&&k.t<70)}
  sc.en=sc.en.filter(e=>!e.gone)}
-function humTele(sc){for(const e of sc.en||[]){if(e.dead)continue;if(e.st==='wind')TELE.mark(()=>{ctx.globalAlpha=.35+.35*Math.sin(e.t*.6);ctx.strokeStyle='#ff5a3a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x+e.dx*12,e.y+e.dy*12,10,0,7);ctx.stroke();ctx.globalAlpha=1});
+function humTele(sc){for(const e of sc.en||[]){if(e.dead)continue;if(e.st==='wind')TELE.mark(()=>{ART.target(e.x+e.dx*12,e.y+e.dy*12,10,10,e.t/(e.combo1?9:HUMT[e.k].wind),'#ff8b4f');ctx.globalAlpha=.35+.35*Math.sin(e.t*.6);ctx.strokeStyle='#ff5a3a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x+e.dx*12,e.y+e.dy*12,10,0,7);ctx.stroke();ctx.globalAlpha=1});
   if(e.st==='throw')TELE.mark(()=>{ctx.globalAlpha=.45;ctx.strokeStyle='#ffb050';ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(e.x,e.y-16);ctx.lineTo(e.kx!=null&&e.t>8?e.kx:P.x,(e.ky!=null&&e.t>8?e.ky:P.y)-14);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1});
   if(e.stun>0&&G.t%8<4){ctx.fillStyle='#ffe08a';ctx.fillRect(Math.round(e.x)-1,Math.round(e.y)-50,2,2)}
   if(e.hp<e.max){const w=16;ctx.fillStyle='#0a0612';ctx.fillRect(Math.round(e.x-w/2)-1,Math.round(e.y-44),w+2,3);ctx.fillStyle='#ff8a5a';ctx.fillRect(Math.round(e.x-w/2),Math.round(e.y-43),Math.round(w*Math.max(0,e.hp)/e.max),1)}}
@@ -238,7 +238,7 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   await say('hakkai','— E se o mandante estiver lá... eu mesmo faço questão de finalizá-lo.','angry');
   G.prog.c2roof=1;G.prog.c2inv=G.prog.c2inv||{};gainXP(50);sc.focus=null;await zoomReset(12);
   await timeCard('20:45','INVESTIGAÇÃO');go('belt',{at:[924,206],hunt:1})},
- draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);ctx.drawImage(bg,0,0)}
+ draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);ctx.drawImage(ART.map(bg,sc.key),0,0)}
   for(const v of sc.vents){if(v.st==='warn')TELE.mark(()=>{ctx.globalAlpha=.4+.3*Math.sin(G.t*.5);ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v.x,v.y,13,0,7);ctx.stroke();ctx.globalAlpha=1})}
   sortDraw(sc.actors,sc.props,sc.en);humTele(sc);
   /* potes do coletor */

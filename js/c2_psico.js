@@ -101,7 +101,7 @@ SCN.c2cave={enter(a){c2Init();resetPlayerFlags();const sc=this;sc.mapW=C2.caveW;
  update(){const sc=this;updPlayer(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
   if(!G.cut&&!sc.near&&inp.p('atk')){inp.eat('atk');P.band='hot';setTimeout(()=>{if(P.band==='hot')P.band=true},400);addWord('AS RUNAS APERTAM',P.x,P.y-52,'#e5b8ff');sfx.fizzle();shake(1,6)}
   if(!G.cut&&P.x>404){G.cut=true;(async()=>{await fadeTo(1,10);go('c2room',{id:'t1',fall:true})})()}},
- draw(){const sc=this;c2UseEnv();viewBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h);worldBegin();ctx.drawImage(C2.cave,0,0);
+ draw(){const sc=this;c2UseEnv();viewBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h);worldBegin();ctx.drawImage(ART.map(C2.cave,'cave'),0,0);
   sortDraw(sc.actors.concat([{y:146,draw(){blackFire(190,146,G.t)}}]));drawPts();
   lighting('rgba(6,4,12,.7)',[{x:190,y:140,r:120,a:1,c:'#ffffff',ca:.18},{x:440,y:144,r:90,a:.8,c:'#6affc0',ca:.2},{x:P.x,y:P.y-20,r:40,a:.3}])}};
 
@@ -241,7 +241,7 @@ function drawQ0(c){const x=Math.round(c.x),y=Math.round(c.y),fl=c.face<0,z=c.z||
  if(!c.dead){if(tail)blit(tail,QA.tail[0],QA.tail[1]);const wf=qImg(QWF[wp]);if(wf)blit(wf,QA.wingf[0],QA.wingf[1])}
  if(c.hitT>0)c.hitT--;if(!c.dead&&c.hitT>0&&(c.hitT&2))ctx.drawImage(silhouette(fr,'#ffffff'),QA.body[0],QA.body[1]);else blit(fr,QA.body[0],QA.body[1]);
  if(!c.dead){const w=qImg(QWN[wp]);if(w)blit(w,QA.wing[0],QA.wing[1])}ctx.restore();
- if(!c.dead){const s=fl?-1:1;ctx.globalCompositeOperation='lighter';glow(x+s*QA.eye[0],y+QA.eye[1]-z,9,'#ff2a2a',.7);if(c.st==='fire')glow(x+s*QA.mouth[0],y+QA.mouth[1]-z,12+c.t*.6,'#3ad8ff',.5+Math.min(.4,c.t/50));ctx.globalCompositeOperation='source-over'}
+ if(!c.dead){const s=fl?-1:1;ctx.globalCompositeOperation='lighter';glow(x+s*QA.eye[0],y+QA.eye[1]-z,9,'#ff2a2a',.7);if(c.st==='fire')ART.charge(x+s*QA.mouth[0],y+QA.mouth[1]-z,22,'#52ddff',c.t/48);if(c.st==='fire')glow(x+s*QA.mouth[0],y+QA.mouth[1]-z,12+c.t*.6,'#3ad8ff',.5+Math.min(.4,c.t/50));ctx.globalCompositeOperation='source-over'}
  if(c.st==='stun')for(let i=0;i<4;i++){const a=G.t*.12+i*1.6;ctx.fillStyle='#ffe08a';ctx.fillRect(Math.round(x+(fl?-1:1)*60+Math.cos(a)*12),Math.round(y-84+Math.sin(a)*4),2,2)}}
 /* ---------- a cena de sala ---------- */
 SCN.c2room={enter(a){const sc=this,R=C2R[a.id];c2RoomArt(R);resetPlayerFlags();sc.id=a.id;sc.R=R;sc.mapW=R.W;sc.mapH=R.H+(R.ext||0);sc.combat=true;sc.noPulse=true;sc.speedMul=1;if(!sc.en){sc.en=[];sc.ep=[];sc.hz=[]}keep(sc.en,NO,ENP);keep(sc.ep,NO,EPP);hzClear(sc.hz);sc.rings=[];sc.drops=[];sc.t=0;sc.focus=null;sc.camLock=null;sc.echo=null;sc.aura=0;sc.crater=null;sc.imp=0;sc.leaving=0;sc.gating=0;sc.supp=false;sc.watchSerpes=false;
@@ -344,7 +344,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];c2RoomArt(R);resetPlayerFlags();s
     const hit=ex.side==='e'?P.x>R.W-12:ex.side==='w'?P.x<12:ex.side==='n'?P.y<14&&Math.abs(P.x-ex.x)<ex.w/2:P.y>R.H-14&&Math.abs(P.x-ex.x)<ex.w/2;
     if(hit&&ex.need==='boss'&&!G.prog.c2boss&&progView().lv<C2BOSS){sc.reject(ex);break}
     if(hit){sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('c2room',{id:ex.to,at:ex.at})})();break}}}},
- draw(){const sc=this,R=sc.R,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();ctx.drawImage(R.cv,0,0);
+ draw(){const sc=this,R=sc.R,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);worldBegin();ctx.drawImage(ART.map(R.cv,R.id),0,0);
   if(R.chain&&C2.link){const L=C2.link,sw=Math.sin(G.t*.03)*1.5;for(let i=15;i>=0;i--){const x=452+i*13,y=190-i*10+Math.sin(i*.5+G.t*.03)*sw;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(-.66);if(i&1){ctx.fillStyle='#24222c';ctx.fillRect(-8,-2,16,4);ctx.fillStyle='#6a6880';ctx.fillRect(-8,-2,16,1)}else ctx.drawImage(L,-8,-6);ctx.restore()}}
   if(R.spring){const[x,y]=R.spring;for(let i=0;i<3;i++){const k=((G.t*.02+i/3)%1);ctx.strokeStyle=`rgba(200,255,255,${.5*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y,6+k*34,3+k*14,0,0,7);ctx.stroke()}ctx.globalCompositeOperation='lighter';glow(x,y-6,40,'#7ae8e8',.35);ctx.globalCompositeOperation='source-over'}
   if(R.chest&&!G.prog.c2chest){const[x,y]=R.chest;if(C2.chest)blit(C2.chest,x-12,y-15);else{ctx.fillStyle='#3a2a1c';ctx.fillRect(x-10,y-10,20,12)}if((G.t>>4)&1){ctx.fillStyle='#fff6c8';ctx.fillRect(x+6,y-18,1,1)}}

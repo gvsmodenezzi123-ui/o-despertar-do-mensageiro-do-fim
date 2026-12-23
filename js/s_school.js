@@ -67,7 +67,7 @@ SCN.room={enter(a){roomProps();const R=ROOMS[a.id];fitRoom(R);this.R=R;this.id=a
   P.x=R.W/2;P.y=R.H-18;P.face='u';camSnap(this,P.x,P.y);G.hud=!!a.hud;G.fade=1;fadeTo(0,16);obj('');sfx.door();if(R.chime){A.tone(988,.18,'sine',.06);A.tone(784,.24,'sine',.06,0,.2)}},
  async leave(){sfx.door();await fadeTo(1,14);go(this.R.from,{ret:this.ret,noCk:true})},
  update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-24,.12)},
- draw(){worldBegin();ctx.drawImage(this.R.cv,0,0);sortDraw(this.props.concat(this.actors));drawPts();lighting('rgba(20,16,30,.25)',[{x:this.R.W/2,y:40,r:160,a:.6,c:'#fff0d8',ca:.08},{x:P.x,y:P.y-20,r:50,a:.3}])}};
+ draw(){worldBegin();ctx.drawImage(ART.map(this.R.cv,'room_'+this.id),0,0);sortDraw(this.props.concat(this.actors));drawPts();lighting('rgba(20,16,30,.25)',[{x:this.R.W/2,y:40,r:160,a:.6,c:'#fff0d8',ca:.08},{x:P.x,y:P.y-20,r:50,a:.3}])}};
 function enterRoom(id,ret,hud){return(async()=>{G.cut=true;await walkTo(P,ret.x,ret.y-4,1);sfx.door();await fadeTo(1,14);go('room',{id,ret,hud})})()}
 
 /* ---------- O COLÉGIO: corredor de manhã ---------- */
@@ -98,7 +98,7 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
   const fl=(a,ox,oy)=>{const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
   for(const b of sc.bg)if(G.t%90===0)b.anim+=4},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();ctx.drawImage(ENV.corClean,0,0);
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();ctx.drawImage(ART.map(ENV.corClean,'corClean'),0,0);
   for(const d of DOORS){ctx.drawImage(P2.door,d.x,COR.top-74+4);ctx.fillStyle='#f4f0e4';ctx.fillRect(d.x+4,7,34,7);text(d.n,d.x+21,8,'#3a3a46',1,'c')}
   const br=sc.bread;sortDraw(sc.actors.slice().concat(br?[{y:P.y+1,draw(){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(br.x,P.y,3,1.2,0,0,6.3);ctx.fill();ctx.drawImage(ICOC('pao'),Math.round(br.x-7),Math.round(br.y-5))}}]:[]));drawPts();lighting('rgba(30,30,40,.12)',[{x:P.x,y:P.y-20,r:60,a:.3}]);viewBegin();fogLayer(G.t*.1,h*.05,.08,80)}};
 
@@ -151,7 +151,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   cine(PN.breath,{fade:2});sfx.fire();sfx.roar();shake(4,40);await narr('As mandíbulas se abriram.');sfx.fire();shake(5,30);await narr('Uma torrente de chamas douradas varreu a fachada do colégio.');await narr('Derretendo o ferro.');
   sfx.glass();flash('#ffffff',1);A.loop('tinnitus');CINE=null;G.cine=false;G.fade=1;await wait(90);A.stop('tinnitus');go('corridor',{})},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();ctx.drawImage(SR.cls,0,0);
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();ctx.drawImage(ART.map(SR.cls,'classroom'),0,0);
   if(sc.tint>0){for(const wx of[20,74,300,354]){ctx.fillStyle=`rgba(150,160,40,${sc.tint})`;ctx.fillRect(wx+2,10,40,34)}}
   sortDraw(sc.props.concat(sc.actors));drawPts();const L=[{x:210,y:120,r:200,a:sc.flick?.1:.7,c:'#fff8e0',ca:.06}];for(const wx of[42,96,322,376])L.push({x:wx,y:40,r:70,a:.7,c:sc.tint>.2?'#c8c86a':'#dfe8ff',ca:.1+sc.tint*.2});
   lighting(sc.flick?'rgba(10,10,20,.55)':'rgba(30,30,40,.18)',L);if(sc.tint>.3){viewBegin();ctx.fillStyle=`rgba(120,130,30,${(sc.tint-.3)*.35})`;ctx.fillRect(0,0,w,h)}}};
