@@ -429,7 +429,14 @@ const STAGE=(()=>{
    if(sc.key==='a_throne')for(const x of [136,344])sparks(x,156,21,sun,t,9);
    if(sc.key==='a_ascent'&&P&&!P.hidden)shine(P.x,P.y-9,46,ice,.33);
    if(sc.key==='a_dune'&&sc.ji?.aura){
-    const {x,y}=sc.ji;sigil(x,y,43,ice);sparks(x,y-17,56,ice,t,25);
+    const {x,y}=sc.ji;
+    shine(x,y-16,36,'#ff1023',.32);
+    for(const side of [-1,1])for(let i=0;i<4;i++){
+     const X=x+side*(10+i*3),Y=y-4-i*3,H=14+(i*13+Math.floor((RM?0:t)/3))%27;
+     poly(ctx,'#12030e',X-3,Y,X+side*4,Y-H*.45,X+side*2,Y-H,X+side*7,Y-H*.52,X+3,Y);
+     stroke(ctx,X,Y,X+side*4,Y-H*.45,'#ff0b26',2);
+     stroke(ctx,X+side*4,Y-H*.45,X+side*2,Y-H,'#b50922');
+    }
    }
   }
   if(G.name==='a3estein'&&sc.zeus&&!P.hidden){

@@ -16,6 +16,17 @@ function previewMenu(){
   jump('Duna',()=>{devA();G.prog.passiva=1;devGo('a3dune')}),
   jump('Antes do despertar',()=>{devGo('yard',{phase:3});G.scene.climax()}),
   jump('Mapa da viagem',()=>{devA();devGo('a3map')}),jump('Ilha de Malik',()=>{devA();devGo('a3isle')}),
+  {t:'Cenários',fn:()=>openMenu({title:'CENÁRIOS',items:[
+   jump('Trilha e caverna',()=>devGo('c2room',{id:'t1',at:[180,94]})),
+   jump('Interior da caverna',()=>devGo('c2cave')),
+   jump('Belt',()=>{devB(1);devGo('belt',{at:[32,205]})}),
+   jump('Portões',()=>{devA();aeState().camp=aeState().morning=1;devGo('a3room',{id:'d5',at:[789,280]})}),
+   jump('Esfinge',()=>{devA();aeState().camp=aeState().morning=1;devGo('a3room',{id:'d5',at:[250,417]})}),
+   jump('Feira',()=>{devA();devGo('a3mag',{at:[86,415]})}),
+   jump('Al-Zaman',()=>{devA();devGo('a3zaman',{stage:0,at:[660,435]})}),
+   jump('Jinichi e Malik',()=>{devA();G.prog.passiva=1;devGo('a3dune')}),
+   {t:'Voltar',fn:previewMenu}
+  ]})},
   {t:'Mais cenas',fn:devMenu},{t:'Voltar',fn:()=>go('title')}
  ]});
 }

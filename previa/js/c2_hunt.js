@@ -27,7 +27,7 @@ function hVoid(k,W,H){let a=HMASK[k];if(!a){const c=C2ENV[k+'_m'];if(!c)return(x
  return(x,y)=>{const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=W||yi>=H)return true;return!a[yi*W+xi]}}
 function layProps(list){return list.filter(p=>C2ENV[p[0]]).map(p=>propObj(C2ENV[p[0]],p[1],p[2],{noSolid:p[3]==='nosolid'}))}
 function beltDress(){if(G.prog.c2outfit)P.id='hakkai_belt'}
-function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null;sc.camPad=.5}
+function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L=L;sc.key=key;sc.mapW=L.W;sc.mapH=L.H;sc.bounds={x:4,y:4,w:L.W-8,h:L.H-8};sc.solids=[];sc.combat=false;sc.noPulse=true;sc.t=0;sc.voidAt=hVoid(key,L.W,L.H);G.hud=true;sc.focus=null;}
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
