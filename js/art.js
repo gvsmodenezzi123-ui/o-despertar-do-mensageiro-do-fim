@@ -274,6 +274,7 @@ const ART = (() => {
     ctx.restore();
   }
   function moon(l){
+    POWERS.moon(l);
     const x=Math.round(l.x),y=Math.round(l.y-14);
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(l.vy,l.vx));
     glow(0,0,23,'#b45cff',.35);

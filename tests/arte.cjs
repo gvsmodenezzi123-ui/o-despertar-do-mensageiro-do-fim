@@ -78,6 +78,24 @@ camSnap(sc,440,305);kUseAny(sc,'lua')
 for(let j=0;j<11;j++){step();await Promise.resolve();camSnap(sc,440,305);render();if(j===9)saveFrame('lua',cv)}
 
 if(P.ten!==85||KP.length!==1||depth!==0)throw Error('Lua Negra ou pilha do Canvas')
+// A renderização não deve mover personagens, descontar Tensão ou consumir o RNG de combate.
+const savedRandom=Math.random,oldTime=G.t;
+const snapshot=()=>[P.x,P.y,P.hp,P.ten,mob.hp,KP[0].t].join(',');
+const before=snapshot();
+Math.random=()=>{throw Error('Sorteio dentro de efeito visual')};
+try{
+ const mock={mapW:800,hz:[{k:'lane',x:360,y:240,w:44,h:158,t:50,tele:44},{k:'qfb',x:390,y:325,sx:360,sy:280,tx:430,ty:350,t:15,T:24}],
+  arcs:[{x0:350,y0:320,x1:440,y1:290,c:'#6aff8a'}],orbs:[],en:[mob],actors:[P]};
+ ctx.save();worldBegin();
+ for(let i=0;i<12;i++){
+  G.t=oldTime+i;
+  POWERS.actor(P,P.x,P.y);POWERS.field(mock);POWERS.breath(mock.hz[0]);
+  POWERS.slash({x:410,y:320,ang:.1,len:32,t:14-i});
+  POWERS.moon(KP[0]);POWERS.lighting(mock,[]);
+ }
+ ctx.restore();
+}finally{Math.random=savedRandom;G.t=oldTime}
+if(before!==snapshot()||depth!==0)throw Error('Efeito alterou o combate ou a pilha do Canvas')
 console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')
 process.exit(0)
 }
