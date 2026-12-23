@@ -89,13 +89,13 @@ const HAIR={
 const EYE={n:['LLLLLL','Liiiis','swipis','siipis','.jjjj.','..ll..'],closed:['......','......','LLL...','...LLL','LLL...','......'],half:['......','LLLLLL','siipis','sijjis','..ll..','......'],shock:['LLLLLL','Lsssss','ssiiss','ssipss','.ssss.','..ll..'],glow:['LLLLLL','Liiiis','swiiis','siiiis','.jjjj.','..ll..']};
 
 function drawHead(pb,sp,cx,cy,r,dir,ex,o={}){const k=r/6.5,M=()=>new MK(pb.w,pb.h),big=!!o.big;
- const hb=M();(HAIR[sp.hs]||HAIR.ped)(hb,cx,cy,k,dir,'back');paint(pb,hb,dkR(sp.hair,.86));
- if(dir!=='s'){const e=M();e.ell(cx-r+.2,cy+1.4*k,1.3*k,1.9*k);e.ell(cx+r-.2,cy+1.4*k,1.3*k,1.9*k);paint(pb,e,sp.skin,{nohi:true})}else{const e=M();e.ell(cx-1.2*k,cy+1.5*k,1.4*k,2*k);paint(pb,e,sp.skin,{nohi:true})}
+ const hb=M();(HAIR[sp.hs]||HAIR.ped)(hb,cx,cy,k,dir,'back');(big?paint:fabric)(pb,hb,dkR(sp.hair,.86));
+ if(dir!=='s'){const e=M();e.ell(cx-r+.2,cy+1.4*k,1.3*k,1.9*k);e.ell(cx+r-.2,cy+1.4*k,1.3*k,1.9*k);(big?paint:fabric)(pb,e,sp.skin,{nohi:true})}else{const e=M();e.ell(cx-1.2*k,cy+1.5*k,1.4*k,2*k);(big?paint:fabric)(pb,e,sp.skin,{nohi:true})}
  const f=M();if(dir==='u')f.ell(cx,cy+.6*k,r-.6,r-.4);else if(dir==='s'){f.ell(cx+.4*k,cy+.5*k,r-.8,r-.5);f.poly([[cx-2*k,cy+1.4*k],[cx+r-.6*k,cy+1.2*k],[cx+r-1.2*k,cy+r-.8*k],[cx+1.4*k,cy+r+.4*k]])}else{f.ell(cx,cy+.4*k,r-.6,r-.6);f.poly([[cx-r+1.2*k,cy+1.2*k],[cx+r-1.2*k,cy+1.2*k],[cx+1.4*k,cy+r+.4*k],[cx-1.4*k,cy+r+.4*k]])}
- paint(pb,f,sp.skin,{nohi:true,deep:big});
- if(dir==='s'){const n=M();n.poly([[cx+r-1.4*k,cy+.6*k],[cx+r+.9*k,cy+2.3*k],[cx+r-1.2*k,cy+2.8*k]]);paint(pb,n,sp.skin,{nohi:true})}
+ (big?paint:fabric)(pb,f,sp.skin,{nohi:true,deep:big});
+ if(dir==='s'){const n=M();n.poly([[cx+r-1.4*k,cy+.6*k],[cx+r+.9*k,cy+2.3*k],[cx+r-1.2*k,cy+2.8*k]]);(big?paint:fabric)(pb,n,sp.skin,{nohi:true})}
  if(dir!=='u'){(big?eyesBig:eyesSmall)(pb,sp,cx,cy,k,dir,ex,o);mouth(pb,sp,cx,cy,k,dir,ex,big)}
- const h=M();(HAIR[sp.hs]||HAIR.ped)(h,cx,cy,k,dir,'front');paint(pb,h,sp.hair,{cast:[[0,1,.76],[0,2,.86],[1,1,.82]],deep:big});
+ const h=M();(HAIR[sp.hs]||HAIR.ped)(h,cx,cy,k,dir,'front');(big?paint:fabric)(pb,h,sp.hair,{cast:[[0,1,.76],[0,2,.86],[1,1,.82]],deep:big});
  // brilho anelar do cabelo (anime)
  if(dir!=='s'&&big){const y0=Math.round(cy-6.4*k);for(let x=Math.round(cx-5*k);x<cx+4*k;x++)if(h.has(x,y0)&&((x+y0)%3))pb.set(x,y0,sp.hair[0])}
  if(big&&dir==='d')brows(pb,sp,cx,cy,k,ex);
@@ -134,6 +134,82 @@ function mouth(pb,sp,cx,cy,k,dir,ex,big){const D=PK('#4a1418'),T=PK('#ffffff'),l
 const r6=k=>4.2*k;
 
 /* ---------- personagem completo ---------- */
+ // Mantém os mesmos moldes de corpo, poses, recortes de cabelo e pontos de apoio.
+ function finishHead(pb,sp,cx,cy,r,dir,ex,o={}){
+  drawHead(pb,sp,cx,cy,r,dir,ex,o);
+  const m=new MK(pb.w,pb.h),k=r/6.5;
+  (HAIR[sp.hs]||HAIR.ped)(m,cx,cy,k,dir,'front');
+  const x=Math.round(cx),y=Math.round(cy+.6*k),side=dir==='s';
+  const [light,mid,low,dark]=sp.hair;
+  const lock=(u,v,c)=>{if(m.has(x+u,y+v))pb.set(x+u,y+v,c)};
+  // Mechas ancoradas na cabeça, sem ruído que mude a cada passo.
+  const streaks={
+   hakkai:[[-6,-5,3],[-3,-7,4],[1,-6,3],[4,-5,3]],
+   haru:[[-6,-5,2],[-3,-6,3],[1,-6,2],[4,-5,2]],
+   kuro:[[-5,-5,3],[-1,-6,3],[3,-5,3]],
+   jinichi:[[-5,-6,3],[-2,-9,4],[2,-8,4],[5,-6,3]],
+   lucios:[[-5,-5,2],[-2,-6,3],[2,-6,3]]
+  };
+  for(const [u,v,len] of streaks[sp.hs]||[[-4,-5,2],[-1,-6,2],[3,-5,2]]){
+   const a=u-(side?1:0),sl=u<0?-1:1;
+   for(let j=0;j<len;j++)lock(a+sl*(j>>1),v+j,mixc(mid,low,.62));
+   lock(a-sl,v,light);lock(a-sl,v+1,mixc(light,mid,.48))
+  }
+  if(dir==='u'||['pain','closed','cry','shock','fear'].includes(ex))return;
+  const [iris,tone,lit]=(o.vio?['#43136a','#a345ed','#efbaff']:sp.eye).map(PK);
+  const lid=PK('#241527'),white=PK('#fff7ea');
+  const put=(u,v,c)=>{if(pb.get(x+u,y+v))pb.set(x+u,y+v,c)};
+  for(const sign of side?[1]:[-1,1]){
+   const p=(u,v,c)=>put(sign*u,v,c);
+   const narrow=ex==='cold'||ex==='half';
+   p(2,0,lid);p(3,0,lid);p(4,0,lid);
+   p(2,1,side?white:iris);p(3,1,side?iris:tone);p(4,1,side?tone:white);
+   if(!narrow){if(sp.hs==="hakkai"){p(3,1,side?iris:PK("#e99b48"));p(4,1,side?PK("#e99b48"):white)}p(2,2,side?sp.skin[1]:tone);p(3,2,side?tone:lit);p(4,2,side?lit:sp.skin[1])}
+   if(!m.has(x+sign*4,y-1))p(4,-1,dark);
+   if(!m.has(x+sign*3,y-1))p(3,-1,mixc(dark,lid,.6));
+   if(!side)p(4,3,mixc(sp.skin[1],PK('#cd5a56'),.36))
+  }
+  if(ex==='n'||!ex){put(side?4:-1,4,PK('#934d41'));put(side?5:0,4,sp.skin[3])}
+ }
+ function tailor(pb,sp,B,cx,top,hip,dir,m){
+  outfit(pb,sp,B,cx,top,hip,dir,m);
+  const seam=mixc(sp.top[0],PK('#b3c9ff'),.19);
+  function stitch(u,v,c){
+   const x=Math.round(cx+u),y=Math.round(top+v);
+   if(m.has(x,y))pb.set(x,y,c)
+  }
+  if(dir==='u'){
+   for(const sign of [-1,1]){
+    stitch(2*sign,2,sp.top[0]);stitch(3*sign,2,sp.top[0]);
+    stitch(3*sign,hip-top-1,sp.top[2])
+   }
+  }else if(dir==='d'&&['blazer','girl','open','coat'].includes(sp.out)){
+   for(const sign of [-1,1]){
+    stitch(3*sign,1,sp.shirt[1]);stitch(3*sign,2,seam);
+    stitch(3*sign,3,sp.top[0]);stitch(2*sign,4,sp.top[0])
+   }
+   if(sp.out==='blazer'){
+    stitch(0,2,sp.acc[0]);stitch(0,3,sp.acc[2]);stitch(0,4,sp.acc[1]);
+    stitch(3,5,PK('#ffe4a3'));stitch(4,5,PK('#c7894c'))
+   }
+  }else if(dir==='d'&&sp.out==='tank'){
+   for(const sign of [-1,1]){
+    stitch(3*sign,2,sp.top[0]);stitch(2*sign,3,sp.top[0]);
+    stitch(2*sign,6,sp.top[2]);stitch(3*sign,6,sp.top[2])
+   }
+  }
+ }
+ function fabric(pb,m,R,o={}){
+  return paint(pb,m,R,{...o,dither:false})
+ }
+ function contour(pb){
+  const src=pb.d.slice();outline(pb);
+  for(let i=0;i<src.length;i++){
+   if(src[i]||!pb.d[i])continue;
+   const top=src[i+pb.w],left=src[i+1];
+   pb.d[i]=top||left?mixc(pb.d[i],PK('#343052'),.28):mixc(pb.d[i],PK('#130e21'),.6)
+  }
+ }
 function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH),cx=16,p=POSE(pn,f,dir),M=()=>new MK(FW,FH);
  const necro=v.includes('n'),vio=v.includes('v'),dirty=v.includes('d'),band=v.includes('b'),side=dir==='s',back=dir==='u';
  const ex=p.ex||(v.includes('c')?'cry':v.includes('f')?'fear':v.includes('p')?'pain':v.includes('h')?'half':sp.ex);
@@ -145,54 +221,54 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
  const sL=side?[cx-1+ln,top+2]:[cx-B.sh-.2+ln,top+1.8],sR=side?[cx+1+ln,top+2]:[cx+B.sh+.2+ln,top+1.8];
  const aL=side?[cx-.4+ln+p.hl[0],hip-.5+p.hl[1]]:[sL[0]-1.1+p.hl[0],hip-.4+p.hl[1]],aR=side?[cx+1.2+ln+p.hr[0],hip-.5+p.hr[1]]:[sR[0]+1.1+p.hr[0],hip-.4+p.hr[1]];
  const leg=(h,ft,far)=>{const ank=[ft[0],ft[1]-1.4],m=M();
-  if(sp.out==='girl'){m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.85);paint(pb,m,far?dkR(sp.skin):sp.skin,{nohi:true});const s=M();s.cap(lerp(h[0],ank[0],.5),lerp(h[1],ank[1],.5),ank[0],ank[1],B.lr*.95,B.lr*.85);paint(pb,s,far?dkR(sp.sock):sp.sock)}
-  else{m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.86);paint(pb,m,far?dkR(sp.pants):sp.pants,{cast:far?null:SEP});if(!side)for(let y=Math.round(h[1]+2);y<ank[1]-1;y+=3)pb.set(ft[0]+(ft[0]<cx?1:-1),y,dk(sp.pants[1],.8))}
-  const s=M();if(side)s.ell(ft[0]+1.3,ft[1]-.7,2.7,1.5);else s.ell(ft[0],ft[1]-.7,2.2,1.6);paint(pb,s,far?dkR(sp.shoe):sp.shoe)};
+  if(sp.out==='girl'){m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.85);fabric(pb,m,far?dkR(sp.skin):sp.skin,{nohi:true});const s=M();s.cap(lerp(h[0],ank[0],.5),lerp(h[1],ank[1],.5),ank[0],ank[1],B.lr*.95,B.lr*.85);fabric(pb,s,far?dkR(sp.sock):sp.sock)}
+  else{m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.86);fabric(pb,m,far?dkR(sp.pants):sp.pants,{cast:far?null:SEP});if(!side)for(let y=Math.round(h[1]+2);y<ank[1]-1;y+=3)pb.set(ft[0]+(ft[0]<cx?1:-1),y,dk(sp.pants[1],.8))}
+  const s=M();if(side)s.ell(ft[0]+1.3,ft[1]-.7,2.7,1.5);else s.ell(ft[0],ft[1]-.7,2.2,1.6);fabric(pb,s,far?dkR(sp.shoe):sp.shoe)};
  const arm=(s,h,far,sg)=>{const el=side?[(s[0]+h[0])/2-.8,(s[1]+h[1])/2+.6]:[(s[0]+h[0])/2+sg*.9,(s[1]+h[1])/2+.3];const m=M();m.cap(s[0],s[1],el[0],el[1],B.ar*1.05,B.ar);m.cap(el[0],el[1],h[0],h[1],B.ar,B.ar*.82);
-  paint(pb,m,far?dkR(band?BAND:armR):band?BAND:armR,{cast:SEP});
+  fabric(pb,m,far?dkR(band?BAND:armR):band?BAND:armR,{cast:SEP});
   if(band){/* bandagens negras até os ombros, runas violeta que pulsam (B = acesas) */const rc=PK(v.includes('B')?'#f0d0ff':'#9a4ae0');for(let t=.1;t<1;t+=.22){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a,P1[1]+(P2[1]-P1[1])*a,rc)}m.each((x,y)=>{if((x+y*3)%7===0&&pb.get(x,y)>>>24)pb.set(x,y,BAND[2])})}
-  else if(necro){const vc=PK(v.includes('q')?'#ffffff':'#f4c4ff');for(let t=.12;t<1;t+=.18){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a+((t*10|0)%2?.5:-.5),P1[1]+(P2[1]-P1[1])*a,vc)}const st=M();st.ell(s[0],s[1]-.2,B.ar*1.3,B.ar*.9);st.cut((x,y)=>y>s[1]+.6&&((x|0)%2));paint(pb,st,far?dkR(sp.top||UNI.top):sp.top||UNI.top)}
+  else if(necro){const vc=PK(v.includes('q')?'#ffffff':'#f4c4ff');for(let t=.12;t<1;t+=.18){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a+((t*10|0)%2?.5:-.5),P1[1]+(P2[1]-P1[1])*a,vc)}const st=M();st.ell(s[0],s[1]-.2,B.ar*1.3,B.ar*.9);st.cut((x,y)=>y>s[1]+.6&&((x|0)%2));fabric(pb,st,far?dkR(sp.top||UNI.top):sp.top||UNI.top)}
   else if(sp.out!=='tank'&&sp.out!=='tactical'&&!band){pb.set(h[0]-.5,h[1]-1.6,sp.shirt[1])}
-  if(sp.out==='tactical'){const b=M();b.cap(lerp(el[0],h[0],.35),lerp(el[1],h[1],.35),lerp(el[0],h[0],.85),lerp(el[1],h[1],.85),B.ar*1.08);paint(pb,b,far?dkR(sp.cloth):sp.cloth)}
-  const hm=M();hm.ell(h[0],h[1],1.6*B.ar/1.9,1.6*B.ar/1.9);paint(pb,hm,id==='jinichi'?RMP('#6a5a4c','#43382e','#2c241e','#16110d'):necro?SKN:far?dkR(sp.skin):sp.skin,{nohi:true})};
+  if(sp.out==='tactical'){const b=M();b.cap(lerp(el[0],h[0],.35),lerp(el[1],h[1],.35),lerp(el[0],h[0],.85),lerp(el[1],h[1],.85),B.ar*1.08);fabric(pb,b,far?dkR(sp.cloth):sp.cloth)}
+  const hm=M();hm.ell(h[0],h[1],1.6*B.ar/1.9,1.6*B.ar/1.9);fabric(pb,hm,id==='jinichi'?RMP('#6a5a4c','#43382e','#2c241e','#16110d'):necro?SKN:far?dkR(sp.skin):sp.skin,{nohi:true})};
  const torso=()=>{const m=M();if(side){m.poly([[cx-3.6+ln,top],[cx+3.4+ln,top],[cx+3+ln*.4,hip+1],[cx-3.2+ln*.4,hip+1]]);m.ell(cx+ln,top+1.6,3.7,2.2);if(sp.out==='coat')m.poly([[cx-3.4,hip],[cx+3.2,hip],[cx+3.4,hip+4],[cx-3.6,hip+4]])}
   else{m.poly([[cx-B.sh+ln,top+.4],[cx+B.sh+ln,top+.4],[cx+B.wa,hip+1],[cx-B.wa,hip+1]]);m.ell(cx-B.sh+1.6+ln,top+1.6,1.9,1.7);m.ell(cx+B.sh-1.6+ln,top+1.6,1.9,1.7);if(sp.out==='coat')m.poly([[cx-B.wa,hip],[cx+B.wa,hip],[cx+B.wa+1,hip+4],[cx-B.wa-1,hip+4]])}
-  paint(pb,m,sp.top,{cast:SEP});outfit(pb,sp,B,cx+ln,top,hip,dir,m)};
- const head=()=>{const n=M();n.rect(hcx-1.5,top-2.2,3,3);paint(pb,n,dkR(sp.skin,.86),{nohi:true});drawHead(pb,sp,Math.round(hcx*2)/2,hcy,B.r,dir,ex,{vio,dirty})};
+  fabric(pb,m,sp.top,{cast:SEP});tailor(pb,sp,B,cx+ln,top,hip,dir,m)};
+ const head=()=>{const n=M();n.rect(hcx-1.5,top-2.2,3,3);fabric(pb,n,dkR(sp.skin,.86),{nohi:true});finishHead(pb,sp,Math.round(hcx*2)/2,hcy,B.r,dir,ex,{vio,dirty})};
  if(side){arm(sL,aL,true,-1);leg(hL,fL,true);if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);head();if(!sp.noArmR)arm(sR,aR,false,1)}
  else{if(back&&sp.hs==='lucios'){}leg(hL,fL,false);leg(hR,fR,false);torso();if(sp.out==='girl')skirt(pb,sp,B,cx,hip,dir);arm(sL,aL,false,-1);if(!sp.noArmR)arm(sR,aR,false,1);head()}
- if(sp.umb&&pn!=='atk1'){const u=M(),ux=side?cx+1:cx+5,uy=top-19;u.ell(ux,uy,11,5.2);u.cut((x,y)=>y>uy+1.2);paint(pb,u,RMP('#8a8e9a','#5e626e','#40434e','#24262e'));const h2=M();h2.rect(ux,uy+1,1,14);fill(pb,h2,PK('#2a2a30'))}
+ if(sp.umb&&pn!=='atk1'){const u=M(),ux=side?cx+1:cx+5,uy=top-19;u.ell(ux,uy,11,5.2);u.cut((x,y)=>y>uy+1.2);fabric(pb,u,RMP('#8a8e9a','#5e626e','#40434e','#24262e'));const h2=M();h2.rect(ux,uy+1,1,14);fill(pb,h2,PK('#2a2a30'))}
  ART.wardrobe(pb,id,dir,cx+ln,top,hip);
- outline(pb);
+ contour(pb);
  if(necro){const g=PK(v.includes('q')?'#ffffff':'#e8b4ff');for(const a of side?[aR]:[aL,aR]){pb.set(a[0],a[1]-2,g)}}
  return ART.relief(pb.canvas())}
-function outfit(pb,sp,B,cx,top,hip,dir,tm){const side=dir==='s',back=dir==='u',M=()=>new MK(FW,FH),D=sp.top[3],o=sp.out;if(o==='tee'){if(!back&&!side){const n=M();n.ell(cx,top+.2,2.4,1.4);paint(pb,n,sp.skin,{nohi:true})}lineP(pb,cx-B.wa,hip-.5,cx+B.wa,hip-.5,D);return}
+function outfit(pb,sp,B,cx,top,hip,dir,tm){const side=dir==='s',back=dir==='u',M=()=>new MK(FW,FH),D=sp.top[3],o=sp.out;if(o==='tee'){if(!back&&!side){const n=M();n.ell(cx,top+.2,2.4,1.4);fabric(pb,n,sp.skin,{nohi:true})}lineP(pb,cx-B.wa,hip-.5,cx+B.wa,hip-.5,D);return}
  if(o==='blazer'||o==='girl'||o==='open'||o==='coat'){
-  if(back){lineP(pb,cx,top+1.5,cx,hip,dk(sp.top[1],.72));const c=M();c.ell(cx,top+.2,2.6,1.2);paint(pb,c,sp.shirt,{nohi:true});return}
-  if(side){const c=M();c.poly([[cx+1,top],[cx+3.6,top],[cx+3,top+3]]);paint(pb,c,sp.shirt);if(o==='blazer'){lineP(pb,cx+3,top+1.5,cx+3,top+6,sp.acc[1])}if(o==='girl'){pb.set(cx+3.2,top+1.5,sp.acc[1]);pb.set(cx+3.8,top+2.2,sp.acc[2])}if(o==='open'){const s=M();s.poly([[cx+1.5,top+1],[cx+3.4,top+1],[cx+3,hip+1.5],[cx+1.2,hip+1.5]]);paint(pb,s,sp.shirt)}return}
-  if(o==='open'){const s=M();s.poly([[cx-2.2,top],[cx+2.2,top],[cx+2.4,hip+2],[cx-2.4,hip+2]]);paint(pb,s,sp.shirt);lineP(pb,cx-2.6,top+.5,cx-2.6,hip+1,D);lineP(pb,cx+2.6,top+.5,cx+2.6,hip+1,D);pb.set(cx,top+3,PK('#c8c8d8'));return}
-  const v=M();v.poly([[cx-2.4,top-.2],[cx+2.4,top-.2],[cx,top+(o==='girl'?3.4:4.6)]]);paint(pb,v,sp.shirt,{nohi:true});
+  if(back){lineP(pb,cx,top+1.5,cx,hip,dk(sp.top[1],.72));const c=M();c.ell(cx,top+.2,2.6,1.2);fabric(pb,c,sp.shirt,{nohi:true});return}
+  if(side){const c=M();c.poly([[cx+1,top],[cx+3.6,top],[cx+3,top+3]]);fabric(pb,c,sp.shirt);if(o==='blazer'){lineP(pb,cx+3,top+1.5,cx+3,top+6,sp.acc[1])}if(o==='girl'){pb.set(cx+3.2,top+1.5,sp.acc[1]);pb.set(cx+3.8,top+2.2,sp.acc[2])}if(o==='open'){const s=M();s.poly([[cx+1.5,top+1],[cx+3.4,top+1],[cx+3,hip+1.5],[cx+1.2,hip+1.5]]);fabric(pb,s,sp.shirt)}return}
+  if(o==='open'){const s=M();s.poly([[cx-2.2,top],[cx+2.2,top],[cx+2.4,hip+2],[cx-2.4,hip+2]]);fabric(pb,s,sp.shirt);lineP(pb,cx-2.6,top+.5,cx-2.6,hip+1,D);lineP(pb,cx+2.6,top+.5,cx+2.6,hip+1,D);pb.set(cx,top+3,PK('#c8c8d8'));return}
+  const v=M();v.poly([[cx-2.4,top-.2],[cx+2.4,top-.2],[cx,top+(o==='girl'?3.4:4.6)]]);fabric(pb,v,sp.shirt,{nohi:true});
   lineP(pb,cx-2.6,top+.2,cx-.4,top+5.4,D);lineP(pb,cx+2.6,top+.2,cx+.4,top+5.4,D);
-  if(o==='blazer'){const t=M();t.cap(cx,top+1.6,cx,top+6.8,.75,.95);t.ell(cx,top+1.3,1.1,.9);paint(pb,t,sp.acc);pb.set(cx+1.6,top+6.4,PK('#e8c050'));pb.set(cx+1.6,hip-1.2,PK('#e8c050'));lineP(pb,cx-B.wa+1.5,top+6.6,cx-B.wa+3,top+6.6,D)}
-  if(o==='girl'){const b=M();b.poly([[cx-2.6,top+.6],[cx,top+1.8],[cx-2.6,top+3]]);b.poly([[cx+2.6,top+.6],[cx,top+1.8],[cx+2.6,top+3]]);paint(pb,b,sp.acc);pb.set(cx,top+1.8,sp.acc[3])}
+  if(o==='blazer'){const t=M();t.cap(cx,top+1.6,cx,top+6.8,.75,.95);t.ell(cx,top+1.3,1.1,.9);fabric(pb,t,sp.acc);pb.set(cx+1.6,top+6.4,PK('#e8c050'));pb.set(cx+1.6,hip-1.2,PK('#e8c050'));lineP(pb,cx-B.wa+1.5,top+6.6,cx-B.wa+3,top+6.6,D)}
+  if(o==='girl'){const b=M();b.poly([[cx-2.6,top+.6],[cx,top+1.8],[cx-2.6,top+3]]);b.poly([[cx+2.6,top+.6],[cx,top+1.8],[cx+2.6,top+3]]);fabric(pb,b,sp.acc);pb.set(cx,top+1.8,sp.acc[3])}
   if(o==='coat'){lineP(pb,cx,top+3,cx,hip+3,D);pb.set(cx-1,top+5,D);pb.set(cx-1,top+8,D)}
  }
- if(o==='tactical'){if(!back){const pch=M();pch.rect(cx-4,top+3,2.6,2.6);pch.rect(cx+1.4,top+3,2.6,2.6);if(side){pch.d.fill(0);pch.rect(cx+1,top+3,2.4,3)}paint(pb,pch,dkR(sp.top,.82))}
-  const s=M();if(back)s.poly([[cx+B.sh-1,top],[cx+B.sh+1.4,top],[cx-B.wa+1,hip],[cx-B.wa-1.4,hip-1]]);else if(side)s.poly([[cx-2,top],[cx+.4,top],[cx+3,hip-1],[cx+.6,hip]]);else s.poly([[cx-B.sh,top],[cx-B.sh+2.6,top],[cx+B.wa+.6,hip-1],[cx+B.wa-2,hip+.6]]);paint(pb,s,sp.cloth);s.each((x,y)=>{if(!s.has(x-1,y)&&(y&1))pb.set(x,y,sp.trim)});
-  const sc=M();sc.ell(cx,top+.4,side?2.8:3.8,1.7);paint(pb,sc,sp.cloth);if(back){const t=M();t.poly([[cx-1.6,top+1],[cx+1.6,top+1],[cx+1,top+9],[cx-1.8,top+8]]);paint(pb,t,sp.cloth)}
-  const bt=M();bt.rect(cx-B.wa,hip-1.2,B.wa*2,1.6);paint(pb,bt,RMP('#5a4636','#3a2c22','#241a14','#120c08'),{nohi:true});pb.set(cx,hip-.8,sp.trim)}
- if(o==='tank'){if(!back&&!side){const sh=M();sh.ell(cx-B.sh+1.6,top+1.6,2.3,2);sh.ell(cx+B.sh-1.6,top+1.6,2.3,2);paint(pb,sh,sp.skin);const n=M();n.poly([[cx-2.4,top-.2],[cx+2.4,top-.2],[cx,top+2.6]]);paint(pb,n,sp.skin,{nohi:true});lineP(pb,cx-3,top+4.6,cx-.6,top+5.2,D);lineP(pb,cx+.6,top+5.2,cx+3,top+4.6,D);pb.set(cx,top+3.4,PK('#d8dce4'));pb.set(cx,top+4.2,PK('#9aa0ac'))}
-  else if(side){const sh=M();sh.ell(cx,top+1.6,2.4,2);paint(pb,sh,sp.skin)}else{const sh=M();sh.ell(cx-B.sh+1.6,top+1.6,2.3,2);sh.ell(cx+B.sh-1.6,top+1.6,2.3,2);paint(pb,sh,sp.skin);lineP(pb,cx-2,top+3,cx-1,top+7,D);lineP(pb,cx+2,top+3,cx+1,top+7,D)}
-  const bt=M();bt.rect(cx-B.wa,hip-1.2,B.wa*2,1.8);paint(pb,bt,RMP('#5a4636','#3a2c22','#241a14','#120c08'),{nohi:true});if(!back){pb.set(cx,hip-.6,PK('#f2cc58'));pb.set(cx+1,hip-.6,PK('#c89a28'))}}
+ if(o==='tactical'){if(!back){const pch=M();pch.rect(cx-4,top+3,2.6,2.6);pch.rect(cx+1.4,top+3,2.6,2.6);if(side){pch.d.fill(0);pch.rect(cx+1,top+3,2.4,3)}fabric(pb,pch,dkR(sp.top,.82))}
+  const s=M();if(back)s.poly([[cx+B.sh-1,top],[cx+B.sh+1.4,top],[cx-B.wa+1,hip],[cx-B.wa-1.4,hip-1]]);else if(side)s.poly([[cx-2,top],[cx+.4,top],[cx+3,hip-1],[cx+.6,hip]]);else s.poly([[cx-B.sh,top],[cx-B.sh+2.6,top],[cx+B.wa+.6,hip-1],[cx+B.wa-2,hip+.6]]);fabric(pb,s,sp.cloth);s.each((x,y)=>{if(!s.has(x-1,y)&&(y&1))pb.set(x,y,sp.trim)});
+  const sc=M();sc.ell(cx,top+.4,side?2.8:3.8,1.7);fabric(pb,sc,sp.cloth);if(back){const t=M();t.poly([[cx-1.6,top+1],[cx+1.6,top+1],[cx+1,top+9],[cx-1.8,top+8]]);fabric(pb,t,sp.cloth)}
+  const bt=M();bt.rect(cx-B.wa,hip-1.2,B.wa*2,1.6);fabric(pb,bt,RMP('#5a4636','#3a2c22','#241a14','#120c08'),{nohi:true});pb.set(cx,hip-.8,sp.trim)}
+ if(o==='tank'){if(!back&&!side){const sh=M();sh.ell(cx-B.sh+1.6,top+1.6,2.3,2);sh.ell(cx+B.sh-1.6,top+1.6,2.3,2);fabric(pb,sh,sp.skin);const n=M();n.poly([[cx-2.4,top-.2],[cx+2.4,top-.2],[cx,top+2.6]]);fabric(pb,n,sp.skin,{nohi:true});lineP(pb,cx-3,top+4.6,cx-.6,top+5.2,D);lineP(pb,cx+.6,top+5.2,cx+3,top+4.6,D);pb.set(cx,top+3.4,PK('#d8dce4'));pb.set(cx,top+4.2,PK('#9aa0ac'))}
+  else if(side){const sh=M();sh.ell(cx,top+1.6,2.4,2);fabric(pb,sh,sp.skin)}else{const sh=M();sh.ell(cx-B.sh+1.6,top+1.6,2.3,2);sh.ell(cx+B.sh-1.6,top+1.6,2.3,2);fabric(pb,sh,sp.skin);lineP(pb,cx-2,top+3,cx-1,top+7,D);lineP(pb,cx+2,top+3,cx+1,top+7,D)}
+  const bt=M();bt.rect(cx-B.wa,hip-1.2,B.wa*2,1.8);fabric(pb,bt,RMP('#5a4636','#3a2c22','#241a14','#120c08'),{nohi:true});if(!back){pb.set(cx,hip-.6,PK('#f2cc58'));pb.set(cx+1,hip-.6,PK('#c89a28'))}}
 }
-function skirt(pb,sp,B,cx,hip,dir){const m=new MK(FW,FH);if(dir==='s')m.poly([[cx-3.6,hip-1.4],[cx+3.4,hip-1.4],[cx+5,hip+4.6],[cx-4.6,hip+4.6]]);else m.poly([[cx-B.wa-.2,hip-1.4],[cx+B.wa+.2,hip-1.4],[cx+B.wa+1.8,hip+4.6],[cx-B.wa-1.8,hip+4.6]]);paint(pb,m,sp.skirt,{dither:false});m.each((x,y)=>{if(y>hip&&(x%2===0))pb.set(x,y,dk(pb.get(x,y),.82));if(y===Math.round(hip+2))pb.set(x,y,mixc(pb.get(x,y),PK('#e8b0c0'),.35))})}
+function skirt(pb,sp,B,cx,hip,dir){const m=new MK(FW,FH);if(dir==='s')m.poly([[cx-3.6,hip-1.4],[cx+3.4,hip-1.4],[cx+5,hip+4.6],[cx-4.6,hip+4.6]]);else m.poly([[cx-B.wa-.2,hip-1.4],[cx+B.wa+.2,hip-1.4],[cx+B.wa+1.8,hip+4.6],[cx-B.wa-1.8,hip+4.6]]);fabric(pb,m,sp.skirt,{dither:false});m.each((x,y)=>{if(y>hip&&(x%2===0))pb.set(x,y,dk(pb.get(x,y),.82));if(y===Math.round(hip+2))pb.set(x,y,mixc(pb.get(x,y),PK('#e8b0c0'),.35))})}
 function buildCrouch(sp,B,dir,ex,v){const pb=new PB(FW,FH),cx=16,M=()=>new MK(FW,FH),hip=FY-3,top=hip-B.tor+1.5;
  const legs=M();legs.cap(cx-2.6,hip,cx-3.4,hip-4.4,B.lr*1.1);legs.cap(cx+2.6,hip,cx+3.4,hip-4.4,B.lr*1.1);legs.cap(cx-3.4,hip-4.4,cx-3,FY-.5,B.lr);legs.cap(cx+3.4,hip-4.4,cx+3,FY-.5,B.lr);
- const t=M();t.poly([[cx-B.sh+.5,top],[cx+B.sh-.5,top],[cx+B.wa,hip],[cx-B.wa,hip]]);paint(pb,t,sp.top);
- paint(pb,legs,sp.out==='girl'?sp.skin:sp.pants,{cast:SEP});if(sp.out==='girl'){const s=M();s.poly([[cx-B.wa-1,hip-2],[cx+B.wa+1,hip-2],[cx+B.wa+2,hip+1.6],[cx-B.wa-2,hip+1.6]]);paint(pb,s,sp.skirt)}
- const sh=M();sh.ell(cx-3,FY-.6,2.2,1.5);sh.ell(cx+3,FY-.6,2.2,1.5);paint(pb,sh,sp.shoe);
- const a=M();a.cap(cx-B.sh+.4,top+1.6,cx-1.4,hip-4,B.ar);a.cap(cx+B.sh-.4,top+1.6,cx+1.4,hip-4,B.ar);paint(pb,a,sp.top,{cast:SEP});const hn=M();hn.ell(cx-1,hip-4,1.5,1.4);hn.ell(cx+1,hip-4,1.5,1.4);paint(pb,hn,sp.skin,{nohi:true});
- drawHead(pb,sp,cx,top-B.r+.4,B.r,dir==='u'?'u':'d',ex==='n'?'fear':ex,{});outline(pb);return ART.relief(pb.canvas())}
+ const t=M();t.poly([[cx-B.sh+.5,top],[cx+B.sh-.5,top],[cx+B.wa,hip],[cx-B.wa,hip]]);fabric(pb,t,sp.top);
+ fabric(pb,legs,sp.out==='girl'?sp.skin:sp.pants,{cast:SEP});if(sp.out==='girl'){const s=M();s.poly([[cx-B.wa-1,hip-2],[cx+B.wa+1,hip-2],[cx+B.wa+2,hip+1.6],[cx-B.wa-2,hip+1.6]]);fabric(pb,s,sp.skirt)}
+ const sh=M();sh.ell(cx-3,FY-.6,2.2,1.5);sh.ell(cx+3,FY-.6,2.2,1.5);fabric(pb,sh,sp.shoe);
+ const a=M();a.cap(cx-B.sh+.4,top+1.6,cx-1.4,hip-4,B.ar);a.cap(cx+B.sh-.4,top+1.6,cx+1.4,hip-4,B.ar);fabric(pb,a,sp.top,{cast:SEP});const hn=M();hn.ell(cx-1,hip-4,1.5,1.4);hn.ell(cx+1,hip-4,1.5,1.4);fabric(pb,hn,sp.skin,{nohi:true});
+ finishHead(pb,sp,cx,top-B.r+.4,B.r,dir==='u'?'u':'d',ex==='n'?'fear':ex,{});contour(pb);return ART.relief(pb.canvas())}
 const CHC=new Map();
 function charFrame(id,dir,pn,f,v=''){const key=id+'|'+dir+'|'+pn+'|'+f+'|'+v;let c=CHC.get(key);if(!c){c=buildChar(id,dir,pn,f,v);CHC.set(key,c)}return c}
 

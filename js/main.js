@@ -9,18 +9,44 @@ const dlg={on:false,res:null,chunks:[],ci:0,full:'',i:0,ch:null,who:null};
 const NAMES={teacher:'PROF. MORI',hakkai:'HAKKAI',haru:'HARU',kuro:'KURO',lucios:'LÚCIOS',jinichi:'JINICHI',obaa:'VIZINHA',st1:'COLEGA',st2:'COLEGA',st3:'COLEGA',belt1:'CIDADÃO',belt2:'CIDADÃ',belt3:'ESTIVADOR',coletor:'COLETOR'};
 const NCOL={hakkai:'#dfe8ff',haru:'#ffae5e',kuro:'#c4bdf0',lucios:'#8fc6ff',jinichi:'#ffe070',obaa:'#d8b8f0',st1:'#cfd6e4',st2:'#cfd6e4',st3:'#cfd6e4'};
 const MCX=document.createElement('canvas').getContext('2d');
-function portraitV(who){if(who==='hakkai')return(P&&P.eyesV?'v':'')+(P&&P.necro?'n':'')+(P&&P.dirty?'d':'');if(who==='haru'&&(G.name==='yard'||G.name==='epi'))return'd';return''}
-function subFace(who,ex,v){const g=$('spc').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,16,16);g.drawImage(bustFrame(who==='hakkai_pj'?'hakkai':who,ex,v,36),10,5,16,16,0,0,16,16)}
-/* legenda: uma frase inteira por vez (até duas linhas). Nunca corta no meio de uma oração;
-   só divide em vírgula quando a frase não cabe nem em duas linhas. */
-function chunkText(text,who){const sub=$('sub'),tx=$('stx');const ui=sub.parentNode,dl=parseFloat(ui.style.getPropertyValue('--dl'))||0,dr=parseFloat(ui.style.getPropertyValue('--dr'))||0;const avail=Math.min(ui.clientWidth*.94,ui.clientWidth-dl-dr-8,900)-(who?$('spc').offsetWidth+$('snm').offsetWidth+28:24);const cs=getComputedStyle(tx);MCX.font=`${cs.fontStyle} ${cs.fontSize} ${cs.fontFamily}`;
- const fits=s=>MCX.measureText(s+' ▸').width<=avail*1.85,out=[];
+function portraitV(who){
+ if(who==='jinichi'&&G.name==='a3dune')return 'r';
+ if(who==='hakkai')return(P&&(P.eyesV||P.passiva)?'v':'')+(P&&P.necro?'n':'')+(P&&P.dirty?'d':'');if(who==='haru'&&(G.name==='yard'||G.name==='epi'))return'd';return''}
+const roleFaces={'ATENDENTE':'atendente','ZELADOR':'zelador','ENFERMEIRA':'enfermeira','BARISTA':'barista','BIBLIOTECÁRIA':'bibliotecaria','CLIENTE':'ped1'};
+function speakerId(who){
+ if(roleFaces[dlg.role])return roleFaces[dlg.role];
+ let id=who;
+ if(who==='hakkai'&&P?.id?.startsWith('hakkai'))id=P.id;
+ if(who==='malik'&&G.scene?.m?.id==='malik_b')id='malik_b';
+ if(who==='julios'&&(G.scene?.J?.big||G.scene?.J?.armCut))id='julios_b';
+ return id
+}
+function subFace(who,ex,v){
+ FACES.show($('spc'),speakerId(who),ex,v)
+}
+/* legenda: uma frase inteira por vez (até duas linhas).
+   prefere pontuação e só separa por palavras se ainda faltar espaço. */
+function chunkText(text,who){
+ const tx=$('stx'),el=$('sub'),cs=getComputedStyle(tx);
+ MCX.font=cs.fontStyle+' '+cs.fontSize+' '+cs.fontFamily;
+ const width=tx.clientWidth||el.clientWidth||VIEW.w*S*.7;
+ const fits=s=>MCX.measureText(s+' ▸').width<=Math.max(80,width-16)*1.76,out=[];
  const parts=text.match(/[^.!?…]+(?:[.!?…]+["”»)]?|$)/g)||[text];let cur='';
  for(let p of parts){p=p.trim();if(!p)continue;const t=cur?cur+' '+p:p;if(cur&&fits(t)&&t.length<70){cur=t;continue}if(cur)out.push(cur);cur='';if(fits(p)){cur=p;continue}let c2='';for(const s of p.split(/(?<=[,;:])\s+/)){const t2=c2?c2+' '+s:s;if(!c2||fits(t2))c2=t2;else{out.push(c2);c2=s}}cur=c2}
- if(cur)out.push(cur);return out.length?out:[text]}
+ if(cur)out.push(cur);
+ const pages=[];
+ for(const phrase of out){
+  let line='';
+  for(const word of phrase.split(/\s+/)){
+   if(line&&!fits(line+' '+word)){pages.push(line);line=''}
+   line+=line?' '+word:word
+  }
+  if(line)pages.push(line)
+ }
+ return pages.length?pages:[text]}
 function showChunk(){dlg.full=dlg.chunks[dlg.ci]||'';dlg.i=0;$('stx').textContent='';$('smore').hidden=true}
 function whoOf(who){if(!who)return{id:null,name:''};const i=who.indexOf(':');return i<0?{id:who,name:NAMES[who]||who.toUpperCase()}:{id:who.slice(0,i),name:who.slice(i+1)}}
-function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
+function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.role=W.name;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
  const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':'';
  if(who)subFace(who,ex||(SPEC[who]&&SPEC[who].ex)||'n',portraitV(who));
  dlg.chunks=chunkText(text,who);dlg.ci=0;showChunk()})}
@@ -29,7 +55,8 @@ function choose(opts,prompt){return new Promise(r=>{dlg.on=true;dlg.res=null;dlg
  const box=$('schoice');box.hidden=false;box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();pickChoice(i)});box.appendChild(b)});markChoice()})}
 function markChoice(){[...$('schoice').children].forEach((b,i)=>b.classList.toggle('on',i===dlg.ch.sel))}
 function pickChoice(i){const c=dlg.ch;if(!c)return;dlg.ch=null;$('schoice').innerHTML='';$('schoice').hidden=true;dlg.on=false;$('sub').hidden=true;sfx.ok();c.r(i)}
-function updDlg(){if(!dlg.on)return;const done=dlg.i>=dlg.full.length;
+function updDlg(){if(!dlg.on)return;
+ if(dlg.who&&!dlg.ch)subFace(dlg.who,dlg.shotEx,portraitV(dlg.who));const done=dlg.i>=dlg.full.length;
  if(!done){const prev=dlg.i|0;dlg.i=Math.min(dlg.full.length,dlg.i+1.4);$('stx').textContent=dlg.full.slice(0,dlg.i|0);if((dlg.i|0)!==prev&&prev%3===0&&dlg.full[prev]!==' ')A.tone(420+Math.random()*60,.02,'square',.022);if(dlg.i>=dlg.full.length&&!dlg.ch)$('smore').hidden=false}
  if(dlg.ch){if(inp.p('up')||inp.p('left')){dlg.ch.sel=(dlg.ch.sel+dlg.ch.opts.length-1)%dlg.ch.opts.length;markChoice();sfx.menu()}if(inp.p('down')||inp.p('right')){dlg.ch.sel=(dlg.ch.sel+1)%dlg.ch.opts.length;markChoice();sfx.menu()}if(inp.p('atk')){inp.eat('atk');pickChoice(dlg.ch.sel)}return}
  if(inp.p('atk')){inp.eat('atk');if(!done){dlg.i=dlg.full.length;$('stx').textContent=dlg.full;$('smore').hidden=false}else if(dlg.ci<dlg.chunks.length-1){dlg.ci++;showChunk();sfx.menu()}else{dlg.on=false;$('sub').hidden=true;const r=dlg.res;dlg.res=null;r&&r()}}}
@@ -59,10 +86,16 @@ function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.pause
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
-const pfc=$('pf').getContext('2d');let pfKey='';
 function syncUI(){const showHud=G.hud&&!CINE&&G.fade<.5,cl=!!G.climax,ui=$('ui');$('hud').hidden=!showHud;
  if(showHud&&P)$('hud').style.opacity=P.x-cam.x<113&&P.y-cam.y<72&&!P.hidden?'.28':'';ui.classList.toggle('climax',cl);
- if(showHud){if(!cl){const v=(P.eyesV?'v':'')+(P.necro?((G.t>>4)&1?'nq':'n'):'')+(P.dirty?'d':''),ex=P.hurtT>0||P.dot||P.lie?'pain':'n',k=P.id+v+ex+(P.hurtT>0&&(G.t>>1)&1);if(k!==pfKey){pfKey=k;pfc.clearRect(0,0,36,36);pfc.drawImage(P.id==='estein'?bustFrame('estein','n','',36):bustFrame(P.id==='hakkai_belt'?'hakkai_belt':'hakkai',ex,v,36),0,0);{const nb=document.querySelector('#hud .hnm b'),nm=P.id==='estein'?'ESTEIN':'SHIN HAKKAI';if(nb&&nb.textContent!==nm)nb.textContent=nm}if(P.hurtT>0&&(G.t>>1)&1){pfc.fillStyle='rgba(255,40,40,.35)';pfc.fillRect(0,0,36,36)}}setT('hlv','NV '+progView().lv)}
+ if(INV.on)FACES.show($('ipf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
+ if(SHOP.on)FACES.show($('spf'),SHOPS[SHOP.id].who,'smile');
+ if(showHud){if(!cl){
+  FACES.show($('pf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
+  const nb=document.querySelector('#hud .hnm b'),nm=P.id==='estein'?'ESTEIN':'SHIN HAKKAI';
+  if(nb&&nb.textContent!==nm)nb.textContent=nm;
+  setT('hlv','NV '+progView().lv)
+ }
   /* só o que importa agora: fora de combate, só a vida; em combate, vida + Tensão + Risco; no Modo Clímax, vida + um estado */
   const combat=!!(G.scene&&G.scene.combat),showTen=cl?G.climaxBar!=='risk':(combat||P.ten>0),showRisk=cl?G.climaxBar==='risk':combat&&(P.risk>1||P.ten>=30);
   $('rten').hidden=!showTen;$('rrk').hidden=!showRisk;

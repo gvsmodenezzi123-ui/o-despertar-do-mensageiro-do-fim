@@ -505,7 +505,7 @@ const STAGE=(()=>{
    poly(ctx,'#110e22db',0,0,s+17,0,s-3,s,0,s);
    stroke(ctx,s+17,0,s-3,s,c,2);stroke(ctx,0,s,s-3,s,c);
    shine(s/2,s*.5,s*.63,c,.26);
-   const im=bustFrame(who,dlg.shotEx||'n',portraitV(who),s);
+   const im=bustFrame(speakerId(who),dlg.shotEx,portraitV(who),s);
    ctx.drawImage(im,0,Math.round(Math.sin(G.t*.048)),s,s);
   }
   ctx.restore();

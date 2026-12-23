@@ -55,7 +55,7 @@ function invEntries(){const pr=G.prog;if(INV.tab===0)return Object.keys(ITEMS).f
 function invList(){return INV.tab===1||INV.tab===2}
 function renderInv(){const pr=G.prog,el=$('inv'),V=progView(),aw=V.awake;
  $('itab').innerHTML=TABS.map((t,i)=>`<button type="button" data-t="${i}" class="${i===INV.tab?'on':''}">${t}</button>`).join('');
- const g=$('ipf').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,96,96);g.drawImage(bustFrame(P.id==='hakkai_belt'?'hakkai_belt':'hakkai',P.necro?'cry':'n',(P.eyesV?'v':'')+(P.necro?'n':''),96),0,0);
+ FACES.show($('ipf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
  $('ilv').textContent='NV '+V.lv;$('ittl').textContent=aw?'Mensageiro do Fim':'2º ano · Colégio Meiryo';$('ixp').style.width=Math.round(V.xpK*100)+'%';$('ixpt').textContent=V.next==null?'XP MÁXIMO':'XP '+V.xp+' / '+V.next;
  $('ist').innerHTML=stats().map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('icol').innerHTML=`<div>Memórias<b>${V.mem}/${V.memT}</b></div><div>Contos<b>${V.pages}/${V.pagesT}</b></div><div>Salvos<b>${V.saved}/${V.savedT}</b></div><div class="coin">Moedas<b>${(G.prog&&G.prog.coins)||0}</b></div>`;
