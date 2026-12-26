@@ -23,7 +23,12 @@ for(const k of['beltTailor','beltTav','c2flash','beltRoof','c2docks','c2gate','c
 
 /* ---------- utilidades ---------- */
 const HMASK={};
-function hVoid(k,W,H){let a=HMASK[k];if(!a){const c=C2ENV[k+'_m'];if(!c)return(x,y)=>x<0||y<0||x>=W||y>=H;const d=c.getContext('2d').getImageData(0,0,W,H).data;a=HMASK[k]=new Uint8Array(W*H);for(let i=0;i<a.length;i++)a[i]=d[i*4]>127?1:0}
+function hVoid(k,W,H){let a=HMASK[k];if(!a){const c=C2ENV[k+'_m'];if(!c)return(x,y)=>x<0||y<0||x>=W||y>=H;const g=c.getContext('2d'),rows=W>2000?100:H;
+ a=HMASK[k]=new Uint8Array(W*H);
+ for(let y=0;y<H;y+=rows){
+  const d=g.getImageData(0,y,W,Math.min(rows,H-y)).data;
+  for(let i=0,j=y*W;i<d.length;i+=4)a[j++]=d[i]>127?1:0
+ }}
  return(x,y)=>{const xi=x|0,yi=y|0;if(xi<0||yi<0||xi>=W||yi>=H)return true;return!a[yi*W+xi]}}
 function layProps(list){return list.filter(p=>C2ENV[p[0]]).map(p=>propObj(C2ENV[p[0]],p[1],p[2],{noSolid:p[3]==='nosolid'}))}
 function beltDress(){if(G.prog.c2outfit)P.id='hakkai_belt'}
@@ -392,7 +397,14 @@ SCN.c2hall={enter(a){const sc=this,L=C2LAY.hall;hBase(sc,L,'h_hall');sc.combat=t
    else if(s.st==='aim'){if(s.t<26){s.tx+=(P.x-s.tx)*.08;s.ty+=(P.y-s.ty)*.08}if(s.t>44){s.st='idle';s.cd=170+Math.random()*110;sc.bolts.push({x:s.x,y:s.y-18,tx:s.tx,ty:s.ty,t:0,T:22})}}}
   for(const b of sc.bolts){b.t++;if(b.t%2===0)part({x:b.x+(b.tx-b.x)*b.t/b.T,y:b.y+(b.ty-b.y)*b.t/b.T,vx:0,vy:0,l:12,L:12,c:'#5aff7a',s:1,g:0,add:1});if(b.t===b.T){burst(b.tx,b.ty,14,['#5aff7a','#c8ffd0','#1a4a24'],2,20,1);sfx.boom();if(dist(P.x,P.y,b.tx,b.ty)<16)hurt(8,b.tx,b.ty)}}
   sc.bolts=sc.bolts.filter(b=>b.t<b.T);
-  if(!sc.done&&!G.cut&&sc.wave>=HALL_WAVES.length&&P.x>L.door[0]-70)sc.end();
+  if(!sc.done&&!G.cut&&sc.wave>=HALL_WAVES.length&&!humAlive(sc)&&P.x>L.door[0]-70){
+   if(progView().lv>=accessLv.reactor||G.prog.c2hall)sc.end();
+   else{
+    obj('Reator · nível '+accessLv.reactor+' · derrote os reforços');
+    for(let i=0;i<3;i++)humSpawn(sc,'guarda',P.x-110-i*23,L.WL+32+i*44).z=30;
+    sfx.danger()
+   }
+  }
   camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-(sc.focus?0:52),.16)},
  async end(){const sc=this,L=sc.L;sc.done=true;G.cut=true;obj('');await until(()=>!sc.ji.leap);await walkTo(P,L.door[0]-18,L.WL+16,1.2);P.face='u';
   for(const s of sc.sh)if(!s.down){s.down=1;s.fall={t:0}}

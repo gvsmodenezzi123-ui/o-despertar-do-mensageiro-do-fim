@@ -72,6 +72,11 @@ devGo('c2room',{id:'t2',at:[566,186]})
 const ecoWait=async n=>{for(let i=0;i<n;i++){step();await Promise.resolve()}}
 await ecoWait(22)
 for(const [start,x,y,dir,dest] of [['t2',566,186,'right','ecos'],['ecos',60,1060,'left','t2'],['t2',566,186,'right','ecos'],['ecos',3140,650,'right','t3'],['t3',34,140,'left','ecos']]){
+ if(dest==='t3'){
+  P.x=3190;P.y=y;await ecoWait(2)
+  if(G.scene.leaving||P.x>=3188)throw Error('Ponte sem nível')
+  gainXP(XPN[accessLv.bridge-1]-G.prog.xp)
+ }
  P.x=x;P.y=y;held[dir]=true
  for(let i=0;i<130&&G.scene.id===start;i++)await ecoWait(1)
  held[dir]=false;await ecoWait(20);render()
@@ -127,8 +132,9 @@ function verifyRoads(sc){
 }
 verifyRoads(dune)
 let waypoint=1
-const shots=new Set()
+const shots=new Set(),plates=new Set()
 for(let i=0;i<11000&&!G.menu&&!P.dead;i++){
+ if(G.name==="a3epitafio"&&G.scene.fx.opacity===1&&!plates.has(G.scene.fx.plate)){plates.add(G.scene.fx.plate);render();saveFrame(G.scene.fx.plate,cv)}
  if(G.name==='a3epitafio'&&!shots.has(G.scene.shot)){
   shots.add(G.scene.shot);render()
   if(!G.cut||G.hud||G.scene.combat||depth)throw Error('Estado da cena '+G.scene.shot)
@@ -146,17 +152,31 @@ for(let i=0;i<11000&&!G.menu&&!P.dead;i++){
 held.right=held.left=held.up=held.down=false
 if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn<8||!dune.refuge||dune.m.hidden||dune.so.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.y+' hp '+P.hp+' alvo '+waypoint+' encontros '+dune.spawn)
 if(!G.prog.ae.epitafio||G.ck.name!=='a3epitafio'||!G.scene.cast.m.hidden||!G.scene.cast.s.lie||!G.scene.cast.j.lie||!G.scene.cast.h.lie)throw Error('Desfecho da fronteira')
+check(plates.size===3,"Ilustrações do final")
 for(const shot of ['thor','aperto','soco','nevoa','forca','lamina','casulo','correntes','reliquia','ravina','fenda','queda','magnolia','missao'])if(!shots.has(shot))throw Error('Corte perdido '+shot)
 menuPick();await ecoWait(28)
 if(G.scene.city||G.scene.fx.fallen||G.scene.shot!=='fronteira'||G.fade>0)throw Error('Rever o confronto')
 devA();devGo('a3room',{id:'bacia',at:[60,940]})
 verifyRoads(G.scene)
+await ecoWait(36)
+G.prog.ae.camp=0;G.prog.lv=12;G.prog.xp=XPN[11];
+P.x=3190;P.y=970;await ecoWait(2)
+check(!G.scene.leaving&&P.x<3188,'Vila sem nível')
 for(const i of [23,14,19,22,23]){
  const [x,y]=ROTAS.bacia.nodes[i];P.x=x+23;P.y=y+43
  ROTAS.tick(G.scene)
  if(i===23&&!!G.scene.loot[23]!==!!G.scene.loot[22])throw Error('Cofre')
 }
 render()
+gainXP(XPN[12]-G.prog.xp);P.x=3190;P.y=970;await ecoWait(24)
+check(G.scene.id==='d3','Entrada da vila')
+G.prog=newProg();devB(5);G.prog.seen.hallIn=1;G.prog.c2hallClear=1
+devGo('c2hall',{});await ecoWait(36)
+const hall=G.scene;P.x=hall.L.door[0]-48;await ecoWait(3)
+check(!hall.done&&hall.en.length===3,'Reforços do reator')
+gainXP(XPN[11]-G.prog.xp);await ecoWait(2);check(!hall.done,'Reator ainda em combate')
+for(const e of hall.en)e.dead=true
+await ecoWait(2);check(hall.done,'Reator liberado')
 devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
 devGo('a3room',{id:'d1',at:[380,340]})
 let sc=G.scene;G.cut=false;closeDlg();G.fade=0;G.paused=false;closeMenu();
@@ -194,7 +214,9 @@ for(const [from,to] of [['corredor_principal','sala_2b'],['sala_2b','ala_b'],['a
  if(to==='patio_interno'&&!G.prog.training.dead.length){killEnemy(G.scene,G.scene.en[0]);await ticks(2)}
 }
 check(G.scene.en.length===2,'respawn')
-econHud=oldEcon;G.prog.haruExit=true;G.cut=true;schoolDoor('ginasio_selado','patio_interno');await ticks(23);check(G.zone==='ARENA_BOSS','arena')
+econHud=oldEcon;G.prog.haruExit=true;G.prog.lv=3;G.prog.xp=XPN[2];G.cut=true;
+await schoolDoor('ginasio_selado','patio_interno');check(G.room==='patio_interno','bloqueio do ginásio')
+gainXP(XPN[3]-G.prog.xp);schoolDoor('ginasio_selado','patio_interno');await ticks(23);check(G.zone==='ARENA_BOSS','arena')
 devA();devGo('a3zaman',{stage:0})
 for(let k=0;k<900&&G.cut;k++){if(dlg.on&&k%22===0)pressed.atk=true;step();await Promise.resolve()}
 const jumping=G.scene.allies, peaks=new Map(),launches=new Set()

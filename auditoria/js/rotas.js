@@ -165,23 +165,23 @@ const ROTAS=(()=>{
   if(!r||G.cut||P.dead)return;
   let best=Infinity;
   r.nodes.forEach(([x,y],i)=>{
-   const d=dist(P.x,P.y,x,y);
+   const d=(P.x-x)**2+(P.y-y)**2;
    if(d<best){best=d;sc.local=i}
-   if(d<110)sc.visited.add(i);
-   if(r.caches[i]&&dist(P.x,P.y,x+23,y+43)<27)take(sc,i);
+   if(d<110*110)sc.visited.add(i);
+   if(r.caches[i]&&(P.x-x-23)**2+(P.y-y-43)**2<27*27)take(sc,i);
    if(r!==fuga)return;
-   if(i===r.water&&d<64&&!sc.refuge){
+   if(i===r.water&&d<64*64&&!sc.refuge){
     sc.refuge=true;P.hp=P.hpMax;sfx.ok();saveCk('a3dune',{refuge:true});
     toast('Cisterna · vida recuperada e progresso salvo')
    }
-   if(d<198&&r.foes.includes(i)&&!sc.patrols.has(i)){
+   if(d<198*198&&r.foes.includes(i)&&!sc.patrols.has(i)){
     sc.patrols.add(i);sc.spawn++;
     humSpawn(sc,[3,6,9,13,15,22].includes(i)?'carrasco':'soldado',x,y);
     if([4,8,14,19,23].includes(i))humSpawn(sc,'soldado',x+32,y+16)
    }
   });
   const name=r.nodes[sc.local][2];
-  obj(r===bacia?name+' · '+(seals(sc)===3&&!sc.loot[23]?'Farol a nordeste':'Vila a leste')+' · '+seals(sc)+'/3 selos':name+' · Fuja até a fronteira');
+  obj(r===bacia?name+' · '+(seals(sc)===3&&!sc.loot[23]?'Farol a nordeste':'Vila · Nv. '+accessLv.village)+' · '+seals(sc)+'/3 selos':name+' · Fuja até a fronteira');
  }
  function floor(sc){
   const r=sc.trilha;if(!r)return;

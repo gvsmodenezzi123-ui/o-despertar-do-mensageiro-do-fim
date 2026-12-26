@@ -10,16 +10,28 @@ function setZone(name,a){
  const room=({apt:'quarto_hakkai',school:'corredor_principal',classroom:'sala_2b',corridor:'corredor_principal',yard:'ginasio_selado',schoolLoop:a?.room})[name];
  G.room=room||name;G.zone=name==='apt'?'QUARTO':name==='yard'?'ARENA_BOSS':room||name==='room'?'ESCOLA':name
 }
+const accessLv={gym:4,bridge:6,reactor:12,village:13};
+function levelBarrier(sc,label,level){
+ if(progView().lv>=level)return false;
+ move(P,-18,0,sc);
+ if(!sc.lockUntil||G.t>=sc.lockUntil){
+  sc.lockUntil=G.t+90;sfx.thud(.6);toast(label+' · nível '+level+' · faltam '+(XPN[level-1]-G.prog.xp)+' XP')
+ }
+ return true
+}
 async function schoolDoor(room,from){
  if(!schoolGraph[from]?.includes(room))return;
  if(room==='ginasio_selado'&&!G.prog.haruExit){await narr('Haru ainda está no corredor. Preciso encontrá-la.');return}
+ if(room==='ginasio_selado'&&progView().lv<accessLv.gym){
+  toast('Ginásio · nível '+accessLv.gym+' · treine no pátio');return
+ }
  sfx.door();await fadeTo(1,12);
  if(room==='ginasio_selado'){A.stop('fire');go('yard',{phase:2});return}
  if(room==='corredor_principal'){go('corridor',{resume:from,noCk:true});return}
  go('schoolLoop',{room,from})
 }
 function passage(x,y,room,from){
- return {x,y,r:22,label:roomNames[room],fn:()=>schoolDoor(room,from)}
+ return {x,y,r:22,label:roomNames[room]+(room==='ginasio_selado'?' · Nv. '+accessLv.gym:''),fn:()=>schoolDoor(room,from)}
 }
 function markPassages(sc){
  for(const d of sc.ints)if(d.route){
@@ -63,7 +75,7 @@ SCN.schoolLoop={
   updEnemies(this);
   const state=G.prog.training;
   if(!this.en.length&&!state.until)state.until=G.t+900;
-  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':G.t>=state.until?'Retorne pela ala B para treinar':G.prog.haruExit?'Entre no ginásio a leste':'Volte para procurar Haru')
+  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · volte pela Ala B em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Entre no ginásio a leste':'Volte para procurar Haru')
  },
  draw(){
   worldBegin();SCENERY.draw(this.bg,this.combat?'arena':this.room==='ala_b'?'cor':'classroom');

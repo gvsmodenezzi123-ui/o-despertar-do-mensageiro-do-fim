@@ -7,7 +7,27 @@ function newPlayer(){P=mk('hakkai',0,0,{speed:1.45,hp:100,hpMax:100,ten:0,risk:0
 function resetPlayerFlags(){if(!P)newPlayer();Object.assign(P,{chg:0,lie:false,crouch:false,pose:null,dead:false,goal:null,hidden:false,eyesV:false,necro:false,dot:false,alpha:null,z:0,speed:1.45,dirty:false,shiver:false,atkT:0,dashT:0,stun:0})}
 function setFacing(a,dx,dy){const l=Math.hypot(dx,dy)||1;a.fx=dx/l;a.fy=dy/l;if(Math.abs(dx)>Math.abs(dy)*.8){a.face='s';a.flip=dx<0}else a.face=dy<0?'u':'d'}
 function boxHit(x,y,r){return x+5>r.x&&x-5<r.x+r.w&&y>r.y&&y-5<r.y+r.h}
-function blocked(x,y,sc){if(sc.voidAt&&sc.voidAt(x,y))return true;for(const s of sc.solids||[])if(boxHit(x,y,s))return true;return false}
+// As trilhas usam obstáculos fixos. Cada entrada cria uma nova lista.
+const solidCells=new WeakMap(),noSolids=[];
+function nearbySolids(sc,x,y){
+ const list=sc.solids||noSolids;
+ if(!sc.trilha||list.length<32)return list;
+ let grid=solidCells.get(list);
+ if(!grid||grid.count!==list.length){
+  grid={count:list.length,cells:new Map()};
+  for(const r of list){
+   for(let j=Math.floor(r.y/96);j<=Math.floor((r.y+r.h+5)/96);j++)
+    for(let i=Math.floor((r.x-5)/96);i<=Math.floor((r.x+r.w+5)/96);i++){
+     const k=j*128+i;
+     if(!grid.cells.has(k))grid.cells.set(k,[]);
+     grid.cells.get(k).push(r)
+    }
+  }
+  solidCells.set(list,grid)
+ }
+ return grid.cells.get(Math.floor(y/96)*128+Math.floor(x/96))||noSolids
+}
+function blocked(x,y,sc){if(sc.voidAt&&sc.voidAt(x,y))return true;for(const s of nearbySolids(sc,x,y))if(boxHit(x,y,s))return true;return false}
 /* poder do golpe: cresce com o nível; Equilíbrio de Tensão e o Despertar multiplicam */
 function pwr(){const lv=G.prog?G.prog.lv:1;return(1+.1*(lv-1))*(P.buffT>0?2:1)*(P.awakeMul||1)}
 function move(a,dx,dy,sc){sc=sc||G.scene;const count=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2));
@@ -16,7 +36,7 @@ function move(a,dx,dy,sc){sc=sc||G.scene;const count=Math.max(1,Math.ceil(Math.m
   const can=(x,y)=>{
    if(!blocked(x,y,sc))return true;
    if(sc.voidAt?.(x,y))return false;
-   return (sc.solids||[]).every(r=>!boxHit(x,y,r)||(boxHit(a.x,a.y,r)&&
+   return nearbySolids(sc,x,y).every(r=>!boxHit(x,y,r)||(boxHit(a.x,a.y,r)&&
     dist(x,y,r.x+r.w/2,r.y+r.h/2)>dist(a.x,a.y,r.x+r.w/2,r.y+r.h/2)))
   };
   if(can(nx,a.y))a.x=nx;if(can(a.x,ny))a.y=ny

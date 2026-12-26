@@ -68,7 +68,10 @@ while(XPN.length<40){const n=XPN.length;XPN.push(XPN[n-1]+500+(n-15)*90)}
 const MAG_LV=14;
 function aeAggro(sc){return(sc.leak?230:140)*(aeNight()>.5?.8:1)}
 function aeStep(sc,e,dx,dy,d,sp){const nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(!blocked(nx,e.y,sc))e.x=nx;if(!blocked(e.x,ny,sc))e.y=ny}
-function aeAi(sc,e){if(e.k!=='escorp'&&e.k!=='verme')return c2Ai(sc,e);const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;if(sc.trilha)move(e,e.vx,e.vy,sc);else{e.x+=e.vx;e.y+=e.vy;}e.vx*=.78;e.vy*=.78;if(e.stun>0){e.stun--;return}
+function aeAi(sc,e){
+ if(sc.trilha&&!e.aw&&!e.stun&&!e.hitT&&(e.st==='idle'||e.st==='under')&&
+    (Math.abs(P.x-e.x)>360||Math.abs(P.y-e.y)>360)){e.mv=0;return}
+ if(e.k!=='escorp'&&e.k!=='verme')return c2Ai(sc,e);const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;if(sc.trilha)move(e,e.vx,e.vy,sc);else{e.x+=e.vx;e.y+=e.vy;}e.vx*=.78;e.vy*=.78;if(e.stun>0){e.stun--;return}
  const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,R=aeAggro(sc);if(d<R&&!G.cut){if(!e.aw){e.aw=1;addWord('!',e.x,e.y-30,'#ff5a5a')}}else if(d>R*1.7)e.aw=0;if(e.aw)sc.anyAware=1;
  if(e.k==='escorp'){
   if(e.st==='idle'){if(!e.aw){if(e.t%90===0){e.tx=e.home[0]+rnd(-40,40);e.ty=e.home[1]+rnd(-30,30)}const wx=(e.tx||e.x)-e.x,wy=(e.ty||e.y)-e.y,wd=Math.hypot(wx,wy);if(wd>3){aeStep(sc,e,wx,wy,wd,.35);e.mv=1;e.face=wx<0?-1:1}else e.mv=0;return}
@@ -228,7 +231,9 @@ SCN.a3room={aeRoom:true,
   /* escaravelhos: o do vale só aparece com a sala limpa */
   if(!G.cut){const tl=G.prog.talis||(G.prog.talis={});for(const[x,y,k]of R.talis||[]){if(tl[k]||!sc.talisOn(k))continue;if(dist(P.x,P.y,x,y)<14){tl[k]=1;P.hpMax=hpBase();P.hp=Math.min(P.hpMax,P.hp+10);sfx.ok();A.tone&&A.tone(880,.12,'square',.05);burst(x,y-10,22,['#ffe08a','#fff6c0','#3aa8c8'],2,24,1);toast('Escaravelho de ouro '+talisN()+'/6 · HP máximo +10');gainXP(20,x,y-30);if(!G.prog.talisQ)bark('hakkai','— Um escaravelho de ouro...? Tá quente na mão.',140);obj(sc.objective())}}}
   if(!G.cut&&!sc.leaving){for(const ex of R.exits){const s=ex.side,hit=s==='e'?P.x>R.W-12&&P.y>ex.a&&P.y<ex.b:s==='w'?P.x<12&&P.y>ex.a&&P.y<ex.b:s==='n'?P.y<14&&P.x>ex.a&&P.x<ex.b:P.y>R.H-14&&P.x>ex.a&&P.x<ex.b;
-    if(!hit)continue;if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— S noite aqui mata. Acampamos primeiro.',120);break}
+    if(!hit)continue;
+    if(sc.id==='bacia'&&ex.to==='d3'&&!S.camp&&levelBarrier(sc,'Vila',accessLv.village))break;
+    if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— S noite aqui mata. Acampamos primeiro.',120);break}
     sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('a3room',{id:ex.to,at:ex.at})})();break}}
   ROTAS.tick(sc);aeHud(sc)},
  talisOn(k){if(k==='t4'||k==='t5')return this.id!=='d4'||!this.en.some(e=>!e.dead&&e.k==='verme');return true},

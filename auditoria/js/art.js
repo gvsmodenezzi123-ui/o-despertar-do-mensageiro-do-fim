@@ -62,8 +62,9 @@ const ART = (() => {
     g.restore();
   }
   function dunes(g,w,h,key,mask,random){
-    const data=mask.getContext('2d').getImageData(0,0,w,h).data;
-    const open=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&data[(y*w+x)*4]>127;
+    const compact=(key==='a_bacia'||key==='a_escape')&&HMASK[key];
+    const data=compact||mask.getContext('2d').getImageData(0,0,w,h).data;
+    const open=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&(compact?data[y*w+x]===1:data[(y*w+x)*4]>127);
     const gate=key==='a_d5';
     const limit=gate?w-94:w;
     const tile=sandstone();

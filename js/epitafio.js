@@ -15,7 +15,12 @@ SCN.a3epitafio={
   sc.play()
  },
  update(){this.t++;this.fx.age++;const l=this.lu;
-  if(this.city)camSnap(this,l.x-12,l.y-26);
+  if(this.city){
+   camSnap(this,l.x-12,l.y-26);
+   if(l.moving&&this.t%19===0){A.noise(.14,.15,740);A.tone(92,.15,'sine',.12,-54)}
+   if(this.t%43===0)A.noise(.56,.07,420);
+   if(this.t%29===0)A.noise(.046,.045,1800+this.t%1100)
+  }
   else camSnap(this,this.focus.x+(VIEW.w<300?this.fx.offset||0:0),this.focus.y)},
  async play(){
   const sc=this,{h,j,s,m}=sc.cast,f=sc.fx;
@@ -29,13 +34,33 @@ SCN.a3epitafio={
    })
   };
   const close=(a,b=a,n=14)=>zoomTo(Math.min(2,VIEW.w/(Math.abs(a.x-b.x)+100),VIEW.h/(Math.abs(a.y-b.y)+88)),(a.x+b.x)/2,(a.y+b.y)/2-17,n,.48);
+  const insert=async(key,n)=>{
+   f.plate=key;f.start=sc.t;
+   await ramp(9,u=>f.opacity=u);await wait(n);
+   if(key!=='missao'){await ramp(13,u=>f.opacity=1-u);f.plate=null}
+  };
+  function impact(dx,c){
+   G.hitstop=Math.max(G.hitstop,5);shake(5,14,dx,.23);flash(c,.23);
+   A.noise(.065,.33,3900);A.tone(168,.27,'sine',.42,-129,.012);
+   A.noise(.36,.19,480,.05);A.tone(69,.42,'sine',.18,-36,.085)
+  }
   function hit(a,c='#ffcb72'){
-   sfx.heavy();shake(3,10);burst(a.x,a.y-18-a.z,16,[c,'#fff3d5','#512336'],2.2,15,1)
+   impact(a===m?1:-1,c);
+   burst(a.x,a.y-18-a.z,16,[c,'#fff3d5','#512336'],2.2,15,1)
   }
   const down=async(a,x,y,n,z)=>{
-   a.pose='hurt';a.lie=true;
-   await glide(a,x,y,n,z);a.lieR=a.flip?1.48:-1.48;sfx.thud(1);
-   burst(x,y,12,['#be725b','#fde3aa'],1.4,18,1)
+   const X=a.x,Y=a.y,Z=a.z,dir=Math.sign(x-X)||1;
+   a.pose='hurt';a.lie=true;a.lieR=.01;
+   if(z)A.noise(n/60,.19,1460);
+   await ramp(n,u=>{
+    const k=u*(1.4-.4*u);
+    if(z&&!RM&&sc.t%3===0)ghost(a);
+    a.x=lerp(X,x,k);a.y=lerp(Y,y,k);a.z=Z*(1-u)+4*z*u*(1-u);
+    a.lieR=dir*(1.48*u+(z>20?Math.PI*2*u:0))
+   });
+   a.lieR=dir*1.48;sfx.thud(1);shake(z?3:1.4,10,0,1);
+   burst(x,y,16,['#be725b','#fde3aa'],1.8,18,1);
+   if(z)await glide(a,x+dir*9,y,9,Math.min(6,z*.32))
   };
   await fadeTo(0,20);await ramp(38,u=>f.cold=u);
   await narr('A areia ainda queimava. Mesmo assim, Hakkai viu a própria respiração.');
@@ -49,7 +74,7 @@ SCN.a3epitafio={
   await glide(j,467,327,8,2,true);j.pose='fist';
   await say('malik','— Eletricidade? E do que esse Traço é capaz?','grin');
   j.pose='atk2';await say('jinichi','— Traço da Alma: Toque de Thor!','angry');
-  shot('thor');m.pose='hurt';sfx.static();sfx.explode();flash('#d2eeff',.75);shake(4,20);
+  shot('thor');m.pose='hurt';sfx.static();impact(1,'#c2eaff');A.noise(.72,.31,630,.15);flash('#d2eeff',.75);shake(4,20);
   f.spark=2;f.glass=1;f.shade=.7;await wait(31);
   shot('recuo');f.smoke=1;f.spark=0;j.pose='dash';j.flip=false;
   await Promise.all([ramp(16,u=>f.offset=-22*u),zoomReset(16),glide(j,409,338,21,29),ramp(24,u=>f.shade=.7*(1-u))]);
@@ -64,13 +89,13 @@ SCN.a3epitafio={
   await say('hakkai','— SOLTA ELE!','angry');
   shot('soco');h.pose='dash';await glide(h,411,344,8,6,true);h.pose='atk2';hit(m,'#a374ff');
   m.pose='hurt';m.flip=false;burst(m.x,m.y-25,8,['#781e3b','#a63847'],1.5,11,1);await wait(6);
-  await Promise.all([glide(m,457,336,11,3),glide(j,388,316,16,6),zoomReset(13)]);
+  await Promise.all([glide(m,477,336,16,13,true),glide(j,388,316,16,6),zoomReset(13)]);
   j.pose='crouch';h.pose='fist';await close(h,m);
   await say('malik','— É a segunda vez que você me acerta assim... Shin Hakkai...','cold');
   m.flip=true;await say('malik','— MALDITO SHIN HAKKAI!','angry');
-  m.pose='atk3';await glide(m,428,343,5,0,true);hit(h);f.violet=false;
-  await Promise.all([down(h,222,354,26,38),zoomReset(10)]);h.hidden=true;
-  shot('nevoa');s.pose='dash';sfx.dash();await glide(s,439,339,19,38);m.pose='hurt';s.flip=true;s.pose='fist';s.z=8;
+  m.pose='atk3';sfx.swing();await glide(m,428,343,5,0,true);hit(h);f.violet=false;
+  await Promise.all([down(h,222,354,26,38),zoomReset(10),ramp(25,u=>sc.focus.x=450-174*u)]);h.hidden=true;
+  shot('nevoa');s.pose='dash';sfx.dash();await Promise.all([glide(s,439,339,19,38),ramp(17,u=>sc.focus.x=276+174*u)]);m.pose='hurt';s.flip=true;s.pose='fist';s.z=8;
   await close(s,m);await say('sora','— Não parem! Traço da Alma: Névoa Fria!','angry');
   sfx.glass();await ramp(40,u=>f.ice=u);
   await say('sora','— Jinichi, não se preocupe comigo! Eu aguento!','angry');
@@ -83,7 +108,9 @@ SCN.a3epitafio={
   await narr('Tudo ou nada. As palavras de Estein voltaram no ritmo dos passos de Hakkai.');
   await say('hakkai','Eu não sei se vai funcionar. Mas não vou deixar mais ninguém morrer!','angry');
   await close(h,j);shot('lamina');f.spark=1;h.pose='fist';sfx.violet(1);
-  await ramp(36,u=>f.sword=u);sfx.clang();
+  A.tone(182,.63,'triangle',.13,692);await ramp(36,u=>f.sword=u);
+  A.noise(.21,.15,5500);for(const v of [1360,2037,3170])A.tone(v,1.2,'sine',.057,-41);
+  await insert('lamina',74);
   await say('hakkai','— Traço da Alma: Lâmina do Julgamento!','angry');
   await zoomReset(14);MUS.hush(800,false);f.spark=0;f.shade=.76;m.pose=null;shot('sorriso');
   await narr('A lâmina parou de tremer. Do outro lado do fio negro, Malik sorriu.');
@@ -91,7 +118,7 @@ SCN.a3epitafio={
   shot('casulo');sfx.clang();f.ice=0;s.z=0;
   await Promise.all([ramp(26,u=>f.shell=u),glide(s,469,300,19,10),glide(j,391,314,18,9)]);
   await zoomReset(12);sfx.glass();s.pose='hurt';j.pose='slump';j.aura=0;h.pose='dash';
-  shot('correntes');await Promise.all([ramp(10,u=>f.lances=u),glide(h,350,358,15,25)]);
+  shot('correntes');for(let i=0;i<6;i++){A.noise(.09,.11,4800,i*.041);A.tone(900+i*119,.18,'triangle',.085,-330,i*.041)}await Promise.all([ramp(10,u=>f.lances=u),glide(h,350,358,15,25)]);
   await say('hakkai','— SORA!!','shock');
   sfx.swing();flash('#ffbea0',.4);await fadeTo(1,4);sfx.thud(1);await wait(22);
   f.shell=f.lances=f.sword=0;f.shade=.16;f.cold=0;f.night=.45;
@@ -106,20 +133,22 @@ SCN.a3epitafio={
   j.pose='slump';await glide(j,409,332,40);await close(j,m);
   await say('jinichi','— Ainda não... acabou...','hurt');
   await say('malik','— Ainda pode falar? Medíocre.','cold');
-  m.pose='atk3';sfx.swing();await wait(5);hit(j);await down(j,372,310,12,9);m.pose=null;
+  m.pose='atk3';sfx.swing();await wait(5);hit(j);await down(j,343,310,18,17);m.pose=null;
   await zoomReset(20);shot('poente');m.flip=false;m.moving=true;
   await Promise.all([glide(m,496,362,55),ramp(55,u=>{f.night=.45+.45*u;f.offset=-22*(1-u)})]);
   f.offset=0;m.moving=false;await say('malik','— Acho que você falhou de novo, não é, irmão...','cold');
   sfx.heart();await wait(35);m.flip=true;f.eyes=false;
   await say('malik','— Hã?... Não é mais você, não é?','shock');
   shot('reliquia');f.dark=1;h.lie=false;h.pose='slump';f.wound=false;
-  await Promise.all([close(h),ramp(14,u=>f.offset=-37*u)]);await wait(22);h.pose='idle';h.face='d';await wait(36);
+  await Promise.all([close(h),ramp(14,u=>f.offset=-37*u)]);await wait(22);h.pose='idle';h.face='d';sfx.heart();
+  await ramp(32,u=>f.shade=.16+.27*u);A.tone(86,1.6,'sine',.33,-56);
+  await insert('reliquia',88);f.shade=.16;
   await narr('Hakkai estava de pé. Já não ofegava. Já não sangrava. A escuridão ao redor dele engolia a luz.');
   await say('malik','Que Tensão avassaladora...','shock');
   await Promise.all([zoomReset(12),ramp(12,u=>f.offset=-37*(1-u))]);h.face='s';sfx.fizzle();h.x=478;h.y=363;await wait(6);
   m.pose='dash';await glide(m,527,363,13,17);m.pose='guard';
   await say('malik','— O quê?!','shock');
-  shot('ravina');await ramp(16,u=>sc.focus.x=450+65*u);h.pose='raise';await wait(32);sfx.rubble();sfx.boom();shake(5,32);
+  shot('ravina');await ramp(16,u=>sc.focus.x=450+65*u);h.pose='raise';await wait(32);sfx.rubble();impact(1,'#bf97ff');A.noise(1.3,.33,320,.14);shake(6,32,1,.35);
   await ramp(26,u=>f.scar=u);await wait(35);h.pose='idle';m.pose=null;
   await say('malik','— A Relíquia se manifestou? O custo disso vai ser alto, garoto...','cold');
   await say('malik','— Você despertou meu interesse, Shin Hakkai!','grin');
@@ -137,7 +166,7 @@ SCN.a3epitafio={
   await glide(sc.lu,204,370,112);sfx.rubble();shake(2,12);sc.lu.moving=false;
   await narr('As avenidas ardiam. Entre um desabamento e outro, ouviam-se passos a caminho do portão.');
   sc.lu.moving=true;await glide(sc.lu,91,415,72);await close(sc.lu,sc.lu,22);sc.lu.moving=false;
-  shot('missao');await narr('Numa das mãos, a figura trazia a cabeça de quem, horas antes, governava Magnólia.');
+  shot('missao');A.tone(112,1.8,'sine',.22,-77);await insert('missao',68);await narr('Numa das mãos, a figura trazia a cabeça de quem, horas antes, governava Magnólia.');
   await narr('Lúcios havia cumprido sua missão.');
   await fadeTo(1,46);await zoomReset(2);
   const ae=aeState();ae.dune=ae.epitafio=1;delete ae.duneWin;
@@ -148,6 +177,38 @@ SCN.a3epitafio={
 
 const EPITAFIO=(()=>{
  const {sin,cos,round}=Math;
+ const art={};
+ for(const key of ['poente','lamina','incendio']){
+  const img=new Image();img.onload=()=>{art[key]=img};img.onerror=()=>{};img.src='cinema/'+key+'.webp'
+ }
+ function plate(sc){
+  const f=sc.fx,k=f.plate;
+  if(!k||!f.opacity)return;
+  const img=art[k==='lamina'?k:'poente'];if(!img)return;
+  const w=VIEW.w,h=round(w*9/16),y=round((VIEW.h-h)/2),fire=k==='missao',dark=k==='reliquia';
+  const t=RM?0:sc.t-f.start,p=Math.min(1,t/120),z=round(12*p*(2-p));
+  ctx.save();ctx.globalAlpha=f.opacity;box(0,0,w,VIEW.h,'#080611');
+  ctx.drawImage(img,z,(fire?540:0)+round(z*.5625),960-2*z,540-round(z*1.125),0,y,w,h);
+  for(let i=0;i<28;i++){
+   const x=((i*73+t*.25)%w),v=(i*41+t*(.32+i%5*.11))%h;
+   box(x,y+h-v,1,i%3?1:2,dark?'#a181df88':fire?'#ffc082':'#f1ccff')
+  }
+  ctx.restore()
+ }
+ function katana(x,y,u,t){
+  ctx.save();ctx.translate(round(x),round(y));ctx.rotate(-.58-.32*u);
+  box(-9,-2,15,4,'#100c21');for(let i=-8;i<5;i+=3)box(i,-1,1,2,'#83589e');
+  box(-10,-2,2,4,'#e6b468');box(4,-6,3,12,'#4a2535');box(5,-5,1,10,'#ffcf7e');
+  const len=round(46*u);
+  for(let i=0;i<len;i++){
+   const b=-round(5*(i/46)**2),h=i>40?Math.max(1,46-i):5;
+   box(7+i,b-2,1,h,'#090616');box(7+i,b-2,1,1,'#8954b3');
+   box(7+i,b+h-2,1,1,'#cf8eff');box(7+i,b+h-1,1,1,'#752aec')
+  }
+  const a=u<1?len:t%92;
+  if(a<=len){const b=1-round(5*(a/46)**2);glow(7+a,b,10,'#a760ff',.86);box(7+a,b-3,1,7,'#ffeaff')}
+  ctx.restore()
+ }
  function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),w,h)}
  function shade(c,a){ctx.save();ctx.globalAlpha=a;box(cam.x,cam.y,VIEW.w,VIEW.h,c);ctx.restore()}
  function pixelLine(x,y,X,Y,c,w=1){
@@ -174,15 +235,20 @@ const EPITAFIO=(()=>{
  function city(sc,t){
   const l=sc.lu;
   SCENERY.draw(C2ENV.a_magnolia,'a_magnolia');shade('#1d1026',.71);
-  for(const [x,y] of [[62,350],[118,234],[155,378],[43,484],[139,468],[232,485],[209,237],[306,235],[368,255],[420,388],[492,260]]){
-   glow(x,y-19,112,'#fb4e18',.52+.1*sin(t*.09+x));
-   for(let i=0;i<18;i++){
-    const u=(i*19+t)%62,b=x+sin(i*23)*26+u*.28,h=y-u;
-    box(b,h,6,6,u<15?'#ffd36b':u<37?'#df4119':'#37203399');
-    if(i%3===0)box(b+10,h-14,1,3,'#ffb44a')
+  const sheet=art.incendio;
+  function fire(x,y,size){
+   if(Math.abs(x-cam.x-VIEW.w/2)>VIEW.w/2+size)return;
+   const i=Math.floor((t+x)/(5+x%3))%9;
+   glow(x,y-size*.3,size*1.32,'#fa4815',.49+.08*sin(t*.14+x));
+   if(sheet)ctx.drawImage(sheet,i%3*96,Math.floor(i/3)*96,96,96,x-size/2,y-round(size*.86),size,size);
+   else aeFire(x,y,t);
+   for(let j=-7;j<=7;j++){
+    const b=x+j*size*.049,h=2+round(3+3*sin(x+13*j)),v=y+sin(j*7)*2;
+    box(b-4,v-h,8,h+2,'#2b1520');box(b-4,v-h,6,1,j%3?'#ae3d21':'#ff9e43');
+    if(j%2)box(b,v+4,4,1,'#ad4429')
    }
-   for(let i=-1;i<=1;i++)aeFire(x+i*12,y,t+8*i)
   }
+  for(const a of [[119,226,92],[187,212,62],[215,229,108],[320,210,104],[369,246,68],[480,235,122],[36,324,80],[174,353,44],[437,353,84]])fire(...a);
   for(let i=0;i<74;i++){
    const x=44+(i*79)%470,y=215+(i*37)%211;
    if(Math.abs(y-311)>25||i%7===0){
@@ -198,6 +264,7 @@ const EPITAFIO=(()=>{
   }
   for(let i=-1;i<=1;i++)box(x+3*i,y-8+Math.abs(i),2,4,'#dd8b38');
   box(x-4,y-5,9,1,'#ffc26a');box(x-5,y,1,4,'#873338');
+  for(const a of [[36,489,128],[156,484,76],[226,499,136],[346,433,86],[491,471,114]])fire(...a);
   for(let i=0;i<60;i++)box(30+((i*71+t*.48)%510),420-(i*37+t*.68)%300,1,2,i%3?'#ff955d':'#f9dbb8');
   drawPts()
  }
@@ -278,7 +345,7 @@ const EPITAFIO=(()=>{
    }
    ctx.globalAlpha=1
   }
-  if(f.sword)drawBlackBlade(h.x+7,h.y-14-h.z,-1.02,42*f.sword,false);
+  if(f.sword)katana(h.x+7,h.y-14-h.z,f.sword,t);
   if(f.shell){
    const x=m.x,y=m.y-18;
    for(let i=0;i<6;i++){
@@ -296,5 +363,5 @@ const EPITAFIO=(()=>{
   if(f.pierce){chain(m.x,m.y-18,h.x-11,h.y-h.z-13,t,2);box(h.x-8,h.y-h.z-10,3,5,'#881138')}
   drawPts();ctx.restore()
  }
- return {draw}
+ return {draw,plate}
 })();

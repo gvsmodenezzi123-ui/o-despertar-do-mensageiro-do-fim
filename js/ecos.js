@@ -153,7 +153,7 @@ const ECOS=(()=>{
    if(a<120)sc.visited.add(i);
    if(a<d){d=a;name=n}
   });
-  obj(name+' · '+(count(sc)===3&&!sc.loot[10]?'Farol a nordeste':'Ponte a leste')+' · '+count(sc)+'/3 almas')
+  obj(name+' · '+(count(sc)===3&&!sc.loot[10]?'Farol a nordeste':'Ponte · Nv. '+accessLv.bridge)+' · '+count(sc)+'/3 almas')
  }
  function draw(sc){
   for(const id in r.caches){

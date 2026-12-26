@@ -344,6 +344,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;if(a.id==="ecos")E
   /* saídas */
   if(!G.cut&&!sc.leaving){const R=sc.R;for(const ex of R.exits){if(ex.lock==='boss'&&!G.prog.c2boss)continue;if(sc.q&&!sc.q.dead&&sc.q.st!=='hide')continue;
     const hit=ex.side==='e'?P.x>R.W-12:ex.side==='w'?P.x<12:ex.side==='n'?P.y<14&&Math.abs(P.x-ex.x)<ex.w/2:P.y>R.H-14&&Math.abs(P.x-ex.x)<ex.w/2;
+    if(hit&&sc.id==='ecos'&&ex.to==='t3'&&!G.prog.c2boss&&levelBarrier(sc,'Ponte de Corda',accessLv.bridge))break;
     if(hit&&ex.need==='boss'&&!G.prog.c2boss&&progView().lv<C2BOSS){sc.reject(ex);break}
     if(hit){sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('c2room',{id:ex.to,at:ex.at})})();break}}}},
  draw(){const sc=this,R=sc.R,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);SCENERY.gulf(w,h,G.t);worldBegin();if(sc.trilha){ctx.drawImage(R.cv,0,0);ECOS.draw(sc)}else SCENERY.draw(R.cv,R.id);
@@ -351,7 +352,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;if(a.id==="ecos")E
   if(R.spring){const[x,y]=R.spring;for(let i=0;i<3;i++){const k=((G.t*.02+i/3)%1);ctx.strokeStyle=`rgba(200,255,255,${.5*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y,6+k*34,3+k*14,0,0,7);ctx.stroke()}ctx.globalCompositeOperation='lighter';glow(x,y-6,40,'#7ae8e8',.35);ctx.globalCompositeOperation='source-over'}
   if(R.chest&&!G.prog.c2chest){const[x,y]=R.chest;if(C2.chest)blit(C2.chest,x-12,y-15);else{ctx.fillStyle='#3a2a1c';ctx.fillRect(x-10,y-10,20,12)}if((G.t>>4)&1){ctx.fillStyle='#fff6c8';ctx.fillRect(x+6,y-18,1,1)}}
   if(sc.crater){const r=sc.crater;ctx.fillStyle='#120e18';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.42,0,0,7);ctx.fill()}
-  for(const fl of sc.flowers){ctx.fillStyle=fl.c;ctx.fillRect(fl.x,fl.y-2,1,2);ctx.fillRect(fl.x-1,fl.y-3,3,1);if((G.t+fl.x)%60<30){ctx.fillStyle='#fff';ctx.fillRect(fl.x,fl.y-4,1,1)}}
+  for(const fl of sc.flowers){if(fl.x<cam.x-5||fl.x>cam.x+w+5||fl.y<cam.y-5||fl.y>cam.y+h+5)continue;ctx.fillStyle=fl.c;ctx.fillRect(fl.x,fl.y-2,1,2);ctx.fillRect(fl.x-1,fl.y-3,3,1);if((G.t+fl.x)%60<30){ctx.fillStyle='#fff';ctx.fillRect(fl.x,fl.y-4,1,1)}}
   for(const d of sc.drops){const b=Math.sin(d.t*.15)*2;ctx.drawImage(ICOC(d.k),Math.round(d.x-6),Math.round(d.y-14+b));ctx.globalCompositeOperation='lighter';glow(d.x,d.y-8,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
   TELE.mark(c2TeleHz,sc);if(sc.id==='corrente'&&progView().lv<C2GATE)POST.gateAt(430,P.y-14,.5);
   if(sc.id==='t4'&&!G.prog.c2boss&&progView().lv<C2BOSS){const gp=sc.gatePulse>0?sc.gatePulse--:0;for(let yy=140;yy<280;yy+=3){const w=Math.sin(yy*.15+G.t*.12)*3;ctx.globalAlpha=.25+.15*Math.sin(yy*.3-G.t*.2)+gp/40;ctx.fillStyle=(yy+G.t)%12<6?'#b45cff':'#e5b8ff';ctx.fillRect(R.W-14+w,yy,2,2)}ctx.globalAlpha=QAL;POST.gateAt(R.W-12,P.y-14,.55+gp/30)}

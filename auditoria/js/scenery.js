@@ -617,6 +617,19 @@ const SCENERY=(()=>{
   }else belt();
   g.restore();baked.set(cv,lights);return cv;
  }
+ // Uma única janela de terreno estático, com margem para movimento e impacto.
+ const windowCache={};
+ function terrain(cv){
+  const b=windowCache,w=VIEW.w+192,h=VIEW.h+192;
+  if(!b.img||b.img.width!==w||b.img.height!==h){
+   [b.img,b.g]=mkC(w,h);b.source=null
+  }
+  if(b.source!==cv||Math.abs(cam.x-b.x-96)>72||Math.abs(cam.y-b.y-96)>72){
+   b.x=Math.floor(cam.x)-96;b.y=Math.floor(cam.y)-96;b.source=cv;
+   b.g.clearRect(0,0,w,h);b.g.drawImage(cv,-b.x,-b.y)
+  }
+  ctx.drawImage(b.img,b.x,b.y)
+ }
  function draw(cv,key){
   if(!cv)return;
   if(!baked.has(cv)){
@@ -625,7 +638,7 @@ const SCENERY=(()=>{
    }
    bake(ART.map(cv,key),key);
   }
-  ctx.drawImage(cv,0,0);
+  if(key==="a_bacia"||key==="a_escape")terrain(cv);else ctx.drawImage(cv,0,0);
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(const [x,y,c,r] of baked.get(cv)){
    if(x<cam.x-r||x>cam.x+VIEW.w+r||y<cam.y-r||y>cam.y+VIEW.h+r)continue;
