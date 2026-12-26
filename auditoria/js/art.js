@@ -245,11 +245,75 @@ const ART = (() => {
     ctx.restore();
   }
   // Partículas analíticas: o mesmo quadro congelado sempre produz a mesma arte.
+  // A onda percorre a altura da chama. Cada crista cresce, desprende e se extingue.
+  const ignitions=new WeakMap();
+  function crimson(a,x,y,front){
+    if(a.id!=='jinichi'||!a.aura||a.lie||a.hidden)return;
+    let clock=ignitions.get(a);
+    if(!clock){
+      clock={start:G.t};ignitions.set(a,clock)
+    }
+    const age=G.t-clock.start,t=RM?age*.23:age;
+    const dune=G.name==='a3dune',duel=dune&&G.scene.duel;
+    const beat=duel?G.scene.runTime%104:-100;
+    const punch=RM?0:Math.max(0,1-Math.abs(beat-23)/12,1-Math.abs(beat-75)/9);
+    const ignition=RM?0:Math.max(0,1-age/24);
+    const surge=Math.pow(.5+.5*Math.sin(t*.126-.8),2);
+    const scale=(dune?1:.79)*(RM?.82:1);
+    const reach=scale*(.84+.29*surge+.3*punch+.55*ignition);
+    const sway=Math.sin(t*.101)*7+Math.sin(t*.21)*3;
+    const dark='#18051a',red='#f20a30',hot='#ff6748';
+    ctx.save();ctx.globalAlpha=a.alpha??1;
+    if(!front){
+      glow(x,y-22,42+22*surge+18*punch,'#ff0829',.32+.24*surge);
+      oval(ctx,x,y-1,Math.round(17+11*surge),5,'#47081f7a');
+      // Desenha em faixas de um pixel para preservar a grade mesmo com zoom.
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const phase=(t/(i===1?31:43)+i*.31+(side===1?.18:0))%1;
+        const lift=Math.max(0,(phase-.63)/.37);
+        const top=Math.round(reach*(19+(i===0?62:46)*Math.sin(phase*Math.PI*.72)));
+        const base=Math.round(lift*lift*top);
+        const width=(i===0?11:7)*scale;
+        for(let j=base;j<top;j++){
+          const u=j/top,v=(j-base)/(top-base),wave=t*.184-j*.113+i*2.4+side;
+          const r=Math.round(width*Math.sin((.20+.80*v)*Math.PI)*(1-lift*.65)*(1+.23*Math.sin(wave*1.65)));
+          if(r<1)continue;
+          const offset=6+i*4+Math.sin(Math.PI*u)*(7+5*surge)+u*(i===0?-6:8)+Math.sin(wave)*(4+5*u);
+          const cx=x+side*offset*scale+sway*u,cy=y-2-j;
+          pixel(ctx,cx-r,cy,dark,2*r+1);
+          if(r>1)pixel(ctx,cx-r+1,cy,'#930528',2*r-1);
+          if(r>2)pixel(ctx,cx-r*.62,cy,red,Math.ceil(r*1.24));
+          if(r>3)pixel(ctx,cx-side*r*.38,cy,hot,1+Math.round(r*.18));
+          if(r>5&&Math.sin(wave)>.35)pixel(ctx,cx-side*r*.38,cy,'#ffd492');
+        }
+      }
+      for(let i=0;i<20;i++){
+        const p=(t/(28+i%5*4)+i*.618)%1,side=i%2?1:-1;
+        const cx=x+side*(11+p*(17+i%6*3)+Math.sin(t*.18+i)*4)*scale;
+        const cy=y-3-p*(47+i%6*7)*reach;
+        pixel(ctx,cx,cy,dark,3,4);pixel(ctx,cx+1,cy-1,red,1,4);
+        if(p<.55)pixel(ctx,cx+1,cy,hot)
+      }
+    }else{
+      // Línguas em primeiro plano atravessam os pés, sem encobrir o rosto.
+      for(const side of [-1,1]){
+        const p=(t/33+(side===1?.5:0))%1;
+        const cx=x+side*(4+21*p)*scale,cy=y+2-38*p*p*scale;
+        for(let j=0;j<14;j++){
+          const k=j/14,xx=cx+side*(k*9+Math.sin(k*5+t*.16)*3),yy=cy-k*(10+14*p);
+          const r=Math.ceil((1-k)*(1-p)*4);
+          pixel(ctx,xx-r,yy,dark,2*r+1,2);pixel(ctx,xx-r+1,yy-1,red,r,2);
+          if(r>1)pixel(ctx,xx,yy-1,hot)
+        }
+      }
+    }
+    ctx.restore()
+  }
   function energy(a,x,y){
     if(a.lie||a.hidden)return;
-    const crimson=a.id==='jinichi'&&G.name==='a3dune'&&a.aura;
+    if(a.id==='jinichi'){if(a.aura)crimson(a,x,y,false);else ignitions.delete(a);return}
     const violet=a===P&&a.passiva, burnt=a.id==='malik_b';
-    if(!crimson&&!violet&&!burnt)return;
+    if(!violet&&!burnt)return;
     const t=RM?12:G.t;
     ctx.save();
     ctx.globalAlpha=a.alpha??1;
@@ -261,28 +325,13 @@ const ART = (() => {
         if(p>21)pixel(ctx,sx-2,sy-2,'#39203755',4,3);
       }
     }else{
-      if(crimson){
-        const pulse=.5+.5*Math.sin(t*.29);
-        glow(x,y-18,34+10*pulse,'#f10c29',.28+.18*pulse);
-        for(let i=0;i<13;i++){
-          const side=i%2?1:-1,k=(t*(.029+i%3*.007)+i*.37)%1;
-          const h=14+36*Math.sin(k*Math.PI)+7*pulse;
-          const foot=x+side*(4+i%6*2),bend=side*(6+Math.sin(t*.19+i)*6);
-          for(let j=0;j<h;j+=2){
-            const f=j/h,w=Math.ceil((1-f)*(i%3+2)),cx=foot+bend*f+Math.sin(t*.32-f*6+i)*f*6;
-            pixel(ctx,cx-w,y-3-j,'#190615',2*w,2);
-            pixel(ctx,cx-w+1,y-4-j,k<.5?'#fa103a':'#b2082d',w,2);
-            if(j<11&&i%3===0)pixel(ctx,cx,y-3-j,'#ff8563',1,2)
-          }
-        }
-      }
-      const color=crimson?'#fb1232':'#ba75ff';
-      for(let i=0;i<(crimson?14:7);i++){
+      const color='#ba75ff';
+      for(let i=0;i<7;i++){
         const p=(i*13+t)%36,side=i%2?1:-1;
         const px=x+side*(9+(i%5)*2+p*.14),py=y-6-p;
-        const len=crimson?4+i%6:2+i%3;
+        const len=2+i%3;
         for(let j=0;j<len;j++){
-          pixel(ctx,px+side*j*.34,py-j,j<len/2?(crimson?'#100611':'#fffaff'):color,j<len/2?2:1);
+          pixel(ctx,px+side*j*.34,py-j,j<len/2?'#fffaff':color,j<len/2?2:1);
         }
       }
     }
@@ -433,5 +482,5 @@ const ART = (() => {
     }
     if(a.guard&&a.id==='estein')charge(x+a.fx*13,y-18,14,'#84e3ff',.4);
   }
-  return {ledge,charge,target,playerTrail,outside,hasCliffs:sc=>sand.test(sc.key),map,relief,wardrobe,shadow,energy,moon,sting,fracture,finish};
+  return {ledge,charge,target,playerTrail,outside,hasCliffs:sc=>sand.test(sc.key),map,relief,wardrobe,shadow,energy,crimson,moon,sting,fracture,finish};
 })();
