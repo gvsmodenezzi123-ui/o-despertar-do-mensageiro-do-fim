@@ -63,7 +63,7 @@ function updDlg(){if(!dlg.on)return;
 function closeDlg(){dlg.on=false;dlg.res=null;dlg.ch=null;$('sub').hidden=true;$('schoice').hidden=true}
 $('sub').addEventListener('pointerdown',e=>{if(!dlg.ch){e.preventDefault();tapKey('atk')}});
 function banner(t,f=120,big=false){const b=$('ban');b.querySelector('p').textContent=t;b.classList.toggle('big',big);b.classList.add('on');return wait(f).then(()=>{b.classList.remove('on');return wait(18)})}
-let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');if(el.textContent===t&&el.classList.contains('on'))return;el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
 let OBJ='',HINT='',QTE=null;const obj=t=>OBJ=t||'',hint=t=>HINT=t||'',qte=(a,b)=>QTE=a==null?null:{a,b:b||''};
 
 /* ---------- menus ---------- */
@@ -91,6 +91,8 @@ function hideOverlay(){return PANEL?.mode==='overlay'&&(inBedroomIntro()||!!STAG
 function syncSpeaker(){
  const who=STAGE.sideSpeaker(),face=$('speaker'),ui=$('ui');
  ui.classList.toggle('hasSpeaker',!!who);
+ ui.classList.toggle('reading',!!dlg.on);
+ ui.classList.toggle('inspecting',!!(G.menu||INV.on||SHOP.on));
  ui.classList.toggle('waking',!!inBedroomIntro());
  face.hidden=!who;
  if(who){
@@ -153,7 +155,7 @@ function overlayAlpha(base){
  return lerp(.13,base,clamp((clearance-8)/34,0,1));
 }
 function onLayout(){const caps=$('caps');caps.innerHTML='';for(const bt of CTRL.btns){const sp=document.createElement('span');sp.dataset.a=bt.a;sp.textContent=CAP[bt.a];sp.style.left=bt.x*S+'px';sp.style.top=(bt.y+bt.r+2)*S+'px';if(PANEL&&PANEL.mode==='overlay')sp.style.display='none';caps.appendChild(sp)}
- const sb=$('sbtn');if(PANEL&&PANEL.mode==='panel'){sb.style.left='50%';sb.style.transform='translateX(-50%)';sb.style.top=(PANEL.y*S+7)+'px';sb.style.right='';sb.style.bottom=''}else{sb.style.left='';sb.style.transform='';sb.style.bottom='';sb.style.top=(4*S+SA.t)+'px';sb.style.right=(4*S+SA.r)+'px'}
+ const sb=$('sbtn');if(PANEL&&PANEL.mode==='panel'){sb.style.left='50%';sb.style.transform='translateX(-50%)';sb.style.top=(PANEL.y*S+7)+'px';sb.style.right='';sb.style.bottom=''}else{sb.style.left='';sb.style.transform='';sb.style.bottom='';sb.style.top=(4*S+SA.t)+'px';sb.style.right=(4*S+SA.r+parseFloat(cv.style.left))+'px'}
  document.documentElement.style.setProperty('--obt',PANEL&&PANEL.mode==='panel'?'0px':(sb.offsetHeight+6)+'px')}
 function updCaps(){const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}
 
@@ -163,18 +165,25 @@ function start(ck){A.init();closeMenu();newPlayer();G.stats=newStats();G.status=
  G.fade=1;go('prologue')}
 
 /* ---------- laço ---------- */
-function step(){G.t++;updDlg();updMenu();updInv();if(G.tutDone&&!$('tut').hidden&&G.t-(G.tutT||0)>40&&(inp.p('atk')||inp.p('dash')||inp.p('skip'))){inp.eat('atk');inp.eat('skip');const d=G.tutDone;G.tutDone=null;d()}
+function step(){G.t++;captureActions();updDlg();updMenu();updInv();if(G.tutDone&&!$('tut').hidden&&G.t-(G.tutT||0)>40&&(inp.p('atk')||inp.p('dash')||inp.p('skip'))){inp.eat('atk');inp.eat('skip');const d=G.tutDone;G.tutDone=null;d()}
  if(inp.p('mute'))A.mute();if(inp.p('skip')&&!G.menu&&G.name!=='prologue'&&G.name!=='title'){inp.eat('skip');pause()}
  if(G.paused){inp.clear();return}
- if(G.hitstop>0){G.hitstop--;updFxPts();return}
+ if(G.hitstop>0){G.hitstop=Math.min(6,G.hitstop)-1;updFxPts();inp.clear();return}
  if(G.slow>0){G.slow--;if(G.slow&1){updFxPts();inp.clear();return}}
  for(let i=0;i<waiters.length;i++){const w=waiters[i];let done=false;if(w.c)done=w.c();else{w.tick&&w.tick();done=--w.t<=0}if(done){waiters.splice(i--,1);w.r()}}
  G.scene&&G.scene.update();updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
 function render(){POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
  G.scene&&G.scene.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
- ctx.restore();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
+ ctx.restore();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
 let last=performance.now(),acc=0;
-function frame(now){acc+=Math.min(100,now-last);last=now;let n=0;while(acc>=16.667&&n<5){step();acc-=16.667;n++}render();requestAnimationFrame(frame)}
+const TICK_MS=1000/60;
+let frameMs=TICK_MS;
+function frame(now){
+ frameMs=Math.max(0,now-last);last=now;
+ acc=Math.min(TICK_MS*4-1e-6,acc+Math.min(50,frameMs));
+ while(acc+1e-9>=TICK_MS){step();acc-=TICK_MS}
+ render();requestAnimationFrame(frame)
+}
 window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;window.__render=render;
 
 /* ---------- boot ---------- */
@@ -189,6 +198,10 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  const scene=new URLSearchParams(location.search).get('cena');
  if(scene==='acordar')devGo('apt',{retry:false});
  if(scene==='duna'){devA();G.prog.passiva=1;G.prog.ae.estein=1;devGo('a3dune',{retry:false})}
+ if(scene==='estein'){devA();G.prog.passiva=1;devGo('a3estein')}
+ if(scene==='praca'){devA();devGo('a3zaman',{stage:1})}
+ if(scene==='escola'){devBoot();G.prog.tut=true;devGo('corridor')}
+ if(scene==='deserto'){devA();devGo('a3room',{id:'d1',at:[380,340]})}
  requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
 /* ===== controles de toque no mesmo desenho do HUD (placas chanfradas, aro dourado) ===== */
 const CTLA={atk:'#ff6a5a',dash:'#6ac8ff',pulse:'#c08aff',guard:'#c8ccd8'};

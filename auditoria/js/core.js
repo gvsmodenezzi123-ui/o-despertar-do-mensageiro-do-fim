@@ -18,8 +18,12 @@ let W=320,H=200,S=3,US=1,PANEL=null;const VIEW={x:0,y:0,w:320,h:200};const CTRL=
 function readSafe(){const p=$('sa');if(!p)return;const cs=getComputedStyle(p);SA.t=parseFloat(cs.paddingTop)||0;SA.r=parseFloat(cs.paddingRight)||0;SA.b=parseFloat(cs.paddingBottom)||0;SA.l=parseFloat(cs.paddingLeft)||0}
 function layout(){readSafe();const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1.05;
  if(TOUCH&&portrait){S=vw/208;W=Math.round(vw/S);H=Math.round(vh/S);const ph=Math.round(clamp(H*.34,116,156)+SA.b/S);Object.assign(VIEW,{x:0,y:0,w:W,h:H-ph});PANEL={x:0,y:H-ph,w:W,h:ph,mode:'panel'}}
- else{S=Math.min(vw,vh)/(TOUCH?208:224);W=Math.round(vw/S);H=Math.round(vh/S);if(W>540){S=vw/540;W=540;H=Math.round(vh/S)}Object.assign(VIEW,{x:0,y:0,w:W,h:H});PANEL=TOUCH?{x:0,y:0,w:W,h:H,mode:'overlay'}:null}
- US=S<2.6?2:1;cv.width=W;cv.height=H;cv.style.width=vw+'px';cv.style.height=vh+'px';ctx.imageSmoothingEnabled=false;
+ else{W=480;H=270;S=Math.min(vw/W,vh/H);Object.assign(VIEW,{x:0,y:0,w:W,h:H});PANEL=TOUCH?{x:0,y:0,w:W,h:H,mode:'overlay'}:null}
+ US=S<2.6?2:1;cv.width=W;cv.height=H;const dx=Math.round((vw-W*S)/2),dy=Math.round((vh-H*S)/2);
+ cv.style.width=W*S+'px';cv.style.height=H*S+'px';
+ for(const el of [cv,$('ui'),$('caps')]){el.style.left=dx+'px';el.style.top=dy+'px'}
+ SA.l=Math.max(0,SA.l-dx);SA.r=Math.max(0,SA.r-dx);SA.t=Math.max(0,SA.t-dy);SA.b=Math.max(0,SA.b-dy);
+ ctx.imageSmoothingEnabled=false;
  const ui=$('ui');ui.style.width=VIEW.w*S+'px';ui.style.height=VIEW.h*S+'px';document.documentElement.style.setProperty('--s',S+'px');const rs=document.documentElement.style;rs.setProperty('--sbt',PANEL&&PANEL.mode==='panel'?'0px':SA.b+'px');rs.setProperty('--st',SA.t+'px');rs.setProperty('--sl',SA.l+'px');rs.setProperty('--sr',SA.r+'px');
  const sl=SA.l/S,sr=SA.r/S,sb=SA.b/S;CTRL.btns=[];CTRL.stick=null;
  if(PANEL&&PANEL.mode==='panel'){const py=PANEL.y,ph=PANEL.h-sb,r=Math.round(Math.min(ph*.28,W*.16));CTRL.stick={cx:Math.round(W*.25),cy:Math.round(py+ph*.56),r};
@@ -32,15 +36,27 @@ function layout(){readSafe();const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1
 
 /* ---------- entrada ---------- */
 const keymap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'atk',KeyJ:'atk',Enter:'atk',Space:'atk',KeyX:'dash',KeyK:'dash',KeyC:'pulse',KeyL:'pulse',ShiftLeft:'guard',ShiftRight:'guard',Escape:'skip',KeyM:'mute'};
-const held={},pressed={};
-const inp={h:a=>!!held[a],p:a=>!!pressed[a],eat:a=>{pressed[a]=false},clear(){for(const k in pressed)pressed[k]=false}};
+const held={},pressed={},pending=new Map();
+const bufferedActions=['atk','dash','pulse'];
+function captureActions(){
+ if(G.cut||G.menu||G.paused||dlg.on||INV.on||!G.scene?.combat||G.scene.mal||P?.dead){pending.clear();return}
+ for(const a of bufferedActions){
+  if(pressed[a])pending.set(a,G.t+7);
+  if(pending.get(a)<=G.t)pending.delete(a)
+ }
+}
+function takeBuffered(a,ready){
+ if(ready&&pending.delete(a))pressed[a]=true
+}
+addEventListener('blur',()=>{pending.clear();inp.clear();stickEnd();for(const k in held)held[k]=false});
+const inp={h:a=>!!held[a],p:a=>!!pressed[a],eat:a=>{pending.delete(a);pressed[a]=false},clear(){for(const k in pressed)pressed[k]=false}};
 function press(a){if(!held[a])pressed[a]=true;held[a]=true;A.init()}
 function release(a){held[a]=false}
 function tapKey(a){press(a);setTimeout(()=>release(a),60)}
 addEventListener('keydown',e=>{const a=keymap[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&a==='atk')return;e.preventDefault();if(!e.repeat)press(a)});
 addEventListener('keyup',e=>{const a=keymap[e.code];if(a)release(a)});
 const stickV={x:0,y:0,on:false};const ptrs=new Map();
-const toInt=e=>[e.clientX/S,e.clientY/S];
+const toInt=e=>[(e.clientX-parseFloat(cv.style.left))/S,(e.clientY-parseFloat(cv.style.top))/S];
 function stickMove(x,y){const st=CTRL.stick;let dx=x-st.cx,dy=y-st.cy;const l=Math.hypot(dx,dy),m=st.r;if(l>m){dx*=m/l;dy*=m/l}stickV.x=dx/m;stickV.y=dy/m;stickV.on=true;const t=.34;for(const[a,on]of[['left',stickV.x<-t],['right',stickV.x>t],['up',stickV.y<-t],['down',stickV.y>t]])on?press(a):release(a)}
 function stickEnd(){stickV.on=false;stickV.x=stickV.y=0;['left','right','up','down'].forEach(release)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();A.init();const[x,y]=toInt(e);
@@ -161,10 +177,22 @@ function drawWP(){if(!WP)return;WP.t++;const o=typeof WP.o==='function'?WP.o():W
  if(WP.label)text(WP.label,x,y+9,pul?'#ffffff':'#ffe08a',1,'c');ctx.strokeStyle='rgba(255,210,58,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,9+(WP.t%20)*.5,0,6.3);ctx.globalAlpha=1-(WP.t%20)/20;ctx.stroke();ctx.globalAlpha=1}
 /* ---------- partículas e textos flutuantes ---------- */
 /* ---------- partículas em pool: nenhum objeto novo por partícula; orçamento por estado (post.js define PCAP) ---------- */
-const pts=[],fx=[],PFREE=[],FFREE=[];let PCAP=380;
+class ObjectPool {
+ constructor(){this.free=[];this.active=new Set();this.poolMisses=0}
+ get length(){return this.free.length}
+ get activeCount(){return this.active.size}
+ pop(make){
+  let obj=this.free.pop();
+  if(!obj){this.poolMisses++;obj=make()}
+  this.active.add(obj);return obj
+ }
+ push(obj){this.active.delete(obj);this.free.push(obj)}
+ reset(){for(const obj of this.active)this.free.push(obj);this.active.clear()}
+}
+const pts=[],fx=[],PFREE=new ObjectPool(),FFREE=new ObjectPool();let PCAP=380;
 function newPt(){return{x:0,y:0,vx:0,vy:0,l:0,L:1,c:'#fff',s:1,g:0,gy:null,b:0,add:0,img:null,flip:false}}
 for(let i=0;i<640;i++)PFREE.push(newPt());for(let i=0;i<48;i++)FFREE.push({k:'n',s:'',x:0,y:0,t:0,c:'#fff',sc:1,big:false});
-function spawnPt(x,y,vx,vy,l,L,c,s,g,add){if(pts.length>=PCAP)return null;const q=PFREE.length?PFREE.pop():newPt();q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.l=l;q.L=L;q.c=c;q.s=s;q.g=g;q.add=add;q.gy=null;q.b=0;q.img=null;q.flip=false;pts.push(q);return q}
+function spawnPt(x,y,vx,vy,l,L,c,s,g,add){if(pts.length>=PCAP){PFREE.poolMisses++;return null}const q=PFREE.pop(newPt);q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.l=l;q.L=L;q.c=c;q.s=s;q.g=g;q.add=add;q.gy=null;q.b=0;q.img=null;q.flip=false;pts.push(q);return q}
 function part(o){const q=spawnPt(o.x,o.y,o.vx||0,o.vy||0,o.l,o.L||o.l,o.c,o.s||1,o.g||0,o.add||0);if(q){if(o.gy!=null){q.gy=o.gy;q.b=o.b||.35}if(o.img){q.img=o.img;q.flip=!!o.flip}}}
 function clearFx(){while(pts.length)PFREE.push(pts.pop());while(fx.length)FFREE.push(fx.pop())}
 function burst(x,y,n,cols,sp=1.5,life=24,s=2,g=0){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(.2,1)*sp;if(!spawnPt(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(life*.5,life),life,cols[(Math.random()*cols.length)|0],s,g,0))return}}
@@ -173,7 +201,7 @@ const CHK=['#8a8680','#6a6660','#b0aca4','#4a4640'],CHS=[1,2,2,3],EMBC=['#fff2a8
 function chunks(x,y,n,cols){cols=cols||CHK;for(let i=0;i<n;i++){const a=rnd(-2.9,-.25),v=rnd(1.2,3.4);const q=spawnPt(x+rnd(-4,4),y-2,Math.cos(a)*v,Math.sin(a)*v,rnd(50,80),80,cols[(Math.random()*cols.length)|0],CHS[(Math.random()*4)|0],.22,0);if(!q)return;q.gy=y+rnd(-3,5);q.b=.35}}
 function ember(x,y,c){spawnPt(x+rnd(-3,3),y,rnd(-.3,.3),rnd(-1.2,-.35),rnd(18,36),36,c||EMBC[(Math.random()*3)|0],Math.random()<.67?1:2,-.004,1)}
 function ash(){spawnPt(cam.x+rnd(-10,VIEW.w+10),cam.y+VIEW.h+4,rnd(-.2,.25),rnd(-.5,-.15),260,260,ASH[(Math.random()*3)|0],1,0,0)}
-function fxGet(k,s,x,y,c,sc){if(fx.length>=64)return null;const f=FFREE.length?FFREE.pop():{};f.k=k;f.s=s;f.x=x;f.y=y;f.t=0;f.c=c;f.sc=sc;f.big=false;fx.push(f);return f}
+function fxGet(k,s,x,y,c,sc){if(fx.length>=64){FFREE.poolMisses++;return null}const f=FFREE.pop(()=>({}));f.k=k;f.s=s;f.x=x;f.y=y;f.t=0;f.c=c;f.sc=sc;f.big=false;fx.push(f);return f}
 const addNum=(s,x,y,c,sc=1)=>fxGet('n',typeof s==='string'?s:String(s),x,y,c,sc);
 const addWord=(s,x,y,c)=>fxGet('w',s,x,y,c,1);
 /* remoção por troca com o último (O(1)) e devolução ao pool: sem splice, sem lixo */
@@ -192,7 +220,7 @@ const LHC=new Map();function holeSpr(r,a){const ai=Math.round(a*20),ri=r<=48?Mat
 const LC=document.createElement('canvas'),lx=LC.getContext('2d');
 /* escurece a cena (amb) e abre buracos de luz; luzes coloridas somadas por cima.
    lights: {x,y,r,a(intensidade do buraco),c(cor aditiva),ca(alpha aditivo)} em coordenadas do mundo */
-const LCS={};function lighting(amb,lights){const key=VIEW.w+'x'+VIEW.h;let E=LCS[key];if(!E){const c=document.createElement('canvas');c.width=VIEW.w;c.height=VIEW.h;E=LCS[key]={c,x:c.getContext('2d')}}const LC=E.c,lx=E.x;
+const LCS={};function lighting(amb,lights){const key=VIEW.w+'x'+VIEW.h;let E=LCS[key];if(!E){const c=document.createElement('canvas');c.width=VIEW.w;c.height=VIEW.h;E=LCS[key]={c,x:c.getContext('2d')};E.x.imageSmoothingEnabled=false}const LC=E.c,lx=E.x;
  lx.globalCompositeOperation='source-over';lx.clearRect(0,0,LC.width,LC.height);lx.fillStyle=amb;lx.fillRect(0,0,LC.width,LC.height);lx.globalCompositeOperation='destination-out';
- for(const L of lights){const x=L.x-cam.x,y=L.y-cam.y;if(x<-L.r||y<-L.r||x>VIEW.w+L.r||y>VIEW.h+L.r)continue;lx.drawImage(holeSpr(L.r,L.a==null?1:L.a),x-L.r,y-L.r,L.r*2,L.r*2)}
+ for(const L of lights){const x=Math.round(L.x)-Math.round(cam.x),y=Math.round(L.y)-Math.round(cam.y);if(x<-L.r||y<-L.r||x>VIEW.w+L.r||y>VIEW.h+L.r)continue;lx.drawImage(holeSpr(L.r,L.a==null?1:L.a),Math.round(x-L.r),Math.round(y-L.r),Math.round(L.r*2),Math.round(L.r*2))}
  viewBegin();ctx.drawImage(LC,0,0);worldBegin();ctx.globalCompositeOperation='lighter';for(const L of lights)if(L.c)glow(L.x,L.y,L.r*(L.cr||.7),L.c,L.ca==null?.22:L.ca);ctx.globalCompositeOperation='source-over'}

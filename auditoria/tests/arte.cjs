@@ -1,0 +1,146 @@
+// Na raiz do projeto, com Node 22+
+// npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
+// node tests/arte.cjs
+// FRAMES=/tmp/quadros node tests/arte.cjs  (salva PNGs opcionais)
+// Canvas 2D real, DOM e armazenamento simulados. Não acessa saves do jogador.
+if(!process.argv[2]){
+ for(const mode of ['desktop','phone','land']){
+  require('child_process').execFileSync(process.execPath,[__filename,mode],{stdio:'inherit'})
+ }
+ process.exit(0)
+}
+const ready=[];
+const fs=require('fs'),vm=require('vm');process.chdir(require('path').join(__dirname,'../..'))
+const noop=()=>{},els={},data={},el=()=>new Proxy({children:[],style:{setProperty:noop,getPropertyValue:()=>''},classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},dataset:{},getContext:s=>s==='2d'?el():null,querySelector:el,querySelectorAll:()=>[],appendChild(b){this.children.push(b)},getBoundingClientRect:()=>({width:400,height:240}),clientWidth:400,clientHeight:240,offsetWidth:20,offsetHeight:20,createLinearGradient:el,createRadialGradient:el,measureText:s=>({width:s.length*6}),firstChild:null,getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(a,k)=>k in a?a[k]:['parentNode','firstElementChild'].includes(k)?el():noop})
+Object.assign(global,{location:{search:""},window:global,innerWidth:1280,innerHeight:720,matchMedia:()=>({matches:false}),getComputedStyle:()=>({fontSize:'12px'}),document:Object.assign(el(),{documentElement:el(),head:el(),body:el(),getElementById:k=>els[k]??=Object.assign(el(),{firstChild:k==='menu'?null:el()}),createElement:el}),localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k],removeItem:k=>delete data[k]},addEventListener:(ev,f)=>{if(ev==='DOMContentLoaded')ready.push(f)},requestAnimationFrame:noop})
+const {createCanvas,Image,ImageData}=require('@napi-rs/canvas')
+const raw=document.createElement,byId=document.getElementById
+function surface(w=300,h=150){
+ const c=createCanvas(w,h);c.style=el().style;c.addEventListener=noop;c.classList=el().classList;c.getBoundingClientRect=el().getBoundingClientRect
+ const get=c.getContext.bind(c); c.getContext=(s,...a)=>s==='2d'?get(s,...a):null
+ return c
+}
+document.createElement=k=>k==='canvas'?surface():raw()
+document.getElementById=k=>['cv','spc','pf','speaker'].includes(k)?(els[k]??=surface(36,36)):byId(k)
+global.Image=Image;global.ImageData=ImageData
+global.saveFrame=(name,c)=>{
+ if(process.env.FRAMES){
+  const dir=require('path').resolve(process.env.FRAMES,process.argv[2])
+  fs.mkdirSync(dir,{recursive:true})
+  fs.writeFileSync(dir+'/'+name+'.png',c.toBuffer('image/png'))
+ }
+}
+global.requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>8}),500)
+if(process.argv[2]!=="desktop"){innerWidth=process.argv[2]=='land'?844:390;innerHeight=process.argv[2]=='land'?390:844;matchMedia=x=>({matches:x.includes('coarse')})}
+let seed=1; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
+for(let [,f] of fs.readFileSync('auditoria/index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInThisContext(fs.readFileSync(f.split('?')[0],'utf8'),{filename:f})
+
+setTimeout(()=>{
+ ready.forEach(f=>f())
+ vm.runInThisContext('('+run.toString()+')()').catch(e=>{console.error(e);process.exit(1)})
+},800)
+
+async function run(){
+let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
+// As duas orientações, mapas menores que a vista, troca de sala e tremor.
+for(const view of [208,270,295,398,450,480,540])for(const size of [250,420,450,900]){
+ for(const target of [-400,0,size/2,size,size+400]){
+  const pos=cameraAxis(-500,target,size,view,.16);
+  if(size<view?Math.abs(pos-(size-view)/2)>.5:pos<0||pos+view>size)throw Error('Câmera fora do mapa');
+  if(size>=view)for(const shake of [-12,12]){
+   const v=shakeAxis(cameraAxis(size,target,size,view,1),shake,size,view);
+   if(v<0||v+view>size)throw Error('Tremor fora do mapa')
+  }
+ }
+}
+let iCase=0;
+A.init=()=>{};
+function submenu(){devC1();G.menu.items.find(i=>i.t.startsWith('Salas')).fn()}
+function extra(){openMenu({items:['title','c2flash','a3map','a3isle'].map(n=>({t:n,fn:()=>{devA();devGo(n)}}))})}
+for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
+ m();for(let {t,fn} of G.menu.items){if(/▸|^VOLTAR|^\+|Meia/.test(t))continue
+ try{G.prog=newProg();G.stats=newStats();newPlayer();G.fade=0;G.paused=false;closeMenu();fn()
+ for(let j=0;j<90;j++){step();if(j===1||j===89)render();await Promise.resolve()}
+ G.fade=0;render();if(depth!==0)throw Error('Canvas depth '+depth);saveFrame(m.name+iCase++,cv)
+
+ }catch(e){console.error(t);throw e}}}
+if(iCase!==62)throw Error('Total inesperado de casos '+iCase)
+devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
+for(let j=0;j<3000&&G.cut&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
+if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
+const dune=G.scene
+if(G.cut||G.menu||dune.over||dune.targets().length||G.bossBar||!dune.duel)throw Error('Fuga inacessível')
+for(let i=0;i<3200&&!G.menu&&!P.dead;i++){
+ if(!G.cut){
+  held.right=true;const dy=dune.trailY(P.x+15)-P.y;held.up=dy<-2;held.down=dy>2;
+  if(P.dashCd<=0)pressed.dash=true
+ }
+ if(dlg.on&&i%25===0)pressed.atk=true;
+ step();await Promise.resolve();if(i%100===0)render()
+}
+held.right=held.up=held.down=false
+if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn!==7||dune.m.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.hp)
+devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
+devGo('a3room',{id:'d1',at:[380,340]})
+let sc=G.scene;G.cut=false;closeDlg();G.fade=0;G.paused=false;closeMenu();
+sc.actors=[P];sc.ji.hidden=sc.lu.hidden=true;P.ten=100;P.fx=1;P.fy=0;P.face='s';P.flip=false;P.x=380;P.y=336;sc.en.length=0;
+c2Spawn(sc,'escorp',500,336,prng(372));let mob=sc.en[0];Object.assign(mob,{st:'raise',t:6,face:-1,ax:-1,ay:0,mv:0});
+camSnap(sc,440,305);kUseAny(sc,'lua')
+for(let j=0;j<11;j++){step();await Promise.resolve();camSnap(sc,440,305);render();if(j===9)saveFrame('lua',cv)}
+
+if(P.ten!==85||KP.length!==1||depth!==0)throw Error('Lua Negra ou pilha do Canvas')
+KP.length=0;P.skillCd=0;P.ten=100;P.fx=0;P.fy=-1;P.buffT=0;
+kUseAny(sc,'lua')
+if(KP.length!==1||KP[0].vx!==0||KP[0].vy!==-4.6)throw Error('Lua vertical')
+KP.length=0;P.skillCd=0;P.x=380;P.y=336;
+const empty={...sc,solids:[],voidAt:null,targets:()=>[]}
+kUseAny(empty,'corte')
+if(P.x!==380||P.y!==264)throw Error('Corte vertical')
+P.skillCd=0;P.buffT=2;P.ten=100
+for(let i=0;i<8;i++)kUseAny(empty,'lua')
+if(KP.length||P.buffT!==2)throw Error('Spam')
+P.buffT=300;G.prog.c2bal=1;step();if(P.buffT!==299)throw Error('Buff duplicado')
+P.buffT=0;P.atkT=6;P.dashT=P.stun=0;G.hitstop=G.slow=0;pressed.atk=true;step();step()
+if(P.atkT!==14)throw Error('Buffer')
+G.hitstop=4;const before=A.on;pressed.mute=true;for(let i=0;i<5;i++){step();if(A.on===before)throw Error('Mute repetido')}
+P.dot=true;P.hp=2;updPlayer(empty);if(P.hp>2)throw Error('Cura pelo DOT')
+P.dot=false;
+function check(v,msg){if(!v)throw Error(msg)}
+async function ticks(n,dlgAuto=false){
+ for(let i=0;i<n;i++){if(dlgAuto&&dlg.on&&i%22===0)pressed.atk=true;step();await Promise.resolve()}
+}
+const oldEcon=econHud;econHud=()=>{};devBoot();G.prog.tut=true;devGo('corridor');await ticks(35)
+for(const [from,to] of [['corredor_principal','sala_2b'],['sala_2b','ala_b'],['ala_b','patio_interno'],['patio_interno','ala_b'],['ala_b','corredor_principal'],['corredor_principal','ala_b'],['ala_b','patio_interno']]){
+ const door=G.scene.ints.find(d=>d.label===roomNames[to]);check(door,from+' door '+to)
+ P.x=door.x;P.y=door.y;pressed.atk=true;await ticks(35);render();saveFrame('room'+to,cv)
+ await new Promise(r=>setImmediate(r));check(G.room===to,'transition')
+ if(to==='patio_interno'&&!G.prog.training.dead.length){killEnemy(G.scene,G.scene.en[0]);await ticks(2)}
+}
+check(G.scene.en.length===2,'respawn')
+econHud=oldEcon;G.prog.haruExit=true;G.cut=true;schoolDoor('ginasio_selado','patio_interno');await ticks(23);check(G.zone==='ARENA_BOSS','arena')
+devA();G.prog.passiva=0;devGo('a3zaman',{stage:1})
+await ticks(160,true);let z=G.scene
+check(z.wave&&z.allies.every(a=>!a.hidden&&!a.exitJump),'wave group')
+z.en=[];z.knives=[];z.exhausted()
+for(let i=0;i<1600&&G.name==='a3zaman';i++){
+ if(dlg.on&&i%18===0)pressed.atk=true
+ if(z.ring?.t===69)pressed.atk=true;
+ step();await Promise.resolve()
+ if(G.prog.passiva&&G.name==='a3zaman'&&i%13===0){render();if(G.fade===0)saveFrame('impact',cv)}
+}
+check(z.props[0].hidden&&!z.solids.includes(z.props[0]._sol),'statue');check(G.name==='a3estein'&&G.prog.passiva,'passiva')
+await ticks(58);render();saveFrame('estein',cv)
+
+check(P.y-cam.y<VIEW.h-30&&G.scene.m.y-cam.y>45,'missing fighter')
+devGo('a3dune',{retry:true});await ticks(560,true);check(!G.cut,'run')
+P.hp=1;held.right=true;await ticks(124);held.right=false
+for(let i=0;i<1000&&!P.dead;i++)await ticks(1)
+check(P.dead,'wipe')
+await new Promise(r=>setTimeout(r,950));menuPick();await ticks(580,true);
+check(!P.dead&&P.hp>0&&!G.cut&&!G.scene.spawn,'retry');
+for(let i=0;i<100;i++){burst(1,1,9,['#fff']);clearFx();const e=epNew(0,0,1,1);EPP.push(e)}
+
+check(!PFREE.activeCount&&!EPP.activeCount,'leak')
+console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')
+process.exit(0)
+}
