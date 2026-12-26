@@ -3,7 +3,7 @@
 // evita uma segunda cópia de cada mapa na memória do telefone.
 const ART = (() => {
   const painted = new WeakSet(), lit = new WeakSet();
-  const sand = /^a_(d[1-5]|dune|route|escape)$/;
+  const sand = /^a_(d[1-5]|dune|route|escape|bacia)$/;
   const tau = Math.PI * 2;
   function pixel(g, x, y, c, w=1, h=1) {
     g.fillStyle=c;

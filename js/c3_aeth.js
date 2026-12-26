@@ -68,7 +68,7 @@ while(XPN.length<40){const n=XPN.length;XPN.push(XPN[n-1]+500+(n-15)*90)}
 const MAG_LV=14;
 function aeAggro(sc){return(sc.leak?230:140)*(aeNight()>.5?.8:1)}
 function aeStep(sc,e,dx,dy,d,sp){const nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(!blocked(nx,e.y,sc))e.x=nx;if(!blocked(e.x,ny,sc))e.y=ny}
-function aeAi(sc,e){if(e.k!=='escorp'&&e.k!=='verme')return c2Ai(sc,e);const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;e.x+=e.vx;e.y+=e.vy;e.vx*=.78;e.vy*=.78;if(e.stun>0){e.stun--;return}
+function aeAi(sc,e){if(e.k!=='escorp'&&e.k!=='verme')return c2Ai(sc,e);const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;if(sc.trilha)move(e,e.vx,e.vy,sc);else{e.x+=e.vx;e.y+=e.vy;}e.vx*=.78;e.vy*=.78;if(e.stun>0){e.stun--;return}
  const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,R=aeAggro(sc);if(d<R&&!G.cut){if(!e.aw){e.aw=1;addWord('!',e.x,e.y-30,'#ff5a5a')}}else if(d>R*1.7)e.aw=0;if(e.aw)sc.anyAware=1;
  if(e.k==='escorp'){
   if(e.st==='idle'){if(!e.aw){if(e.t%90===0){e.tx=e.home[0]+rnd(-40,40);e.ty=e.home[1]+rnd(-30,30)}const wx=(e.tx||e.x)-e.x,wy=(e.ty||e.y)-e.y,wd=Math.hypot(wx,wy);if(wd>3){aeStep(sc,e,wx,wy,wd,.35);e.mv=1;e.face=wx<0?-1:1}else e.mv=0;return}
@@ -128,7 +128,7 @@ function aePrints(sc){if(!sc.prints)return;for(const p of sc.prints){p.t++;const
 
 /* ---------- a cena das salas do deserto ---------- */
 SCN.a3room={aeRoom:true,
- enter(a){const sc=this,R=C3LAY.rooms[a.id];aeState();hBase(sc,{W:R.W,H:R.H},'a_'+a.id);sc.id=a.id;sc.R=R;sc.combat=true;sc.noPulse=true;sc.speedMul=1;
+ enter(a){const sc=this,R=C3LAY.rooms[a.id];aeState();sc.trilha=null;if(a.id==="bacia"){ROTAS.build(ROTAS.bacia);ROTAS.enter(sc,ROTAS.bacia)}hBase(sc,{W:R.W,H:R.H},'a_'+a.id);sc.id=a.id;sc.R=R;sc.combat=true;sc.noPulse=true;sc.speedMul=1;
   if(!sc.en){sc.en=[];sc.ep=[]}keep(sc.en,NO,ENP);keep(sc.ep,NO,EPP);sc.rings=[];sc.drops=[];sc.leaving=0;sc.t=0;sc.jars={};
   sc.props=layProps(R.props);autoSolids(sc);sc.outFill=C2ENV.a_mtn;sc.prints=[];
   if(R.fire)sc.props.push(propObj(C2ENV.a_fire,R.fire[0]-20,R.fire[1]-12,{noSolid:true}));
@@ -154,7 +154,7 @@ SCN.a3room={aeRoom:true,
  music(){MUS.state(aeNight()>.5?'desertNight':'desert',2)},
  objective(){const S=aeState(),n=talisN();if(!S.camp)return(this.id==='d3'?'Acampe na vila — fogueira':'Atravesse o deserto rumo ao brilho dourado — leste')+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'');
   if(progView().lv<MAG_LV)return'Magnólia exige nível '+MAG_LV+' (você: '+progView().lv+') — cace no deserto';if(!S.morning)return'Siga para os Portões de Magnólia — leste';return'Entre em Magnólia'+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'')},
- onDeath(){const sc=this;deathMenu(sc,()=>{const ck=G.ck;if(ck&&ck.name==='a3room')go('a3room',Object.assign({},ck.arg,{retry:true}));else go('a3room',{id:sc.id,retry:true})})},
+ onDeath(){const sc=this;deathMenu(sc,()=>{const ck=G.ck;if(ck&&ck.name==='a3room')go('a3room',Object.assign({},ck.arg,{retry:true}));else go('a3room',{id:sc.id,at:sc.trilha?[60,940]:undefined,retry:true})})},
  targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({owner:e,x:e.x,y:e.y-10,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
   for(const p of sc.ep)L.push({owner:p,x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#ece4e2','#ffffff'],1.4,12,1)}});return L},
  /* ---- história ---- */
@@ -230,13 +230,13 @@ SCN.a3room={aeRoom:true,
   if(!G.cut&&!sc.leaving){for(const ex of R.exits){const s=ex.side,hit=s==='e'?P.x>R.W-12&&P.y>ex.a&&P.y<ex.b:s==='w'?P.x<12&&P.y>ex.a&&P.y<ex.b:s==='n'?P.y<14&&P.x>ex.a&&P.x<ex.b:P.y>R.H-14&&P.x>ex.a&&P.x<ex.b;
     if(!hit)continue;if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— S noite aqui mata. Acampamos primeiro.',120);break}
     sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('a3room',{id:ex.to,at:ex.at})})();break}}
-  aeHud(sc)},
+  ROTAS.tick(sc);aeHud(sc)},
  talisOn(k){if(k==='t4'||k==='t5')return this.id!=='d4'||!this.en.some(e=>!e.dead&&e.k==='verme');return true},
  lights(sc){const n=aeNight(),R=sc.R,L=[{x:P.x,y:P.y-20,r:60+(1-n)*40,a:.5}];if(R.fire)L.push({x:R.fire[0],y:R.fire[1]-6,r:110,a:.95,c:'#ff9a3a',ca:.2*n});if(R.well)L.push({x:R.well[0],y:R.well[1]-10,r:46,a:.5,c:'#7ad0ff',ca:.1});
   if(sc.rift&&R.rift)L.push({x:R.rift[0],y:R.rift[1]-30,r:90,a:.9,c:'#b45cff',ca:.25});if(sc.cig)L.push({x:sc.lu.x+4,y:sc.lu.y-30,r:20,a:.6,c:'#ff8a3a',ca:.3});for(const[x,y,k]of R.talis||[])if(!(G.prog.talis||{})[k]&&sc.talisOn(k))L.push({x,y:y-10,r:30,a:.6,c:'#ffe08a',ca:.12});return L},
  draw(){const sc=this,R=sc.R,n=aeNight();sc.ji.aura=0;
   const amb=`rgba(${Math.round(60-50*n)},${Math.round(20-12*n)},${Math.round(10+32*n)},${(.03+.72*n).toFixed(3)})`;sc.outDark=n*.72;
-  hDraw(sc,amb,{floor(){aePrints(sc);if(R.gate&&progView().lv<MAG_LV&&typeof POST!=='undefined'&&POST.gateAt){for(let yy=200;yy<370;yy+=3){ctx.globalAlpha=.3+.15*Math.sin(yy*.3-G.t*.2);ctx.fillStyle=(yy+G.t)%12<6?'#ffd25a':'#fff6c0';ctx.fillRect(808+Math.sin(yy*.15+G.t*.12)*3,yy,2,2)}ctx.globalAlpha=1;POST.gateAt(810,clamp(P.y,210,360)-14,.5)}if(sc.rift&&R.rift)aeRift(R.rift[0],R.rift[1],G.t);if(R.fire)aeFire(R.fire[0],R.fire[1],G.t);
+  hDraw(sc,amb,{floor(){aePrints(sc);ROTAS.floor(sc);if(R.gate&&progView().lv<MAG_LV&&typeof POST!=='undefined'&&POST.gateAt){for(let yy=200;yy<370;yy+=3){ctx.globalAlpha=.3+.15*Math.sin(yy*.3-G.t*.2);ctx.fillStyle=(yy+G.t)%12<6?'#ffd25a':'#fff6c0';ctx.fillRect(808+Math.sin(yy*.15+G.t*.12)*3,yy,2,2)}ctx.globalAlpha=1;POST.gateAt(810,clamp(P.y,210,360)-14,.5)}if(sc.rift&&R.rift)aeRift(R.rift[0],R.rift[1],G.t);if(R.fire)aeFire(R.fire[0],R.fire[1],G.t);
     if(R.well){const[x,y]=R.well;for(let i=0;i<2;i++){const k=(G.t*.015+i/2)%1;ctx.strokeStyle=`rgba(150,230,255,${.4*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y-16,4+k*10,1.5+k*3,0,0,7);ctx.stroke()}}
     for(const[x,y,k]of R.talis||[])if(!(G.prog.talis||{})[k]&&sc.talisOn(k))aeTalisDraw(x,y,G.t);
     for(const r of sc.rings){ctx.strokeStyle=r.c;ctx.globalAlpha=QAL-r.r/r.max;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,7);ctx.stroke();ctx.globalAlpha=QAL;ctx.lineWidth=1}
@@ -244,7 +244,7 @@ SCN.a3room={aeRoom:true,
     for(const e of sc.en)if(!e.dead&&e.k==='escorp'&&e.st==='raise')TELE.mark(ART.sting,e);},
    top(){for(const p of sc.ep){ctx.fillStyle='#ece4e2';ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()}if(sc.cig){ctx.fillStyle=G.t&8?'#ffb03a':'#ff6a1a';ctx.fillRect(Math.round(sc.lu.x+5),Math.round(sc.lu.y-31),1,1);if(G.t%8===0)part({x:sc.lu.x+5,y:sc.lu.y-33,vx:rnd(-.1,.2),vy:-.35,l:50,L:50,c:'#cfc8d8',s:1,g:0})}}});
   viewBegin();aeSkyOver(sc);aeHeat((1-n)*.85);if(sc.auro){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(90,255,170,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalCompositeOperation='source-over'}
-  if(n<.4&&aeState().sede>.6){ctx.globalAlpha=(aeState().sede-.6)*.6;ctx.fillStyle='#ff7a3a';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalAlpha=1}}};
+  if(n<.4&&aeState().sede>.6){ctx.globalAlpha=(aeState().sede-.6)*.6;ctx.fillStyle='#ff7a3a';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalAlpha=1}ROTAS.mini(sc)}};
 
 /* ---------- tutorial em caixa (curto, sem rolagem) ---------- */
 function tutBox(title,lines){openMenu({title,sub:'',text:lines.map(l=>({t:l[0],x:l[1]})),items:[{t:'ENTENDI',fn:()=>{closeMenu();G.paused=false}}]})}

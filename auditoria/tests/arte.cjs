@@ -77,16 +77,40 @@ for(let k=0;k<104;k++){
  if(dune.malikImpact.x!==440||dune.malikImpact.y!==350||dune.jinichiImpact.x!==440||dune.jinichiImpact.y!==465)throw Error('Rachadura móvel')
 }
 if(G.cut||G.menu||dune.over||dune.targets().length||G.bossBar||!dune.duel)throw Error('Fuga inacessível')
-for(let i=0;i<3200&&!G.menu&&!P.dead;i++){
+function verifyRoads(sc){
+ const r=sc.trilha
+ for(const path of r.routes)for(let i=1;i<path.length;i++){
+  const [x,y]=r.nodes[path[i-1]],[X,Y]=r.nodes[path[i]]
+  for(let t=0;t<=500;t++)if(blocked(x+(X-x)*t/500,y+(Y-y)*t/500,sc))throw Error('Trilha bloqueada '+r.key+' '+path[i-1]+' > '+path[i])
+ }
+ for(const id in r.caches){
+  const [x,y]=r.nodes[id]
+  if(blocked(x+23,y+43,sc))throw Error('Prêmio inacessível '+id)
+ }
+}
+verifyRoads(dune)
+let waypoint=1
+for(let i=0;i<4800&&!G.menu&&!P.dead;i++){
  if(!G.cut){
-  held.right=true;const dy=dune.trailY(P.x+15)-P.y;held.up=dy<-2;held.down=dy>2;
-  if(P.dashCd<=0)pressed.dash=true
+  const r=dune.trilha,[x,y]=r.nodes[r.main[waypoint]]
+  if(dist(P.x,P.y,x,y)<14&&waypoint<r.main.length-1)waypoint++
+  const dx=x-P.x,dy=y-P.y
+  held.right=dx>2;held.left=dx<-2;held.up=dy<-2;held.down=dy>2
+  if(P.dashCd<=0&&Math.hypot(dx,dy)>68)pressed.dash=true
  }
  if(dlg.on&&i%25===0)pressed.atk=true;
  step();await Promise.resolve();if(i%100===0)render()
 }
-held.right=held.up=held.down=false
-if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn!==7||dune.m.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.hp)
+held.right=held.left=held.up=held.down=false
+if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn<8||!dune.refuge||dune.m.hidden||dune.so.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.y+' hp '+P.hp+' alvo '+waypoint+' encontros '+dune.spawn)
+devA();devGo('a3room',{id:'bacia',at:[60,940]})
+verifyRoads(G.scene)
+for(const i of [23,14,19,22,23]){
+ const [x,y]=ROTAS.bacia.nodes[i];P.x=x+23;P.y=y+43
+ ROTAS.tick(G.scene)
+ if(i===23&&!!G.scene.loot[23]!==!!G.scene.loot[22])throw Error('Cofre')
+}
+render()
 devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
 devGo('a3room',{id:'d1',at:[380,340]})
 let sc=G.scene;G.cut=false;closeDlg();G.fade=0;G.paused=false;closeMenu();

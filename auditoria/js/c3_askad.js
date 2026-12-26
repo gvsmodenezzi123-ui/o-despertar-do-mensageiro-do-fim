@@ -405,52 +405,18 @@ SCN.a3estein={
 /* =====================================================================
    CAP. 11 · Rastro de vidro
    ===================================================================== */
-function escapeMap(sc){
- const tile=C2ENV.a_dune,w=tile.width,h=tile.height;
- if(!C2ENV.a_escape){
-  const [c,g]=mkC(w*3,h);
-  const span=w-300;
-  for(let x=0,i=0;x<3*w;x+=span,i++){
-   g.save();g.translate(x+(i%2?span:0),0);if(i%2)g.scale(-1,1);
-   g.drawImage(tile,150,0,span,h,0,0,span,h);g.restore()
-  }
-  // A mesma curva limita a corrida e desenha os paredões.
-  const [mask,mg]=mkC(w*3,h);
-  mg.fillStyle='#fff';
-  for(let x=0;x<w*3;x++){
-   const width=96+Math.max(0,570-x)*.35;
-   mg.fillRect(x,Math.floor(sc.trailY(x)-width),1,Math.ceil(2*width));
-   const y=Math.round(sc.trailY(x));
-   if(x>535){
-    g.fillStyle='#ffe1ae35';g.fillRect(x,y-12,1,25);
-    g.fillStyle='#c6875c55';g.fillRect(x,y-13,1,1);g.fillRect(x,y+13,1,1)
-   }
-  }
-  C2ENV.a_escape_m=mask;C2ENV.a_escape=c
- }
- sc.key='a_escape';sc.mapW=3*w;sc.L={W:3*w,H:h};sc.bounds={x:285,y:245,w:3*w-355,h:282};
- sc.voidAt=(x,y)=>Math.abs(y-sc.trailY(x))>95+Math.max(0,570-x)*.35;
- sc.props=[];
- for(let x=610;x<2550;x+=74){
-  for(const side of [-1,1]){
-   const k=x%5,im=C2ENV[['a_rock1','a_rock2','a_rock0','a_pillar','a_rib'][k]];
-   const y=sc.trailY(x)+side*(107+9*Math.sin(x));
-   sc.props.push(propObj(im,x-im.width/2,y-im.height,{noSolid:true}))
-  }
- }
- for(const [key,x,dy] of [['a_skull',720,-48],['a_wagon',1050,74],['a_obelisk',1270,-45],['a_ribL',1540,61],['a_rib',1840,-66],['a_pillar',2110,57],['a_obelisk',2390,-56],['a_obelisk',2390,73]]){
-  const im=C2ENV[key];sc.props.push(propObj(im,x-im.width/2,sc.trailY(x)+dy-im.height))
- }
- autoSolids(sc)
-}
 SCN.a3dune={
  enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.malikImpact=sc.jinichiImpact=null;sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;sc.fogT=0;sc.speedMul=1;sc.prints=[];
   P.iframe=P.dashCd=P.hurtT=P.combo=P.comboWin=0;P.guard=false;sc.recoil=null;sc.over=1;sc.shots=[];sc.spk=[];sc.roar=null;
   if(P.id==='estein')P.id=G.prog.c2outfit?'hakkai_belt':'hakkai';P.hpMax=hpBase();if(!a||!a.retry)P.hp=P.hpMax;P.ten=Math.max(P.ten,60);
-  sc.outFill=C2ENV.a_mtn;P.x=402;P.y=451;P.face='u';P.flip=false;sc.ji=mk('jinichi',440,465,{face:'u'});sc.so=mk('sora',478,451,{face:'u'});const m=mk('malik_b',440,350,{face:'d',burnt:1});sc.m=m;sc.en=[];sc.knives=[];sc.spawn=0;sc.runTime=0;sc.duel=false;sc.finish=false;escapeMap(sc);
+  sc.outFill=C2ENV.a_mtn;P.x=402;P.y=451;P.face='u';P.flip=false;sc.ji=mk('jinichi',440,465,{face:'u'});sc.so=mk('sora',478,451,{face:'u'});const m=mk('malik_b',440,350,{face:'d',burnt:1});sc.m=m;sc.en=[];sc.knives=[];sc.spawn=0;sc.runTime=0;sc.duel=false;sc.finish=false;ROTAS.enter(sc,ROTAS.fuga);sc.refuge=!!a?.refuge;
   Object.assign(m,{hp:Math.round(MK_MAX*.18),max:MK_MAX,st:'intro',t:0,cd:60,hitT:0,hidden:true});sc.actors=[P,sc.ji,sc.so,m];sc.ji.cd=200;
-  camSnap(sc,P.x,P.y-30);MUS.state('desert',1);obj('');fadeTo(0,20);G.cut=true;G.hud=true;sc.intro(a&&a.retry)},
- onDeath(){deathMenu(this,()=>go('a3dune',{retry:true}))},
+  camSnap(sc,P.x,P.y-30);MUS.state('desert',1);obj('');fadeTo(0,20);G.cut=true;G.hud=true;if(sc.refuge){
+   P.x=1590;P.y=980;P.hp=P.hpMax;sc.m.hidden=false;sc.m.st='duel';sc.ji.aura='red';
+   sc.malikImpact={x:m.x,y:m.y};sc.jinichiImpact={x:sc.ji.x,y:sc.ji.y};
+   sc.duel=true;sc.over=0;G.cut=false;sc.so.hidden=true;camSnap(sc,P.x,P.y);MUS.state('combat',.5)
+  }else sc.intro(a&&a.retry)},
+ onDeath(){deathMenu(this,()=>go('a3dune',{retry:true,refuge:this.refuge}))},
  async intro(retry){const sc=this,m=sc.m;
   if(!retry){await narr('A quilômetros dali, Jinichi, Hakkai e Sora correm rumo à fronteira de Magnólia.');sfx.boom();shake(4,40);await narr('O solo vibra. Um rugido seco, depois um silêncio que pesa mais que o calor. Eles já sabiam.');
    await talkSeq([['hakkai','— Por que deixamos ele lá?! Juntos, a gente podia vencer!','angry'],['jinichi','— Cala a boca! Você mal segura a Tensão Passiva e acha que encara um Soberano?!','angry'],['hakkai','— Mas você consegue, Jinichi! Por que deixou ele morrer sozinho?!','angry'],
@@ -468,7 +434,7 @@ SCN.a3dune={
   await say('sora','— Hakkai, por aqui! Siga os marcos até a fronteira!');
   sc.focus=null;sc.over=0;G.cut=false;MUS.state('combat',.5);leaveParty(sc.so);
   obj('Fuja para leste · siga os marcos')},
- trailY(x){return 389+53*Math.sin((x-300)/210)+14*Math.cos(x/88)},
+
  targets(){return G.cut||this.over?[]:humTargets(this)},
  duelStep(){
   const j=this.ji,m=this.m,t=this.runTime%104;
@@ -485,7 +451,7 @@ SCN.a3dune={
  },
  async caught(){
   const sc=this,m=sc.m;sc.finish=true;sc.over=1;sc.rings.length=0;G.cut=true;obj('');sc.duel=false;sc.m.st='caught';sc.en=[];sc.knives=[];
-  sc.ji.hidden=true;sc.so.exitJump=null;sc.so.x=P.x-27;sc.so.y=P.y+12;sc.so.face='s';sc.so.flip=false;
+  sc.ji.hidden=true;sc.so.hidden=false;sc.so.exitJump=null;sc.so.x=P.x-27;sc.so.y=P.y+12;sc.so.face='s';sc.so.flip=false;
   P.atkT=P.dashT=0;P.face='s';P.flip=false;P.pose='slump';m.hidden=true;
   sc.focus={x:P.x+24,y:P.y+8};MUS.hush(800,false);
   await wait(28);await say('sora','— Estamos quase lá. Só mais um pouco, Hakkai...');
@@ -508,24 +474,15 @@ SCN.a3dune={
   if(sc.duel){sc.runTime++;sc.duelStep()}
   if(G.cut||P.dead||sc.over)return;
   aeHeatUpd(sc,.9);if(!G.prog.c2bal)c2Balance(sc);passivaUpd(sc);
-  const ahead=[635,887,1170,1430,1740,2010,2220];
-  if(sc.spawn<ahead.length&&P.x>ahead[sc.spawn]-195){
-   const x=ahead[sc.spawn++];humSpawn(sc,sc.spawn%3?'soldado':'carrasco',x,sc.trailY(x));
-   if(sc.spawn===4||sc.spawn===6)humSpawn(sc,'soldado',x+30,sc.trailY(x)+36)
-  }
+  ROTAS.tick(sc);
   humUpdate(sc);if(P.dead||G.cut)return;
-  if(P.x>=2440)return sc.caught();
-  obj('Fuja para leste  ›  '+Math.ceil((2440-P.x)/10)+' m')
+  const [x,y]=sc.trilha.nodes[sc.trilha.end];
+  if(dist(P.x,P.y,x,y)<53)return sc.caught()
  },
  draw(){
   const sc=this;hDraw(sc,'rgba(60,20,10,.07)',{floor(){
    aePrints(sc);drawRings(sc);
-   for(let x=528;x<2440;x+=96){
-    const y=Math.round(sc.trailY(x)),a=.55+.28*Math.sin(G.t*.07-x);
-    ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#884229';
-    for(let j=-5;j<=5;j++)ctx.fillRect(x-Math.abs(j),y+j,4,2);
-    ctx.fillStyle='#fff1a1';for(let j=-5;j<=5;j++)ctx.fillRect(x-Math.abs(j),y+j,2,1);ctx.restore()
-   }
+   ROTAS.floor(sc);
    if(sc.malikImpact&&cam.x<sc.malikImpact.x+56)ART.fracture(sc.malikImpact,sc.jinichiImpact);
    for(let i=0;i<38;i++){
     const x=Math.floor(cam.x+VIEW.w-((i*97+G.t*(1.1+i%3))%(VIEW.w+36)));
@@ -533,7 +490,7 @@ SCN.a3dune={
     ctx.fillStyle=i%2?'#fff1cb88':'#af573a58';ctx.fillRect(x,y,i%8+2,1)
    }
   },top(){if(!sc.m.hidden)drawMalikExtra(sc.m);drawPassiva(P);humTele(sc)}});
-  aeHeat(.85)
+  aeHeat(.85);ROTAS.mini(sc)
  }};
 function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'O VEREDITO FINAL ESTAVA APENAS COMEÇANDO',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
  items:[{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
