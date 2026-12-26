@@ -5,7 +5,16 @@
 const SCN={};
 const CKS=['apt','dogen','scramble','street','school','corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function saveCk(name,arg){if(!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
-function go(name,arg){waiters=[];G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
+function go(name,arg){
+ setZone(name,arg);
+ if(G.scene?.ep)G.scene.ep.length=0;
+ if(G.name==='schoolLoop'&&G.scene?.combat&&!G.scene.en.length){const tr=G.prog.training;if(tr&&!tr.until)tr.until=G.t+900}
+ for(const id of ['toast','toast2','bcard'])$(id)?.classList.remove('on');
+ clearTimeout(toastT);
+ for(const pool of [ENP,EPP,HZP])pool.reset();
+ pending.clear();KP.length=KX.length=0;G.safeUntil=G.t+24;
+ if(P){P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
+ waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&!(arg&&arg.noCk))saveCk(name,arg);
  G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene)}
 /* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
@@ -15,7 +24,7 @@ function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(
 /* Y-sorting: tudo que tem pé no chão entra na lista ordenada pela base. behind(): o jogador está atrás e encoberto -> fica translúcido. */
 /* qualquer personagem visível atrás do objeto o deixa translúcido (não só o Hakkai) */
 function behind1(a,x,y,w,h,base){return a&&!a.hidden&&a.y<base-1&&a.x+9>x&&a.x-9<x+w&&a.y>y+4&&a.y-44<y+h}
-function behind(x,y,w,h,base){if(behind1(P,x,y,w,h,base))return true;const L=G.scene&&G.scene.actors;if(L)for(let i=0;i<L.length;i++){const a=L[i];if(a!==P&&behind1(a,x,y,w,h,base))return true}return false}
+function behind(x,y,w,h,base){if(behind1(P,x,y,w,h,base))return true;const L=G.scene&&G.scene.actors;if(L)for(let i=0;i<L.length;i++){const a=L[i];if(a!==P&&!a.exitJump&&behind1(a,x,y,w,h,base))return true}return false}
 function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.height,flip:o.flip,hidden:false,noSolid:!!o.noSolid,draw(){if(this.hidden)return;const fa=o.noFade?1:behind(this.px,this.py,img.width,img.height,this.y)?.45:1;ctx.globalAlpha=fa;SCENERY.shade(this);this._d();ctx.globalAlpha=1},_d(){const image=SCENERY.object(this.img);if(this.flip){ctx.save();ctx.translate(Math.round(this.px+img.width),Math.round(this.py));ctx.scale(-1,1);ctx.drawImage(image,0,0);ctx.restore()}else ctx.drawImage(image,Math.round(this.px),Math.round(this.py))}}}
 function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(sc.baseHint||'');return}let best=null,bd=1e9;for(const it of sc.ints){if(it.off)continue;const ix=it.a?it.a.x:it.x,iy=it.a?it.a.y:it.y,d=dist(P.x,P.y,ix,iy);if(d<it.r&&d<bd){bd=d;best=it}}
  hint(best?(TOUCH?'AÇÃO':'Z')+' ▸ '+best.label:(sc.baseHint||''));sc.near=best;
@@ -122,7 +131,7 @@ PN.tie=(st)=>(t,w,h)=>{grad(w,h,'#2a3456','#10142a');bust('hakkai',st.ok===false
 SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
   this.solids=[{x:6,y:0,w:224,h:72},{x:246,y:0,w:168,h:72},{x:230,y:0,w:16,h:122},{x:6,y:166,w:144,h:62},{x:186,y:166,w:228,h:62},{x:300,y:166,w:16,h:82},{x:300,y:290,w:16,h:30},
    {x:8,y:74,w:50,h:76},{x:60,y:84,w:22,h:12},{x:116,y:72,w:66,h:16},{x:142,y:96,w:16,h:8},{x:188,y:72,w:38,h:10},{x:266,y:72,w:28,h:14},{x:306,y:74,w:20,h:12},{x:352,y:72,w:60,h:40},{x:84,y:226,w:26,h:8},{x:140,y:266,w:48,h:16},{x:380,y:264,w:32,h:12},{x:238,y:220,w:36,h:12}];
-  this.st={phone:false,uni:false,food:false,inc:false};this.inBed=!a.retry;this.tieBad=false;this.fridgeOpen=0;
+  this.st={phone:false,uni:false,food:false,inc:false};this.inBed=!a.retry;this.wakeT=0;this.tieBad=false;this.fridgeOpen=0;
   P.id=a.retry&&a.uni?'hakkai':'hakkai_pj';if(a.retry){this.st.phone=true;this.st.uni=!!a.uni}
   this.props=[propObj(ENV.nstand,60,72),propObj(P2.shelf,88,40),propObj(ENV.desk,116,58),propObj(ENV.dlamp,166,44,{base:89}),propObj(ENV.chair,140,82),propObj(ENV.wardrobe,188,14),propObj(ENV.bag,214,98),
    propObj(P2.sink,266,52),propObj(P2.toilet,306,58),propObj(P2.tub,352,66),propObj(P2.counter,8,188),propObj(P2.fridge,84,180),propObj(P2.altar,238,184),propObj(P2.ktable,140,256),propObj(ENV.cushion,124,272,{base:276}),propObj(ENV.cushion,190,272,{base:276}),propObj(P2.shoes,380,250),propObj(ENV.basket,268,92)];
@@ -135,14 +144,38 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
    {x:164,y:254,r:26,label:'Mesa',fn:()=>this.bills()},{x:256,y:240,r:20,label:'Altar dos tios',fn:()=>this.altar()},{x:368,y:238,r:22,label:'Sair',fn:()=>this.door(),keep:true}];
   G.fade=1;camSnap(this,P.x,P.y);MUS.stop();A.loop('wind');if(a.retry){fadeTo(0,30);this.setObj()}else this.intro()},
  setObj(){const S=this.st;obj(!S.phone?'Pegue o celular na mesa de cabeceira':!S.uni?'Vista o uniforme — guarda-roupa':'Saia pela porta da entrada')},
+ eyelids(){
+  const t=this.wakeT,w=VIEW.w,h=VIEW.h;
+  if(t>=96)return;
+  const ramp=(a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k)};
+  if(RM){ctx.fillStyle='rgba(4,3,14,'+(1-ramp(0,72))+')';ctx.fillRect(0,0,w,h);return}
+  // Primeira fresta, reflexo de fechar, depois acomodação à luz.
+  const open=.42*ramp(0,25)-.42*ramp(28,37)+1.65*ramp(40,92);
+  ctx.fillStyle='rgba(255,226,192,'+(.21*open*(1-ramp(52,92)))+')';ctx.fillRect(0,0,w,h);
+  for(let x=0;x<w;x++){
+   const u=2*x/w-1,mid=h*(.49+.046*u*u-.015*u);
+   const gap=h*(open-.51*u*u*(1-ramp(52,89)));
+   const top=Math.round(mid-.62*gap),bottom=Math.round(mid+.38*gap);
+   ctx.fillStyle='#060512';
+   if(bottom<=top){ctx.fillRect(x,0,1,h);continue}
+   ctx.fillRect(x,0,1,Math.max(0,top));ctx.fillRect(x,bottom,1,Math.max(0,h-bottom));
+   for(let k=0;k<3;k++){
+    ctx.fillStyle=['#100c24ac','#21193364','#3628422b'][k];
+    ctx.fillRect(x,top+3*k,1,3);ctx.fillRect(x,bottom-2*k-2,1,2)
+   }
+  }
+ },
  async intro(){G.cut=true;await banner('TÓQUIO, SHIBUYA — 06:20 DA MANHÃ',140);
-  for(let i=0;i<3;i++){cine(PN.nightmare,{fade:2});sfx.crack();shake(3,16);await wait(22+i*4);CINE=null;G.cine=false;await wait(6)}
-  cine(PN.eyeOpen,{fade:1});await wait(14);sfx.boom();shake(5,20);G.fade=0;await wait(30);
+  for(let i=0;i<3;i++){sfx.crack();await wait(28+i*4)}
+  if(!RM)await zoomTo(2,68,104,14,.42);
+  sfx.boom();G.fade=0;
+  await wait(96,()=>this.wakeT++);
   await narr('Shin Hakkai acordou sem ar.');
-  cine(PN.panting,{fade:10});await narr('O mesmo sonho. Ossos estalando.');await narr('Uma luz vazando do próprio peito.');
-  await say('hakkai','— De novo isso...','pain');await cineEnd(12);
+  await narr('O mesmo sonho. Ossos estalando.');await narr('Uma luz vazando do próprio peito.');
+  await say('hakkai','— De novo isso...','pain');
+  await fadeTo(1,10);await zoomReset(8);
   this.inBed=false;P.x=64;P.y=160;P.face='d';burst(36,130,10,['#d9dde6'],1.2);sfx.step();MUS.play('apt');
-  G.cut=false;this.setObj();this.baseHint=TOUCH?'':'WASD / SETAS ▸ MOVER'},
+  await fadeTo(0,14);G.cut=false;this.setObj();this.baseHint=TOUCH?'':'WASD / SETAS ▸ MOVER'},
  async usePhone(){const S=this.st;if(S.phone){await narr('06:24. Melhor ir.');return}P.face='u';const st={buzz:0};cine(PN.phone(st),{fade:6});await wait(26);sfx.phone();await wait(22);
   for(let i=0;i<2;i++){st.buzz=10;sfx.phone();A.noise(.3,.08,120);await wait(10);st.buzz=0;await wait(30)}
   await narr('Três chamadas perdidas. Haru.');await say('hakkai','...','half');await cineEnd(10);S.phone=true;this.setObj()},
@@ -165,7 +198,7 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
  draw(){worldBegin();SCENERY.draw(ENV.apt,'apt');const S=this.st;
   ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(180,200,255,.07)';ctx.beginPath();ctx.moveTo(121,50);ctx.lineTo(175,50);ctx.lineTo(214,160);ctx.lineTo(132,164);ctx.fill();ctx.globalCompositeOperation='source-over';
   for(let i=0;i<4;i++){ctx.globalAlpha=.5;ctx.fillStyle='#d8e0ec';ctx.fillRect(Math.round(122+((G.t*.1+i*13)%46)),12+i*9,9,2)}ctx.globalAlpha=1;
-  ctx.drawImage(ENV.bed,8,74);if(this.inBed){{const f=charFrame('hakkai_pj','d','idle',0,G.cine?'p':'h');ctx.drawImage(f,33-f.width/2,71)}ctx.drawImage(ENV.blanket[0],10,100)}else ctx.drawImage(ENV.blanket[1],10,118);
+  ctx.drawImage(ENV.bed,8,74);if(this.inBed){{const f=charFrame('hakkai_pj','d','idle',0,G.cine?'p':'h');ctx.drawImage(f,Math.round(33-f.width/2),71+(RM?0:Math.round(Math.sin(G.t*.13))))}ctx.drawImage(ENV.blanket[0],10,100)}else ctx.drawImage(ENV.blanket[1],10,118);
   sortDraw(this.props.concat(this.inBed?[]:[P]));
   ctx.fillStyle=S.phone?'#1a1a22':((G.t>>4)&1?'#9fd4ff':'#5a8ad8');ctx.fillRect(66,74,7,3);
   if(S.inc&&G.t%6===0)part({x:256+rnd(-1,1),y:212,vx:rnd(-.1,.1),vy:-.25,l:70,L:70,c:'#c8c4bc',s:1,g:0});

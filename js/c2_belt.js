@@ -39,7 +39,7 @@ SCN.c2chain={enter(a){resetPlayerFlags();c2Init();const sc=this;;sc.mapW=CHN.W;s
   if(!G.cut&&Math.abs(P.y-chY(P.x))>13&&P.x>70&&P.x<CHN.W-70){sc.fall={t:0,vy:.5};sfx.fall?sfx.fall():sfx.hurt();G.stats.deaths=(G.stats.deaths||0);shake(2,10);return}
   P.y=clamp(P.y,chY(P.x)-16,chY(P.x)+16);
   /* mentores avançam na frente */
-  for(const m of[sc.lu,sc.ji]){const tx=Math.min(CHN.W-30,Math.max(m.x,P.x+(m===sc.ji?70:36)));if(!G.cut&&tx>m.x+1){m.x+=Math.min(1.3,tx-m.x);m.moving=true;m.anim++;m.face='r';m.flip=false}else m.moving=false;m.y=chY(m.x)+(m===sc.ji?-2:2)}
+  for(const m of[sc.lu,sc.ji]){if(!G.cut)leaveParty(m);const tx=Math.min(CHN.W-30,Math.max(m.x,P.x+(m===sc.ji?70:36)));if(!G.cut&&tx>m.x+1){m.x+=Math.min(1.3,tx-m.x);m.moving=true;m.anim++;m.face='r';m.flip=false}else m.moving=false;m.y=chY(m.x)+(m===sc.ji?-2:2)}
   updActors(sc);camFollow(sc,P.x+40,P.y-30,.1);
   if(!sc.done&&P.x>CHN.W-60){sc.done=true;(async()=>{G.cut=true;obj('');await narr('Passo a passo, a disciplina venceu o vazio.');await fadeTo(1,30);go('belt',{arrive:true})})()}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);SCENERY.gulf(w,h,G.t);worldBegin();
@@ -118,7 +118,7 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;;sc.mapW
  shotF(x,y){this.focus={x,y:y+40};return zoomTo(2,x,y,20,.55)},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1);
   /* Jinichi acompanha */
-  const j=sc.ji;if(!G.cut&&!j.goal){const d=dist(j.x,j.y,P.x,P.y);if(d>44){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy);j.x+=dx/l*Math.min(l-40,P.speed*1.05||1.3);j.y+=dy/l*Math.min(l-40,P.speed*1.05||1.3);setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
+  const j=sc.ji;if(!G.cut&&!j.goal){leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>44){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy);j.x+=dx/l*Math.min(l-40,P.speed*1.05||1.3);j.y+=dy/l*Math.min(l-40,P.speed*1.05||1.3);setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
   /* cidadãos passeiam */
   for(const c of sc.cit){if(G.cut){c.moving=false;continue}c.x+=c.dir*c.speed;c.moving=true;c.anim++;c.face=c.dir>0?'r':'l';c.flip=c.dir<0;if(Math.abs(c.x-c.home)>90)c.dir*=-1}
   /* vapor das grelhas e fumaça das chaminés */

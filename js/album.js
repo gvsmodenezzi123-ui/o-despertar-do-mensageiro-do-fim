@@ -29,7 +29,7 @@ const MUS=(()=>{
   const [from,to]=selection[index];
   source.buffer=buffer;source.connect(level);level.connect(dialogue);
   level.gain.value=0;
-  source.onended=()=>{source.disconnect();level.disconnect()};
+  source.onended=()=>{source.disconnect();level.disconnect();if(current?.source===source){current=null;if(selection&&buffer)playPart((index+1)%selection.length,.12)}};
   fadeOut(fade);ramp(level.gain,1,fade);
   current={source,level,index,end:ac.currentTime+to-from};
   source.start(ac.currentTime,from,to-from)
@@ -38,9 +38,10 @@ const MUS=(()=>{
   if(selection)playPart(selection===album[1].fight&&room==='c2reactor'?1:0,.45)
  }
  async function load(){
-  if(!A.ac||chapter<0||buffer||loading||performance.now()<retryAt)return;
+  if(!selection||!A.ac||chapter<0||buffer||loading||performance.now()<retryAt)return;
   init();
   const request=loading=new AbortController();
+  const timeout=setTimeout(()=>request.abort(),20000);
   try{
    const res=await fetch('audio/'+album[chapter].file+'.mp3',{signal:request.signal});
    if(!res.ok)throw Error('HTTP '+res.status);
@@ -48,10 +49,11 @@ const MUS=(()=>{
    if(request!==loading)return;
    const decoded=await A.ac.decodeAudioData(bytes);
    if(request!==loading)return;
-   buffer=decoded;first()
+   buffer=decoded;api.decodedMiB=decoded.length*decoded.numberOfChannels*4/1048576;
+   retryAt=0;first()
   }catch(err){
    if(request===loading){retryAt=performance.now()+12000;console.warn('Trilha indisponível',err)}
-  }finally{if(request===loading)loading=null}
+  }finally{clearTimeout(timeout);if(request===loading)loading=null}
  }
  function scene(name){
   room=name;
@@ -62,14 +64,14 @@ const MUS=(()=>{
    return
   }
   if(loading)loading.abort();
-  loading=null;buffer=null;retryAt=0;fadeOut(.55);
+  loading=null;buffer=null;api.decodedMiB=0;retryAt=0;fadeOut(.55);
   chapter=next;selection=null;api.cur=null;api.unhush(.3);state('explore')
  }
  function state(name,fade=.7){
   if(chapter<0)return;
   const record=album[chapter];
   if(quiet&&name==='malik')api.unhush(.6);
-  const key=['combat','askaddin','malik'].includes(name)?'fight':
+  const key=['combat','askaddin','malik','tension'].includes(name)?'fight':
    ['ruin','sad','desertNight'].includes(name)?'sad':
    ['warm','magnolia'].includes(name)||(chapter===1&&name==='explore')?'warm':'calm';
   api.cur=name;
@@ -86,6 +88,7 @@ const MUS=(()=>{
   }
   if(current&&A.ac.currentTime>=current.end-.65)playPart((current.index+1)%selection.length,.65)
  }
+ addEventListener('online',()=>{retryAt=0;if(selection)load()});
  function unlock(){
   if(A.ac&&['suspended','interrupted'].includes(A.ac.state))A.ac.resume().catch(()=>{})
  }

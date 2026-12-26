@@ -96,7 +96,7 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
   giveItem('pao')},
  async toClass(){G.cut=true;await walkTo(P,781,118,1);sfx.door();await fadeTo(1,16);go('classroom',{})},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
-  const fl=(a,ox,oy)=>{const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
+  const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
   for(const b of sc.bg)if(G.t%90===0)b.anim+=4},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.corClean,'corClean');
   for(const d of DOORS){ctx.drawImage(SCENERY.prop(P2.door,'door'),d.x,COR.top-74+4);ctx.fillStyle='#f4f0e4';ctx.fillRect(d.x+4,7,34,7);text(d.n,d.x+21,8,'#3a3a46',1,'c')}

@@ -3,7 +3,7 @@
 // evita uma segunda cópia de cada mapa na memória do telefone.
 const ART = (() => {
   const painted = new WeakSet(), lit = new WeakSet();
-  const sand = /^a_(d[1-5]|dune|route)$/;
+  const sand = /^a_(d[1-5]|dune|route|escape)$/;
   const tau = Math.PI * 2;
   function pixel(g, x, y, c, w=1, h=1) {
     g.fillStyle=c;
@@ -261,6 +261,21 @@ const ART = (() => {
         if(p>21)pixel(ctx,sx-2,sy-2,'#39203755',4,3);
       }
     }else{
+      if(crimson){
+        const pulse=.5+.5*Math.sin(t*.29);
+        glow(x,y-18,34+10*pulse,'#f10c29',.28+.18*pulse);
+        for(let i=0;i<13;i++){
+          const side=i%2?1:-1,k=(t*(.029+i%3*.007)+i*.37)%1;
+          const h=14+36*Math.sin(k*Math.PI)+7*pulse;
+          const foot=x+side*(4+i%6*2),bend=side*(6+Math.sin(t*.19+i)*6);
+          for(let j=0;j<h;j+=2){
+            const f=j/h,w=Math.ceil((1-f)*(i%3+2)),cx=foot+bend*f+Math.sin(t*.32-f*6+i)*f*6;
+            pixel(ctx,cx-w,y-3-j,'#190615',2*w,2);
+            pixel(ctx,cx-w+1,y-4-j,k<.5?'#fa103a':'#b2082d',w,2);
+            if(j<11&&i%3===0)pixel(ctx,cx,y-3-j,'#ff8563',1,2)
+          }
+        }
+      }
       const color=crimson?'#fb1232':'#ba75ff';
       for(let i=0;i<(crimson?14:7);i++){
         const p=(i*13+t)%36,side=i%2?1:-1;

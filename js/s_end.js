@@ -34,7 +34,7 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   await say('hakkai','— Quem... quem são vocês?','pain');
   await say('lucios','— O tempo de apresentações acabou.','cold');sc.siren=1;
   await say('lucios','— O exército está vindo. E os coletores das outras Nações.','angry');await say('lucios','— Vão caçar qualquer um que estava perto de você.','cold');
-  
+
   const h=sc.haru;h.pose=null;h.v='d';h.face='s';h.flip=false;sc.focus={x:150,y:230};
   await zoomTo(2,h.x,h.y-16,20,.5);await narr('Haru. De pé. Coberta de poeira.');await narr('Viva.');
   await say('haru','— ...Shin?','worry');walkTo(h,h.x+10,h.y+2,.5);await narr('Um passo. O mesmo de todas as manhãs.');await wait(30);
@@ -62,7 +62,7 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   await until(()=>{const near=dist(P.x,P.y,h.x,h.y)<36;if(near){if(!zin){zin=true;zoomTo(2,(P.x+h.x)/2,h.y-18,18,.55);wprompt('atk',P,'SEGURE')}if(inp.h('atk')){sc.touchK+=.7;P.pose=sc.touchK>25?'reach':null;P.face='s';P.flip=h.x<P.x;P.risk=Math.min(100,P.risk+.2);if(G.t%6===0){shake(.8,6);sfx.heart()}}else{sc.touchK=Math.max(0,sc.touchK-.5);if(sc.touchK<25)P.pose=null}}else{if(zin){zin=false;zoomReset(12);WP=null}}return sc.touchK>=100});
   WP=null;P.pose='reach';G.cut=true;obj('');zoomTo(3,(P.x+h.x)/2,h.y-20,20,.7,'20,0,30');
   await narr('Ela fechou os olhos.');await narr('Ele só tocou o rosto dela.');
-  
+
   await say('hakkai','— Desculpa, Haru.','sadsmile');await say('hakkai','— Eu te amo. Sempre amei.','sadsmile');
   MUS.state('sad',2);await narr('A mão dela tocou a dele. Uma última vez.');
   await say('haru','— Shin... não vai...','cry');
@@ -77,7 +77,7 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   G.cut=true;sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;obj('Caminhe até a fenda');
   await until(()=>P.x>=RFX-10);G.cut=true;obj('');
   await zoomTo(3,P.x,P.y-30,24,.8,'10,0,20');sc.tear=0;await wait(20);await narr('Uma lágrima cortou a poeira.');await wait(30);await zoomReset(16);
-  
+
   await narr('A beirada. O vácuo puxava suas roupas.');
   await zoomTo(2,RFX,RFY-6,20,.6,'20,0,40');walkTo(P,RFX+2,RFY+2,.5);P.fadeOut=1;await narr('Ele cruzou a fronteira.');await wait(70);sfx.snap();flash('#ffffff',.9);shake(3,12);await wait(40);
   P.hidden=true;P.fadeOut=0;P.alpha=null;sc.lu.hidden=true;sc.ji.hidden=true;sc.dark=0;await zoomReset(6);await wait(30);sc.focus={x:h.x,y:h.y};await zoomTo(3,h.x,h.y-16,40,.8,'10,0,20');await wait(40);await say('haru','— ...Depois da aula.','cry');await wait(40);await zoomReset(30);G.hud=false;A.stop('siren');sc.siren=0;await fadeTo(1,60);

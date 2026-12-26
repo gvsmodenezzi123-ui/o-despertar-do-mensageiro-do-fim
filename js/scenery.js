@@ -472,7 +472,7 @@ const SCENERY=(()=>{
   }
   function desert(){
    const R=C3LAY.rooms[key.slice(2)]||C3LAY[key.slice(2)];
-   for(const [name,x,y] of R.props||[]){
+   for(const [name,x,y] of R?.props||[]){
     const im=C2ENV[name];if(!im||name==='a_scorp_big'||name==='a_lizard')continue;
     const u=x+im.width*.5,v=y+im.height;
     oval(u+8,v,im.width*.55,5,'#581e394a');
@@ -607,7 +607,7 @@ const SCENERY=(()=>{
   else if(/^(alley|dogen|scr|street)$/.test(key))city();
   else if(key==='arena')arena();
   else if(key==='cave'||Object.prototype.hasOwnProperty.call(C2R,key))psico();
-  else if(/^a_(d[1-5]|route|dune)$/.test(key))desert();
+  else if(/^a_(d[1-5]|route|dune|escape)$/.test(key))desert();
   else if(key.startsWith('a_'))palace();
   else if(key.startsWith('sky')){
    for(let x=7;x<w;x+=39){

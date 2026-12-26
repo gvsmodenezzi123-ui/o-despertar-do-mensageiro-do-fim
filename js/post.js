@@ -60,7 +60,7 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
   if(q.gl&&this.init()){this.on=true;this.cv.style.display='block';this.resize()}else this.fall(q.gl&&!silent?'sem WebGL':'');
   if(!silent)toast('Gráficos: '+q.n+(q.gl&&!this.on?' · 2D':''))},
  resize(){if(!this.on)return;const r=QUAL[QL].res,w=W*r,h=H*r;if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;this.gl.viewport(0,0,w,h);this.W=0}
-  this.cv.style.width=cv.style.width;this.cv.style.height=cv.style.height},
+  this.cv.style.left=cv.style.left;this.cv.style.top=cv.style.top;this.cv.style.width=cv.style.width;this.cv.style.height=cv.style.height},
  /* ---------- eventos do jogo e do áudio ---------- */
  wave(x,y,s){let w=this.waves[0];for(const o of this.waves)if(o.t>w.t)w=o;w.x=x;w.y=y;w.t=0;w.T=s>1?18:13;w.s=s;},
  hit(x,y,s){this.wave(x,y,s);this.chroma=Math.max(this.chroma,.5+s*.5);if(s>=1)this.punch=Math.max(this.punch,.35)},
@@ -87,7 +87,7 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
   else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,cv);
   const mk=TELE.used?1:0;if(mk){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.tm);if(TELE.up!==W*1e4+H){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,TELE.cv);TELE.up=W*1e4+H}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,TELE.cv)}
   const z=ZM.on?ZM.cs[2]:1;
-  gl.uniform2f(u.R,W,H);gl.uniform4f(u.VW,VIEW.x,VIEW.y,VIEW.w,VIEW.h);gl.uniform1f(u.T,(G.t%36000)/60);gl.uniform2f(u.CAM,cam.x,cam.y);
+  gl.uniform2f(u.R,W,H);gl.uniform4f(u.VW,VIEW.x,VIEW.y,VIEW.w,VIEW.h);gl.uniform1f(u.T,(G.t%36000)/60);gl.uniform2f(u.CAM,Math.round(cam.x),Math.round(cam.y));
   const A=this.atmo;gl.uniform4f(u.ATM,A[0],A[1],A[2],A[3]);
   const p=P&&G.hud&&!P.necro?P:null,ten=p?clamp(p.ten/100,0,1):0,risk=p?clamp(p.risk/100,0,1):0,aw=p&&p.awakeMul>1?1:p&&p.buffT>0?.45:0;gl.uniform3f(u.TN,ten,risk,aw);
   const WV=this.WV;for(let i=0;i<4;i++){const w=this.waves[i],k=w.t/w.T,o=i*4;if(k>=1||RM){WV[o+3]=0;continue}WV[o]=this.sx(w.x);WV[o+1]=this.sy(w.y);WV[o+2]=(6+k*(w.s>1?90:46))*z;WV[o+3]=w.s*(w.s>1?2.6:1.8)*Math.pow(1-k,1.6)}
@@ -219,7 +219,25 @@ function qualMenu(back){openMenu({title:'GRÁFICOS',sub:'ATUAL: '+QUAL[QL].n+(PO
 /* medidor de desempenho: tecla F3 ou ?perf na URL */
 const PERF={on:/[?&]perf/.test(location.search),el:null,
  draw(){if(!this.on)return;if(!this.el){this.el=document.createElement('div');this.el.style.cssText='position:fixed;left:4px;bottom:4px;z-index:50;font:12px monospace;color:#9fe8ff;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none';document.body.appendChild(this.el)}
-  if(G.t%15===0)this.el.textContent=Math.round(POST.fps)+' FPS · '+QUAL[QL].n+(POST.on?' GL':' 2D')+' · part '+pts.length+'/'+PCAP+' · livres '+PFREE.length+' · objs '+(G.drawn||0)}};
+  if(G.t%6===0){
+   const pools=[PFREE,FFREE,ENP,EPP,HZP],sum=k=>pools.reduce((n,p)=>n+p[k],0);
+   this.el.textContent=Math.round(POST.fps)+' FPS · '+frameMs.toFixed(1)+' ms · '+(POST.on?'GL':'2D')+
+    ' · hitstop '+G.hitstop+' · activeCount '+sum('activeCount')+' · poolMisses '+sum('poolMisses')+
+    ' · PCM '+(MUS.decodedMiB||0).toFixed(1)+' MiB · '+G.zone+' / '+G.room+(P?' · '+Math.round(P.x)+','+Math.round(P.y):'')+' · F4 volumes · F5 grade'
+  }
+ },
+ volumes(){
+  if(!this.on||!G.scene||!P)return;
+  ctx.save();worldBegin();
+  if(this.grid){ctx.strokeStyle='#92acff50';for(let x=0;x<VIEW.w+16;x+=16)for(let y=0;y<VIEW.h+16;y+=16)ctx.strokeRect(Math.floor(cam.x/16)*16+x+.5,Math.floor(cam.y/16)*16+y+.5,16,16)}
+  if(this.boxes){
+   ctx.strokeStyle='#fc8a52';for(const r of G.scene.solids||[])ctx.strokeRect(r.x,r.y,r.w,r.h);
+   ctx.strokeStyle='#76ffd8';ctx.strokeRect(P.x-5,P.y-5,10,5);
+   ctx.strokeStyle='#ff506b';if(!G.cut)for(const a of G.scene.targets?.()||[]){ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.stroke()}
+  }
+  ctx.restore()
+ }};
+addEventListener('keydown',e=>{if(PERF.on&&['F4','F5'].includes(e.key)){e.preventDefault();const k=e.key==='F4'?'boxes':'grid';PERF[k]=!PERF[k]}});
 addEventListener('keydown',e=>{if(e.key==='F3'){PERF.on=!PERF.on;if(PERF.el)PERF.el.hidden=!PERF.on;e.preventDefault()}});
 
 /* =====================================================================

@@ -478,6 +478,11 @@ const STAGE=(()=>{
   for(let i=1;i<6;i++)dot(ctx,s.x-s.vx*i*.9,s.y-s.vy*i*.9,i<3?white:c+'9a',6-i,6-i);
   shine(s.x,s.y,16,c);
  }
+ function sideSpeaker(){
+  if(!G.cut||G.menu||!G.scene||CINE||!dlg.on||dlg.ch||!SPEC[dlg.who])return null;
+  return G.name.startsWith('a3')||G.name==='c2reactor'||
+   (G.name==='yard'&&(G.scene.echo||G.scene.crk||G.scene.col))?dlg.who:null
+ }
  function framing(){
   if(!G.cut||G.menu||!G.scene)return;
   const ae=G.name.startsWith('a3'),rx=G.name==='c2reactor',aw=G.name==='yard'&&(G.scene.echo||G.scene.crk||G.scene.col);
@@ -493,20 +498,6 @@ const STAGE=(()=>{
    ctx.drawImage(eyeCU('vio',ease(k)),-3,-6);
    shine(39,15,18,violet,k*.65);stroke(ctx,0,28,70,28,violet,1);stroke(ctx,67,28,90,0,white,2);
    ctx.restore();
-  }
-  const who=dlg.who;
-  if(dlg.on&&who&&SPEC[who]&&!dlg.ch&&!CINE){
-   const s=Math.min(74,Math.floor(w*.23),Math.floor(h*.36));
-   const left=/^(hakkai|estein|haru|jinichi|lucios)/.test(who);
-   const k=ease(clamp((G.t-dlg.shotAt)/12,0,1));
-   const x=left?0:w-s,y=band+5;
-   ctx.translate(Math.round(x+(left?-1:1)*(1-k)*s),y);
-   if(!left){ctx.translate(s,0);ctx.scale(-1,1)}
-   poly(ctx,'#110e22db',0,0,s+17,0,s-3,s,0,s);
-   stroke(ctx,s+17,0,s-3,s,c,2);stroke(ctx,0,s,s-3,s,c);
-   shine(s/2,s*.5,s*.63,c,.26);
-   const im=bustFrame(speakerId(who),dlg.shotEx,portraitV(who),s);
-   ctx.drawImage(im,0,Math.round(Math.sin(G.t*.048)),s,s);
   }
   ctx.restore();
  }
@@ -590,5 +581,5 @@ const STAGE=(()=>{
   }
   ctx.restore();
  }
- return {atlas,island,scales,dragon,eye,entrance,fire,fall,sleeve,phone,chimera,beast,hero,alchemy,aether,framing,shot,bolt,arc,shine,sparks};
+ return {atlas,island,scales,dragon,eye,entrance,fire,fall,sleeve,phone,chimera,beast,hero,alchemy,aether,framing,sideSpeaker,shot,bolt,arc,shine,sparks};
 })();

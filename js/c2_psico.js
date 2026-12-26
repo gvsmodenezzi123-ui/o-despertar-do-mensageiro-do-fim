@@ -165,7 +165,7 @@ const QPN={idle:['q_idle_0','q_idle_1'],run:['q_run_0','q_run_1','q_run_2','q_ru
 /* tabela da fauna: vida, raio, dano, XP */
 const C2E={serpe:{hp:5,r:9,dmg:7,xp:7},cuspidora:{hp:6,r:9,dmg:6,xp:10},corvo:{hp:4,r:9,dmg:8,xp:9},carapaca:{hp:14,r:13,dmg:12,xp:16},mae:{hp:34,r:16,dmg:12,xp:45}};
 /* ---------- pools do capítulo: inimigos, projéteis e perigos são reciclados (sem lixo no respawn) ---------- */
-const ENP=[],EPP=[],HZP=[];function C2EDRAW(){c2DrawE(this)}const NO=()=>false;function QDRAW(){drawQ(this)}
+const ENP=new ObjectPool(),EPP=new ObjectPool(),HZP=new ObjectPool();function C2EDRAW(){c2DrawE(this)}const NO=()=>false;function QDRAW(){drawQ(this)}
 function c2Static(sc,R){if(R.st)return R.st;const st={solids:[],props:[],flowers:[],ghosts:[]};
  if(R.wall){const h=R.wall[2]+2;if(R.gapN)st.solids.push({x:0,y:0,w:R.gapN[0],h},{x:R.gapN[1],y:0,w:R.W-R.gapN[1],h});else st.solids.push({x:0,y:0,w:R.W,h})}
  for(const[x,y]of R.trees||[]){st.solids.push({x:x-6,y:y-4,w:12,h:5});const k=(x+y)&1;st.props.push({x,y,cw:20,draw(){const t=SCENERY.prop(C2.tree[k],'tree'),w=t.width,h=t.height;ctx.globalAlpha=behind(x-w/2+4,y-h+2,w-8,h-2,y)?.45:1;blit(t,x-(w>>1),y-h+2);ctx.globalAlpha=1;if((G.t+x)%90<3){ctx.fillStyle='#fff';ctx.fillRect(x-4,y-h+16,1,1)}}})}
@@ -175,10 +175,10 @@ function c2Static(sc,R){if(R.st)return R.st;const st={solids:[],props:[],flowers
  const rr=prng(R.W+R.H);for(let i=0;i<(R.flowers||0);i++){let x,y,n=0;do{x=20+rr()*(R.W-40);y=(R.wall?R.wall[2]+16:20)+rr()*(R.H-60)}while(sc.voidAt(x,y)&&++n<20);st.flowers.push({x,y,c:['#bff4ff','#e8c4ff','#fff6c8'][(rr()*3)|0],t:0})}
  for(let i=0;i<4;i++)st.ghosts.push({x:i*R.W/4,y:60+((i*41)%(R.H-80)),vx:(i%2?.22:-.18),ph:i});return R.st=st}
 function keep(a,f,pool){let j=0;for(let i=0;i<a.length;i++){const o=a[i];if(f(o))a[j++]=o;else pool.push(o)}a.length=j}
-function hzNew(k,x,y,t,T,sx=0,sy=0,tx=0,ty=0,dx=0,dy=0){const h=HZP.pop()||{k:'',x:0,y:0,t:0,T:1,sx:0,sy:0,tx:0,ty:0,dx:0,dy:0};h.k=k;h.x=x;h.y=y;h.t=t;h.T=T;h.sx=sx;h.sy=sy;h.tx=tx;h.ty=ty;h.dx=dx;h.dy=dy;return h}
+function hzNew(k,x,y,t,T,sx=0,sy=0,tx=0,ty=0,dx=0,dy=0){const h=HZP.pop(()=> ({k:'',x:0,y:0,t:0,T:1,sx:0,sy:0,tx:0,ty:0,dx:0,dy:0}));h.k=k;h.x=x;h.y=y;h.t=t;h.T=T;h.sx=sx;h.sy=sy;h.tx=tx;h.ty=ty;h.dx=dx;h.dy=dy;return h}
 function hzDel(a,i){const h=a[i],l=a.pop();if(l!==h)a[i]=l;HZP.push(h)}function hzClear(a){while(a.length)HZP.push(a.pop())}
-function epNew(x,y,vx,vy){const p=EPP.pop()||{x:0,y:0,vx:0,vy:0,t:0,k:'venom',dead:false};p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.t=0;p.dead=false;return p}
-function c2Spawn(sc,k,x,y,rr){const T=C2E[k],r=rr||Math.random,e=ENP.pop()||{draw:C2EDRAW,home:[0,0]};
+function epNew(x,y,vx,vy){const p=EPP.pop(()=> ({x:0,y:0,vx:0,vy:0,t:0,k:'venom',dead:false}));p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.t=0;p.dead=false;return p}
+function c2Spawn(sc,k,x,y,rr){const T=C2E[k],r=rr||Math.random,e=ENP.pop(()=> ({draw:C2EDRAW,home:[0,0]}));
  e.k=k;e.x=x;e.y=y;e.hp=T.hp;e.max=T.hp;e.r=T.r;e.st='idle';e.t=(r()*40)|0;e.cd=(40+r()*60)|0;e.vx=0;e.vy=0;e.z=k==='corvo'?34:0;e.face=-1;e.hitT=0;e.sq=0;e.dead=false;e.home[0]=x;e.home[1]=y;
  e.ang=0;e.ax=0;e.ay=0;e.bit=0;e.hide=false;e.mv=0;e.sx=0;e.sy=0;e.tx=0;e.ty=0;e.cw=k==='mae'?24:12;sc.en.push(e);return e}
 function c2Ai(sc,e){const T=C2E[e.k];e.t++;if(e.hitT>0)e.hitT--;e.x+=e.vx;e.y+=e.vy;e.vx*=.8;e.vy*=.8;if(e.stun>0){e.stun--;return}
@@ -277,9 +277,9 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];c2RoomArt(R);resetPlayerFlags();s
   q.st='enter';q.x=470;q.y=80;sfx.roar();shake(4,40,0,1);for(let i=0;i<40;i++){q.y+=3;q.mv=1;q.anim++;await wait(1)}q.mv=0;sfx.boom();chunks(q.x,q.y,14);await zoomReset(14);sc.focus=null;
   MUS.state('combat',.3);MUS.sting();bossCard('QUIMERA','FAUNA CORROMPIDA DA NAÇÃO PSICOPOMBA');await wait(60);await say('hakkai','— Nem a pau que eu morro aqui.','angry');
   q.st='move';q.t=0;G.bossBar=()=>sc.q&&!sc.q.dead?{n:'QUIMERA',hp:sc.q.hp,max:sc.q.max}:null;G.climax=true;G.climaxBar='ten';G.cut=false},
- targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({x:e.x,y:e.y-8-(e.z||0)*.5,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
-  for(const p of sc.ep)L.push({x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#3aff8a','#ffffff'],1.4,12,1)}});
-  const q=sc.q;if(q&&!q.dead&&q.st!=='hide'&&q.st!=='enter')L.push({x:q.x+q.face*30,y:q.y-40-q.z,r:46,hit:(n,h)=>sc.hitQ(n,h)});return L},
+ targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({owner:e,x:e.x,y:e.y-8-(e.z||0)*.5,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
+  for(const p of sc.ep)L.push({owner:p,x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#3aff8a','#ffffff'],1.4,12,1)}});
+  const q=sc.q;if(q&&!q.dead&&q.st!=='hide'&&q.st!=='enter')L.push({owner:q,x:q.x+q.face*30,y:q.y-40-q.z,r:46,hit:(n,h)=>sc.hitQ(n,h)});return L},
  hitQ(n,heavy){const sc=this,q=sc.q,m=q.st==='stun'?1.6:1,dmg=Math.round(n*m*10)/10;q.hp-=dmg;q.hitT=6;q.stag+=dmg;addNum(dmg,q.x+q.face*30+rnd(-6,6),q.y-96,m>1?'#ffffff':'#ffe08a');burst(q.x+q.face*24,q.y-40,6,['#ffe08a','#ffffff'],1.6,14,1);
   if(q.stag>=22&&q.st!=='pounce'&&q.st!=='stun'){q.stag=0;q.st='stun';q.t=0;addWord('ATORDOADA',q.x,q.y-120,'#ffe08a');sfx.heavy()}
   if(q.hp<=0&&!q.dead)sc.killQ()},

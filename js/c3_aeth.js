@@ -155,8 +155,8 @@ SCN.a3room={aeRoom:true,
  objective(){const S=aeState(),n=talisN();if(!S.camp)return(this.id==='d3'?'Acampe na vila — fogueira':'Atravesse o deserto rumo ao brilho dourado — leste')+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'');
   if(progView().lv<MAG_LV)return'Magnólia exige nível '+MAG_LV+' (você: '+progView().lv+') — cace no deserto';if(!S.morning)return'Siga para os Portões de Magnólia — leste';return'Entre em Magnólia'+(G.prog.talisQ&&n<6?' · escaravelhos '+n+'/6':'')},
  onDeath(){const sc=this;deathMenu(sc,()=>{const ck=G.ck;if(ck&&ck.name==='a3room')go('a3room',Object.assign({},ck.arg,{retry:true}));else go('a3room',{id:sc.id,retry:true})})},
- targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({x:e.x,y:e.y-10,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
-  for(const p of sc.ep)L.push({x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#ece4e2','#ffffff'],1.4,12,1)}});return L},
+ targets(){const sc=this,L=[];for(const e of sc.en)if(!e.dead&&!e.hide)L.push({owner:e,x:e.x,y:e.y-10,r:e.r+3,hit:(n,h)=>c2Hit(sc,e,n,h)});
+  for(const p of sc.ep)L.push({owner:p,x:p.x,y:p.y,r:5,hit:()=>{p.dead=true;burst(p.x,p.y,6,['#ece4e2','#ffffff'],1.4,12,1)}});return L},
  /* ---- história ---- */
  async opening(){const sc=this,R=sc.R,[rx,ry]=R.rift,S=aeState();G.cut=true;G.hud=false;P.hidden=sc.lu.hidden=sc.ji.hidden=true;sc.rift=1;P.x=rx+30;P.y=ry+8;sc.lu.x=rx+12;sc.lu.y=ry-4;sc.ji.x=rx+20;sc.ji.y=ry+22;camSnap(sc,rx+60,ry-30);G.fade=1;await fadeTo(0,30);
   MUS.hush(1200,false);sfx.glass();shake(4,24,0,1);flash('#b45cff',.6);await wait(30);for(const a of[sc.lu,sc.ji,P]){a.hidden=false;burst(a.x,a.y-16,14,['#b45cff','#5aff9a','#ffffff'],2,20,1);sfx.thud(.8);await wait(12)}

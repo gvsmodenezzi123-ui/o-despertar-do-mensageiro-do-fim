@@ -91,7 +91,7 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   this.props=[propObj(PROP.bags,40,196,{base:212}),propObj(PROP.crate,300,190),propObj(PROP.crate,316,196),propObj(PROP.ac,140,70,{base:126}),propObj(PROP.ac,212,60,{base:126})];
   G.fade=1;camSnap(this,160,180);A.loop('wind');MUS.play('hunt');this.run()},
  async run(){G.cut=true;await fadeTo(0,30);await banner('DUAS QUADRAS DALI...',100);
-  
+
   await narr('Num beco sem saída, o ar ferveu.');for(let i=0;i<50;i++){this.melt=i/50;await wait(1)}
   sfx.rift();cine(PN.riftOpen,{fade:10});await wait(50);await narr('Uma fenda vermelha rasgou o espaço.');
   await wait(30);await narr('Dois homens saíram do vazio.');await cineEnd(10);this.open=1;
@@ -145,7 +145,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   for(const s of sc.shops){const b=s.b;if(P.x>b.x-140)s.s=Math.max(0,s.s-.012);if(P.x>b.x+b.w+50&&s.on>0){s.on=Math.max(0,s.on-.03);if(s.on>0&&s.on<.04)A.tone(120,.05,'square',.03)}}
   const R=sc.roof;if(!R.on&&P.x>260&&P.x<1100){R.on=true;R.x=P.x-200}if(R.on){R.x+=P.moving?2.1:.8;if(R.x>P.x+260)R.on=false}
   if(!G.cut&&!sc.gate&&P.x>=1290&&P.y<160){sc.gate=1;sc.gateScene()}
-  if(sc.walk&&!G.cut){const fl=(a,ox,oy)=>{const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>3){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false;a.face=P.face;a.flip=P.flip}};fl(sc.haru,-18,2);fl(sc.kuro,18,3);
+  if(sc.walk&&!G.cut){const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>3){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false;a.face=P.face;a.flip=P.flip}};fl(sc.haru,-18,2);fl(sc.kuro,18,3);
    if(G.t%200===20)bark('kuro',pick(['— ...e aí o professor nem percebeu que eu tava dormindo!','— Hoje tem pão de melão na cantina, eu juro.','— Shin, cê viu o jogo ontem? Não? Cara, perdeu!']),150);if(G.t%200===120)bark('haru',pick(['— Kuro, ninguém acredita nessa história.','— Shin, você vai almoçar com a gente hoje.','— Vocês dois são impossíveis.']),130);
    if(!sc.sleeveDone&&P.x>1330){sc.sleeveDone=1;sc.sleeve()}if(sc.sleeveDone===2&&P.y<136&&P.x>1360&&P.x<1410){sc.walk=0;sc.hunters()}}
   if(!G.cut&&!sc.gate&&!sc.honkT)hint(P.x>660&&P.x<830&&!sc.light.ped&&(Math.abs(P.y-ST.road[0])<14||Math.abs(P.y-ST.road[1])<14)?'Sinal fechado — espere':'')},
