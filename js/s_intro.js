@@ -7,7 +7,7 @@ const CKS=['apt','dogen','scramble','street','school','corridor','yard','epi','c
 function saveCk(name,arg){if(!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){waiters=[];G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene)}
+ G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene)}
 /* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
    Assim ninguém atravessa cadeira, bicicleta, poste, armário ou máquina de venda. */
 function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(const p of sc.props){if(!p||!p.img||p.px==null||p.noSolid)continue;if(p._sol&&sc.solids.includes(p._sol))continue;const iw=p.img.width,ih=p.img.height;if(iw<6||ih<6)continue;

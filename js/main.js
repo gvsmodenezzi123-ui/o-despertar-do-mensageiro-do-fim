@@ -86,7 +86,7 @@ function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.pause
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
-function syncUI(){const showHud=G.hud&&!CINE&&G.fade<.5,cl=!!G.climax,ui=$('ui');$('hud').hidden=!showHud;
+function syncUI(){MUS.update(!!dlg.on);const showHud=G.hud&&!CINE&&G.fade<.5,cl=!!G.climax,ui=$('ui');$('hud').hidden=!showHud;
  if(showHud&&P)$('hud').style.opacity=P.x-cam.x<113&&P.y-cam.y<72&&!P.hidden?'.28':'';ui.classList.toggle('climax',cl);
  if(INV.on)FACES.show($('ipf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
  if(SHOP.on)FACES.show($('spf'),SHOPS[SHOP.id].who,'smile');
