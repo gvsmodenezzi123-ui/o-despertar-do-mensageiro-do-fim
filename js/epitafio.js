@@ -197,16 +197,17 @@ const EPITAFIO=(()=>{
  }
  function katana(x,y,u,t){
   ctx.save();ctx.translate(round(x),round(y));ctx.rotate(-.58-.32*u);
-  box(-9,-2,15,4,'#100c21');for(let i=-8;i<5;i+=3)box(i,-1,1,2,'#83589e');
-  box(-10,-2,2,4,'#e6b468');box(4,-6,3,12,'#4a2535');box(5,-5,1,10,'#ffcf7e');
-  const len=round(46*u);
+  // Da mão à ponta são 26 px, como no alcance visual do golpe em combate.
+  const guard=4,edge=22,len=round(edge*u);
+  box(-5,-1,8,3,'#100c21');for(let i=-4;i<3;i+=2)box(i,0,1,1,'#83589e');
+  box(-6,-1,1,3,'#e6b468');box(2,-3,2,7,'#4a2535');box(3,-3,1,7,'#ffcf7e');
   for(let i=0;i<len;i++){
-   const b=-round(5*(i/46)**2),h=i>40?Math.max(1,46-i):5;
-   box(7+i,b-2,1,h,'#090616');box(7+i,b-2,1,1,'#8954b3');
-   box(7+i,b+h-2,1,1,'#cf8eff');box(7+i,b+h-1,1,1,'#752aec')
+   const b=-round(2*(i/edge)**2),h=Math.min(3,edge-i);
+   box(guard+i,b-1,1,h,'#090616');box(guard+i,b-1,1,1,'#8954b3');
+   box(guard+i,b+h-1,1,1,'#cf8eff');box(guard+i,b+h,1,1,'#752aec')
   }
-  const a=u<1?len:t%92;
-  if(a<=len){const b=1-round(5*(a/46)**2);glow(7+a,b,10,'#a760ff',.86);box(7+a,b-3,1,7,'#ffeaff')}
+  const a=u<1?len:Math.floor((t%92)*edge/46);
+  if(a<=len){const b=1-round(2*(a/edge)**2);glow(guard+a,b,6,'#a760ff',.86);box(guard+a,b-2,1,5,'#ffeaff')}
   ctx.restore()
  }
  function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),w,h)}
