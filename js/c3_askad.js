@@ -492,12 +492,12 @@ SCN.a3dune={
   },top(){if(!sc.m.hidden)drawMalikExtra(sc.m);drawPassiva(P);humTele(sc)}});
   aeHeat(.85);ROTAS.mini(sc)
  }};
-function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'O PREÇO DA RELÍQUIA',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
- items:[{t:'REVER O CONFRONTO',fn:()=>go('a3epitafio',{})},{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
+function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'A BATALHA POR MAGNÓLIA',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
+ items:[{t:'LUTAR COM KAISER',fn:()=>go('a3kaiser',{})},{t:'REVER LÚCIOS',fn:()=>go('a3goldweek',{})},{t:'REVER O CONFRONTO',fn:()=>go('a3epitafio',{})},{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 
 /* o mapa da viagem agora segue para a rota */
 SCN.a3map.run=async function(){await wait(40);await banner('RUMO A ASKADDIN',150,true);await wait(160);await fadeTo(1,30);go('a3route',{})};
-for(const k of['a3route','a3ascent','a3zaman','a3estein','a3dune','a3epitafio'])if(!CKS.includes(k))CKS.push(k);
+for(const k of['a3route','a3ascent','a3zaman','a3estein','a3dune','a3epitafio','a3goldweek'])if(!CKS.includes(k))CKS.push(k);
 
 /* inimigos travados por um aliado duelam com ele em vez de correr atrás do Hakkai */
 {const _hu=humUpdate;humUpdate=function(sc){if(sc&&sc.en)for(const e of sc.en)if(!e.dead&&e.engaged>0){e.engaged--;if(e.st==='move'||e.st==='in'){e.st='guard';e.t=8}}_hu(sc)}}

@@ -170,7 +170,7 @@ SCN.a3epitafio={
   await narr('Lúcios havia cumprido sua missão.');
   await fadeTo(1,46);await zoomReset(2);
   const ae=aeState();ae.dune=ae.epitafio=1;delete ae.duneWin;
-  saveCk('a3epitafio',{});aeEnd2()
+  go('a3goldweek',{})
  },
  draw(){EPITAFIO.draw(this)}
 };

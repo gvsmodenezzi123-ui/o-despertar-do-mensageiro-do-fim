@@ -131,15 +131,34 @@ function verifyRoads(sc){
  }
 }
 verifyRoads(dune)
+function playKaiser(sc){
+ const {l,k,attack:b}=sc
+ held.left=held.right=held.up=held.down=held.guard=held.atk=false
+ if(sc.result==='hold'){held.atk=true;return}
+ const d=dist(l.x,l.y,k.x,k.y)
+ const shield=b&&(b.id==='chuva'||b.id==='armadura'||(!k.freeze&&b.age>=b.wind-10&&b.id!=='nevoa'))
+ held.guard=!!shield
+ if(d>23){held.right=k.x-l.x>6;held.left=k.x-l.x<-6;held.up=k.y-l.y<-6;held.down=k.y-l.y>6}
+ if(d<44&&!l.zero&&!shield)pressed.pulse=true
+ if(d<34&&!shield&&!l.atk)pressed.atk=true
+}
+
+const goldShots=new Set(),rounds=new Set()
 let waypoint=1
 const shots=new Set(),plates=new Set()
-for(let i=0;i<11000&&!G.menu&&!P.dead;i++){
+for(let i=0;i<28000&&!G.menu&&!P.dead;i++){
  if(G.name==="a3epitafio"&&G.scene.fx.opacity===1&&!plates.has(G.scene.fx.plate)){plates.add(G.scene.fx.plate);render();saveFrame(G.scene.fx.plate,cv)}
  if(G.name==='a3epitafio'&&!shots.has(G.scene.shot)){
   shots.add(G.scene.shot);render()
   if(!G.cut||G.hud||G.scene.combat||depth)throw Error('Estado da cena '+G.scene.shot)
  }
- if(!G.cut){
+ if(G.name==='a3goldweek'){
+  if(!goldShots.has(G.scene.shot)){render();goldShots.add(G.scene.shot)}
+  check(G.cut&&!G.hud,'Audiência sem HUD')
+ }
+ if(!G.cut&&G.name==='a3kaiser'){
+  rounds.add(G.scene.phase);playKaiser(G.scene)
+ }else if(!G.cut){
   const r=dune.trilha,[x,y]=r.nodes[r.main[waypoint]]
   if(dist(P.x,P.y,x,y)<14&&waypoint<r.main.length-1)waypoint++
   const dx=x-P.x,dy=y-P.y
@@ -149,13 +168,35 @@ for(let i=0;i<11000&&!G.menu&&!P.dead;i++){
  if(dlg.on&&i%25===0)pressed.atk=true;
  step();await Promise.resolve();if(i%100===0)render()
 }
-held.right=held.left=held.up=held.down=false
+held.guard=held.atk=held.right=held.left=held.up=held.down=false
 if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn<8||!dune.refuge||dune.m.hidden||dune.so.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.y+' hp '+P.hp+' alvo '+waypoint+' encontros '+dune.spawn)
-if(!G.prog.ae.epitafio||G.ck.name!=='a3epitafio'||!G.scene.cast.m.hidden||!G.scene.cast.s.lie||!G.scene.cast.j.lie||!G.scene.cast.h.lie)throw Error('Desfecho da fronteira')
+if(!G.prog.ae.epitafio||G.ck.name!=='a3kaiser'||!SCN.a3epitafio.cast.m.hidden||!SCN.a3epitafio.cast.s.lie||!SCN.a3epitafio.cast.j.lie||!SCN.a3epitafio.cast.h.lie)throw Error('Desfecho da fronteira')
 check(plates.size===3,"Ilustrações do final")
 for(const shot of ['thor','aperto','soco','nevoa','forca','lamina','casulo','correntes','reliquia','ravina','fenda','queda','magnolia','missao'])if(!shots.has(shot))throw Error('Corte perdido '+shot)
+for(const id of ['muralha','audiencia','lancas','cicatriz','pacto','geada','parede','vitral','pouso','telhados','choque'])check(goldShots.has(id),id)
+check(rounds.size===3&&G.prog.ae.kaiser&&G.scene.l.lie&&G.ck.arg.complete,'Queda de Kaiser')
+G.menu.sel=G.menu.items.findIndex(i=>i.t==='REVER O CONFRONTO')
 menuPick();await ecoWait(28)
 if(G.scene.city||G.scene.fx.fallen||G.scene.shot!=='fronteira'||G.fade>0)throw Error('Rever o confronto')
+const originalHp=P.hp,originalId=P.id
+for(const phase of [0,1,2]){
+ go('a3kaiser',{phase,retry:true});await ecoWait(30)
+ const f=G.scene
+ for(let i=0;i<3000&&!G.menu;i++)await ecoWait(1)
+ check(G.menu?.title==='LÚCIOS CAIU'&&f.l.hp===0,'Derrota '+phase)
+ menuPick();await ecoWait(25)
+ check(!G.cut&&G.scene.phase===phase&&f.l.hp===f.l.max&&f.k.hp===f.k.max,'Retorno '+phase)
+}
+go('a3kaiser',{phase:1,retry:true});await ecoWait(25)
+const duel=G.scene
+duel.l.x=duel.k.x-30
+duel.shards.push({x:duel.l.x-14,y:duel.l.y,vx:2,vy:0,life:90})
+pressed.pulse=true;await ecoWait(1)
+check(duel.k.freeze===119,'Zero Absoluto')
+await ecoWait(118)
+check(duel.k.freeze===1&&duel.l.hp<duel.l.max&&duel.k.hp===duel.k.max,'Agulhas durante o congelamento')
+await ecoWait(1)
+check(duel.k.freeze===0&&P.id===originalId&&P.hp===originalHp,'Duração e isolamento')
 devA();devGo('a3room',{id:'bacia',at:[60,940]})
 verifyRoads(G.scene)
 await ecoWait(36)
