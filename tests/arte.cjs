@@ -127,7 +127,12 @@ function verifyRoads(sc){
 }
 verifyRoads(dune)
 let waypoint=1
-for(let i=0;i<4800&&!G.menu&&!P.dead;i++){
+const shots=new Set()
+for(let i=0;i<11000&&!G.menu&&!P.dead;i++){
+ if(G.name==='a3epitafio'&&!shots.has(G.scene.shot)){
+  shots.add(G.scene.shot);render()
+  if(!G.cut||G.hud||G.scene.combat||depth)throw Error('Estado da cena '+G.scene.shot)
+ }
  if(!G.cut){
   const r=dune.trilha,[x,y]=r.nodes[r.main[waypoint]]
   if(dist(P.x,P.y,x,y)<14&&waypoint<r.main.length-1)waypoint++
@@ -140,6 +145,10 @@ for(let i=0;i<4800&&!G.menu&&!P.dead;i++){
 }
 held.right=held.left=held.up=held.down=false
 if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn<8||!dune.refuge||dune.m.hidden||dune.so.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.y+' hp '+P.hp+' alvo '+waypoint+' encontros '+dune.spawn)
+if(!G.prog.ae.epitafio||G.ck.name!=='a3epitafio'||!G.scene.cast.m.hidden||!G.scene.cast.s.lie||!G.scene.cast.j.lie||!G.scene.cast.h.lie)throw Error('Desfecho da fronteira')
+for(const shot of ['thor','aperto','soco','nevoa','forca','lamina','casulo','correntes','reliquia','ravina','fenda','queda','magnolia','missao'])if(!shots.has(shot))throw Error('Corte perdido '+shot)
+menuPick();await ecoWait(28)
+if(G.scene.city||G.scene.fx.fallen||G.scene.shot!=='fronteira'||G.fade>0)throw Error('Rever o confronto')
 devA();devGo('a3room',{id:'bacia',at:[60,940]})
 verifyRoads(G.scene)
 for(const i of [23,14,19,22,23]){

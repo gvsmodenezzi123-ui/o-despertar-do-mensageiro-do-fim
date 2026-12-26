@@ -10,7 +10,7 @@ const NAMES={teacher:'PROF. MORI',hakkai:'HAKKAI',haru:'HARU',kuro:'KURO',lucios
 const NCOL={hakkai:'#dfe8ff',haru:'#ffae5e',kuro:'#c4bdf0',lucios:'#8fc6ff',jinichi:'#ffe070',obaa:'#d8b8f0',st1:'#cfd6e4',st2:'#cfd6e4',st3:'#cfd6e4'};
 const MCX=document.createElement('canvas').getContext('2d');
 function portraitV(who){
- if(who==='jinichi'&&G.name==='a3dune')return 'r';
+ if(who==='jinichi'&&(G.name==='a3dune'||G.name==='a3epitafio'))return 'r';
  if(who==='hakkai')return(P&&(P.eyesV||P.passiva)?'v':'')+(P&&P.necro?'n':'')+(P&&P.dirty?'d':'');if(who==='haru'&&(G.name==='yard'||G.name==='epi'))return'd';return''}
 const roleFaces={'ATENDENTE':'atendente','ZELADOR':'zelador','ENFERMEIRA':'enfermeira','BARISTA':'barista','BIBLIOTECÁRIA':'bibliotecaria','CLIENTE':'ped1'};
 function speakerId(who){
@@ -87,7 +87,7 @@ function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.pause
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
-function hideOverlay(){return PANEL?.mode==='overlay'&&(inBedroomIntro()||!!STAGE.sideSpeaker())}
+function hideOverlay(){return PANEL?.mode==='overlay'&&(G.name==='a3epitafio'||inBedroomIntro()||!!STAGE.sideSpeaker())}
 function syncSpeaker(){
  const who=STAGE.sideSpeaker(),face=$('speaker'),ui=$('ui');
  ui.classList.toggle('hasSpeaker',!!who);

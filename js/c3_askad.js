@@ -461,7 +461,7 @@ SCN.a3dune={
   await say('hakkai','— Malik?! Onde está o Jinichi?!','shock');
   await say('malik','— Vocês correram bastante.','grin');
   await narr('Entre Hakkai, Sora e a fronteira, o Rei Dissidente ergue a mão.');
-  G.prog.ae.dune=1;delete G.prog.ae.duneWin;saveCk('a3dune',{});await fadeTo(1,45);aeEnd2()
+  await fadeTo(1,22);go('a3epitafio',{})
  },
  update(){
   const sc=this;sc.t++;updPlayer(sc);updActors(sc);updRings(sc);
@@ -492,12 +492,12 @@ SCN.a3dune={
   },top(){if(!sc.m.hidden)drawMalikExtra(sc.m);drawPassiva(P);humTele(sc)}});
   aeHeat(.85);ROTAS.mini(sc)
  }};
-function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'O VEREDITO FINAL ESTAVA APENAS COMEÇANDO',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
- items:[{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
+function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'O PREÇO DA RELÍQUIA',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
+ items:[{t:'REVER O CONFRONTO',fn:()=>go('a3epitafio',{})},{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 
 /* o mapa da viagem agora segue para a rota */
 SCN.a3map.run=async function(){await wait(40);await banner('RUMO A ASKADDIN',150,true);await wait(160);await fadeTo(1,30);go('a3route',{})};
-for(const k of['a3route','a3ascent','a3zaman','a3estein','a3dune'])if(!CKS.includes(k))CKS.push(k);
+for(const k of['a3route','a3ascent','a3zaman','a3estein','a3dune','a3epitafio'])if(!CKS.includes(k))CKS.push(k);
 
 /* inimigos travados por um aliado duelam com ele em vez de correr atrás do Hakkai */
 {const _hu=humUpdate;humUpdate=function(sc){if(sc&&sc.en)for(const e of sc.en)if(!e.dead&&e.engaged>0){e.engaged--;if(e.st==='move'||e.st==='in'){e.st='guard';e.t=8}}_hu(sc)}}
