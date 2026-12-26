@@ -11,7 +11,7 @@ if(!process.argv[2]){
 }
 const ready=[];
 const fs=require('fs'),vm=require('vm');process.chdir(require('path').join(__dirname,'..'))
-const noop=()=>{},els={},data={},el=()=>new Proxy({children:[],style:{setProperty:noop,getPropertyValue:()=>''},classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},dataset:{},getContext:s=>s==='2d'?el():null,querySelector:el,querySelectorAll:()=>[],appendChild(b){this.children.push(b)},getBoundingClientRect:()=>({width:400,height:240}),clientWidth:400,clientHeight:240,offsetWidth:20,offsetHeight:20,createLinearGradient:el,createRadialGradient:el,measureText:s=>({width:s.length*6}),firstChild:null,getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(a,k)=>k in a?a[k]:['parentNode','firstElementChild'].includes(k)?el():noop})
+const noop=()=>{},els={},data={},el=()=>new Proxy({children:[],style:{setProperty:noop,getPropertyValue:()=>''},classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},dataset:{},getContext:s=>s==='2d'?el():null,querySelector:el,querySelectorAll:()=>[],appendChild(b){this.children.push(b)},getBoundingClientRect:()=>({width:400,height:240}),clientWidth:400,clientHeight:240,offsetWidth:20,offsetHeight:20,createLinearGradient:el,createRadialGradient:el,measureText:s=>({width:s.length*6}),firstChild:null,set innerHTML(html){this._html=html;if(this.id==='hcx')this.firstChild=html?el():null},get innerHTML(){return this._html},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(a,k)=>k in a?a[k]:['parentNode','firstElementChild'].includes(k)?el():noop})
 Object.assign(global,{location:{search:""},window:global,innerWidth:1280,innerHeight:720,matchMedia:()=>({matches:false}),getComputedStyle:()=>({fontSize:'12px'}),document:Object.assign(el(),{documentElement:el(),head:el(),body:el(),getElementById:k=>els[k]??=Object.assign(el(),{firstChild:k==='menu'?null:el()}),createElement:el}),localStorage:{setItem:(k,v)=>data[k]=v,getItem:k=>data[k],removeItem:k=>delete data[k]},addEventListener:(ev,f)=>{if(ev==='DOMContentLoaded')ready.push(f)},requestAnimationFrame:noop})
 const {createCanvas,Image,ImageData}=require('@napi-rs/canvas')
 const raw=document.createElement,byId=document.getElementById
@@ -69,6 +69,13 @@ devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
 for(let j=0;j<3000&&G.cut&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
 if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
 const dune=G.scene
+const marks=[dune.malikImpact,dune.jinichiImpact]
+if(marks.some((m,i)=>!m||m.x!==440||m.y!==[350,465][i]))throw Error('Impacto fora da origem')
+for(let k=0;k<104;k++){
+ step();await Promise.resolve()
+ if(k%10===0)render()
+ if(dune.malikImpact.x!==440||dune.malikImpact.y!==350||dune.jinichiImpact.x!==440||dune.jinichiImpact.y!==465)throw Error('Rachadura móvel')
+}
 if(G.cut||G.menu||dune.over||dune.targets().length||G.bossBar||!dune.duel)throw Error('Fuga inacessível')
 for(let i=0;i<3200&&!G.menu&&!P.dead;i++){
  if(!G.cut){

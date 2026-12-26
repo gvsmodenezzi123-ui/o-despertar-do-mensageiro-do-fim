@@ -444,7 +444,7 @@ function escapeMap(sc){
  autoSolids(sc)
 }
 SCN.a3dune={
- enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.glass=[];sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;sc.fogT=0;sc.speedMul=1;sc.prints=[];
+ enter(a){const sc=this,L=C3LAY.dune;hBase(sc,L,'a_dune');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.malikImpact=sc.jinichiImpact=null;sc.ints=[];sc.props=[];sc.arcs=[];sc.surv=0;sc.fogT=0;sc.speedMul=1;sc.prints=[];
   P.iframe=P.dashCd=P.hurtT=P.combo=P.comboWin=0;P.guard=false;sc.recoil=null;sc.over=1;sc.shots=[];sc.spk=[];sc.roar=null;
   if(P.id==='estein')P.id=G.prog.c2outfit?'hakkai_belt':'hakkai';P.hpMax=hpBase();if(!a||!a.retry)P.hp=P.hpMax;P.ten=Math.max(P.ten,60);
   sc.outFill=C2ENV.a_mtn;P.x=402;P.y=451;P.face='u';P.flip=false;sc.ji=mk('jinichi',440,465,{face:'u'});sc.so=mk('sora',478,451,{face:'u'});const m=mk('malik_b',440,350,{face:'d',burnt:1});sc.m=m;sc.en=[];sc.knives=[];sc.spawn=0;sc.runTime=0;sc.duel=false;sc.finish=false;escapeMap(sc);
@@ -457,10 +457,10 @@ SCN.a3dune={
     ['sora','— Hakkai... pare. O Estein não ficou lá para vencer. Ficou para que a gente tivesse um amanhã.','n']]);
    MUS.state('malik',.5);await say('malik','— Fez para salvá-los e, ainda assim, foi em vão, não é?!','grin')}
   sc.focus={x:m.x,y:m.y+10};await zoomTo(1.5,m.x,m.y-24,20,.5);m.hidden=false;burst(m.x,m.y-10,30,['#d8ccd2','#1e1e28','#ffd23a'],2.6,26,1);sfx.boom();
-  for(let i=0;i<4;i++){sc.glass.push({x:m.x+rnd(-26,26),y:m.y+rnd(-10,10),r:16+i*4,t:0,born:sc.t,life:99999});await wait(10)}
+  sc.malikImpact={x:m.x,y:m.y};await wait(40);
   await narr('Malik surge no topo da duna. As queimaduras do golpe de Estein ainda fumegam no peito, mas a areia sob seus pés vira vidro negro.');
   await zoomReset(14);sc.focus={x:440,y:420};
-  await say('jinichi','— Seu... MALDITO!','angry');sc.ji.aura='red';sc.recoil=sc.t;sfx.explode();shake(6,30);burst(sc.ji.x,sc.ji.y-20,30,['#ff1329','#10060d','#86091c'],3,24,2);
+  await say('jinichi','— Seu... MALDITO!','angry');sc.jinichiImpact={x:sc.ji.x,y:sc.ji.y};sc.ji.aura='red';sc.recoil=sc.t;sfx.explode();shake(6,30);burst(sc.ji.x,sc.ji.y-20,30,['#ff1329','#10060d','#86091c'],3,24,2);
   await narr('A Tensão de Jinichi explode e abre uma cratera na areia. A onda de choque empurra Sora e Hakkai para trás.');
   await narr('O Rei Dissidente dá um passo à frente, o sorriso de um predador que finalmente encurralou a presa.');await wait(30);
   sc.duel=true;m.st='duel';sc.focus={x:440,y:418};
@@ -526,7 +526,7 @@ SCN.a3dune={
     for(let j=-5;j<=5;j++)ctx.fillRect(x-Math.abs(j),y+j,4,2);
     ctx.fillStyle='#fff1a1';for(let j=-5;j<=5;j++)ctx.fillRect(x-Math.abs(j),y+j,2,1);ctx.restore()
    }
-   if(sc.duel&&cam.x<510)ART.fracture(sc.m,sc.ji);
+   if(sc.malikImpact&&cam.x<sc.malikImpact.x+56)ART.fracture(sc.malikImpact,sc.jinichiImpact);
    for(let i=0;i<38;i++){
     const x=Math.floor(cam.x+VIEW.w-((i*97+G.t*(1.1+i%3))%(VIEW.w+36)));
     const y=Math.floor(cam.y+(i*41)%VIEW.h+Math.sin(G.t*.05+i)*4);
