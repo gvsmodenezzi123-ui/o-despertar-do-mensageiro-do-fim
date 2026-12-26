@@ -118,6 +118,20 @@ for(const [from,to] of [['corredor_principal','sala_2b'],['sala_2b','ala_b'],['a
 }
 check(G.scene.en.length===2,'respawn')
 econHud=oldEcon;G.prog.haruExit=true;G.cut=true;schoolDoor('ginasio_selado','patio_interno');await ticks(23);check(G.zone==='ARENA_BOSS','arena')
+devA();devGo('a3zaman',{stage:0})
+for(let k=0;k<900&&G.cut;k++){if(dlg.on&&k%22===0)pressed.atk=true;step();await Promise.resolve()}
+const jumping=G.scene.allies, peaks=new Map(),launches=new Set()
+for(let i=0;i<115;i++){
+ step();await Promise.resolve()
+ for(const a of jumping){
+  const j=a.exitJump;if(!j)continue;
+  if(j.t===19)launches.add(i)
+  peaks.set(a,Math.max(peaks.get(a)||0,j.actor.z))
+  if(j.done)check(j.actor.x<cam.x||j.actor.x>cam.x+VIEW.w,'Aliado desapareceu dentro da tela')
+ }
+ if(i%6===0)render()
+}
+check(jumping.length>0&&launches.size===jumping.length&&jumping.every(a=>a.exitJump?.done&&peaks.get(a)>18),'Salto do grupo incompleto')
 devA();G.prog.passiva=0;devGo('a3zaman',{stage:1})
 await ticks(160,true);let z=G.scene
 check(z.wave&&z.allies.every(a=>!a.hidden&&!a.exitJump),'wave group')

@@ -37,21 +37,58 @@ function frameOf(a){let pn=a.pose,f=0;
  if(!pn)pn=a.moving?'walk':'idle';if(a===P&&pn.startsWith('atk'))f=P.atkT>10?1:P.atkT<8?2:0;else if(pn==='walk')f=(a.anim>>3)&3;else if(pn==='idle')f=(G.t>>5)&1;
  const dir=a.lie?'s':a.face||'d';return charFrame(a.id,dir,pn,f,vOf(a))}
 function ghost(p){part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:12,L:12,vx:0,vy:0,g:0})}
-// Mantém a posição lógica do acompanhante para a próxima marcação de cena.
+// A saída é simulada a 60 Hz. Os atores conservam suas marcas para a cena seguinte.
 function leaveParty(a){
- if(!a.exitJump)a.exitJump={at:G.t,x:a.x,y:a.y,side:a.x<P.x?-1:1};
+ if(a.exitJump||a.hidden||a.lie||G.cut)return;
+ const companions=G.scene.actors.filter(b=>b!==a&&b.exitJump&&!b.exitJump.done);
+ const rank=companions.length;
+ let side=a.x<P.x?-1:1;
+ const left=a.x-cam.x,right=VIEW.w-left;
+ if(Math.min(left,right)<VIEW.w*.24)side=left<right?1:-1;
+ // Se dois aliados estão do mesmo lado, um cruza a cena acima de Hakkai.
+ else if(rank%2&&companions[rank-1].exitJump.side===side)side=-side;
+ const actor=Object.create(a);
+ Object.assign(actor,{exitJump:null,x:a.x,y:a.y,z:0,face:a.face,flip:a.flip,moving:false,pose:null,sq:0});
+ a.exitJump={actor,side,rank,t:-rank*8,done:false}
 }
-function drawActor(a){if(a.hidden)return;
- if(a.exitJump){
-  if(G.cut||G.scene.wave||a.goal&&!a.trailing){a.exitJump=null}
-  else{
-   const j=a.exitJump,u=(G.t-j.at)/26;
-   if(u>=1||RM)return;
-   const hop=Object.create(a);
-   Object.assign(hop,{exitJump:null,x:j.x+j.side*u*u*(VIEW.w+50),y:j.y-22*u,z:55*Math.sin(Math.PI*u),pose:u<.14?'crouch':'dash',flip:j.side<0});
-   return drawActor(hop)
+function stepDepartures(sc){
+ if(!Array.isArray(sc?.actors))return;
+ for(const a of sc.actors){
+  const j=a.exitJump;
+  if(!j)continue;
+  if(G.cut||a.hidden||(G.name==='a3zaman'&&sc.wave)||a.goal&&!a.trailing){
+   a.exitJump=null;continue
+  }
+  if(j.done||G.fade>.03||dlg.on||G.cine||G.menu)continue;
+  const b=j.actor,s=j.side,t=++j.t;
+  if(t<=6)continue;
+  b.face='s';b.flip=s<0;
+  if(t<=18){b.pose='crouch';b.sq=.45;continue}
+  if(t===19){
+   j.x=b.x;j.y=b.y;j.camera=cam.x;
+   j.distance=(s<0?b.x-cam.x:cam.x+VIEW.w-b.x)+36;
+   j.duration=clamp(Math.round(j.distance/6.5),34,54);
+   j.height=Math.min(Math.max(24,b.y-cam.y-41),RM?24:63+8*(j.rank%3));
+   if(!RM)for(let k=0;k<9;k++){
+    const life=10+k%5;
+    part({x:b.x+(k-4)*2,y:b.y-1,vx:(k-4)*.45-s*.42,vy:-.55-(k%3)*.46,
+          l:life,L:life,c:['#f6e3bd','#b69178','#fff3dc'][k%3],s:k%2+1,g:.095})
+   }
+  }
+  const u=Math.min(1,(t-18)/j.duration);
+  // A correção da câmera cresce até a borda, inclusive se Hakkai correr junto.
+  b.x=j.x+s*j.distance*u+(cam.x-j.camera)*u*u;
+  b.y=j.y-11*u;b.z=4*j.height*u*(1-u);
+  b.pose='dash';b.sq=u<.15?-.32:0;
+  if(u===1){
+   const outside=s<0?b.x<cam.x-24:b.x>cam.x+VIEW.w+24;
+   if(outside)j.done=true;
+   else{j.x+=s*7;b.z=0;b.pose='walk';b.anim++}
   }
  }
+}
+function drawActor(a){if(a.hidden)return;
+ if(a.exitJump){if(!a.exitJump.done)drawActor(a.exitJump.actor);return}
 const x=Math.round(a.x+(a.shiver?rnd(-.7,.7):0)),y=Math.round(a.y),z=Math.round(a.z||0);
  ART.shadow(a,x,y,z);if(a===P)ART.playerTrail(a,x,y-z);ART.energy(a,x,y-z);STAGE.hero(a,x,y-z);
  const img=frameOf(a);if(a.alpha!=null)ctx.globalAlpha=a.alpha;

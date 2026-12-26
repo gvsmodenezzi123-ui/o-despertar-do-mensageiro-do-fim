@@ -171,7 +171,7 @@ function step(){G.t++;captureActions();updDlg();updMenu();updInv();if(G.tutDone&
  if(G.hitstop>0){G.hitstop=Math.min(6,G.hitstop)-1;updFxPts();inp.clear();return}
  if(G.slow>0){G.slow--;if(G.slow&1){updFxPts();inp.clear();return}}
  for(let i=0;i<waiters.length;i++){const w=waiters[i];let done=false;if(w.c)done=w.c();else{w.tick&&w.tick();done=--w.t<=0}if(done){waiters.splice(i--,1);w.r()}}
- G.scene&&G.scene.update();updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
+ G.scene&&G.scene.update();stepDepartures(G.scene);updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
 function render(){POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
  G.scene&&G.scene.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
  ctx.restore();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}

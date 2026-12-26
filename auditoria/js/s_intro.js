@@ -31,7 +31,7 @@ function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(s
  if(best&&inp.p('atk')){inp.eat('atk');hint('');(async()=>{G.cut=true;P.moving=false;await best.fn();if(G.scene===sc&&!best.keep)G.cut=false})()}}
 /* Y-sort com culling antes da ordenação: aceita várias listas (sem concat), descarta o que está fora da câmera,
    ordena por inserção num buffer reaproveitado (a ordem quase não muda de um quadro para o outro) */
-const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
+const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.exitJump)return !o.exitJump.done;if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
 function sdCmp(a,b){return a.y-b.y||(a.x||a.px||0)-(b.x||b.px||0)}
 function sortDraw(){const x0=cam.x-48,x1=cam.x+VIEW.w+48,y0=cam.y-24,y1=cam.y+VIEW.h+24;let n=0;
  for(let i=0;i<arguments.length;i++){const L=arguments[i];if(!L)continue;if(Array.isArray(L)){for(let j=0;j<L.length;j++){const o=L[j];if(o&&!o.hide&&sdVis(o,x0,x1,y0,y1))SD[n++]=o}}else if(!L.hide&&sdVis(L,x0,x1,y0,y1))SD[n++]=L}
