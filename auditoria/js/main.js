@@ -203,7 +203,7 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');
  const scene=new URLSearchParams(location.search).get('cena');
  if(scene==='acordar')devGo('apt',{retry:false});
- if(scene==='kaiser'){devA();G.prog.ae.goldweek=1;devGo('a3kaiser',{})}
+ if(scene==='kaiser'){devA();G.prog.ae.goldweek=1;devGo('a3kaiser',{retry:false})}
  if(scene==='lucios'){devA();G.prog.ae.epitafio=1;devGo('a3goldweek',{})}
  if(scene==='epitafio'){devA();G.prog.passiva=1;G.prog.ae.estein=1;devGo('a3epitafio',{})}
  if(scene==='duna'){devA();G.prog.passiva=1;G.prog.ae.estein=1;devGo('a3dune',{retry:false})}

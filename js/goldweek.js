@@ -11,7 +11,7 @@ SCN.a3goldweek={
   MUS.unhush();MUS.state('magnolia',.7);this.play()
  },
  update(){
-  this.t++;
+  this.t++;if(this.fx.roof)DUELO.tick(this);
   camSnap(this,this.focus.x,this.focus.y);
   if(this.fx.roof&&this.shot==='telhados')this.k.z=60+Math.sin(this.t*.062)*(RM?1:4)
  },
@@ -118,7 +118,7 @@ SCN.a3goldweek={
   Object.assign(k,{x:329,y:203,z:248,flip:true,face:'s',pose:null});
   shot('pouso');MUS.unhush();MUS.state('combat',.35);
   await Promise.all([fadeTo(0,12),moveTo(l,142,203,0,23)]);
-  l.pose='crouch';hit(l.x,l.y,0,'#9ceaff');await wait(17);
+  l.pose='crouch';sc.fx.dust={x:l.x,y:l.y,at:sc.t};hit(l.x,l.y,0,'#9ceaff');await wait(17);
   await moveTo(k,306,203,60,30);l.pose=null;shot('telhados');
   await zoomTo(VIEW.w<300?1:1.12,219,148,20,.28);
   await L('Sim... O objetivo era eliminar todos os soberanos.');
@@ -127,7 +127,7 @@ SCN.a3goldweek={
   shot('choque');await zoomReset(10);l.pose=k.pose='dash';sfx.swing();
   await Promise.all([moveTo(l,231,203,58,13,9),moveTo(k,249,203,58,13,5)]);
   l.pose=k.pose='atk2';MUS.hush(900,false);flash('#fffce7',.35);G.hitstop=6;
-  await wait(8);hit(240,126,1,'#fff6ce');sfx.glass();
+  await wait(8);DUELO.hit(sc,l,false,4);DUELO.hit(sc,k,true,4);hit(240,126,1,'#fff6ce');sfx.glass();
   await ramp(32,u=>f.wave=u);await plate(3,6);await wait(78);
   await narr('Por três quarteirões, todas as janelas de Magnólia estilhaçaram ao mesmo tempo.');
   await narr('A batalha pelo Reino de Magnólia havia começado.');
@@ -215,9 +215,10 @@ const GOLDWEEK=(()=>{
    if(sc.shot==='choque'&&!f.wave&&!RM)for(let i=0;i<16;i++){
     const s=a===l?-1:1;line(x+s*5,y+i-6,x+s*(12+(i*19)%50),y+i-6+(a===l?10:0),i%2?c:'#ffffffaa')
    }
-   drawActor(a);
+   DUELO.trail(sc,a);DUELO.fighter(sc,a);
    if(sc.shot==='telhados'&&a===l){box(x+3,y-4,3,1,'#9affff');box(x+5,y-4,1,1,'#ff9626')}
   }
+  DUELO.hits(sc);
   if(f.wave){
    const r=f.wave*260;STAGE.arc(240,126,r,r*.68,'#fffddb',0,6.29,2);
    for(let i=0;i<80;i++){
