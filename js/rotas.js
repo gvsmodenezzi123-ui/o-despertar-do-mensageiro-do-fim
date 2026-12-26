@@ -220,7 +220,7 @@ const ROTAS=(()=>{
    const k=r.caches[i];
    if(i===r.end)dot(x,y,'#ffc344',2);
    else if(i===r.water)dot(x,y,'#64e4ea',2);
-   else if(k&&!sc.loot[i])dot(x,y,k==='selo'?'#e0a4ff':'#ffe192',1);
+   else if(k&&!sc.loot[i])dot(x,y,(k==='selo'||k==='alma')?'#e0a4ff':'#ffe192',1);
    else if(sc.visited.has(i))dot(x,y,'#dba682',1)
   });
   dot(P.x,P.y,'#150e27',2);dot(P.x,P.y,'#fff',1);
@@ -252,15 +252,16 @@ const ROTAS=(()=>{
    const k=r.caches[i],a=sx(x),b=sy(y);
    if(i===r.end)mark(a,b,'#ffae3d');
    else if(i===r.water)mark(a,b,'#5defef');
-   else if(k&&!sc.loot[i])mark(a,b,k==='selo'?'#cf85ff':'#ffe389');
+   else if(k&&!sc.loot[i])mark(a,b,(k==='selo'||k==='alma')?'#cf85ff':'#ffe389');
    else if(sc.visited.has(i)){g.fillStyle='#c99e82';g.fillRect(a-2,b-2,4,4)}
   });
-  const labels=r===bacia?{0:'Caravana',4:'Poço',6:'Santuário',12:'Vila',14:'Costelas',17:'Ninho',22:'Abrigo',23:'Farol'}:
-   {0:'Duelo',3:'Baixada',5:'Cisterna',11:'Fronteira',13:'Dorso',19:'Rio seco',22:'Fenda'};
-  for(const i in labels){const [x,y]=r.nodes[i];label(sx(x),sy(y)-10,labels[i])}
+  const labels=r.labels||(r===bacia?{0:'Caravana',4:'Poço',6:'Santuário',12:'Vila',14:'Costelas',17:'Ninho',22:'Abrigo',23:'Farol'}:
+   {0:'Duelo',3:'Baixada',5:'Cisterna',11:'Fronteira',13:'Dorso',19:'Rio seco',22:'Fenda'});
+  for(const i in labels){const [x,y]=r.nodes[i];label(sx(x),sy(y)+(r.labels&&Number(i)===r.end?18:-10),labels[i])}
   mark(sx(P.x),sy(P.y),'#ffffff');
   g.fillStyle='#896451';g.fillRect(12,266,456,1);
   const legend=[['#ffffff','Você'],['#ffae3d','Destino'],['#5defef','Salvar'],['#ffe389','Tesouro']];
+  if(r.labels)legend.push(['#cf85ff','Alma '+ECOS.count(sc)+'/3']);
   if(r===bacia)legend.push(['#cf85ff','Selo '+seals(sc)+'/3']);
   legend.forEach(([color,text],i)=>{
    const x=Math.round(24+455*i/legend.length);mark(x,283,color);
@@ -269,7 +270,7 @@ const ROTAS=(()=>{
   return c
  }
  function open(sc){
-  openMenu({title:sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA',text:[],items:[{t:'VOLTAR',fn:pause}],back:true});
+  openMenu({title:sc.trilha.title||(sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA'),text:[],items:[{t:'VOLTAR',fn:pause}],back:true});
   const c=atlas(sc);
   c.style.width='min(78vw, 88vh, 580px)';c.style.display='block';c.style.imageRendering='pixelated';
   $('mtext').appendChild(c);fitMenu()

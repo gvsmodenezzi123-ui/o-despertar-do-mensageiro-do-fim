@@ -201,6 +201,7 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  if(scene==='estein'){devA();G.prog.passiva=1;devGo('a3estein')}
  if(scene==='praca'){devA();devGo('a3zaman',{stage:1})}
  if(scene==='escola'){devBoot();G.prog.tut=true;devGo('corridor')}
+ if(scene==='ecos'){devBoot();G.prog.c1done=1;G.prog.lv=6;G.prog.xp=XPN[5];devGo('c2room',{id:'ecos',at:[60,1060]})}
  if(scene==='bacia'){devA();devGo('a3room',{id:'bacia',at:[60,940]})}
  if(scene==='deserto'){devA();devGo('a3room',{id:'d1',at:[380,340]})}
  requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();

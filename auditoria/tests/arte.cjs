@@ -64,7 +64,44 @@ for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
  G.fade=0;render();if(depth!==0)throw Error('Canvas depth '+depth);saveFrame(m.name+iCase++,cv)
 
  }catch(e){console.error(t);throw e}}}
-if(iCase!==62)throw Error('Total inesperado de casos '+iCase)
+if(iCase!==63)throw Error('Total inesperado de casos '+iCase)
+// Exercita a ligação de ida e volta sem contornar o covil nem alterar Belt.
+G.tutDone=null;$('tut').hidden=true
+devBoot();G.prog=newProg();G.stats=newStats();newPlayer()
+devGo('c2room',{id:'t2',at:[566,186]})
+const ecoWait=async n=>{for(let i=0;i<n;i++){step();await Promise.resolve()}}
+await ecoWait(22)
+for(const [start,x,y,dir,dest] of [['t2',566,186,'right','ecos'],['ecos',60,1060,'left','t2'],['t2',566,186,'right','ecos'],['ecos',3140,650,'right','t3'],['t3',34,140,'left','ecos']]){
+ P.x=x;P.y=y;held[dir]=true
+ for(let i=0;i<130&&G.scene.id===start;i++)await ecoWait(1)
+ held[dir]=false;await ecoWait(20);render()
+ if(G.scene.id!==dest||blocked(P.x,P.y,G.scene)||!!G.scene.trilha!==(dest==='ecos'))throw Error('Saída '+start+' para '+dest+' em '+P.x+','+P.y)
+}
+const eco=G.scene
+if(new Set(eco.en).size!==33||ENP.activeCount!==33)throw Error("Pool duplicado na volta")
+for(const road of eco.trilha.routes)for(let i=1;i<road.length;i++){
+ const [x,y]=eco.trilha.nodes[road[i-1]],[X,Y]=eco.trilha.nodes[road[i]]
+ for(let t=0;t<=500;t++)if(blocked(x+(X-x)*t/500,y+(Y-y)*t/500,eco))throw Error('Ecos · passagem '+road[i])
+}
+pause();G.menu.sel=G.menu.items.findIndex(o=>o.t==='MAPA DA REGIÃO');menuPick()
+if(G.menu.title!==eco.trilha.title)throw Error('Mapa')
+menuPick();menuPick()
+const lootAt=i=>eco.ints.find(it=>it.x===eco.trilha.nodes[i][0]&&it.y===eco.trilha.nodes[i][1]+10)
+await lootAt(10).fn()
+if(eco.loot[10])throw Error('Farol sem almas')
+for(const i of [12,17,21]){
+ const e=eco.guardians[i]
+ if(!e||blocked(e.x,e.y,eco))throw Error('Guardião '+i)
+ await lootAt(i).fn()
+ if(eco.loot[i])throw Error('Alma desprotegida')
+ c2Hit(eco,e,999,true);await lootAt(i).fn()
+}
+await lootAt(10).fn()
+if(!eco.loot[10])throw Error('Farol fechado')
+P.x=1660;P.y=1100;pressed.atk=true;await ecoWait(1)
+if(G.ck?.arg?.at?.[0]!==1660)throw Error('Fonte')
+closeDlg();start(JSON.parse(JSON.stringify(G.ck)));await ecoWait(18)
+if(!G.scene.loot[10]||lootAt(10)||blocked(P.x,P.y,G.scene))throw Error('Retorno aos Ecos')
 devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
 for(let j=0;j<3000&&G.cut&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
 if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
