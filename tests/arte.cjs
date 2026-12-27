@@ -176,7 +176,10 @@ async function shibuyaPaths(){
 await shibuyaPaths();
 // Usa a mesma chave e o mesmo fluxo de Continuar da tela inicial.
 async function morningPaths(){
- const ck=()=>JSON.parse(localStorage.getItem('chumon_ck3'));
+ localStorage.removeItem(MORNING_SAVE);
+ const legacy=JSON.stringify({name:'yard',prog:newProg(),arg:{phase:4}});
+ localStorage.setItem('chumon_ck3',legacy);check(readCampaign()?.name==='yard','leitura do save anterior');
+ const ck=()=>JSON.parse(localStorage.getItem(MORNING_SAVE));
  const resume=async()=>{start(ck());await ticks(45);check(!G.cut&&!dlg.on,'continuar em '+G.name)};
  start();
  for(let i=0;i<3200&&(G.name==='prologue'||G.cut);i++){
@@ -184,6 +187,7 @@ async function morningPaths(){
   await ticks(1);if(i%19===0)render()
  }
  check(G.name==='apt'&&!G.cut&&!G.scene.st.phone&&P.id==='hakkai_pj'&&G.col.pages.includes(0),'livro e despertar');
+ check(localStorage.getItem('chumon_ck3')===legacy&&readCampaign()?.name==='apt','campanha antiga preservada');
  await resume();check(!G.scene.st.phone,'não antecipar celular');
  await visit('Pegar o celular','apt',650);await resume();
  check(G.scene.st.reply==='dream'&&G.scene.st.phone&&!G.scene.st.uni,'resposta a Haru');
@@ -396,7 +400,7 @@ async function testAccess(){
 }
 await testAccess();
 async function executorPaths(){
- const saved=G.ck,quality=QL,storage=localStorage.getItem('chumon_ck3');
+ const saved=G.ck,quality=QL,storage=localStorage.getItem(MORNING_SAVE);
  const search=location.search;
  location.search='?treino=executor';go('title');
  check(G.menu.items.length===4,'menu de treino');
@@ -416,7 +420,7 @@ async function executorPaths(){
  go('title');G.menu.sel=0;menuPick();
  check(G.scene.phase===2&&G.practice,'escolta de treino');
  go('title');G.menu.sel=3;menuPick();location.search=search;
- check(!G.practice&&G.ck===saved&&localStorage.getItem('chumon_ck3')===storage,'treino isolado');
+ check(!G.practice&&G.ck===saved&&localStorage.getItem(MORNING_SAVE)===storage,'treino isolado');
  // Do início da escolta ao epílogo, só comandos. Não alterar posições ou vida.
  resetTestSeed();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu();G.prog.tut=true;
  G.prog.lv=4;G.prog.xp=XPN[3];G.prog.haruExit=1;P.weapon=true;

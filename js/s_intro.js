@@ -4,7 +4,15 @@
    ===================================================================== */
 const SCN={};
 const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
-function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
+// A versão de teste pode ler a campanha anterior, mas só grava no próprio espaço.
+const MORNING_SAVE='chumon_ck3_shibuya_amanhecer';
+function readCampaign(){
+ for(const slot of [MORNING_SAVE,'chumon_ck3']){
+  try{const data=JSON.parse(localStorage.getItem(slot));if(data?.name&&SCN[data.name])return data}catch(e){}
+ }
+ return G.hotCk||null
+}
+function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem(MORNING_SAVE,JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
@@ -58,7 +66,7 @@ function trainExecutor(phase){
 }
 SCN.title={enter(){
  if(G.practice){Object.assign(G,G.practice);G.practice=null}
- A.stopAll();MUS.play('title');G.cut=true;let ck=null;try{ck=JSON.parse(localStorage.getItem('chumon_ck3'))}catch(e){}if(!ck&&G.hotCk)ck=G.hotCk;this.ck=ck;
+ A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
   if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='executor'){
    openMenu({title:'O EXECUTOR',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
     {t:'ESCOLTA DE HARU',fn:()=>trainExecutor(2)},
@@ -78,7 +86,7 @@ SCN.title={enter(){
   ctx.fillStyle='#120e18';ctx.fillRect(0,h*.7,w,h);SCENERY.overlook(w,h);const hx=Math.round(w/2),hy=Math.round(h*.72);{const f=charFrame('hakkai','u','idle',(t>>5)&1,'');ctx.drawImage(f,hx-f.width/2,hy-FY)}
   const p=(Math.sin(t*.06)+1)/2;ctx.globalCompositeOperation='lighter';glow(hx,hy-24,22+p*10,'#b45cff',.35+p*.25);ctx.globalCompositeOperation='source-over';
   fogLayer(-t*.35,h*.68,.5);drawPts();viewBegin();
-  const lh=drawLogo(w/2,h*.07,w*.86,h*.3);text('CAPÍTULO 1',w/2,h*.07+lh+4,'#e5b8ff',1,'c')}};
+  const lh=drawLogo(w/2,h*.07,w*.86,h*.3);text('CAPÍTULO 1  ·  A VIDA ANTES DO FIM',w/2,h*.07+lh+4,'#e5b8ff',1,'c')}};
 
 /* ---------------- O LIVRO DE CONTOS ---------------- */
 const NATIONS=[['NAÇÃO DEMONÍACA','#ff3b2f'],['NAÇÃO ANGELICAL','#fff3c4'],['NAÇÃO PSICOPOMBA','#a8a4b4'],['NAÇÃO AETHERIA','#f2c230'],['NAÇÃO HUMANA','#ff9f1a']];

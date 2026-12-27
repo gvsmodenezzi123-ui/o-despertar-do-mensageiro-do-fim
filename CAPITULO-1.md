@@ -10,7 +10,7 @@ Abra **Menu → Mapa** e alterne entre Shibuya e Meiryo. Toque em um local ou us
 
 **Menu → Missões** mostra três páginas. O relógio avança ao alcançar lugares e eventos. A aula depende da confirmação do jogador. Em **Páginas esquecidas**, procure a estante se pulou o livro, o santuário e o banco do cruzamento ou a biblioteca. As duas últimas folhas vêm após a ruptura.
 
-**Continuar** recupera uma entrada segura da área e as escolhas concluídas. Recarregar durante o apagão volta à sala antes da aula. O navegador mantém o progresso localmente. No inventário, a aba **Memórias** inclui os objetos e as conversas da manhã.
+**Continuar** recupera uma entrada segura da área e as escolhas concluídas. Recarregar durante o apagão volta à sala antes da aula. O navegador mantém o progresso localmente. Esta versão grava no próprio espaço. Antes de criar um save novo, Continuar também aceita uma partida da versão anterior, que permanece intacta. No inventário, a aba **Memórias** inclui os objetos e as conversas da manhã.
 
 ## Treino e gráficos
 
