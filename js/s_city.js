@@ -70,8 +70,15 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   if(!G.cut&&!sc.honkT)hint(!L.ped&&(Math.abs(P.y-h0)<16||Math.abs(P.y-h1)<16)?'Sinal fechado — espere':'');
   if(!G.cut&&P.x>500&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');go('alley',{})})()}},
  drawTV(){const x=24,y=4,w=132,h=48,tv=this.tv;if(tv.st>0){for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=3){ctx.fillStyle=Math.random()<.5?'#b45cff':(Math.random()<.5?'#2a0a40':'#e8c4ff');ctx.fillRect(x+xx,y+yy,3,2)}ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#b45cff',.4);ctx.globalCompositeOperation='source-over';return}
-  const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#2a4a7a');g.addColorStop(1,'#14243e');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='#7a8aa8';ctx.fillRect(x+70,y+6,50,26);ctx.fillStyle='#c8d0dc';for(let i=0;i<4;i++)ctx.fillRect(x+74+i*11,y+20-((i*7)%10),8,12+((i*7)%10));ctx.drawImage(bustFrame('ped1','n','',36),x+18,y+4);
-  ctx.fillStyle='#c83a3a';ctx.fillRect(x,y+h-12,w,12);ctx.save();ctx.beginPath();ctx.rect(x,y+h-12,w,12);ctx.clip();const msg='URGENTE · NÉVOA INCOMUM SOBRE TÓQUIO · VISIBILIDADE ABAIXO DE 50 METROS · ';const tw=textW(msg,1),o=(G.t*.6)%tw;text(msg+msg,x+2-o,y+h-9,'#ffffff',1);ctx.restore();ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,70,'#6a9aff',.18);ctx.globalCompositeOperation='source-over'},
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.fillStyle='#162338';ctx.fillRect(x,y,w,h);
+  ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),78,32,250,118,x,y,w,h);
+  ctx.fillStyle='#071d39a8';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='#b42949';ctx.fillRect(x+4,y+3,52,12);
+  text('ALERTA',x+8,y+5,'#fff8ee');text('TÓQUIO',x+79,y+5,'#a6f6ff');
+  ctx.fillStyle='#081321';ctx.fillRect(x,y+30,w,18);
+  text('NÉVOA  ·  50 M',x+w/2,y+35,'#ffcc7b',1,'c');
+  ctx.fillStyle='#92ecff';ctx.fillRect(x,y+29,1+(G.t>>1)%w,1);ctx.restore()},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();if(ENV.scr.customPreview)ctx.drawImage(ENV.scr,0,0);else SCENERY.draw(ENV.scr,'scr');sc.drawTV();
   for(const b of ENV.scrBlds){ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,48,22,b.sign,.25);ctx.globalCompositeOperation='source-over'}
   const sig=[[146,146],[484,146],[146,352],[484,352]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.L.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?236:300));
@@ -81,11 +88,6 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.35,.2,110);fogLayer(cam.x*1.3+G.t*.1,h*.05,.15);ctx.fillStyle='rgba(200,206,216,.1)';ctx.fillRect(0,0,w,h)}};
 
 /* ---------------- OS CAÇADORES ---------------- */
-PN.tracker=(t,w,h)=>{grad(w,h,'#1a1424','#0a0812');const k=ease(Math.min(1,t/20)),cx=w/2,cy=h/2-4+(1-k)*30;ctx.drawImage(handCU('hold',SKIN),Math.round(cx-36),Math.round(cy+18));
- ctx.fillStyle='#3a2a18';ctx.beginPath();ctx.arc(cx,cy,26,0,7);ctx.fill();ctx.fillStyle='#c8a050';ctx.beginPath();ctx.arc(cx,cy,24,0,7);ctx.fill();ctx.fillStyle='#10121a';ctx.beginPath();ctx.arc(cx,cy,20,0,7);ctx.fill();
- for(let i=0;i<12;i++){const a=i/12*6.28;ctx.fillStyle='#8a7a5a';ctx.fillRect(Math.round(cx+Math.cos(a)*17),Math.round(cy+Math.sin(a)*17),1,1)}
- const lock=t>70,ang=lock?-0.35+Math.sin(t*.8)*.02:Math.sin(t*.37)*2.4+Math.sin(t*1.3)*.6;ctx.strokeStyle=lock?'#d690ff':'#e8e0c8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang-1.57)*16,cy+Math.sin(ang-1.57)*16);ctx.stroke();ctx.fillStyle='#c8a050';ctx.fillRect(cx-1,cy-1,3,3);
- if(lock){ctx.globalCompositeOperation='lighter';glow(cx+Math.cos(ang-1.57)*16,cy+Math.sin(ang-1.57)*16,14+Math.sin(t*.3)*3,'#b45cff',.8);glow(cx,cy,40,'#7d22c0',.25);ctx.globalCompositeOperation='source-over'}vign(w,h,.6)};
 SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];this.open=0;this.melt=0;this.pulse=0;
   this.lu=mk('lucios',80,186,{speed:1});this.ji=mk('jinichi',80,190,{speed:1});this.lu.hidden=this.ji.hidden=true;this.actors=[this.lu,this.ji];
   this.props=[propObj(PROP.bags,40,196,{base:212}),propObj(PROP.crate,300,190),propObj(PROP.crate,316,196),propObj(PROP.ac,140,70,{base:126}),propObj(PROP.ac,212,60,{base:126})];
@@ -101,9 +103,10 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   await say('lucios','— A transição foi uma merda.','cold');
   await say('jinichi','— Chegamos vivos, Lúcios, é o que importa.','n');
   await say('jinichi','— O rastreador não mente. O Núcleo Exponencial está neste quarteirão.','n');
-  cine(PN.tracker,{fade:8});sfx.blip();await wait(70);sfx.static();await wait(40);await cineEnd(8);
+  this.ji.face='s';this.ji.pose='reach';this.scan=1;sfx.blip();
+  await zoomTo(1.7,161,161,16,.32);await wait(32);sfx.static();this.scan=0;this.ji.pose=null;
   await narr('Lúcios fechou os olhos.');this.lu.pose='slump';await zoomTo(1.65,this.lu.x,this.lu.y-18,12,.25);this.pulse=1;await wait(70);
-  await narr('E sorriu.');
+  this.lu.pose='lean';this.lu.face='s';this.lu.flip=true;await narr('E sorriu.');
   await say('lucios','— Sente isso, Jinichi? Um garoto vazando energia pura.','cold');this.lu.pose=null;await zoomReset(10);
   this.lu.face='s';this.ji.face='s';
   await zoomTo(2,this.ji.x,this.ji.y-24,12,.45);await say('jinichi','— Achamos o moleque. Antes que as outras Nações cheguem.','grin');await zoomReset(10);
@@ -117,6 +120,12 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
  draw(){worldBegin();SCENERY.draw(ENV.alley,'alley');
   if(this.melt){ctx.globalCompositeOperation='lighter';glow(80,202,40*this.melt,'#ff7a1a',.5);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff9f1a';ctx.globalAlpha=.55*this.melt;ctx.beginPath();ctx.ellipse(80,204,22*this.melt,5*this.melt,0,0,7);ctx.fill();ctx.globalAlpha=1}
   rift(80,168,70,this.open,'#ff6a3a','#ff2a1a',true,2);sortDraw(this.props.concat(this.actors));drawPts();
+  if(this.scan){
+   const x=this.ji.x+10,y=this.ji.y-17;
+   ctx.fillStyle='#1d1229';ctx.fillRect(x-3,y-4,7,6);
+   ctx.fillStyle='#c7acff';ctx.fillRect(x-2,y-3,5,3);glow(x,y,12,'#b290fc',.58);
+   for(let i=0;i<2;i++)STAGE.arc(x,y,6+(G.t+i*10)%20,5+(G.t+i*10)%20,'#baa6ff',-.65,.65,1)
+  }
   if(this.pulse){for(let i=0;i<3;i++){const r=((G.t*1.4+i*50)%150);ctx.strokeStyle='#b45cff';ctx.globalAlpha=Math.max(0,.5-r/300);ctx.beginPath();ctx.arc(440,180,r+30,Math.PI*.7,Math.PI*1.3);ctx.stroke()}ctx.globalAlpha=1}
   const lamp=(G.t%97<4)?.2:1;lighting('rgba(6,4,14,.6)',[{x:186,y:44,r:70*lamp,a:.8,c:'#ffe8b0',ca:.12*lamp},{x:80,y:180,r:120*Math.max(this.open,this.melt*.6),a:1,c:'#ff5a2a',ca:.3},{x:400,y:180,r:120,a:.7,c:'#c8d0e0',ca:.08}]);
   viewBegin();fogLayer(G.t*.2,VIEW.h*.4,.15);fogLayer(-G.t*.15,VIEW.h*.6,.13)}};

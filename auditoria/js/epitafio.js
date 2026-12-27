@@ -34,11 +34,6 @@ SCN.a3epitafio={
    })
   };
   const close=(a,b=a,n=14)=>zoomTo(Math.min(2,VIEW.w/(Math.abs(a.x-b.x)+100),VIEW.h/(Math.abs(a.y-b.y)+88)),(a.x+b.x)/2,(a.y+b.y)/2-17,n,.48);
-  const insert=async(key,n)=>{
-   f.plate=key;f.start=sc.t;
-   await ramp(9,u=>f.opacity=u);await wait(n);
-   if(key!=='missao'){await ramp(13,u=>f.opacity=1-u);f.plate=null}
-  };
   function impact(dx,c){
    G.hitstop=Math.max(G.hitstop,5);shake(5,14,dx,.23);flash(c,.23);
    A.noise(.065,.33,3900);A.tone(168,.27,'sine',.42,-129,.012);
@@ -110,7 +105,7 @@ SCN.a3epitafio={
   await close(h,j);shot('lamina');f.spark=1;h.pose='fist';sfx.violet(1);
   A.tone(182,.63,'triangle',.13,692);await ramp(36,u=>f.sword=u);
   A.noise(.21,.15,5500);for(const v of [1360,2037,3170])A.tone(v,1.2,'sine',.057,-41);
-  await insert('lamina',74);
+  h.pose='reach';await wait(18);
   await say('hakkai','— Traço da Alma: Lâmina do Julgamento!','angry');
   await zoomReset(14);MUS.hush(800,false);f.spark=0;f.shade=.76;m.pose=null;shot('sorriso');
   await narr('A lâmina parou de tremer. Do outro lado do fio negro, Malik sorriu.');
@@ -142,7 +137,7 @@ SCN.a3epitafio={
   shot('reliquia');f.dark=1;h.lie=false;h.pose='slump';f.wound=false;
   await Promise.all([close(h),ramp(14,u=>f.offset=-37*u)]);await wait(22);h.pose='idle';h.face='d';sfx.heart();
   await ramp(32,u=>f.shade=.16+.27*u);A.tone(86,1.6,'sine',.33,-56);
-  await insert('reliquia',88);f.shade=.16;
+  await ramp(30,u=>f.shade=.43-.27*u);
   await narr('Hakkai estava de pé. Já não ofegava. Já não sangrava. A escuridão ao redor dele engolia a luz.');
   await say('malik','Que Tensão avassaladora...','shock');
   await Promise.all([zoomReset(12),ramp(12,u=>f.offset=-37*(1-u))]);h.face='s';sfx.fizzle();h.x=478;h.y=363;await wait(6);
@@ -166,7 +161,7 @@ SCN.a3epitafio={
   await glide(sc.lu,204,370,112);sfx.rubble();shake(2,12);sc.lu.moving=false;
   await narr('As avenidas ardiam. Entre um desabamento e outro, ouviam-se passos a caminho do portão.');
   sc.lu.moving=true;await glide(sc.lu,91,415,72);await close(sc.lu,sc.lu,22);sc.lu.moving=false;
-  shot('missao');A.tone(112,1.8,'sine',.22,-77);await insert('missao',68);await narr('Numa das mãos, a figura trazia a cabeça de quem, horas antes, governava Magnólia.');
+  shot('missao');A.tone(112,1.8,'sine',.22,-77);await wait(24);await narr('Numa das mãos, a figura trazia a cabeça de quem, horas antes, governava Magnólia.');
   await narr('Lúcios havia cumprido sua missão.');
   await fadeTo(1,46);await zoomReset(2);
   const ae=aeState();ae.dune=ae.epitafio=1;delete ae.duneWin;
@@ -178,22 +173,8 @@ SCN.a3epitafio={
 const EPITAFIO=(()=>{
  const {sin,cos,round}=Math;
  const art={};
- for(const key of ['poente','lamina','incendio']){
+ for(const key of ['incendio']){
   const img=new Image();img.onload=()=>{art[key]=img};img.onerror=()=>{};img.src='cinema/'+key+'.webp'
- }
- function plate(sc){
-  const f=sc.fx,k=f.plate;
-  if(!k||!f.opacity)return;
-  const img=art[k==='lamina'?k:'poente'];if(!img)return;
-  const w=VIEW.w,h=round(w*9/16),y=round((VIEW.h-h)/2),fire=k==='missao',dark=k==='reliquia';
-  const t=RM?0:sc.t-f.start,p=Math.min(1,t/120),z=round(12*p*(2-p));
-  ctx.save();ctx.globalAlpha=f.opacity;box(0,0,w,VIEW.h,'#080611');
-  ctx.drawImage(img,z,(fire?540:0)+round(z*.5625),960-2*z,540-round(z*1.125),0,y,w,h);
-  for(let i=0;i<28;i++){
-   const x=((i*73+t*.25)%w),v=(i*41+t*(.32+i%5*.11))%h;
-   box(x,y+h-v,1,i%3?1:2,dark?'#a181df88':fire?'#ffc082':'#f1ccff')
-  }
-  ctx.restore()
  }
  function katana(x,y,u,t){
   ctx.save();ctx.translate(round(x),round(y));ctx.rotate(-.58-.32*u);
@@ -318,13 +299,6 @@ const EPITAFIO=(()=>{
    }
    glow(m.x,m.y-15,34,'#89f6ff',.42)
   }
-  if(sc.shot==='palmas'||sc.shot==='thor'||sc.shot==='forca'||sc.shot==='lamina'){
-   for(const side of [-1,1]){
-    pixelLine(j.x+5,j.y-16,m.x-5,m.y-18+side*3,'#3d2833',4);
-    pixelLine(j.x+5,j.y-17,m.x-5,m.y-18+side*3,'#dc9163',2);
-    box(m.x-6,m.y-20+side*3,4,4,'#fff3cb')
-   }
-  }
   if(f.spark){
    const x=j.x+10,y=j.y-18,q=Math.floor(t/4);
    glow(x,y,f.spark===1?18:46,'#b8edff',.86);
@@ -341,7 +315,7 @@ const EPITAFIO=(()=>{
    }
    ctx.globalAlpha=1
   }
-  if(f.sword)katana(h.x+7,h.y-14-h.z,f.sword,t);
+  if(f.sword){const at=handPoint(h);katana(at.x,at.y,f.sword,t)}
   if(f.shell){
    const x=m.x,y=m.y-18;
    for(let i=0;i<6;i++){
@@ -359,5 +333,5 @@ const EPITAFIO=(()=>{
   if(f.pierce){chain(m.x,m.y-18,h.x-11,h.y-h.z-13,t,2);box(h.x-8,h.y-h.z-10,3,5,'#881138')}
   drawPts();ctx.restore()
  }
- return {draw,plate}
+ return {draw}
 })();

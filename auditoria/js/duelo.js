@@ -22,30 +22,39 @@ const DUELO=(()=>{
  function frost(x,y,scale){
   for(let i=-2;i<=2;i++)shard(x+i*5,y,-PI/2+i*.17,scale*(21-4*Math.abs(i)),3,false)
  }
- function plaza(t,phase){
-  const bg=C2ENV.a_magnolia;if(!bg)return;
-  ctx.drawImage(bg,411,110,480,270,0,0,480,270);
-  for(const x of [26,454]){
-   ctx.fillStyle='#67422f';ctx.fillRect(x-2,50,4,57);
-   ctx.fillStyle='#edc476';ctx.fillRect(x-1,50,1,57);ctx.fillRect(x-6,104,12,5);
-   STAGE.shine(x,49,24,'#fff2a0',.7);
-   shard(x,57,-PI/2,16,5,false)
-  }
+ // Mesma sala e mesma origem dos pés do último quadro da audiência.
+ let decor;
+ const fallen=[-1,1].map(d=>({id:"guardaD",x:240+d*185,y:163,z:0,anim:0,lie:true,lieR:d*1.53,face:"s",flip:d>0}));
+ function plaza(t,phase,progress){
+  if(!C2ENV.a_throne)return;
+  if(!decor)decor=GOLDWEEK.furniture();
+  ctx.save();ctx.translate(0,-64);
+  GOLDWEEK.room(t,{broken:true,scatter:1,cracks:true},decor);
+  for(const guard of fallen)drawActor(guard);
+  ctx.restore();
   if(!phase)return;
-  ctx.fillStyle='#16153977';ctx.fillRect(0,0,480,270);
-  for(let x=0;x<480;x+=4){
-   const cold=x<240,h=round(10+6*sin(x*.11+t*.06)+3*cos(x*.3));
-   ctx.fillStyle=cold?'#58dcff55':'#ff811f55';
-   ctx.fillRect(x,96,4,174);ctx.fillStyle=cold?'#94edff':'#ffd964';
-   ctx.fillRect(x,97+h,4,1);ctx.fillRect(x,253-h*.45,4,1)
+  const growth=progress?Math.min(1,(progress-.5)*2):1;
+  ctx.save();
+  for(const d of [-1,1]){
+   const cold=d<0,c=cold?'#91eaff':'#ffac33';
+   const x=240+155*d;
+   glow(x,97,111,c,.29*growth);
+   for(let j=0;j<9;j++){
+    const X=x+d*(j*17-60),y=89+round(6*sin(j*64));
+    const u=clamp(growth*2-j*.09,0,1);
+    if(!u)continue;
+    if(cold)shard(X,y,-1.7+.45*sin(j*9),u*(7+(j*11)%23),4,false);
+    else for(let i=0;i<3;i++)vapor(X,y-(t*.45+i*7+j*9)%26,4,.13*u);
+    ctx.fillStyle=c;
+    for(let i=0;i<42*u;i++){
+     const px=X-d*round(i*.71+sin(i*.4+j)*3),py=y+i;
+     ctx.globalAlpha=.47*(1-i/43);ctx.fillRect(px,py,2,1)
+    }
+    ctx.globalAlpha=.65;ctx.fillRect(X+round(4*sin(t*.04+j)),round(y-(t*.44+j*12)%43),1,2);
+    ctx.globalAlpha=1
+   }
   }
-  for(let i=0;i<17;i++){
-   const x=8+i*14,u=(t+i*13)%61;
-   shard(x,99,-1.9+.45*sin(i*8),14+(i*17)%36,7,false);
-   shard(x+235,99,-1.6+.2*cos(i),9+round(7*sin(t*.07+i)),6,true);
-   ctx.fillStyle='#ffcd56';ctx.fillRect(x+235,97-u,2,2)
-  }
-  for(let i=0;i<3;i++)vapor(240,107+(t*.26+i*52)%158,9,.13)
+  ctx.restore()
  }
  // Inclinação, altura, punhos e pés. A malha e as paletas são as da campanha.
  const base=[0,0,4,-7,6,-9,3,0,-3,0];

@@ -1,4 +1,4 @@
-# Revisão da campanha · brasa17
+# Revisão da campanha · sala18
 
 ## Achados e correções
 
@@ -13,7 +13,7 @@
 | P1 | sprites, combat, art | O encaixe da arma dependia de deslocamentos fixos. A mão do quadro atual orienta a ponta de apoio. Ataques laterais e reações usam poses da própria sprite. A aura compartilha nove quadros com variações de cor. |
 | P1 | main, s_intro, s_school, s_city | Os retratos disputavam espaço com o texto e apareciam como recortes. As falas usam nome e texto, com reação do ator disponível em cena. O HUD e os menus mantêm retratos. |
 | P1 | c3_aeth, epitafio, goldweek | Jinichi passa a se deitar depois da chegada. As imobilizações usam aproximação e poses dos atores, sem o braço sobreposto. |
-| P1 | duelo, kaiser, goldweek | A praça volta a usar Magnólia. A luta usa os atores e efeitos em movimento nas duas fases, sem pranchas de ilustração. A retrospectiva do deserto antes da sequência de Lúcios conserva suas ilustrações. |
+| P1 | duelo, kaiser, goldweek | A audiência e as duas fases do duelo usam o mesmo salão do trono. A entrada, a repulsão e a retomada do controle acontecem no local. O Epitáfio também transcorre sem ilustrações externas. |
 | P2 | scenery, relics, c2_psico | Revisão das ilhas distantes, névoa, borda rochosa e cobertura da entrada da caverna. |
 
 ## Progressão
@@ -40,3 +40,9 @@ Executar na raiz com Node e as dependências do ambiente de teste.
 A suíte usa Canvas e entradas simuladas. Ela verifica transições da escola, fonte, nível 19/20 no canal, finalização de Julios, isolamento de Estein, derrota e vitória contra Malik e as duas fases de Kaiser, incluindo compatibilidade com um save anterior de fase 2. A finalização de Julios é testada após aplicar dano diretamente. Os testes de passagem deslocam o jogador aos pontos de interação.
 
 Falta validar em aparelho físico o controle por toque, a legibilidade das legendas com o teclado do navegador e o ritmo de XP numa campanha contínua. Capturas pontuais não cobrem todos os quadros de ataques, roupas ou combinações de saves antigos.
+
+## Revisão de continuidade
+
+O último quadro do choque e o início da luta usam os mesmos pontos de apoio. A arena tem origem 64 pixels abaixo da origem do salão. A suíte confere as posições dos dois atores nessa passagem e testa se o desafio acontece com os dois no chão. A transformação conserva a sala. A rota de teste de Lúcios começa na entrada do salão e a de Kaiser começa diretamente no combate.
+
+As cenas do altar e da gravata usam Hakkai no apartamento. O rastreador aparece com Jinichi na viela. O painel de trânsito exibe a visibilidade em Tóquio e a abertura sobre a escola usa as camadas da cidade. A Lâmina do Julgamento, a Relíquia e a chegada a Magnólia são mostradas com os atores em cena. O fogo usa uma folha de animação.

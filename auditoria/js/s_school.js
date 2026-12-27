@@ -142,8 +142,10 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
     const speaking=dlg.who===id;
     const pose=t<22?'walk':speaking?(t%36<16?'reach':'lean'):'idle';
     const im=charFrame(id,'s',pose,pose==='walk'?(t>>2)&3:(t>>4)&1,'');
-    ctx.save();ctx.translate(x+sg*(21+Math.max(0,22-t)),y);ctx.scale(-sg,1);
-    ctx.drawImage(im,-16,-FY);ctx.restore()
+    const foot=x+sg*(21+Math.max(0,22-t));
+    ctx.fillStyle='#100c2077';ctx.beginPath();ctx.ellipse(foot,y,10,3,0,0,7);ctx.fill();
+    ctx.save();ctx.translate(foot,y);ctx.scale(-sg,1);
+    ctx.drawImage(im,-Math.round(im.width/2),-FY);ctx.restore()
    }
   },{fade:8});
   await narr('Dois homens pararam ao mesmo tempo.');

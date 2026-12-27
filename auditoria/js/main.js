@@ -85,11 +85,13 @@ function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.pause
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
-function hideOverlay(){return PANEL?.mode==='overlay'&&(G.name==='a3epitafio'||G.name==='a3goldweek'||(G.name==='a3kaiser'&&G.cut)||inBedroomIntro()||!!STAGE.sideSpeaker())}
+function hideOverlay(){return PANEL?.mode==='overlay'&&((G.cut&&!QTE&&!G.menu)||CINE&&!QTE||G.name==='a3epitafio'||G.name==='a3goldweek'||(G.name==='a3kaiser'&&G.cut)||inBedroomIntro()||!!STAGE.sideSpeaker())}
 function syncSpeaker(){
  const who=STAGE.sideSpeaker(),face=$('speaker'),ui=$('ui');
  ui.classList.toggle('hasSpeaker',!!who);
  ui.classList.toggle('reading',!!dlg.on);
+ ui.classList.toggle('dueling',G.name==='a3kaiser'&&PANEL?.mode!=='panel');
+ ui.classList.toggle('watching',!!(G.cut&&!QTE&&!G.menu&&G.name!=='prologue'&&G.name!=='title'));
  ui.classList.toggle('inspecting',!!(G.menu||INV.on||SHOP.on));
  ui.classList.toggle('waking',!!inBedroomIntro());
  face.hidden=true;
@@ -173,7 +175,7 @@ function step(){G.t++;captureActions();updDlg();updMenu();updInv();if(G.tutDone&
  for(let i=0;i<waiters.length;i++){const w=waiters[i];let done=false;if(w.c)done=w.c();else{w.tick&&w.tick();done=--w.t<=0}if(done){waiters.splice(i--,1);w.r()}}
  G.scene&&G.scene.update();stepDepartures(G.scene);updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
 function render(){POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
- G.scene&&G.scene.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(G.name==='a3epitafio')EPITAFIO.plate(G.scene);if(G.name==='a3goldweek')GOLDWEEK.plate(G.scene);if(G.name==='a3kaiser'&&G.scene.result!=='complete')COROA.overlay(G.scene);if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
+ G.scene&&G.scene.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(G.name==='a3kaiser'&&G.scene.result!=='complete')COROA.overlay(G.scene);if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
  ctx.restore();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
 let last=performance.now(),acc=0;
 const TICK_MS=1000/60;
@@ -201,6 +203,9 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  if(scene==='canal'){devB(5);nivel(16);devGo('c2canal')}
  if(scene==='julios'){devB(5);nivel(20);devGo('c2reactor',{phase:'B'})}
  if(scene==='quimera'){devBoot();G.prog.c2boss=0;nivel(10);devGo('c2room',{id:'covil',at:devC2At('covil')})}
+ if(scene==='beco')devGo('alley')
+ if(scene==='travessia')devGo('scramble')
+ if(scene==='aula')devGo('classroom')
  if(scene==='acordar')devGo('apt',{retry:false});
  if(scene==='kaiser'){devA();G.prog.ae.goldweek=1;devGo('a3kaiser',{retry:false})}
  if(scene==='lucios'){devA();G.prog.ae.epitafio=1;devGo('a3goldweek',{})}

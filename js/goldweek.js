@@ -2,18 +2,17 @@
 SCN.a3goldweek={
  ownBlack:true,
  enter(){
-  const l=mk('lucios',240,306,{face:'u'}),k=mk('kaiser',240,150,{face:'d'});
+  const l=mk('lucios',240,382,{face:'d'}),k=mk('kaiser',240,150,{face:'d'});
   const guards=[-1,1].map(d=>mk('guardaD',240+78*d,201,{face:'s',flip:d>0}));
   Object.assign(this,{l,k,guards,actors:[k,l,...guards],props:[],ints:[],solids:[],
-   mapW:C3LAY.throne.W,mapH:C3LAY.throne.H,combat:false,t:0,shot:'muralha',
-   fx:{ice:0,spears:0,opacity:0},focus:{x:240,y:200}});
-  G.cut=true;G.hud=false;G.fade=1;obj('');hint('');WP=null;camSnap(this,240,200);
+   mapW:C3LAY.throne.W,mapH:C3LAY.throne.H,combat:false,t:0,shot:'entrada',
+   fx:{ice:0,spears:0},focus:{x:240,y:319}});
+  G.cut=true;G.hud=false;G.fade=1;obj('');hint('');WP=null;camSnap(this,240,319);
   MUS.unhush();MUS.state('magnolia',.7);this.play()
  },
  update(){
   this.t++;
   camSnap(this,this.focus.x,this.focus.y);
-  if(this.fx.roof&&this.shot==='telhados')this.k.z=60+Math.sin(this.t*.062)*(RM?1:4)
  },
  draw(){GOLDWEEK.draw(this)},
  async play(){
@@ -34,16 +33,13 @@ SCN.a3goldweek={
   }
   // O atalho da prévia pode abrir antes da decodificação dos cenários.
   await until(()=>GOLDWEEK.loaded()||sc.t>=180);
-  for(const [id,x,y] of [['thronechair',205,58],['brazier',128,150],['brazier',336,150],['tbanner',60,118],['tbanner',396,118]])
-   if(C2ENV['a_'+id])sc.props.push(propObj(C2ENV['a_'+id],x,y,{noFade:true,noSolid:true,base:id==='thronechair'?140:undefined}));
-  f.frame=0;f.opacity=1;f.start=0;A.noise(1.5,.09,560);
-  await fadeTo(0,34);
-  await narr('Magnólia, horas antes. Do alto da muralha, Lúcios viu o grupo partir para Askaddin.');
-  await narr('Quando o cabelo branco de Hakkai sumiu entre as dunas, ele apagou o cigarro.');
-  await fadeTo(1,21);f.opacity=0;shot('audiencia');MUS.state('tension',1);sfx.door();
-  l.moving=true;
-  await Promise.all([fadeTo(0,22),moveTo(l,240,235,0,60),ramp(60,u=>{
-   sc.focus.y=222-46*u;if(sc.t%18===0)sfx.thud(.72)
+  sc.props=GOLDWEEK.furniture();
+  await fadeTo(0,26);
+  await narr('Magnólia, horas antes. O grupo acabara de partir para Askaddin.');
+  l.pose='lean';await wait(18);sfx.door();l.pose=null;l.face='u';
+  shot('audiencia');MUS.state('tension',1);l.moving=true;
+  await Promise.all([moveTo(l,240,235,0,106),ramp(106,u=>{
+   sc.focus.y=319-143*u;if(sc.t%18===0)sfx.thud(.55)
   })]);l.moving=false;
   await L('Partiram. Exatamente como você queria.');
   k.pose='raise';await K('Ora! Que a Entidade os proteja no caminho.');k.pose=null;
@@ -102,37 +98,33 @@ SCN.a3goldweek={
   hit(240,102,1,'#b1efff');sfx.glass();f.cracks=true;
   await Promise.all(guards.map((a,i)=>{
    const d=i?1:-1;a.lie=true;
-   return Promise.all([moveTo(a,240+d*176,232,0,26,44),ramp(26,u=>a.lieR=d*u*1.53)])
+   return Promise.all([moveTo(a,240+d*185,163,0,26,32),ramp(26,u=>a.lieR=d*u*1.53)])
   }));
   sfx.thud();shake(2,9,0,1);await wait(21);
   await zoomTo(1.8,240,105,18,.48);await K('Tsk... Você... não muda mesmo...','angry');
-  shot('vitral');f.grip=false;k.pose='raise';l.pose='hurt';
+  shot('repulsa');f.grip=false;k.pose='raise';l.pose='guard';
   await ramp(19,u=>f.heat=u);hit(240,105,-1,'#ffbe58');sfx.explode();
-  await Promise.all([moveTo(l,63,134,28,16,16),zoomReset(12),ramp(16,u=>sc.focus.x=240-132*u)]);
-  sfx.glass();shake(4,12,-1,0);f.window=true;f.smash=sc.t;
-  await moveTo(l,-33,144,18,9);await fadeTo(1,8);
-  f.roof=true;sc.mapW=480;sc.mapH=270;sc.actors=[l,k];sc.focus={x:224,y:134};
-  Object.assign(l,{x:173,y:203,z:167,flip:false,face:'s',pose:'dash'});
-  Object.assign(k,{x:329,y:203,z:248,flip:true,face:'s',pose:null});
-  shot('pouso');MUS.unhush();MUS.state('combat',.35);
-  await Promise.all([fadeTo(0,12),moveTo(l,142,203,0,23)]);
-  l.pose='crouch';sc.fx.dust={x:l.x,y:l.y,at:sc.t};hit(l.x,l.y,0,'#9ceaff');await wait(17);
-  await moveTo(k,306,203,60,30);l.pose=null;shot('telhados');
-  await zoomTo(VIEW.w<300?1:1.12,219,148,20,.28);
-  await L('Sim... O objetivo era eliminar todos os soberanos.');
+  l.pose='hurt';sfx.glass();
+  await Promise.all([moveTo(l,149,240,0,25,23),moveTo(k,258,151,0,16),zoomReset(14),
+   ramp(25,u=>{sc.focus.y=176+23*u;f.heat=1-u;f.scatter=u;f.ice=1-u})]);
+  shot('pouso');l.pose='crouch';l.face='s';l.flip=false;k.face='s';k.flip=true;k.pose=null;
+  hit(l.x,l.y,0,'#9ceaff');MUS.unhush();MUS.state('combat',.35);
+  k.face='d';k.moving=true;await moveTo(k,322,240,0,54);k.moving=false;k.face='s';l.pose=null;
+  shot('desafio');await L('Sim... O objetivo era eliminar todos os soberanos.');
   l.pose='fist';await L('Vamos começar...','angry');
   await K('Há séculos eu espero por isso, seu maldito!','angry');
-  shot('choque');await zoomReset(10);l.pose=k.pose='dash';sfx.swing();
-  await Promise.all([moveTo(l,231,203,58,13,9),moveTo(k,249,203,58,13,5)]);
-  l.pose=k.pose='atk2';MUS.hush(900,false);flash('#fffce7',.35);G.hitstop=6;
-  await wait(8);DUELO.hit(sc,l,false,4);DUELO.hit(sc,k,true,4);hit(240,126,1,'#fff6ce');sfx.glass();
-  await ramp(19,u=>f.wave=u);await wait(12);
-  await fadeTo(1,10);MUS.unhush();aeState().goldweek=1;go('a3kaiser',{})
+  shot('choque');l.pose=k.pose='dash';sfx.swing();
+  await Promise.all([moveTo(l,231,240,0,13),moveTo(k,249,240,0,13)]);
+  for(const a of [l,k])DUELO.act(a,'palm',8);
+  hit(240,221,1,'#fff6ce');sfx.glass();await wait(7);
+  l.pose=k.pose='guard';
+  await Promise.all([moveTo(l,174,240,0,16,5),moveTo(k,306,240,0,16,5)]);
+  sfx.thud(.7);await wait(7);aeState().goldweek=1;go('a3kaiser',{seamless:true})
  }
 };
 
 const GOLDWEEK=(()=>{
- const images={},ice='#c0f4ff',gold='#ffbb63';
+ const ice='#c0f4ff',gold='#ffbb63';
  const {sin,cos,round}=Math;
  function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),w,h)}
  function line(x,y,X,Y,c,w=1){
@@ -150,7 +142,7 @@ const GOLDWEEK=(()=>{
  }
  function table(f){
   for(const d of [-1,1]){
-   ctx.save();ctx.translate(240,187);ctx.scale(d,1);if(f.broken)ctx.rotate(-.13);
+   ctx.save();ctx.translate(240+d*165*(f.scatter||0),187-39*(f.scatter||0));ctx.scale(d,1);if(f.broken)ctx.rotate(-.13);
    box(22,3,5,12,'#512229');box(23,4,1,10,gold);
    const x=f.broken?2:0;
    box(x,-5,34,12,'#401d27');box(x,-5,33,8,'#92502c');
@@ -159,8 +151,13 @@ const GOLDWEEK=(()=>{
    ctx.restore()
   }
  }
- function hall(sc,t){
-  const {fx:f,l,k,guards}=sc;
+ function furniture(){
+  const result=[];
+  for(const [id,x,y] of [['thronechair',205,58],['brazier',128,150],['brazier',336,150],['tbanner',60,118],['tbanner',396,118]])
+   if(C2ENV['a_'+id])result.push(propObj(C2ENV['a_'+id],x,y,{noFade:true,noSolid:true,base:id==='thronechair'?140:undefined}));
+  return result
+ }
+ function room(t,f,props){
   SCENERY.draw(C2ENV.a_throne,'a_throne');
   for(const x of [138,342])glow(x,143,48,'#ff932c',.45+.065*sin(t*.12));
   if(f.ice){
@@ -174,7 +171,12 @@ const GOLDWEEK=(()=>{
    ctx.restore()
   }
   if(f.cracks)fracture(240,104,66);
-  sortDraw(sc.props);table(f);sortDraw(sc.actors);
+  sortDraw(props);table(f);
+ }
+ function hall(sc,t){
+  const {fx:f,l,k,guards}=sc;
+  room(t,f,sc.props);sortDraw(sc.actors);
+  if(sc.shot==='entrada')for(let i=0;i<3;i++)DUELO.vapor(l.x+6+sin(t*.05+i)*4,l.y-30-(t*.3+i*13)%36,3,.27);
   if(f.spears)for(const a of guards){
    const d=Math.sign(l.x-a.x),x=a.x+d*4,y=a.y-16,X=lerp(x,l.x-d*4,f.spears),Y=l.y-23;
    line(x-d*12,y,x,y,'#4e2b1d',3);line(x,y,X,Y,'#321930',3);line(x,y,X,Y,gold);
@@ -189,51 +191,13 @@ const GOLDWEEK=(()=>{
    }
   }
   if(f.heat)glow(k.x,k.y-26,100*f.heat,gold,.82);
-  if(f.window){
-   for(let i=0;i<36;i++){
-    const r=(sc.t-f.smash)*3;
-    line(55+cos(i)*r,105+sin(i)*r,54+cos(i)*(r+5),107+sin(i)*(r+5),i%3?ice:gold,2)
-   }
-  }
- }
- function rooftops(sc,t){
-  const {l,k,fx:f}=sc;
-  DUELO.plaza(t,false);
-  box(0,0,480,270,'#24154330');
-  for(const a of [l,k]){
-   const x=a.x,y=a.y-a.z-21,c=a===l?ice:gold;
-   glow(x,y,37+sin(t*.1)*3,c,.67);
-   if(sc.shot==='choque'&&!f.wave&&!RM)for(let i=0;i<16;i++){
-    const s=a===l?-1:1;line(x+s*5,y+i-6,x+s*(12+(i*19)%50),y+i-6+(a===l?10:0),i%2?c:'#ffffffaa')
-   }
-   drawActor(a);
-   if(sc.shot==='telhados'&&a===l){box(x+3,y-4,3,1,'#9affff');box(x+5,y-4,1,1,'#ff9626')}
-  }
-  DUELO.hits(sc);
-  if(f.wave){
-   const r=f.wave*260;STAGE.arc(240,126,r,r*.68,'#fffddb',0,6.29,2);
-   for(let i=0;i<80;i++){
-    const d=r*(.3+(i*17%61)/80),x=240+d*cos(i),y=126+d*sin(i);
-    line(x,y,x+5*cos(i),y+6*sin(i),i%3?ice:'#fff4bb',2)
-   }
-  }
  }
  function draw(sc){
   const t=RM?0:sc.t;
-  if(!sc.fx.opacity&&!sc.t)return;
+  if(!sc.t)return;
   ctx.save();worldBegin();box(cam.x-10,cam.y-10,VIEW.w+20,VIEW.h+20,'#130f21');
-  if(sc.fx.roof)rooftops(sc,t);else hall(sc,t);
+  hall(sc,t);
   drawPts();ctx.restore()
  }
- function plate(sc){
-  if(sc.shot!=='muralha'||!C2ENV.a_magnolia)return;
-  ctx.save();viewBegin();
-  const w=VIEW.w,h=VIEW.h,x=round(w*.56),y=round(h*.67);
-  ctx.drawImage(C2ENV.a_magnolia,450,0,w,h,0,0,w,h);
-  const im=charFrame('lucios','u',sc.t<65?'lean':'idle',(sc.t>>5)&1,'');
-  ctx.drawImage(im,x-16,y-FY);
-  for(let i=0;i<3;i++)DUELO.vapor(x+6+sin(sc.t*.05+i)*4,y-30-(sc.t*.3+i*13)%36,3,.27);
-  ctx.restore()
- }
- return {draw,plate,loaded:()=>C3ENVN===C3ENVT}
+ return {draw,room,furniture,loaded:()=>C3ENVN===C3ENVT}
 })();

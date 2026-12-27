@@ -121,21 +121,10 @@ SCN.prologue={enter(){this.ending=0;G.cut=true;MUS.play('sad');this.actors=[];th
   ctx.globalAlpha=Math.min(1,this.card/40);drawLogo(w/2,y0,w*.94,h*.6);text('CAPÍTULO 1',w/2,y0+lh+4,'#e5b8ff',1,'c');ctx.globalAlpha=1;vign(w,h,.5)}};
 
 /* ---------------- APARTAMENTO, 06:20 ---------------- */
-PN.mirror=(st)=>(t,w,h)=>{grad(w,h,'#2a3240','#141a24');ctx.fillStyle='#6a7078';ctx.fillRect(w/2-46,6,92,h-12);ctx.fillStyle='#9ab4c8';ctx.fillRect(w/2-42,10,84,h-20);const v=st.v?'v':'';bust('hakkai',st.ex||'half',v,w/2,h/2+10);
- if(st.v){ctx.globalCompositeOperation='lighter';glow(w/2-6,h/2+2,14,'#b45cff',.6);glow(w/2+6,h/2+2,14,'#b45cff',.6);ctx.globalCompositeOperation='source-over'}
- ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<5;i++)ctx.fillRect(w/2-38+i*16,14+i*6,26,1);const sy=Math.round(h/2+21);ctx.fillStyle='#e8ecf2';ctx.fillRect(0,sy,w,h-sy);ctx.fillStyle='#ffffff';ctx.fillRect(0,sy,w,2);ctx.fillStyle='#b8bec8';ctx.fillRect(0,sy+2,w,1);ctx.fillStyle='#8a98b0';ctx.fillRect(Math.round(w/2-24),sy+6,48,6);ctx.fillStyle='#9aa0aa';ctx.fillRect(Math.round(w/2-2),sy-8,4,10);vign(w,h,.5)};
-PN.altar=(st)=>(t,w,h)=>{grad(w,h,'#1a100c','#080404');const cx=w/2,cy=h/2+6;ctx.fillStyle='#2a180e';ctx.fillRect(cx-44,cy-36,88,72);ctx.fillStyle='#140a06';ctx.fillRect(cx-38,cy-30,76,52);
- for(const dx of[-14,14]){ctx.fillStyle='#1a1212';ctx.fillRect(cx+dx-7,cy-26,14,40);ctx.beginPath();ctx.ellipse(cx+dx,cy-26,7,4,0,0,7);ctx.fill();ctx.fillStyle='#c8a050';ctx.fillRect(cx+dx-1,cy-18,2,26)}
- ctx.fillStyle='#a07828';ctx.fillRect(cx-30,cy+22,60,5);if(st.lit){ctx.globalCompositeOperation='lighter';glow(cx,cy+16,20,'#ffb050',.6);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff7a2a';ctx.fillRect(cx-1,cy+14,2,2);for(let i=0;i<14;i++){const yy=cy+12-i*3-(t*.4%3),xx=cx+Math.sin(i*.6+t*.05)*(i*.6);ctx.globalAlpha=.3*(1-i/14);ctx.fillStyle='#d8d4cc';ctx.fillRect(Math.round(xx),Math.round(yy),2,2)}ctx.globalAlpha=1}
- ctx.fillStyle='#6a707a';ctx.fillRect(cx-6,cy+14,12,6);vign(w,h,.7)};
-PN.tie=(st)=>(t,w,h)=>{ctx.drawImage(ENV.apt,clamp(Math.round(P.x-w/2),0,ENV.apt.width-w),clamp(Math.round(P.y-h/2-16),0,ENV.apt.height-h),w,h,0,0,w,h);
- const image=charFrame('hakkai','d',st.ok===false?'slump':st.x>.5?'guard':'raise',0,'');
- ctx.drawImage(image,Math.round(w/2-16),Math.round(h/2+16-FY));const bx=Math.round(w/2-40),by=Math.round(h-24);ctx.fillStyle='#0a0814';ctx.fillRect(bx-2,by-2,84,12);ctx.fillStyle='#2a2440';ctx.fillRect(bx,by,80,8);ctx.fillStyle='#3dff9c';ctx.fillRect(bx+34,by,12,8);const cx=bx+st.x*80;ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(cx)-1,by-4,3,16);
- for(let i=0;i<3;i++){ctx.fillStyle=i<st.n?(st.res[i]?'#3dff9c':'#ff5a5a'):'#4a4060';ctx.fillRect(Math.round(w/2-12+i*10),by-12,6,6)}vign(w,h,.4)};
 SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
   this.solids=[{x:6,y:0,w:224,h:72},{x:246,y:0,w:168,h:72},{x:230,y:0,w:16,h:122},{x:6,y:166,w:144,h:62},{x:186,y:166,w:228,h:62},{x:300,y:166,w:16,h:82},{x:300,y:290,w:16,h:30},
    {x:8,y:74,w:50,h:76},{x:60,y:84,w:22,h:12},{x:116,y:72,w:66,h:16},{x:142,y:96,w:16,h:8},{x:188,y:72,w:38,h:10},{x:266,y:72,w:28,h:14},{x:306,y:74,w:20,h:12},{x:352,y:72,w:60,h:40},{x:84,y:226,w:26,h:8},{x:140,y:266,w:48,h:16},{x:380,y:264,w:32,h:12},{x:238,y:220,w:36,h:12}];
-  this.st={phone:false,uni:false,food:false,inc:false};this.inBed=!a.retry;this.wakeT=0;this.tieBad=false;this.fridgeOpen=0;
+  this.st={phone:false,uni:false,food:false,inc:false};this.inBed=!a.retry;this.wakeT=0;this.tie=null;this.tieBad=false;this.fridgeOpen=0;
   P.id=a.retry&&a.uni?'hakkai':'hakkai_pj';if(a.retry){this.st.phone=true;this.st.uni=!!a.uni}
   this.props=[propObj(ENV.nstand,60,72),propObj(P2.shelf,88,40),propObj(ENV.desk,116,58),propObj(ENV.dlamp,166,44,{base:89}),propObj(ENV.chair,140,82),propObj(ENV.wardrobe,188,14),propObj(ENV.bag,214,98),
    propObj(P2.sink,266,52),propObj(P2.toilet,306,58),propObj(P2.tub,352,66),propObj(P2.counter,8,188),propObj(P2.fridge,84,180),propObj(P2.altar,238,184),propObj(P2.ktable,140,256),propObj(ENV.cushion,124,272,{base:276}),propObj(ENV.cushion,190,272,{base:276}),propObj(P2.shoes,380,250),propObj(ENV.basket,268,92)];
@@ -193,13 +182,13 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
  async fridge(){const S=this.st;this.fridgeOpen=1;sfx.door();if(S.food){await narr('Mais nada. Só um pote de missô velho e uma garrafa de chá pela metade.');this.fridgeOpen=0;return}
   await narr('Quase vazia. Meio onigiri embrulhado no plástico.');S.food=true;P.hp=Math.min(P.hpMax,P.hp+5);await narr('Ele comeu andando. Sem gosto de nada.');this.fridgeOpen=0},
  async bills(){await narr('Contas fechadas. Ninguém para abrir com ele.');await narr('Só ele e uma rotina empurrada com a barriga.')},
- async altar(){const S=this.st,st={lit:S.inc};cine(PN.altar(st),{fade:10});await narr('Um butsudan pequeno. Duas tabuletas e nenhuma foto.');await narr('Os tios eram toda a família dele.');await narr('Desde então, a casa só encolhe.');
-  if(!S.inc){const c=await choose(['Acender o incenso','Só olhar'],'O altar.');if(c===0){S.inc=true;st.lit=true;sfx.blip();await wait(40)}}
-  await say('hakkai','— Tô indo.','half');gotMem(0);await cineEnd(10)},
+ async altar(){const S=this.st;P.face='u';P.pose='lean';await zoomTo(1.65,256,218,18,.32);await narr('Um butsudan pequeno. Duas tabuletas e nenhuma foto.');await narr('Os tios eram toda a família dele.');await narr('Desde então, a casa só encolhe.');
+  if(!S.inc){const c=await choose(['Acender o incenso','Só olhar'],'O altar.');if(c===0){S.inc=true;P.pose='reach';sfx.blip();await wait(40)}}
+  await say('hakkai','— Tô indo.','half');gotMem(0);P.pose=null;await zoomReset(14)},
  async dress(){const S=this.st;if(S.uni){await narr('O resto das roupas, dobradas de qualquer jeito.');return}if(!S.phone){await narr('Primeiro, o celular.');return}
-  sfx.door();await fadeTo(1,14);P.id='hakkai';await fadeTo(0,14);const st={x:0,n:0,res:[]};cine(PN.tie(st),{fade:8});await narr('A gravata. Três voltas, sempre no mesmo ritmo.');
-  qte((TOUCH?'AÇÃO':'Z')+' ▸ NO VERDE');for(let i=0;i<3;i++){let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
-  qte(null);const good=st.res.filter(Boolean).length;this.tieBad=good<2;G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');await cineEnd(8);S.uni=true;this.setObj()},
+  sfx.door();await fadeTo(1,14);P.id='hakkai';await fadeTo(0,14);P.face='d';P.pose='guard';const st={x:0,n:0,res:[]};await zoomTo(1.45,P.x,P.y-18,14,.26);await narr('A gravata. Três voltas, sempre no mesmo ritmo.');
+  this.tie=st;qte((TOUCH?'AÇÃO':'Z')+' ▸ NO VERDE');for(let i=0;i<3;i++){let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));P.pose=hit?'raise':'lean';st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
+  qte(null);this.tie=null;P.pose=null;await zoomReset(12);const good=st.res.filter(Boolean).length;this.tieBad=good<2;G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');S.uni=true;this.setObj()},
  async door(){const S=this.st;if(!S.phone||!S.uni){await narr(!S.phone?'Ele tateou o bolso vazio. O celular ficou no quarto.':'De pijama? Nem pensar.');G.cut=false;return}
   sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await banner('VINTE MINUTOS DEPOIS...',100);go('dogen',{})},
  update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-20,.1)},
@@ -209,6 +198,13 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
   ctx.drawImage(ENV.bed,8,74);if(this.inBed){{const f=charFrame('hakkai_pj','d','idle',0,G.cine?'p':'h');ctx.drawImage(f,Math.round(33-f.width/2),71+(RM?0:Math.round(Math.sin(G.t*.13))))}ctx.drawImage(ENV.blanket[0],10,100)}else ctx.drawImage(ENV.blanket[1],10,118);
   sortDraw(this.props.concat(this.inBed?[]:[P]));
   ctx.fillStyle=S.phone?'#1a1a22':((G.t>>4)&1?'#9fd4ff':'#5a8ad8');ctx.fillRect(66,74,7,3);
+  if(this.tie){
+   const st=this.tie,x=Math.round(P.x)-36,y=Math.round(P.y)+10;
+   ctx.fillStyle='#0c0c21';ctx.fillRect(x-2,y-2,76,9);
+   ctx.fillStyle='#505171';ctx.fillRect(x,y,72,5);ctx.fillStyle='#4bdfab';ctx.fillRect(x+29,y,14,5);
+   ctx.fillStyle='#fffbe6';ctx.fillRect(x+Math.round(st.x*71),y-2,2,9)
+  }
+  if(S.inc)glow(256,211,22,'#ffb352',.5);
   if(S.inc&&G.t%6===0)part({x:256+rnd(-1,1),y:212,vx:rnd(-.1,.1),vy:-.25,l:70,L:70,c:'#c8c4bc',s:1,g:0});
   drawPts();
   const L=[{x:148,y:40,r:130,a:.95,c:'#c8d8ff',ca:.12},{x:386,y:16,r:70,a:.7,c:'#e0e8ff',ca:.08},{x:160,y:150,r:60,a:.4},{x:70,y:76,r:S.phone?16:34,a:.8,c:'#7ab4ff',ca:S.phone?.05:.3},{x:P.x,y:P.y-20,r:46,a:.35},{x:160,y:270,r:90,a:.5},{x:368,y:200,r:50,a:.4}];

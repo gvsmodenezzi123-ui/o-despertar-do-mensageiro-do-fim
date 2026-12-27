@@ -36,10 +36,11 @@ const COROA=(()=>{
   carga:[34,13,34,22],chutes:[28,26,35,15],nevoa:[32,11,35,16],
   chuva:[29,16,18,19],calcanhar:[34,9,33,31],brocas:[26,14,20,22]
  };
- async function startRound(s){
+ async function startRound(s,seamless){
   reset(s);saveCk('a3kaiser',{phase:s.phase,retry:true});
   MUS.unhush();MUS.state('combat',.45);
-  await until(()=>C2ENV.a_magnolia||s.t>=180);
+  if(seamless){G.fade=0;fight(s);return}
+  await until(()=>C2ENV.a_throne||s.t>=180);
   await fadeTo(0,18);
   fight(s)
  }
@@ -300,16 +301,16 @@ const COROA=(()=>{
   await ramp(13,u=>{l.x=lerp(x,k.x+(l.flip?13:-13),u);l.y=lerp(y,k.y+1,u);act(l,'palm',8*u)});
   G.hitstop=5;sfx.clang();await wait(19);
   sfx.boom();A.noise(1.8,.27,780);shake(6,32,0,1);
-  await ramp(32,u=>s.fx.steam=u);s.k.hidden=true;s.l.pose='slump';s.l.x=240;s.l.y=177;s.l.power=false;s.l.flip=false;await zoomReset(10);
+  await ramp(32,u=>s.fx.steam=u);s.k.hidden=true;s.l.pose='slump';const endX=l.x,endY=l.y;s.l.power=false;s.l.flip=false;await zoomReset(10);
   await wait(64);await ramp(60,u=>s.fx.steam=1-u);
   s.l.face='d';s.l.pose=null;s.l.moving=true;
   await ramp(108,u=>{
-   s.l.y=177+44*u;s.l.x=240+1.8*sin(PI*u*8);s.l.anim++;s.l.tilt=.07*sin(PI*u*8);
+   s.l.y=lerp(endY,235,u);s.l.x=lerp(endX,240,u)+1.8*sin(PI*u*8);s.l.anim++;s.l.tilt=.07*sin(PI*u*8);
    if(s.t%27===0){sfx.thud(.72);A.noise(.43,.085,870)}
   });
   s.l.tilt=0;s.l.moving=false;s.l.pose='raise';MUS.state('sad',.9);
   await zoomTo(RM?1:1.65,240,185,36,.48);
-  await narr('Lúcios atravessou o portão em ruínas. Na mão esquerda, a cabeça de Kaiser Frigs, presa em gelo e ouro.');
+  await narr('Lúcios avançou pelo salão em ruínas. Na mão esquerda, a cabeça de Kaiser Frigs, presa em gelo e ouro.');
   await wait(26);s.l.pose='slump';sfx.heart();
   await narr('“O primeiro caiu, meu amor...”');await wait(45);MUS.unhush(1.8);
   s.l.pose='crouch';await wait(26);s.l.lie=true;sfx.thud();shake(2,8,0,1);
@@ -341,7 +342,7 @@ const COROA=(()=>{
  function draw(s){
   const {l,k,fx:f,attack:b}=s;
   ctx.save();worldBegin();box(cam.x-10,cam.y-10,VIEW.w+20,VIEW.h+20,'#14152a');
-  DUELO.plaza(s.t,s.phase);
+  DUELO.plaza(s.t,s.phase,f.change);
   if(b&&!k.freeze){
    const u=Math.min(1,b.age/b.wind);
    if(b.id==='calcanhar')mark(b.target,35,u);
@@ -394,9 +395,9 @@ const COROA=(()=>{
   }
   if(s.result==='won'&&k.hidden){
    const x=l.x+(l.lie?-19:-5),y=l.y-(l.lie?6:l.pose==='raise'?43:l.pose==='crouch'?9:16);
-   if(!l.lie)line(l.x-4,l.y-(l.pose==='raise'?27:18),x,y-4,'#222037',3);
+   const head=charFrame('kaiser','d','hurt',0,'');
    ctx.save();ctx.beginPath();ctx.ellipse(x,y,7,8,0,0,PI*2);ctx.clip();
-   ctx.drawImage(FACES.frame('kaiser','angry','',16),round(x-8),round(y-8));ctx.restore();
+   ctx.drawImage(head,round(x-head.width/2),round(y+29-FY));ctx.restore();
    shard(x-5,y+3,-1.9,11,2,false);shard(x+5,y+4,-1.2,9,2,true)
   }
   drawPts();DUELO.hits(s);
@@ -421,11 +422,6 @@ const COROA=(()=>{
   bar(l,margin,'LÚCIOS',ice);bar(k,w-width-margin,names[s.phase],gold);
   text(l.zero?Math.ceil(l.zero/60)+'S':l.power?'GELO':'ZERO',margin+width,10,ice,1,'r');
   box(margin,31,width,3,'#142342');box(margin,31,width*(1-l.zero/346),3,ice);
-  if(w>=390){
-   for(const [x,id,c] of [[margin-34,'lucios',ice],[w-margin+6,'kaiser',gold]]){
-    box(x-2,5,30,30,'#100e20');box(x-1,6,28,28,c);ctx.drawImage(FACES.frame(id,'n','',26),x,7)
-   }
-  }
   const msg=s.tipT?s.tip:'';if(msg){const mw=textW(msg,1);box(w/2-mw/2-4,39,mw+8,12,'#151021da');text(msg,w/2,41,white,1,'c')}
   if(k.x<cam.x||k.x>cam.x+w){const left=k.x<cam.x;text(left?'< KAISER':'KAISER >',left?6:w-6,k.y-cam.y-22,gold,1,left?'l':'r')}
  }
@@ -437,7 +433,7 @@ SCN.a3kaiser={
   Object.assign(this,{phase:[1,2].includes(a.phase)?1:0,mapW:480,mapH:270,ints:[],props:[],solids:[],actors:[]});
   G.fade=1;obj('');hint('');WP=null;
   if(a.complete){G.cut=true;this.combat=false;this.result='complete';aeEnd2();return}
-  COROA.startRound(this,a.retry)
+  COROA.startRound(this,a.seamless)
  },
  update(){if(this.result!=='complete')COROA.update(this)},
  draw(){if(this.result!=='complete')COROA.draw(this)}
