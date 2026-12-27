@@ -11,7 +11,7 @@ SCN.a3goldweek={
   MUS.unhush();MUS.state('magnolia',.7);this.play()
  },
  update(){
-  this.t++;if(this.fx.roof)DUELO.tick(this);
+  this.t++;
   camSnap(this,this.focus.x,this.focus.y);
   if(this.fx.roof&&this.shot==='telhados')this.k.z=60+Math.sin(this.t*.062)*(RM?1:4)
  },
@@ -128,10 +128,8 @@ SCN.a3goldweek={
   await Promise.all([moveTo(l,231,203,58,13,9),moveTo(k,249,203,58,13,5)]);
   l.pose=k.pose='atk2';MUS.hush(900,false);flash('#fffce7',.35);G.hitstop=6;
   await wait(8);DUELO.hit(sc,l,false,4);DUELO.hit(sc,k,true,4);hit(240,126,1,'#fff6ce');sfx.glass();
-  await ramp(32,u=>f.wave=u);await plate(3,6);await wait(78);
-  await narr('Por três quarteirões, todas as janelas de Magnólia estilhaçaram ao mesmo tempo.');
-  await narr('A batalha pelo Reino de Magnólia havia começado.');
-  await fadeTo(1,38);MUS.unhush();aeState().goldweek=1;go('a3kaiser',{})
+  await ramp(19,u=>f.wave=u);await plate(3,5);await wait(27);
+  await fadeTo(1,10);MUS.unhush();aeState().goldweek=1;go('a3kaiser',{})
  }
 };
 
@@ -215,7 +213,7 @@ const GOLDWEEK=(()=>{
    if(sc.shot==='choque'&&!f.wave&&!RM)for(let i=0;i<16;i++){
     const s=a===l?-1:1;line(x+s*5,y+i-6,x+s*(12+(i*19)%50),y+i-6+(a===l?10:0),i%2?c:'#ffffffaa')
    }
-   DUELO.trail(sc,a);DUELO.fighter(sc,a);
+   drawActor(a);
    if(sc.shot==='telhados'&&a===l){box(x+3,y-4,3,1,'#9affff');box(x+5,y-4,1,1,'#ff9626')}
   }
   DUELO.hits(sc);

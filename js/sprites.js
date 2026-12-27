@@ -33,6 +33,11 @@ const BLD={n:{leg:8,tor:9,r:6.6,sh:5.6,wa:4.6,ar:1.9,lr:2.1},g:{leg:8,tor:8,r:6.
 
 /* poses: L/R = pé distante/próximo, hl/hr = mãos, lean = inclinação */
 function POSE(n,f,dir){const p={bob:0,L:[0,0],R:[0,0],hl:[0,0],hr:[0,0],lean:0,ex:null,hy:0};const side=dir==='s';
+ // Somente no duelo. Base, transferência de peso, contato e retorno.
+ if(side&&n.startsWith('lk_')){
+  const [lean,bob,hx,hy,lx,ly,rx,ry,px,py]=DUELO.pose(n.slice(3),f);
+  return {...p,lean,bob,hr:[hx,hy],hl:[lx,ly],R:[rx,ry],L:[px,py]}
+ }
  if(n==='idle'){p.bob=f&1;p.hl=[0,f&1?.5:0];p.hr=[0,f&1?.5:0]}
  else if(n==='walk'){if(side){const T=[[-3,-1,3.5,0],[-.5,-1.6,.5,0],[3.5,0,-3,-1],[.5,0,-.5,-1.6]][f&3];p.L=[T[0],T[1]];p.R=[T[2],T[3]];p.hl=[-T[0]*.8,0];p.hr=[-T[2]*.8,0]}else{const T=[[1,-1.6],[0,-.5],[-1.6,1],[-.5,0]][f&3];p.L=[0,T[0]];p.R=[0,T[1]];p.hl=[0,-T[0]*.9];p.hr=[0,-T[1]*.9]}p.bob=f&1?-1:0}
  else if(n==='atk1'){if(side){p.hr=[10,-6.5];p.hl=[3,-6];p.lean=1;p.L=[-2,0];p.R=[2,0]}else if(dir==='u'){p.hr=[-1.5,-10];p.hl=[0,-3]}else{p.hr=[-3,4.5];p.hl=[0,-2]}}

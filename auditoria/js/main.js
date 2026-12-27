@@ -160,7 +160,7 @@ function onLayout(){const caps=$('caps');caps.innerHTML='';for(const bt of CTRL.
 function updCaps(){
  const skill=$('caps').querySelector('[data-a=pulse]');
  if(skill){
-  const label=G.name==='a3kaiser'?'ZERO':CAP.pulse;
+  const label=G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
   if(skill.textContent!==label)skill.textContent=label
  }
  const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}

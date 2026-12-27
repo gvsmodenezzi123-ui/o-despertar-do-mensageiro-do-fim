@@ -134,9 +134,9 @@ verifyRoads(dune)
 function playKaiser(sc){
  const {l,k,attack:b}=sc
  held.left=held.right=held.up=held.down=held.guard=held.atk=false
- if(sc.result==='hold'){held.atk=true;return}
  const d=dist(l.x,l.y,k.x,k.y)
- const shield=b&&(b.id==='chuva'||b.id==='armadura'||(!k.freeze&&b.age>=b.wind-10&&b.id!=='nevoa'))
+ const shield=b&&!k.freeze&&b.age>=b.wind-9&&b.id!=='nevoa'
+ if(l.power&&!l.cd&&d<38&&shield)pressed.dash=true
  held.guard=!!shield
  if(d>23){held.right=k.x-l.x>6;held.left=k.x-l.x<-6;held.up=k.y-l.y<-6;held.down=k.y-l.y>6}
  if(d<44&&!l.zero&&!shield)pressed.pulse=true
@@ -174,12 +174,12 @@ if(!G.prog.ae.epitafio||G.ck.name!=='a3kaiser'||!SCN.a3epitafio.cast.m.hidden||!
 check(plates.size===3,"Ilustrações do final")
 for(const shot of ['thor','aperto','soco','nevoa','forca','lamina','casulo','correntes','reliquia','ravina','fenda','queda','magnolia','missao'])if(!shots.has(shot))throw Error('Corte perdido '+shot)
 for(const id of ['muralha','audiencia','lancas','cicatriz','pacto','geada','parede','vitral','pouso','telhados','choque'])check(goldShots.has(id),id)
-check(rounds.size===3&&G.prog.ae.kaiser&&G.scene.l.lie&&G.ck.arg.complete,'Queda de Kaiser')
+check(rounds.size===2&&G.prog.ae.kaiser&&G.scene.l.lie&&G.ck.arg.complete,'Queda de Kaiser')
 G.menu.sel=G.menu.items.findIndex(i=>i.t==='REVER O CONFRONTO')
 menuPick();await ecoWait(28)
 if(G.scene.city||G.scene.fx.fallen||G.scene.shot!=='fronteira'||G.fade>0)throw Error('Rever o confronto')
 const originalHp=P.hp,originalId=P.id
-for(const phase of [0,1,2]){
+for(const phase of [0,1]){
  go('a3kaiser',{phase,retry:true});await ecoWait(30)
  const f=G.scene
  for(let i=0;i<3000&&!G.menu;i++)await ecoWait(1)
@@ -187,7 +187,7 @@ for(const phase of [0,1,2]){
  menuPick();await ecoWait(25)
  check(!G.cut&&G.scene.phase===phase&&f.l.hp===f.l.max&&f.k.hp===f.k.max,'Retorno '+phase)
 }
-go('a3kaiser',{phase:1,retry:true});await ecoWait(25)
+go('a3kaiser',{phase:0,retry:true});await ecoWait(25)
 const duel=G.scene
 duel.l.x=duel.k.x-30
 duel.shards.push({x:duel.l.x-14,y:duel.l.y,vx:2,vy:0,life:90})
@@ -197,6 +197,23 @@ await ecoWait(118)
 check(duel.k.freeze===1&&duel.l.hp<duel.l.max&&duel.k.hp===duel.k.max,'Agulhas durante o congelamento')
 await ecoWait(1)
 check(duel.k.freeze===0&&P.id===originalId&&P.hp===originalHp,'Duração e isolamento')
+// A fase antiga 2 deve abrir diretamente no Mar de Sangue.
+go('a3kaiser',{phase:2,retry:true});await ecoWait(25)
+check(duel.phase===1&&duel.l.power&&duel.combat,'Ressonância e save antigo')
+pressed.pulse=true;await ecoWait(1)
+check(duel.waves.length===1&&!duel.k.freeze,'Onda viaja antes do contato')
+await ecoWait(20)
+check(duel.k.freeze>0&&duel.k.hp===duel.k.max-18,'Onda de gelo à distância')
+duel.l.x=duel.k.x-31
+pressed.dash=true;await ecoWait(14)
+check(duel.l.x>duel.k.x&&duel.k.hp===duel.k.max-32,'Um corte por esquiva')
+const hero=duel.l
+duel.rain.push({age:28,x:hero.x-60,y:hero.y})
+await ecoWait(3)
+check(hero.hp===hero.max&&!hero.ifr,'Fora da chuva')
+duel.rain.push({age:28,x:hero.x,y:hero.y})
+await ecoWait(1)
+check(hero.hp===hero.max-19,'Chuva dentro do alvo')
 devA();devGo('a3room',{id:'bacia',at:[60,940]})
 verifyRoads(G.scene)
 await ecoWait(36)
