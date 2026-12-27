@@ -40,6 +40,7 @@ async function c1Student(id){
    toast('Asas de papel · clube de artes');return
   }
   if(await choose(['Dar o pássaro','Guardar por enquanto'],'Ren tenta dobrar um pedaço de receita.'))return;
+  if(s.wish)await say('hakkai','— Quando ela subir os degraus do santuário, chama a gente. Eu levo os outros pássaros.');
   s.given=true;talkOnce('wings',20);
   await say(who,'— Olha, as asas mexem! Ei, bate duas vezes na mesa se a Mori entrar. Eu devia estar de repouso.');
   await say('hakkai','— Duas batidas. Combinado.');
@@ -183,6 +184,7 @@ SCN.arcade={
   Object.assign(sc,{mapW:720,mapH:300,bounds:{x:9,y:135,w:702,h:134},actors:[P],solids:[],props:[],ints:[
    cityLink(C1WAY.arcWest,'Sair em Dōgenzaka','dogen',galleryReturn('dogen')),
    cityLink(C1WAY.arcEast,'Sair na rua do café','street',galleryReturn('street'))]});
+  Campus.link(sc,[407,263,0,16],'Atalho do santuário',()=>Campus.goTo('lane',Campus.east));
   for(const r of C1Radios){
    sc.props.push(propObj(PROP.crate,r.x-9,125,{base:145}));
    sc.ints.push({x:r.x,y:151,r:25,label:'Rádio · '+['','grave','médio','agudo'][r.tone],fn:()=>c1Tune(r)})
@@ -192,7 +194,7 @@ SCN.arcade={
   sc.ints.push({a:florist,r:23,label:'Falar com a florista',fn:()=>say('npc3:FLORISTA',shibuya().radio?'— Agora até as flores se viraram pro colégio.':'— Eu desliguei esse rádio ontem. Até tirei as pilhas. Tenta o da loja de som primeiro.')},
    {a:owner,r:26,label:'Perguntar sobre os rádios',fn:()=>say('npc2:TÉCNICO',shibuya().radio?'— Oito e meia? Ainda nem abri a loja.':'— Começa aqui. Depois flores, depois chá. Se falhar, tenta de novo pelo grave.')});
   sc.ped=npcObj(sc,'ped2',280,195,{sp:.45,keepMoving:true,moving:true,face:'s'});
-  P.x=a.ret.x;P.y=208;P.face='s';P.flip=P.x>350;
+  P.x=a.ret.x;P.y=a.ret.y??208;P.face='s';P.flip=P.x>350;
   camSnap(sc,P.x,174);G.fade=1;fadeTo(0,16);A.loop('city');
   obj('Bairro a oeste · café a leste');
   if(!shibuya().radio)toast('Três rádios · do grave ao agudo')
@@ -264,6 +266,8 @@ function c1Unlocked(){
 }
 function c1Hall(sc,east){
  const s=shibuya(),w=sc.mapW;
+ Campus.link(sc,[561,110,0,-12],'Descer à recepção',()=>Campus.goTo('lobby',Campus.west,'fire'));
+ Campus.link(sc,[921,110,0,-12],'Subir ao terraço',()=>Campus.goTo('roof',Campus.west,'fire'));
  if(east)arriveAt(C1WAY.shortcut);
  sc.ints.push({x:C1WAY.shortcut[0],y:C1WAY.shortcut[1],r:23,label:'Passagem para a 2-A',exit:'shortcut',fn:async()=>{
   if(!P.weapon&&!G.prog.haruExit)return narr('Preciso do cano para abrir as portas. Ficou junto à entrada do corredor.');
@@ -332,7 +336,7 @@ function c1Ruins(sc){
  if(!sc.free)return;
  const s=shibuya();
  for(const [i,w] of sc.witnesses.entries()){
-  if(!w.a)ctx.drawImage(P2.page,w.x-6,w.y-12);
+  if(!w.a)Rupture.relic(i,w.x,w.y);
   if(i===0&&s.given)c1Bird(w.x+8,w.y-(w.a?18:9),s.bird);
   if(!s.visited.includes('st'+(i+1)))c1Cue(w.x,w.y-(w.a?55:24))
  }

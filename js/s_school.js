@@ -90,10 +90,14 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
   sc.ints.push({a:sc.bg[0],r:30,label:'Ouvir a conversa',fn:async()=>{await say('ped0:ALUNO','— A previsão diz sol o dia inteiro. Sol! Olha essa névoa.');await say('ped2:ALUNO','— Meu avô disse que só viu névoa assim antes de um terremoto.');talkOnce('s_st')}},
    {a:sc.bg[2],r:28,label:'Falar com o zelador',fn:async()=>{await say('npc1:ZELADOR','— Os sinos tocaram sozinhos às cinco. Três vezes.');talkOnce('s_zel')}});
   Object.assign(G.prog.seen,{inSchool:1,hunters:1,friends:1,promise:1,meiryo:1});
-  sc.ints.push(cityLink(C1WAY.school,'Voltar à rua do café','street',{x:1385,y:137}));
+  sc.commuters=[];Campus.commuter(sc,'ped1',124,220,419,220,40);
+  Campus.link(sc,C1WAY.school,'Descer à recepção',()=>Campus.goTo('lobby',Campus.up));
+  Campus.link(sc,[962,181,14,0],'Subir ao terraço',()=>Campus.goTo('roof',Campus.west));
+  Campus.link(sc,[860,233,0,16],'Descer à manutenção',()=>Campus.goTo('service',Campus.east));
+  G.prog.seen.upper=1;sc.bread=null;
   P.x=a.ret?a.ret.x:44;P.y=a.ret?a.ret.y:192;P.face=a.ret?'d':'s';camSnap(sc,P.x,P.y);MUS.state('warm');A.stop('city');G.hud=false;G.fade=1;
   (async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret){await banner('COLÉGIO MEIRYO — 07:52',90);await narr('Cera de chão e pão de melão.');await narr('Lá dentro, nada de névoa.');}
-   G.cut=false;obj('2-B a leste · explore as salas');if(!a.ret)sc.talk()})()},
+   G.cut=false;obj('2-B a leste · explore as salas');if(!G.prog.seen.bread)sc.talk()})()},
  async talk(){await wait(60);await chat([['kuro','— Shin, me empresta a lição de matemática?'],['hakkai','— Você nunca devolve.'],['haru','— Ele nunca devolve mesmo.'],['kuro','— Isso é calúnia. Eu devolvo... emocionalmente.']]);await wait(120);await this.breadToss();await wait(160);
   await chat([['haru','— Vocês viram o céu hoje cedo? Tava meio... verde.'],['kuro','— Poluição. Ou alienígenas. Eu voto alienígenas.'],['hakkai','— ...Verde?']]);await wait(260);
   await chat([['kuro','— Depois da aula, café da galeria. Ninguém foge.'],['haru','— Shin vai. Né, Shin?'],['hakkai','— Vou.']])},
@@ -109,7 +113,7 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
   giveItem('pao')},
  async toClass(){G.cut=true;await walkTo(P,781,102,1.7);sfx.door();await fadeTo(1,16);go('classroom',{})},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
-  const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
+  Campus.routines(sc);const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
   for(const b of sc.bg)if(G.t%90===0)b.anim+=4},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.corClean,'corClean');
   for(const d of DOORS){ctx.drawImage(SCENERY.prop(P2.door,'door'),d.x,COR.top-74+4);ctx.fillStyle='#f4f0e4';ctx.fillRect(d.x+4,7,34,7);text(d.n,d.x+21,8,'#3a3a46',1,'c')}
@@ -121,7 +125,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=46+c*72,y=130+r*42;sc.props.push(propObj(PROP.desk[(r+c)&1],x,y-18));sc.solids.push({x:x+2,y:y-6,w:20,h:6});sc.seats.push({x:x+12,y:y+8})}
   const S=sc.seats;sc.hseat=S[15];sc.haru=npcObj(sc,'haru',S[10].x,S[10].y,{face:'u'});sc.kuro=npcObj(sc,'kuro',S[16].x+4,S[16].y-14,{face:'s',flip:true});
   sc.cls=[npcObj(sc,'st1',S[2].x,S[2].y,{face:'u'}),npcObj(sc,'st2',S[7].x,S[7].y,{face:'u'}),npcObj(sc,'st3',S[13].x,S[13].y,{face:'u'}),npcObj(sc,'npc2',S[4].x,S[4].y,{face:'u'}),npcObj(sc,'npc3',S[18].x,S[18].y,{face:'u'})];
-  sc.tint=0;sc.flick=0;sc.blackout=false;sc.talks=0;
+  sc.tint=0;sc.flick=0;sc.flyover=0;sc.blackout=false;sc.talks=0;
   sc.ints=[{a:sc.haru,r:28,label:'Falar com Haru',fn:async()=>{await say('haru','— Senta logo, Shin. A professora Mori tá de mau humor hoje.','smile');await say('hakkai','— Ela tá sempre de mau humor.','half');await say('haru','— Por sua causa.','smile');await narr('Ela riu baixinho. O peso no peito sumiu.');if(talkOnce('cl_haru',8))sc.talks++}},
    {a:sc.kuro,r:28,label:'Falar com Kuro',fn:async()=>{await say('kuro','— Teoria: a névoa é bafo de um dragão dormindo embaixo de Shibuya.','grin');await say('hakkai','— Você precisa dormir mais.','half');await say('kuro','— Eu durmo na aula de história, isso conta.','grin');if(talkOnce('cl_kuro',8))sc.talks++}},
    {a:sc.cls[0],r:24,label:'Falar com Ren',fn:async()=>{if(shibuya().given)return say('st1:REN','— Duas batidas. Eu não esqueci.');await say('st1:REN','— Meu celular tá esquentando sozinho desde as sete. Vê o seu.');talkOnce('cl_a')}},
@@ -171,7 +175,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   await say('lucios','— Tarde demais.','shock');await say('jinichi','— Coletores?','angry');
   await say('lucios','— Não... Aetheria mandou um executor.','cold');await cineEnd(8);
   /* o silêncio e a janela */
-  A.stop('drone');await wait(50);await narr('Então, silêncio. Nem os carros.');
+  A.stop('drone');sc.flyover=1;sfx.rubble();await wait(90);sc.flyover=0;await narr('Então, silêncio. Nem os carros.');
   for(const s of sc.cls)if(!s.hidden)walkTo(s,s.x<210?50+Math.random()*30:330+Math.random()*40,82+Math.random()*10,1.2);await say('st2','— Gente... olha o céu.','shock');
   if(shibuya().side==='light')await walkTo(P,60,84,1);P.face='u';for(let i=0;i<90;i++){sc.tint=.25+i/90*.45;await wait(1)}
   /* o céu apodrece, visto da janela */
@@ -180,12 +184,12 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   await narr('Uma rachadura dourada rasgou as nuvens.');sfx.crack();shake(3,20);await narr('Mil trens descarrilando de uma vez.');
   cine(PN.dragonEye,{fade:4});await wait(20);sfx.roar();shake(3,40);await wait(30);
   await narr('E de dentro da fenda, uma anomalia mergulhou.');sfx.roar();await narr('Um dragão colossal.');await narr('Escamas de ouro. Olhos de esmeralda.');
-  cine(PN.dive,{fade:2});sfx.roar();await wait(46);sfx.boom();sfx.explode();shake(9,40,0,1);cine(STAGE.fall,{fade:1});await wait(70);await narr('Caiu no pátio como um meteoro.');
+  cine(PN.dive,{fade:2});sfx.roar();await wait(46);sfx.boom();sfx.explode();shake(9,40,0,1);cine(STAGE.fall,{fade:1});await wait(70);await narr('Atravessou o teto do ginásio como um meteoro.');
   cine(PN.breath,{fade:2});sfx.fire();sfx.roar();shake(4,40);await narr('As mandíbulas se abriram.');sfx.fire();shake(5,30);await narr('Uma torrente de chamas douradas varreu a fachada do colégio.');await narr('Derretendo o ferro.');
   sfx.glass();flash('#ffffff',1);A.loop('tinnitus');CINE=null;G.cine=false;G.fade=1;await wait(90);A.stop('tinnitus');go('corridor',{})},
- update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
+ update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);if(sc.flyover)sc.flyover++;if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(SR.cls,'classroom');
   if(sc.tint>0){for(const wx of[20,74,300,354]){ctx.fillStyle=`rgba(150,160,40,${sc.tint})`;ctx.fillRect(wx+2,10,40,34)}}
-  drawAccess(sc);sortDraw(sc.props.concat(sc.actors));drawPts();const L=[{x:210,y:120,r:200,a:sc.flick?.1:.7,c:'#fff8e0',ca:.06}];for(const wx of[42,96,322,376])L.push({x:wx,y:40,r:70,a:.7,c:sc.tint>.2?'#c8c86a':'#dfe8ff',ca:.1+sc.tint*.2});
+  drawAccess(sc);sortDraw(sc.props.concat(sc.actors));if(sc.flyover)Rupture.shadow(sc.flyover);drawPts();const L=[{x:210,y:120,r:200,a:sc.flick?.1:.7,c:'#fff8e0',ca:.06}];for(const wx of[42,96,322,376])L.push({x:wx,y:40,r:70,a:.7,c:sc.tint>.2?'#c8c86a':'#dfe8ff',ca:.1+sc.tint*.2});
   lighting(sc.flick?'rgba(10,10,20,.55)':'rgba(30,30,40,.18)',L);if(sc.tint>.3){viewBegin();ctx.fillStyle=`rgba(120,130,30,${(sc.tint-.3)*.35})`;ctx.fillRect(0,0,w,h)}}};
 

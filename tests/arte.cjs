@@ -33,6 +33,7 @@ global.saveFrame=(name,c)=>{
 global.requestIdleCallback=f=>setTimeout(()=>f({timeRemaining:()=>8}),500)
 if(process.argv[2]!=="desktop"){innerWidth=process.argv[2]=='land'?844:390;innerHeight=process.argv[2]=='land'?390:844;matchMedia=x=>({matches:x.includes('coarse')})}
 let seed=1; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
+global.resetTestSeed=()=>{seed=1}
 for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInThisContext(fs.readFileSync(f.split('?')[0],'utf8'),{filename:f})
 
 setTimeout(()=>{
@@ -47,7 +48,7 @@ await ticks(22)
 async function visit(label,name,n=60){
  const d=G.scene.ints.find(i=>i.label===label)
  check(d,'missing '+label)
- P.x=d.x;P.y=d.y;pressed.atk=true;await ticks(n,true);render()
+ P.x=(d.a||d).x;P.y=(d.a||d).y;pressed.atk=true;await ticks(n,true);render()
  check(G.name===name&&!G.cut,label+' -> '+G.name+' / '+G.cut)
 }
 await visit('Entrar na galeria','arcade');await visit('Sair na rua do café','street',3500)
@@ -75,11 +76,12 @@ await visit('Entrar: ARTES','room')
 await visit('Cavalete do canto','room',200)
 check(G.prog.talked.afterClass,'memória')
 await visit('Sair','school')
+await visit('Descer à recepção','campus')
 await visit('Voltar à rua do café','street')
 check(G.scene.walk&&G.scene.kuro&&G.scene.sleeveDone===2,'amigos')
 check(P.x===1385&&P.y>=136&&P.y<148,'volta à calçada do colégio')
 held.up=true;await ticks(12);held.up=false;await ticks(160,true)
-check(G.name==='school'&&!G.cut,'reentrada pelo portão')
+check(G.name==='campus'&&G.scene.id==='lobby'&&!G.cut,'reentrada pelo portão')
 await visit('Voltar à rua do café','street')
 pause();shibuyaJournal();check(G.menu.text.length===4,'diário');closeMenu();G.paused=false
 G.prog=newProg();G.col={pages:[],mem:[]}
@@ -87,6 +89,7 @@ go('school',{ret:{x:560,y:135}});await ticks(40)
 await visit('Entrar: ARTES','room')
 await visit('Cavalete do canto','room',150)
 await visit('Sair','school')
+await visit('Descer à recepção','campus')
 await visit('Voltar à rua do café','street')
 await visit('Entrar: Café','room')
 await visit('A mesa do canto','room',200)
@@ -171,11 +174,93 @@ async function shibuyaPaths(){
  reset();console.log('Rotas de Shibuya, resgates e Voto OK')
 }
 await shibuyaPaths();
+async function meiryoPaths(){
+ devBoot();newPlayer();G.prog=newProg();G.stats=newStats();G.prog.tut=true;closeMenu();
+ const s=shibuya();
+ go('dogen',{ret:galleryReturn('dogen')});await ticks(35);
+ await visit('Subir ao santuário','campus');
+ P.x=405;P.y=254;await ticks(90);check(s.catHome,'Mugi');
+ await visit('Descer para a galeria','arcade');
+ await visit('Atalho do santuário','campus');
+ await visit('Voltar a Dōgenzaka','dogen');
+ Campus.goTo('lobby',Campus.west);await ticks(30);
+ await visit('Visitar a cantina','campus');
+ await visit('Pedir o lanche','campus',180);await visit('Dividir o café com Kuro','campus',230);
+ check(s.lunch&&s.breakfast,'cantina');
+ await visit('Voltar à recepção','campus');await visit('Ir ao pátio','campus');
+ await visit('Ver o esboço de Nao','campus',220);
+ await visit('Entrar no ginásio','campus');
+ P.x=350;P.y=211;pressed.atk=true;
+ for(let i=0;i<570;i++){
+  if(G.scene.game){
+   check(!hideOverlay(),'comando de passe oculto');
+   if(WP&&!G.scene.game.back)pressed.atk=true
+  }
+  await ticks(1,dlg.on&&!(i%22))
+ }
+ check(s.volley&&!G.cut,'treino de passes');
+ await visit('Voltar ao pátio','campus');
+ await visit('Conhecer a Ala B','campus');await visit('Ler a planta com o zelador','campus',185);
+ await visit('Subir para a 2-A','school',110);
+ await visit('Subir ao terraço','campus');await visit('Ficar com Haru','campus',300);
+ check(s.roof==='dream'&&s.breakers&&s.sketch==='water','memórias');
+ await visit('Descer para o segundo andar','school',120);
+ await visit('Descer à manutenção','campus');check(G.scene.id==='service','retorno da manutenção');
+ Object.assign(s,{cleared:[200,400,600,720,830],pipe:true,kuro:true});
+ go('corridor',{retry:true});await ticks(30);
+ const sc=G.scene;
+ sc.hitDoor(sc.doors[0],10);await visit('Bater duas vezes nos escombros','corridor');
+ await visit('Bater mais uma vez','corridor',150);
+ sc.en.forEach(e=>killEnemy(sc,e));await ticks(210);
+ check(s.saved.includes('st1'),'Ren sem pássaro');
+ sc.hitDoor(sc.doors[1],10);await visit('Entrar em Artes','studio');
+ await visit('Sair de Artes','corridor');check(!s.saved.includes('st2'),'sair antes de Nao');
+ go('corridor',{retry:true});await ticks(26);
+ await visit('Entrar em Artes','studio');await visit('Ajudar Nao','studio',145);
+ check(!G.scene.leading,'água desligada');
+ await visit('Abrir a água de emergência','studio');await visit('Ajudar Nao','studio',165);
+ await visit('Sair de Artes','corridor');check(s.saved.includes('st2')&&sc.doors[1].saved,'Nao');
+ sc.hitDoor(sc.doors[2],10);
+ s.breakers=false;
+ await visit('Religar o painel da 2-B','corridor',300);
+ check(!s.saved.includes('st3'),'ordem incorreta no painel');
+ s.breakers=true;await visit('Religar o painel da 2-B','corridor',310);
+ check(s.saved.includes('st3')&&G.prog.saved===3,'Souta');
+ G.prog.haruExit=true;go('schoolLoop',{room:'ala_b',from:'corredor_principal'});
+ P.x=838;P.y=232;await ticks(120);render();
+ check(s.fall837&&blocked(837,184,G.scene),'desabamento');
+ await visit('Descer à recepção','campus');
+ await visit('Ajudar Kuro','campus',175);await visit('Chamar os dois alunos','campus',140);
+ held.down=true;await ticks(36);held.down=false;held.left=true;await ticks(282);held.left=false;
+ check(s.children&&!G.scene.evacuating,'crianças '+[P.x,P.y]);
+ await visit('Ir ao pátio','schoolLoop');check(G.room==='patio_interno','pátio');
+ go('epi');held.right=true;await ticks(1050,true);held.right=false;await ticks(125);
+ check(G.scene.witnesses.every(i=>i.a),'três sobreviventes');
+ await visit('Voltar ao pátio','campus');check(P.necro&&G.scene.period==='ash','braços no epílogo');
+ await visit('Examinar a tela rasgada','campus',180);
+ await visit('Subir ao terraço','campus');await visit('Recuperar o celular','campus',145);
+ await visit('Voltar à escada','campus');await visit('Voltar à recepção','campus');
+ await visit('Sentar ao lado de Kuro','campus',250);await visit('Ir ao pátio','campus');
+ await visit('Voltar a Lúcios','epi');
+ check(G.scene.free&&P.necro&&s.kuBye&&s.canvasBack&&s.phoneBack,'retorno ao epílogo');
+ go('yard',{phase:4,vn:5,retry:true});await ticks(22);
+ const arena=G.scene;
+ arena.atkSlam(375,255,false);
+ const slam=arena.hz.at(-1);slam.t=18;
+ for(let j=0;j<3;j++)arena.targets().find(a=>a.x===375&&a.y===245).hit(1);
+ slam.t=slam.tele;arena.updHz(slam);
+ check(arena.opening===72&&s.scars[0][0]==='slam','contra-ataque na garra');
+ arena.atkLane(false);const lane=arena.hz.at(-1);lane.t=lane.tele;arena.updHz(lane);render();
+ check(s.scars[1][0]==='lane','madeira queimada');
+ console.log('Meiryo, resgates e ruínas OK')
+}
+await meiryoPaths();
+
 // Verifica os acessos a partir de cada chegada, respeitando as colisões do jogo.
 async function testAccess(){
  const seen=new Set();
  function reachable(){
-  const sc=G.scene,b=sc.bounds,key=G.name+'/'+(sc.room||sc.id||'');
+  const sc=G.scene,b=sc.bounds,key=G.name+'/'+(sc.room||(sc.id||'')+(sc.period||''));
   const exits=sc.ints.filter(i=>i.exit||i.label==='Sair'||i.label.startsWith('Entrar'));
   if(G.name==='dogen')exits.push({x:970,y:226,label:'cruzamento',r:8});
   if(G.name==='scramble')exits.push({x:646,y:120,label:'calçada',r:8});
@@ -217,6 +302,15 @@ async function testAccess(){
  ]){
   go(scene,arg);reachable();render()
  }
+ for(const [period,rooms] of [['day',['lane','lobby','canteen','court','gym','roof','service']],['fire',['lobby','canteen','roof']],['ash',['lobby','canteen','roof','court']]]){
+  for(const id of rooms){
+   Campus.goTo(id,id==='gym'?Campus.east:Campus.west,period);
+   for(const door of G.scene.ints.filter(i=>i.way)){
+    arriveAt(door.way);reachable();render()
+   }
+  }
+ }
+ go('studio');reachable();render();
  console.log(seen.size+' acessos alcançáveis')
 }
 await testAccess();
@@ -314,7 +408,8 @@ P.x=1660;P.y=1100;pressed.atk=true;await ecoWait(1)
 if(G.ck?.arg?.at?.[0]!==1660)throw Error('Fonte')
 closeDlg();start(JSON.parse(JSON.stringify(G.ck)));await ecoWait(18)
 if(!G.scene.loot[10]||lootAt(10)||blocked(P.x,P.y,G.scene))throw Error('Retorno aos Ecos')
-devA();gainXP(XPN[25]-G.prog.xp);P.hp=P.hpMax;G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
+// Os efeitos e a duração dos testes de Shibuya não devem mudar os ataques da duna.
+resetTestSeed();devA();gainXP(XPN[25]-G.prog.xp);P.hp=P.hpMax;G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
 for(let j=0;j<3000&&G.cut&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
 if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
 const dune=G.scene

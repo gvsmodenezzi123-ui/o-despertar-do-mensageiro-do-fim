@@ -10,12 +10,12 @@ PN.monster=(t,w,h)=>{grad(w,h,'#1a0208','#000');if(!PN.monster.img)PN.monster.im
  const k=Math.min(1,Math.max(0,(t-16)/20));if(k>0){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;const cx=w/2+6,cy=h/2;for(let i=0;i<9;i++){const a=i*.7+.3;ctx.beginPath();ctx.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=4;s++){px+=Math.cos(a+(s%2?.3:-.25))*w*.08*k;py+=Math.sin(a+(s%2?.3:-.25))*w*.05*k;ctx.lineTo(px,py)}ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(cx)-1,Math.round(cy)-1,3,3)}vign(w,h,.6)};
 /* a fenda de Jinichi abre no meio do pátio, longe dos armários */
 const RFX=380,RFY=200;
-SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
+SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=null;sc.noBack=false;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
   P.eyesV=true;P.pose='fist';P.dirty=true;P.x=280;P.y=262;P.face='d';P.hpMax=100;P.hp=Math.max(P.hp,30);P.weapon=false;
   sc.haru=mk('haru',104,228,{pose:'crouch',v:'f'});sc.lu=mk('lucios',-24,320);sc.ji=mk('jinichi',440,224,{lie:true});sc.actors=[P,sc.haru,sc.lu,sc.ji];sc.props=arenaProps();
-  sc.clock={x:420,y:216,seen:false};sc.page={x:150,y:300,got:G.col.pages.includes(4)};sc.heli=[{x:-80,y:30,v:.5},{x:600,y:12,v:-.35}];sc.smoke=1;
+  sc.clock={x:420,y:216,seen:!!(sc.back&&sc.clock?.seen)};sc.page={x:150,y:300,got:G.col.pages.includes(4)};sc.heli=[{x:-80,y:30,v:.5},{x:600,y:12,v:-.35}];sc.smoke=1;
   sc.dark=0;sc.touchK=0;G.hud=true;camSnap(sc,280,230);sc.run()},
- async run(){const sc=this;G.cut=true;await wait(50);
+ async run(){const sc=this;G.cut=true;if(!sc.back){await wait(50);
   await narr('A adrenalina passou.');await narr('E a realidade cobrou a fatura.');
   for(let i=0;i<5;i++){P.eyesV=!P.eyesV;await wait(6)}P.eyesV=false;P.pose=null;P.lie=true;P.lieR=-Math.PI/2;sfx.scream();shake(4,30,0,1);
   await narr('A luz nos olhos dele morreu.');sfx.thud();shake(3,14,0,1);await narr('Os joelhos cederam.');sfx.scream();await narr('Um grito que rasgou a garganta.');
@@ -23,11 +23,18 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   MUS.state('ruin',1);await zoomTo(3,P.x,P.y-8,24,.75,'30,0,40');await narr('Aqueles não eram mais seus braços.');
   await narr('Roxos. Necrosados até os ombros.');sfx.violet(.6);shake(1.5,10);await narr('Veias de luz pulsando sob a pele.');await zoomReset(14);
   sc.rising=true;hint(TOUCH?'USE O ANALÓGICO PARA LEVANTAR':'MOVA-SE PARA LEVANTAR');let mv=0;await until(()=>{if(inp.h('left')||inp.h('right')||inp.h('up')||inp.h('down'))mv++;return mv>20});sc.rising=false;hint('');P.lie=false;P.lieR=null;P.pose=null;sfx.hurt();shake(2,10);
+  }else{
+   Object.assign(P,{x:501,y:224,pose:null,eyesV:false,necro:true,dot:true,hpMax:45,hp:sc.returnHP||30});
+   G.status='RECIBO DA TENSÃO';Object.assign(sc.lu,{x:306,y:212});camSnap(sc,P.x,P.y);G.fade=1;fadeTo(0,14)
+  }
   MUS.state('explore',2);A.loop('siren');sc.siren=.4;walkTo(sc.lu,306,212,1.4);sc.speedMul=.7;G.cut=false;sc.free=true;sc.depart=false;
   obj('Procure os colegas ou fale com Lúcios');sc.ints=[{x:sc.clock.x,y:sc.clock.y+10,r:20,label:'Relógio do colégio',fn:()=>sc.seeClock()},{x:sc.page.x,y:sc.page.y,r:16,label:'Folha chamuscada',off:sc.page.got,fn:()=>sc.takePage()},{a:sc.lu,r:28,label:'Falar com Lúcios',keep:true,fn:()=>{sc.depart=true}}];
   c1Aftermath(sc);
+  Campus.link(sc,[542,219,14,0],'Voltar ao pátio',()=>{sc.returnHP=P.hp;Campus.goTo('court',Campus.gate,'ash')});
   await until(()=>sc.depart);sc.free=false;sc.ints=null;G.cut=true;obj('');hint('');
   sc.ji.lie=false;await walkTo(sc.lu,P.x-26,P.y+4,.9);sc.lu.face='s';sc.lu.flip=false;P.face='s';P.flip=true;
+  if(shibuya().phoneBack)await narr(shibuya().roof==='photo'?'Shin tentou guardar a foto no bolso. Os dedos já não fechavam.':'O celular vibrou. Shin só percebeu pelo som.');
+  if(shibuya().kuBye)await say('hakkai','— Dezenove. O Kuro conseguiu tirar dezenove.','pain');
   await say('lucios','— Isso nos seus braços, garoto, é o recibo.','cold');
   await say('hakkai','— Q-Que... porra é essa... em mim?','pain');
   await say('lucios','— Um Voto de Sacrifício. Sua alma fez um acordo com a realidade.','cold');
@@ -94,7 +101,7 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&Math.random()<.004&&!P.stun){P.stun=26;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
   for(const hl of sc.heli){hl.x+=hl.v;if(hl.x>720)hl.x=-120;if(hl.x<-140)hl.x=700}if(G.t%50===0&&sc.siren)sfx.heli();
   sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.dark>0&&G.t%2===0)part({x:RFX+rnd(-24,24),y:RFY+4+rnd(-40,30),vx:-.5,vy:0,l:30,L:30,c:pick(['#5e2370','#1c1922','#9fe8ff']),s:1,g:0,add:1});if(sc.noBack&&G.t%140===0)sfx.sob()},
- draw(){const sc=this;worldBegin();drawArena(sc);if(sc.dark)rift(RFX,RFY,90,sc.dark,'#3a1450','#7d22c0',true,5);
+ draw(){const sc=this;worldBegin();drawArena(sc);if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');if(sc.dark)rift(RFX,RFY,90,sc.dark,'#3a1450','#7d22c0',true,5);
   ctx.save();ctx.translate(sc.clock.x,sc.clock.y);ctx.rotate(-.35);ctx.fillStyle='#3a3440';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.fillStyle='#d8d2c0';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.strokeStyle='#1a1a1a';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(2,-4);ctx.moveTo(0,0);ctx.lineTo(1,-6);ctx.stroke();ctx.restore();
   if(!sc.page.got){ctx.drawImage(P2.page,sc.page.x-7,sc.page.y-14);ctx.globalCompositeOperation='lighter';glow(sc.page.x,sc.page.y-8,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
   sortDraw(sc.actors.concat(sc.props));c1Ruins(sc);drawPts();

@@ -7,8 +7,8 @@ const schoolGraph={
 };
 const roomNames={corredor_principal:'Corredor principal',sala_2b:'Sala 2-B',ala_b:'Ala B',patio_interno:'Pátio interno',ginasio_selado:'Ginásio selado'};
 function setZone(name,a){
- const room=({apt:'quarto_hakkai',school:'corredor_principal',classroom:'sala_2b',corridor:'corredor_principal',yard:'ginasio_selado',schoolLoop:a?.room})[name];
- G.room=room||name;G.zone=name==='apt'?'QUARTO':name==='yard'?'ARENA_BOSS':room||name==='room'?'ESCOLA':name
+ const room=({apt:'quarto_hakkai',studio:'artes',school:'corredor_principal',classroom:'sala_2b',corridor:'corredor_principal',yard:'ginasio_selado',schoolLoop:a?.room})[name];
+ G.room=room||(name==='campus'?a.id:name);G.zone=name==='campus'?(a.id==='lane'?'SHIBUYA':'ESCOLA'):name==='apt'?'QUARTO':name==='yard'?'ARENA_BOSS':room||name==='room'?'ESCOLA':name
 }
 const accessLv={gym:4,bridge:6,reactor:20,village:13};
 function levelBarrier(sc,label,level){
@@ -61,16 +61,16 @@ function corridorDoors(sc){
 const annexDoors={
  sala_2b:{corredor_principal:C1WAY.classroom,ala_b:C1WAY.lateral},
  ala_b:{sala_2b:C1WAY.annex,corredor_principal:C1WAY.west,patio_interno:C1WAY.patio},
- patio_interno:{ala_b:[18,227,-14,0],ginasio_selado:C1WAY.gym}
+ patio_interno:{ala_b:[542,225,14,0],ginasio_selado:C1WAY.gym}
 };
 SCN.schoolLoop={
- enter({room,from,east}){
+ enter({room,from,east,entry}){
   resetPlayerFlags();roomProps();const yard=room==='patio_interno',hall=room==='ala_b';
   if(!SR.cls)SR.cls=C1ENV.classroom||buildRoomBG(420,300,{floor:'wood',windows:true});
-  const bg=yard?ENV.arena:hall?ENV.cor:SR.cls,w=bg.width,h=bg.height;
+  const bg=yard?MeiryoArt.bg('court',true):hall?ENV.cor:SR.cls,w=bg.width,h=bg.height;
   Object.assign(this,{room,bg,mapW:w,mapH:h,actors:[P],props:[],solids:[],combat:yard,en:[],ep:[],hz:[],rings:[],bounds:{x:14,y:yard?168:hall?105:92,w:w-28,h:yard?146:hall?140:h-108}});
-  this.steam=[];this.ints=schoolGraph[room].map(to=>passage(annexDoors[room][to],to,room));
-  arriveAt(annexDoors[room][from]||this.ints[0].way);P.dirty=true;
+  this.collapses=[];this.steam=[];this.ints=schoolGraph[room].map(to=>passage(annexDoors[room][to],to,room));
+  arriveAt(entry||annexDoors[room][from]||this.ints[0].way);P.dirty=true;
   if(!yard){
    const key=hall?'ala_socorro':'turma_lista';
    this.ints.push({x:hall?351:w/2,y:hall?111:206,r:24,label:hall?'Usar kit de emergência':'Examinar chamada',off:!!G.prog.talked[key],
@@ -86,6 +86,7 @@ SCN.schoolLoop={
   else if(!yard)c1ClassRuins(this);
   c1Attach(this);
   if(yard){
+   Campus.link(this,[18,227,-14,0],'Ir à recepção',()=>Campus.goTo('lobby',Campus.east,'fire'));
    this.solids.push({x:227,y:160,w:94,h:27});
    const state=G.prog.training??={dead:[],until:0};
    if(state.until&&G.t>=state.until){state.dead=[];state.until=0}
@@ -98,7 +99,7 @@ SCN.schoolLoop={
  targets(){return enemyTargets(this)},
  onDeath(){deathMenu(this,()=>go('corridor',{retry:true}))},
  update(){
-  updPlayer(this);updInts(this);c1Steam(this,false);c1Follow(this);camFollow(this,P.x,P.y-30);
+  updPlayer(this);updInts(this);Rupture.collapse(this);c1Steam(this,false);c1Follow(this);camFollow(this,P.x,P.y-30);
   if(!this.combat||G.cut)return;
   updEnemies(this);
   const state=G.prog.training;
@@ -107,11 +108,11 @@ SCN.schoolLoop={
    state.dead=[];state.until=0;
    for(const [i,x] of [170,280,390].entries()){spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i}
   }
-  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · reforços em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Entre no ginásio a leste':'Volte para procurar Haru')
+  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · reforços em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Ginásio · escada a nordeste':'Volte para procurar Haru')
  },
  draw(){
-  worldBegin();SCENERY.draw(this.bg,this.combat?'arena':this.room==='ala_b'?'cor':'classroom');
-  c1Scorch(this);c1Steam(this,true);drawAccess(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
+  worldBegin();if(this.combat){ctx.drawImage(this.bg,0,0);MeiryoArt.air('court',true)}else SCENERY.draw(this.bg,this.room==='ala_b'?'cor':'classroom');
+  c1Scorch(this);Rupture.warning(this);c1Steam(this,true);drawAccess(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
   lighting('rgba(36,12,34,.28)',[{x:P.x,y:P.y-16,r:74,a:.5,c:'#ffb271'}])
  }
 };

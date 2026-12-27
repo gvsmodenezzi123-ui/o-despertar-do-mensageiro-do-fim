@@ -49,6 +49,7 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
   this.actors=[P,this.obaa,...this.peds];P.x=20;P.y=200;P.face='s';P.flip=false;camSnap(this,P.x,P.y);
   this.pg={x:640,y:138,got:G.col.pages.includes(1)};this.ints=[{a:this.obaa,r:26,label:'Cumprimentar',fn:()=>this.greet()},{x:640,y:140,r:16,label:'Folha no santuário',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[1].off=true;await narr('Uma página presa entre as oferendas.');gotPage(1)}}];
   this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:154,doorY:119}),keep:true});
+  Campus.link(this,[666,134,0,-18],'Subir ao santuário',()=>Campus.goTo('lane',Campus.west));
   this.ints.push(cityLink(C1WAY.dogen,'Entrar na galeria','arcade',{x:62}));
   A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
  async greet(){this.ints[0].off=true;this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;await say('obaa','— Bom dia, Hakkai-kun. Que névoa, hein?','smile');await say('hakkai','— Bom dia, dona Fumiko.','half');await narr('Ela voltou a varrer. Ele seguiu em frente.')},
@@ -163,8 +164,9 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   this.cars=[[60,1,0],[520,1,1],[1040,1,2],[300,-1,3],[820,-1,4],[1300,-1,5]].map(([x,d,i])=>({x,dir:d,img:CARS[i],v:d*rnd(2,2.5)}));
   this.shops=ENV.blds.map(b=>({b,s:1,on:1}));
   this.props=[];for(const b of ENV.blds)if(b.vend)this.props.push(propObj(PROP.vend[b.x%2],b.x+6,88,{base:134}));for(let x=110;x<1240;x+=230)this.props.push(propObj(PROP.pole,x,4,{base:144}));for(let x=60;x<ST.W;x+=170)this.props.push(propObj(PROP.lamp,x,180,{base:250}));this.props.push(propObj(PROP.bike,560,240,{base:258}),propObj(PROP.bags,1180,116,{base:134}));for(let x=60;x<ST.W;x+=170)this.solids.push(baseSolid(x+3,250,6));for(let x=110;x<1240;x+=230)this.solids.push(baseSolid(x+2,144,6));this.solids.push(baseSolid(686,140,3),baseSolid(804,262,3));
-  this.haru=mk('haru',1352,132,{pose:'lean',face:'d'});this.actors=[P,this.haru];
+  this.commuters=[];this.haru=mk('haru',1352,132,{pose:'lean',face:'d'});this.actors=[P,this.haru];
   this.peds=Array.from({length:10},(_,i)=>{const p=mk('ped'+(i%5),rnd(30,1200),i%2?rnd(128,142):rnd(250,264));p.sp=(i%3?1:-1)*rnd(.4,.7);p.face='s';p.flip=p.sp<0;p.moving=true;p.keepMoving=true;this.actors.push(p);return p});
+  Campus.commuter(this,'ped0',1144,139,1388,127,5);Campus.commuter(this,'ped4',1378,132,1200,139,86);
   this.roof={x:-60,on:false};P.x=42;P.y=256;P.face='s';P.flip=false;this.ints=[{x:486,y:126,r:17,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:486,y:137,doorY:119}),keep:true}];
   this.ints.push(cityLink(C1WAY.praca,'Voltar ao cruzamento','scramble',{x:SCR.W-64,y:120}),
    cityLink(C1WAY.street,'Entrar na galeria','arcade',{x:656}));
@@ -172,7 +174,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   G.prog.seen.hunters=1;restoreFriends(this);
   camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
   G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);await narr('As lojas erguiam as portas de aço.');G.cut=false;obj('Chegue ao colégio — leste')})()},
- update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-40,.1);
+ update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);Campus.routines(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-40,.1);
   const L=sc.light;L.t++;if(L.t>(L.ped?280:250)){L.t=0;L.ped=!L.ped;sfx.blip()}
   for(const c of sc.cars){const base=c.dir>0?ST.lanes[0]:ST.lanes[1],cw=c.img.width;let v=c.v;if(L.ped||sc.stopCars){if(c.dir>0&&c.x+cw<sc.cw.x-4&&c.x+cw>sc.cw.x-40)v=0;if(c.dir<0&&c.x>sc.cw.x+sc.cw.w+4&&c.x<sc.cw.x+sc.cw.w+40)v=0}
    if(!G.cut&&v!==0&&carHit(c,base)){sfx.honk();sfx.thud();shoveTo(P.x,P.y<(ST.road[0]+ST.road[1])/2?136:254);shake(2,10);sc.honkT=150;hint('Atravesse na faixa, com sinal aberto')}
@@ -205,7 +207,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   if(!G.prog.seen.meiryo){G.prog.seen.meiryo=1;await narr('O caos de Kuro. O conforto de Haru.');await narr('Era tudo o que ele tinha.');await wait(30);
   await narr('E era tudo o que ele estava prestes a perder.');}
   walkTo(this.haru,1370,119,1.7);walkTo(this.kuro,1400,119,1.7);
-  await walkTo(P,1385,111,1.7);await fadeTo(1,40);A.stop('city');go('school',G.prog.seen.inSchool?{ret:{x:50,y:190}}:{})},
+  await walkTo(P,1385,111,1.7);await fadeTo(1,40);A.stop('city');Campus.goTo('lobby',Campus.west)},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');
   const ox1=-((cam.x*.25)%900),ox2=-((cam.x*.5)%1100);for(let x=ox1-900;x<w;x+=900)ctx.drawImage(SCENERY.bake(ENV.sky1,'sky1'),Math.round(x),Math.round(-cam.y*.3+10));fogLayer(cam.x*.3+G.t*.05,10,.8);
   for(let x=ox2-1100;x<w;x+=1100)ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),Math.round(x),Math.round(-cam.y*.5+10));

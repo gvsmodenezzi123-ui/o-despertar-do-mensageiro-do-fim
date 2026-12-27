@@ -140,8 +140,8 @@ const drawAccess=(()=>{
   });
   text(label,x,26,ivory,1,'c');light(x,63,35,outside?'#ffdca4':'#ff9950',outside?.36:.22)
  }
- function gym(x){
-  const open=G.prog.haruExit&&progView().lv>=accessLv.gym;
+ function gym(x,unlocked){
+  const open=unlocked??(G.prog.haruExit&&progView().lv>=accessLv.gym);
   piece('gym'+open,x-65,31,130,144,(r,line)=>{
    r(ink,10,8,110,82);r('#57434b',13,10,104,76);
    for(let i=0;i<13;i++)r('#8c6f61',14,14+6*i,102,1);
@@ -252,17 +252,24 @@ const drawAccess=(()=>{
    r('#bf3132',10,4,5,15);r('#bf3132',5,9,15,5)
   })
  }
- return sc=>{
+ function draw(sc){
   switch(G.name){
    case 'dogen':
+    piece('shrine',641,42,51,89,(r,line)=>{
+     r(ink,5,13,40,73);r('#655065',9,18,32,65);
+     for(let j=0;j<10;j++){r('#c6ac99',10-j,40+j*5,30+2*j,2);r('#866e72',10-j,42+j*5,30+2*j,2)}
+     for(const a of [4,41]){r(ink,a,6,7,72);r('#a63d3a',a+1,7,4,66)}
+     r(ink,0,1,51,8);r('#ae4641',1,6,49,4);r('#7c3434',2,12,46,5);
+     r('#432237',8,8,35,13)
+    });text('SANTUÁRIO',666,54,'#ffda85',1,'c');
     dogenWalk(sc.mapW);shop(392,121,true);arcadeGate(C1WAY.dogen[0],130);sidewalk(sc.mapW,226,true);break;
    case 'street':
     schoolGate();shop(486,118,false);arcadeGate(C1WAY.street[0],121);sidewalk(0,256,false);break;
    case 'scramble':
     sidewalk(0,410,false);sidewalk(sc.mapW,120,true);break;
    case 'arcade':
-    side(sc,208,false,'BAIRRO','arcade');side(sc,208,true,'CAFÉ','arcade');break;
-   case 'school':side(sc,182,false,'PORTÃO','outside');break;
+    sill(407,287);side(sc,208,false,'BAIRRO','arcade');side(sc,208,true,'CAFÉ','arcade');break;
+   case 'school':sill(860,256);text('ALA B',860,243,ivory,1,'c');side(sc,182,false,'TÉRREO','outside');side(sc,181,true,'TERRAÇO','outside');break;
    case 'room':sill(sc.mapW/2,sc.mapH);break;
    case 'classroom':
     sill(210,300);
@@ -277,7 +284,7 @@ const drawAccess=(()=>{
     north(141,'VIA 2-B');side(sc,180,false,'ALA B');side(sc,180,true,'ALA B');break;
    case 'schoolLoop':
     if(sc.room==='ala_b'){
-     north(141,'2-B');north(781,'PÁTIO',true);side(sc,180,false,'RETORNO');side(sc,180,true,'2-A');utilities(sc)
+     north(561,'TÉRREO');north(921,'TERRAÇO');north(141,'2-B');north(781,'PÁTIO',true);side(sc,180,false,'RETORNO');side(sc,180,true,'2-A');utilities(sc)
     }else if(sc.room==='sala_2b'){
      sill(210,300);side(sc,176,true,'ALA B');
      const list=sc.ints.find(i=>i.item);
@@ -285,7 +292,8 @@ const drawAccess=(()=>{
       r(ink,0,0,14,18);r('#f1dab0',1,1,12,16);r(steel,4,0,6,3);
       for(let i=0;i<4;i++){r('#956f65',3,5+i*3,7,1);r('#bd4b37',10,5+i*3,1,1)}
      })
-    }else{side(sc,227,false,'ALA B');gym(C1WAY.gym[0])}
+    }else{side(sc,227,false,'SAGUÃO');side(sc,225,true,'ALA B');gym(C1WAY.gym[0])}
   }
  }
+ return Object.assign(draw,{side,sill,gym,north})
 })();

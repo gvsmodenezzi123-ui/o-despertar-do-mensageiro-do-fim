@@ -88,16 +88,18 @@ function shibuyaJournal(){
   arcade:'Oeste para o bairro, leste para o café. Ouça os rádios das bancas.',
   scramble:'Atravesse para nordeste ou volte ao bairro pelo sudoeste.',
   street:'O portão fica a leste. A galeria e a praça levam de volta ao bairro.',
-  school:'Entre na 2-B. O portão a oeste leva à rua.',
+  studio:'Válvula vermelha no alto à direita. Alcance Nao e volte pela porta sul.',
+  campus:G.name==='campus'?Campus.direction(G.scene):'',
+  school:'Entre na 2-B. Escada oeste para a recepção. A leste, o terraço.',
   classroom:G.scene.blackout?'Ajude Mori à direita ou observe a janela no alto à esquerda.':'Sente-se para começar a aula ou saia ao sul.',
-  corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B no fim do corredor, após a 2-A.':'Cano a oeste. Haru na 2-A a leste. Quebre as portas e fique perto dos colegas.'+(c1Unlocked()?' Atalho pela Ala B a oeste.':''),
+  corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B no fim do corredor, após a 2-A.':'Cano a oeste. Haru na 2-A a leste. Escute Ren, entre em Artes e ligue a 2-B.'+(c1Unlocked()?' Atalho pela Ala B a oeste.':''),
   schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':c1Unlocked()?'Na Ala B, use a passagem leste para a 2-A. Leve o cano.':'Pegue o cano no corredor e procure Haru na 2-A.',
-  yard:G.scene.phase===4?'Vença antes que a Tensão Vital acabe. Ataques físicos recuperam Tensão.':G.scene.phase===3?'Defenda a barreira. Rebata as bolas de fogo com um golpe.':'Leve Haru ao canto inferior esquerdo. Se ela cair, segure o ataque ao lado dela.',
+  yard:G.scene.phase===4?'Golpes recuperam Tensão. Acerte a garra três vezes antes do impacto para expor a cabeça.':G.scene.phase===3?'Defenda a barreira. Rebata as bolas de fogo com um golpe.':'Leve Haru ao canto inferior esquerdo. Se ela cair, segure o ataque ao lado dela.',
   epi:'Explore as ruínas e procure Lúcios.'
  };
- const key=G.name==='room'?G.scene.R.from:G.name;
- const notes=[{t:'O início do fim',x:main[key]}];
- if(['corridor','schoolLoop','yard','epi'].includes(key)){
+ const key=G.name==='room'?G.scene.R.from:G.name==='campus'&&G.scene.ruin?(G.scene.period==='ash'?'epi':'schoolLoop'):G.name;
+ const notes=[{t:'O início do fim',x:G.name==='campus'?main.campus:main[key]}];
+ if(['studio','corridor','schoolLoop','yard','epi'].includes(key)){
   notes.push({t:'Última chamada · '+s.saved.length+'/3',x:Object.entries(C1People).map(([id,n])=>n+' · '+(s.saved.includes(id)?'a salvo':key==='epi'||key==='yard'?'sem notícias':'preso')).join(' / ')});
   if(key!=='epi')notes.push({t:'Atletismo',x:!s.gear?'Procure a bolsa na 2-B.':s.gear==='shoes'?'Tênis · recarga da esquiva 25% menor.':'Munhequeira · guarda absorve 75%.'});
   if(key==='epi')notes.push({t:'O que ficou',x:'Procure os três sinais entre os escombros. '+s.visited.length+'/3.'});
@@ -107,15 +109,21 @@ function shibuyaJournal(){
   notes.push({t:'Sinal adiantado',x:s.radio?(s.map?'Souta marcou os registros.':'Trava da Ala B descoberta. Mostre o sinal a Souta na biblioteca.'):'Visite a galeria. Sintonize os rádios do grave ao agudo. '+s.signal.length+'/3.'});
   notes.push({t:'Depois da aula · opcional',x:t.afterClass?'Concluída · três lugares junto da janela.':t.c_mem?'Procure o cavalete no clube de artes.':t.a_mem?'Examine a mesa do canto no café.':'Investigue o café e o clube de artes em qualquer ordem.'})
  }
+ if(key==='campus'||key==='school'||key==='classroom'){
+  notes.push({t:'Antes do sinal',x:[s.roof?'Terraço visitado':'Haru no terraço',s.volley?'Treino concluído':'Kuro no ginásio',s.sketch?'Esboço escolhido':'Nao junto à fonte',s.catHome?'Mugi voltou':'Gato no santuário'].join(' · ')})
+ }else if(key==='corridor'||key==='schoolLoop'||key==='epi'){
+  notes.push({t:'Rotas de fuga',x:key==='epi'?'Saia pela lateral do ginásio para rever a escola.':(s.children?'Alunos com Kuro. ':'Kuro espera no térreo, pela Ala B. ')+(s.breakers||s.radio?'Painel da 2-B · grave, médio, agudo.':'Ouça os disjuntores da 2-B.')})
+ }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&['apt','dogen','arcade','scramble','street','school','classroom','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&['apt','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
 function hideOverlay(){
  const sc=G.scene;
+ if(G.name==='campus'&&sc.game)return false;
  if(G.name==='yard'&&(sc.protecting||sc.voto&&!sc.voto.done)||G.name==='epi'&&sc.rising)return false;
  return PANEL?.mode==='overlay'&&((G.cut&&!QTE&&!G.menu)||CINE&&!QTE||G.name==='a3epitafio'||G.name==='a3goldweek'||(G.name==='a3kaiser'&&G.cut)||inBedroomIntro()||!!STAGE.sideSpeaker())}
 function syncSpeaker(){
