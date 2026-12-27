@@ -19,17 +19,22 @@ function levelBarrier(sc,label,level){
  }
  return true
 }
-async function schoolDoor(room,from){
+async function schoolDoor(room,from,east=false){
  if(!schoolGraph[from]?.includes(room))return;
- if(from==='corredor_principal'&&(G.scene.lockR!=null||G.scene.rescuing)){toast('Termine o resgate ou a onda primeiro');return}
+ if(from==='corredor_principal'&&(G.scene.lockR!=null||G.scene.rescuing||G.scene.en.some(e=>!e.dead))){toast('Termine o resgate ou a onda primeiro');return}
  if(room==='ginasio_selado'&&!G.prog.haruExit){await narr('Haru ainda está no corredor. Preciso encontrá-la.');return}
  if(room==='ginasio_selado'&&progView().lv<accessLv.gym){
   toast('Ginásio · nível '+accessLv.gym+' · treine no pátio');return
  }
+ if(from==='corredor_principal')c1Save();
+ else if(room!=='ginasio_selado')saveCk('corridor',{east:room==='corredor_principal'?east:!!G.prog.haruExit});
  sfx.door();await fadeTo(1,12);
  if(room==='ginasio_selado'){A.stop('fire');go('yard',{phase:2});return}
- if(room==='corredor_principal'){go('corridor',{resume:from,noCk:true});return}
- go('schoolLoop',{room,from})
+ if(room==='corredor_principal'){
+
+  go('corridor',{resume:from,east,noCk:true});return
+ }
+ go('schoolLoop',{room,from,east:from==='corredor_principal'&&P.x>800})
 }
 function passage(x,y,room,from){
  return {x,y,r:22,label:roomNames[room]+(room==='ginasio_selado'?' · Nv. '+accessLv.gym:''),fn:()=>schoolDoor(room,from)}
@@ -48,13 +53,13 @@ function corridorDoors(sc){
   Object.assign(passage(62,236,'ala_b','corredor_principal'),{route:'ALA B'}))
 }
 SCN.schoolLoop={
- enter({room,from}){
+ enter({room,from,east}){
   resetPlayerFlags();roomProps();const yard=room==='patio_interno',hall=room==='ala_b';
   if(!SR.cls)SR.cls=C1ENV.classroom||buildRoomBG(420,300,{floor:'wood',windows:true});
   const bg=yard?ENV.arena:hall?ENV.cor:SR.cls,w=bg.width,h=bg.height;
   Object.assign(this,{room,bg,mapW:w,mapH:h,actors:[P],props:[],solids:[],combat:yard,en:[],ep:[],hz:[],rings:[],bounds:{x:14,y:yard?168:hall?105:92,w:w-28,h:yard?146:hall?140:h-108}});
   const b=this.bounds,y=b.y+b.h-12,links=schoolGraph[room];
-  this.ints=links.map((to,i)=>Object.assign(passage(Math.round(52+(w-104)*i/(links.length-1)),y,to,room),{route:roomNames[to].toUpperCase()}));
+  this.steam=[];this.ints=links.map((to,i)=>Object.assign(passage(Math.round(52+(w-104)*i/(links.length-1)),y,to,room),{route:roomNames[to].toUpperCase()}));
   const entry=this.ints.find(d=>d.label===roomNames[from])||this.ints[0];
   P.x=entry.x;P.y=y-32;P.face='u';P.dirty=true;
   if(!yard){
@@ -68,6 +73,9 @@ SCN.schoolLoop={
     }})
   }
   if(!hall&&!yard)for(let i=0;i<4;i++)for(let j=0;j<3;j++)this.props.push(propObj(PROP.desk[(i+j)%2],82+i*70,97+j*39));
+  if(hall)c1Hall(this,east);
+  else if(!yard)c1ClassRuins(this);
+  c1Attach(this);
   if(yard){
    this.solids.push({x:227,y:160,w:94,h:27});
    const state=G.prog.training??={dead:[],until:0};
@@ -76,12 +84,12 @@ SCN.schoolLoop={
     spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i
    }
   }
-  camSnap(this,P.x,P.y-30);G.hud=true;G.cut=false;fadeTo(0,14);obj(roomNames[room])
+  camSnap(this,P.x,P.y-30);G.hud=true;G.cut=false;fadeTo(0,14);obj(hall?(G.prog.haruExit?'Haru · pátio a leste':c1Unlocked()?'Atalho para a 2-A a leste':'Ala B · 2-A trancada'):roomNames[room])
  },
  targets(){return enemyTargets(this)},
  onDeath(){deathMenu(this,()=>go('corridor',{retry:true}))},
  update(){
-  updPlayer(this);updInts(this);camFollow(this,P.x,P.y-30);
+  updPlayer(this);updInts(this);c1Steam(this,false);c1Follow(this);camFollow(this,P.x,P.y-30);
   if(!this.combat||G.cut)return;
   updEnemies(this);
   const state=G.prog.training;
@@ -94,7 +102,7 @@ SCN.schoolLoop={
  },
  draw(){
   worldBegin();SCENERY.draw(this.bg,this.combat?'arena':this.room==='ala_b'?'cor':'classroom');
-  markPassages(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
+  c1Scorch(this);c1Steam(this,true);markPassages(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
   lighting('rgba(36,12,34,.28)',[{x:P.x,y:P.y-16,r:74,a:.5,c:'#ffb271'}])
  }
 };

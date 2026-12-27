@@ -48,7 +48,7 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
   this.actors=[P,this.obaa,...this.peds];P.x=20;P.y=200;P.face='s';P.flip=false;camSnap(this,P.x,P.y);
   this.pg={x:640,y:138,got:G.col.pages.includes(1)};this.ints=[{a:this.obaa,r:26,label:'Cumprimentar',fn:()=>this.greet()},{x:640,y:140,r:16,label:'Folha no santuário',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[1].off=true;await narr('Uma página presa entre as oferendas.');gotPage(1)}}];
   this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:138}),keep:true});
-  this.ints.push(cityLink(510,218,'GALERIA','Pela galeria até o café','street',{x:470,y:136}));
+  this.ints.push(cityLink(510,218,'GALERIA','Entrar na galeria','arcade',{x:62}));
   A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
  async greet(){this.ints[0].off=true;this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;await say('obaa','— Bom dia, Hakkai-kun. Que névoa, hein?','smile');await say('hakkai','— Bom dia, dona Fumiko.','half');await narr('Ela voltou a varrer. Ele seguiu em frente.')},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
@@ -165,7 +165,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   this.peds=Array.from({length:10},(_,i)=>{const p=mk('ped'+(i%5),rnd(30,1200),i%2?rnd(128,142):rnd(250,264));p.sp=(i%3?1:-1)*rnd(.4,.7);p.face='s';p.flip=p.sp<0;p.moving=true;p.keepMoving=true;this.actors.push(p);return p});
   this.roof={x:-60,on:false};P.x=30;P.y=256;P.face='s';P.flip=false;this.ints=[{x:470,y:132,r:20,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:470,y:136}),keep:true}];
   this.ints.push(cityLink(42,250,'PRAÇA','Voltar ao cruzamento','scramble',{x:444,y:120}),
-   cityLink(388,140,'GALERIA','Voltar pela galeria','dogen',{x:510,y:182}));
+   cityLink(388,140,'GALERIA','Entrar na galeria','arcade',{x:656}));
   if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8}
   G.prog.seen.hunters=1;restoreFriends(this);
   camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}

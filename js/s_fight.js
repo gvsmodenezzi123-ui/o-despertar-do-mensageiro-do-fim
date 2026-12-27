@@ -40,62 +40,80 @@ function drawArena(sc){SCENERY.draw(ENV.arena,'arena');
  const g=ctx.createLinearGradient(0,0,0,30);g.addColorStop(0,sc.crack?'#6a4a14':'#1a1a24');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,AR.W,30);
  if(sc.crack)rift(280,10,420*sc.crack,sc.crack,'#ffd23a','#f2c230',false,7);
  for(const[x,y]of FIRES){const f=Math.sin(G.t*.3+x)*2;ctx.fillStyle='#ff9f1a';ctx.beginPath();ctx.moveTo(x-6,y+4);ctx.lineTo(x,y-11-f);ctx.lineTo(x+6,y+4);ctx.fill();ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.moveTo(x-3,y+4);ctx.lineTo(x,y-4-f);ctx.lineTo(x+3,y+4);ctx.fill()}
- if(sc.crater){ctx.fillStyle='#24202c';ctx.beginPath();ctx.ellipse(280,252,92,40,0,0,7);ctx.fill();ctx.fillStyle='#16121e';ctx.beginPath();ctx.ellipse(280,252,70,30,0,0,7);ctx.fill();ctx.strokeStyle='#5e2370';ctx.lineWidth=1;for(let i=0;i<14;i++){const a=i*.45;ctx.beginPath();ctx.moveTo(280+Math.cos(a)*70,252+Math.sin(a)*30);ctx.lineTo(280+Math.cos(a)*120,252+Math.sin(a)*54);ctx.stroke()}if(G.t%4===0)part({x:280+rnd(-60,60),y:252+rnd(-24,24),vx:0,vy:-.3,l:50,L:50,c:pick(['#b45cff','#5e2370','#6c6873']),s:1,g:0,add:1})}}
+ if(sc.crater&&C1ENV.arena){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  glow(280,161,67,'#742394',.15+.04*Math.sin(G.t*.06));
+  ctx.restore();
+  if(G.t%5===0)part({x:280+rnd(-66,66),y:162+rnd(-17,17),vx:0,vy:-.3,l:55,L:55,c:pick(['#ab6b91','#ea9f72','#cbb0e3']),s:1,g:0,add:1})
+ }else if(sc.crater){ctx.fillStyle='#24202c';ctx.beginPath();ctx.ellipse(280,252,92,40,0,0,7);ctx.fill();ctx.fillStyle='#16121e';ctx.beginPath();ctx.ellipse(280,252,70,30,0,0,7);ctx.fill();ctx.strokeStyle='#5e2370';ctx.lineWidth=1;for(let i=0;i<14;i++){const a=i*.45;ctx.beginPath();ctx.moveTo(280+Math.cos(a)*70,252+Math.sin(a)*30);ctx.lineTo(280+Math.cos(a)*120,252+Math.sin(a)*54);ctx.stroke()}if(G.t%4===0)part({x:280+rnd(-60,60),y:252+rnd(-24,24),vx:0,vy:-.3,l:50,L:50,c:pick(['#b45cff','#5e2370','#6c6873']),s:1,g:0,add:1})}}
 function deathMenu(sc,retry){G.cut=true;G.stats.deaths++;P.lie=true;sfx.scream();shake(5,20);setTimeout(()=>{if(G.scene===sc&&P.dead)openMenu({title:P.id==='estein'?'ESTEIN CAIU':'HAKKAI CAIU',sub:G.name==='a3dune'?'SORA AINDA PRECISA DE VOCÊ.':G.name==='yard'?'O EXECUTOR NÃO PARA.':'TENTE OUTRA VEZ.',items:[{t:'TENTAR DE NOVO',fn:()=>{resetPlayerFlags();P.hp=Math.max(P.hp,100);P.dead=false;retry()}},{t:'TÍTULO',fn:()=>go('title')}]})},900)}
 function heal(n){P.hp=Math.min(P.hpMax,P.hp+n);addWord('+'+n+' HP',P.x,P.y-50,'#6aff8a');sfx.ok()}
 
 /* ---------------- 6.1 — CORREDOR EM CHAMAS ---------------- */
 /* 3 colegas presos (não o Kuro, que evacua outros): a contagem fica no objetivo e vai para a tela final */
-function corObj(){const v=progView();obj(v.saved>=v.savedT?'Encontre Haru':'Encontre Haru · presos salvos '+v.saved+'/'+v.savedT)}
+function corObj(){
+ const task=G.prog.haruExit?'Saia pela Ala B':P.weapon?'Haru · 2-A a leste':'Pegue o cano a oeste';
+ obj(task+' · salvos '+progView().saved+'/3')
+}
 SCN.corridor={enter(a){
  if(a.resume&&this.ints){
-  resetPlayerFlags();this.hz=[];this.ep=[];P.x=a.resume==='sala_2b'?152:62;P.y=206;
+  resetPlayerFlags();this.hz=[];this.ep=[];P.x=a.east?880:a.resume==='sala_2b'?152:62;P.y=206;
+  this.actors=this.actors.filter(a=>a.id!=='haru');c1Attach(this);
   G.hud=true;G.cut=false;camSnap(this,P.x,P.y-30);fadeTo(0,14);corObj();return
  }
- G.prog.haruExit=false;resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=COR.W;sc.mapH=COR.H;sc.bounds={x:8,y:104,w:COR.W-16,h:142};sc.solids=[];sc.en=[];sc.ep=[];sc.hz=[];sc.rings=[];
-  P.dirty=true;P.hp=a.retry?100:Math.max(P.hp,80);P.weapon=!!(a.retry&&G.ck&&G.ck.weapon);sc.blur=a.retry?0:1;sc.lockR=null;sc.lockL=null;sc.rescuing=null;
-  sc.waves=[{x:200,s:[['brasa',300,140],['brasa',300,220]]},{x:400,s:[['brasa',540,130],['brasa',540,230],['brasa',260,180]]},{x:600,s:[['brasa',740,140],['maior',760,200],['brasa',470,210]]},{x:720,s:[['lasca',860,150],['brasa',860,230],['brasa',600,140]]},{x:830,s:[['brasa',960,140],['lasca',950,220],['maior',700,190]]}].map(w=>Object.assign(w,{on:false,done:false}));
+ if(!a.retry)G.prog.haruExit=false;resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=COR.W;sc.mapH=COR.H;sc.bounds={x:8,y:104,w:COR.W-16,h:142};sc.solids=[];sc.en=[];sc.ep=[];sc.hz=[];sc.rings=[];
+  P.dirty=true;P.hp=a.retry?hpBase():Math.max(P.hp,80);P.weapon=!!(a.retry&&(G.ck?.weapon||shibuya().pipe));sc.blur=a.retry?0:1;sc.lockR=null;sc.lockL=null;sc.rescuing=null;
+  sc.waves=[{x:200,s:[['brasa',300,140],['brasa',300,220]]},{x:400,s:[['brasa',540,130],['brasa',540,230],['brasa',260,180]]},{x:600,s:[['brasa',740,140],['maior',760,200],['brasa',470,210]]},{x:720,s:[['lasca',860,150],['brasa',860,230],['brasa',600,140]]},{x:830,s:[['brasa',960,140],['lasca',950,220],['maior',700,190]]}].map(w=>Object.assign(w,{on:false,done:shibuya().cleared.includes(w.x)}));
   sc.jets=[{x:300,t:0},{x:640,t:80}];sc.doors=[{x:330,who:'st1',hp:3},{x:540,who:'st2',hp:3},{x:760,who:'st3',hp:3},{x:900,who:'haru',hp:4}].map(d=>Object.assign(d,{open:false,saved:false,prog:0}));
+  for(const d of sc.doors)if(shibuya().saved.includes(d.who)||d.who==='haru'&&G.prog.haruExit)d.saved=d.open=true;
+  sc.leftWarn=false;sc.kuroDone=!!shibuya().kuro;sc.baseHint='';
   sc.pipe={x:120,y:208,got:P.weapon};sc.photo={x:610,y:226,got:false};sc.page={x:700,y:236,got:G.col.pages.includes(3)};sc.panelT=200;
-  sc.studs=[];sc.kuroDone=false;sc.actors=[P];P.x=40;P.y=190;P.face='s';P.flip=false;camSnap(sc,P.x,P.y);A.loop('fire');G.hud=true;
+  sc.studs=[];sc.actors=[P];P.x=(a.east??G.prog.haruExit)?880:40;P.y=190;c1Attach(sc);P.face='s';P.flip=false;camSnap(sc,P.x,P.y);A.loop('fire');G.hud=true;
   sc.ints=[{x:sc.pipe.x,y:sc.pipe.y,r:18,label:'Pegar o cano de ferro',off:sc.pipe.got,fn:()=>sc.takePipe()},{x:sc.photo.x,y:sc.photo.y,r:16,label:'Foto no chão',fn:()=>sc.takePhoto()},{x:sc.page.x,y:sc.page.y,r:16,label:'Folha de papel',off:sc.page.got,fn:()=>sc.takePage()}];
   corridorDoors(sc);
+  sc.ints.push({...passage(928,235,'ala_b','corredor_principal'),route:'ALA B'});
+  if(shibuya().side==='door'||shibuya().radio)sc.baseHint='ATALHO · ALA B AO SUL';
   if(a.retry){G.fade=1;fadeTo(0,20);G.cut=false;MUS.play('hunt');corObj();hudTutorial()}else sc.intro()},
  async intro(){const sc=this;G.cut=true;P.lie=true;P.lieR=Math.PI/2;A.loop('tinnitus');G.fade=1;await fadeTo(0,60);
   await narr('Zumbido. Fumaça. Cabelo queimado.');
   P.lie=false;P.lieR=null;shake(2,20);sfx.hurt();await narr('Ele só procurou a cor laranja.');
   (async()=>{for(let i=0;i<900&&G.scene===sc;i++){sc.blur=1-i/900;await wait(1)}sc.blur=0;A.stop('tinnitus')})();MUS.play('hunt');
   G.cut=false;corObj();await hudTutorial();toast('Três colegas presos nas salas. Dá pra salvar todos.');sc.baseHint=TOUCH?'':'Z GOLPE (SEGURE: GIRO) · X ESQUIVA · C PULSO · SHIFT GUARDA'},
- async takePipe(){const sc=this;sc.pipe.got=true;sc.ints[0].off=true;P.weapon=true;sfx.heavy();addWord('CANO DE FERRO',P.x,P.y-52,'#c8ccd8');await narr('Um cano solto do teto. Pesado, quente. Serve.');toast('Cano de ferro: mais alcance. Segure GOLPE para girar.')},
+ async takePipe(){const sc=this;sc.pipe.got=true;sc.ints[0].off=true;P.weapon=true;shibuya().pipe=true;corObj();c1Save();sfx.heavy();addWord('CANO DE FERRO',P.x,P.y-52,'#c8ccd8');await narr('Um cano solto do teto. Pesado, quente. Serve.');toast('Cano de ferro: mais alcance. Segure GOLPE para girar.')},
  async takePhoto(){this.ints[1].off=true;this.photo.got=true;await narr('A foto da turma. Kuro fazendo careta.');gotMem(1)},
  async takePage(){this.ints[2].off=true;this.page.got=true;await narr('Uma página chamuscada.');gotPage(3)},
  onDeath(){deathMenu(this,()=>go('corridor',{retry:true}))},
  targets(){const sc=this,L=enemyTargets(sc);for(const d of sc.doors)if(!d.open&&Math.abs(P.x-(d.x+21))<34&&P.y<136)L.push({x:d.x+21,y:110,r:14,hit:n=>sc.hitDoor(d,n)});return L},
- hitDoor(d,n){if(d.open)return;if(d.who==='haru'&&!this.leftWarn&&progView().saved<SAVED_T){this.leftWarn=1;bark('hakkai','— Ainda tem gente presa lá atrás...',140)}if(!P.weapon){if(!d.warn){d.warn=1;addWord('EMPERRADA',d.x+21,92,'#cfd6e4')}sfx.hit();return}d.hp-=n;sfx.heavy();shake(2,6);burst(d.x+21,100,8,['#a8845e','#5e4630'],1.6,18,2,.05);
-  if(d.hp<=0){d.open=true;sfx.rubble();burst(d.x+21,96,20,['#a8845e','#5e4630','#a8c0d0'],2.2,26,2,.06);if(d.who==='haru')this.foundHaru(d);else{const s=mk(d.who,d.x+21,112,{face:'d',pose:'crouch',shiver:true});s.door=d;this.actors.push(s);this.studs.push(s);bark(d.who,pick(['— Socorro! A perna... não consigo!','— Tem alguém aí?! Me tira daqui!','— Tá tudo pegando fogo!']),140)}}},
- update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);updEnemies(sc);camFollow(sc,P.x,P.y-30,.1);
-  for(const w of sc.waves){if(!w.on&&!w.done&&P.x>w.x&&!G.cut){w.on=true;sc.lockR=w.x+150;sc.lockL=w.x-110;for(const[t,x,y]of w.s)spawnEnemy(sc,t,x,y);sfx.roar();shake(2,20);addWord('BRASAS!',P.x,P.y-56,'#ffd23a')}
-   if(w.on&&!w.done&&!sc.en.length&&!sc.rescuing){w.done=true;sc.lockR=sc.lockL=null;heal(6)}}
+ hitDoor(d,n){if(d.open||G.cut)return;
+  if(d.who==='haru'&&this.en.some(e=>!e.dead)){addWord('PROTEJA A PORTA',P.x,P.y-53,'#ffcf8a');return}
+  if(d.who==='haru'&&!this.leftWarn&&progView().saved<SAVED_T){this.leftWarn=1;bark('hakkai','— Ainda tem gente presa lá atrás...',140)}if(!P.weapon){if(!d.warn){d.warn=1;addWord('EMPERRADA',d.x+21,92,'#cfd6e4')}sfx.hit();return}d.hp-=n;sfx.heavy();shake(2,6);burst(d.x+21,100,8,['#a8845e','#5e4630'],1.6,18,2,.05);
+  if(d.hp<=0){d.open=true;sfx.rubble();burst(d.x+21,96,20,['#a8845e','#5e4630','#a8c0d0'],2.2,26,2,.06);if(d.who==='haru')this.foundHaru(d);else{const s=mk(d.who,d.x+21,112,{face:'d',pose:'crouch',shiver:true});s.door=d;this.actors.push(s);this.studs.push(s);bark(d.who,d.who==='st1'&&shibuya().given?'— Duas batidas! Shin, aqui!':pick(['— Socorro! A perna... não consigo!','— Tem alguém aí?! Me tira daqui!','— Tá tudo pegando fogo!']),140)}}},
+ update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);updEnemies(sc);c1Follow(sc);camFollow(sc,P.x,P.y-30,.1);
+  for(const w of sc.waves){if(!w.on&&!w.done&&sc.lockR==null&&P.x>w.x&&P.x<=w.x+(w.x===830?150:96)&&!G.cut){w.on=true;sc.lockR=w.x+150;sc.lockL=w.x===830?822:w.x-110;for(const[t,x,y]of w.s)spawnEnemy(sc,t,x,y);sfx.roar();shake(2,20);addWord('BRASAS!',P.x,P.y-56,'#ffd23a')}
+   if(w.on&&!w.done&&!sc.en.length&&!sc.rescuing){w.done=true;c1RememberWave(w);sc.lockR=sc.lockL=null;heal(6)}}
   if(sc.lockR!=null){if(P.x>sc.lockR)P.x=sc.lockR;if(P.x<sc.lockL)P.x=sc.lockL}
-  for(const j of sc.jets){j.t=(j.t+1)%170;const on=j.t>=60&&j.t<100;j.on=on;j.tele=j.t>=30&&j.t<60;if(j.tele&&G.t%4===0)part({x:j.x+rnd(-3,3),y:108,vx:0,vy:.6,l:20,L:20,c:'#ffb050',s:1,g:0,add:1});if(on){if(G.t%2===0)for(let k=0;k<3;k++)ember(j.x+rnd(-8,8),rnd(104,246));if(Math.abs(P.x-j.x)<11&&!G.cut)hurt(10,j.x,P.y-10)}}
+  for(const j of sc.jets){if(shibuya()['valve'+(j.x===300?0:1)]){j.tele=j.on=false;continue}j.t=(j.t+1)%170;const on=j.t>=60&&j.t<100;j.on=on;j.tele=j.t>=30&&j.t<60;if(j.tele&&G.t%4===0)part({x:j.x+rnd(-3,3),y:108,vx:0,vy:.6,l:20,L:20,c:'#ffb050',s:1,g:0,add:1});if(on){if(G.t%2===0)for(let k=0;k<3;k++)ember(j.x+rnd(-8,8),rnd(104,246));if(Math.abs(P.x-j.x)<11&&!G.cut)hurt(10,j.x,P.y-10)}}
   if(--sc.panelT<=0&&!G.cut){sc.panelT=rnd(150,240);sc.hz.push({k:'panel',x:clamp(P.x+rnd(-30,50),20,COR.W-20),y:clamp(P.y+rnd(-20,20),110,240),r:15,t:0,tele:54})}
   for(let i=sc.hz.length;i--;){const h=sc.hz[i];h.t++;if(h.k==='panel'&&h.t===h.tele){sfx.rubble();shake(1.5,6,0,1);burst(h.x,h.y,12,['#e8e4d8','#8a8478'],2,20,2,.05);if(dist(P.x,P.y,h.x,h.y)<h.r)hurt(12,h.x,h.y-6);for(const e of sc.en)if(dist(e.x,e.y,h.x,h.y)<h.r)dmgEnemy(sc,e,2,true);sc.hz.splice(i,1)}
    else if(h.k==='boom'&&h.t===h.tele){sfx.explode();shake(3,10);burst(h.x,h.y-8,24,['#fff2a8','#ffd23a','#ff9f1a'],2.6,24,2);if(dist(P.x,P.y,h.x,h.y)<h.r)hurt(14,h.x,h.y);sc.hz.splice(i,1)}}
   for(let i=sc.rings.length;i--;){const r=sc.rings[i];r.r+=3;if(r.r>r.max)sc.rings.splice(i,1)}
-  sc.rescuing=null;for(const s of sc.studs){if(s.saved)continue;const d=s.door,near=dist(P.x,P.y,d.x+21,124)<26;if(near&&!P.moving&&!G.cut&&P.atkT===0){sc.rescuing=s;if(!d.ws){d.ws=1;spawnEnemy(sc,'brasa',d.x-60,200);spawnEnemy(sc,'brasa',d.x+100,210)}d.prog+=1/180;if(d.prog>=1){s.saved=true;G.prog.saved=(G.prog.saved||0)+1;gainXP(25,s.x,s.y-60);s.pose=null;s.shiver=false;addWord('SALVO!',s.x,s.y-50,'#6aff8a');sfx.ok();corObj();bark(s.id,'— Obrigado... obrigado!',100);walkTo(s,-30,180,1.6).then(()=>{s.hidden=true})}}}
+  sc.rescuing=null;for(const s of sc.studs){if(s.saved)continue;const d=s.door,near=dist(P.x,P.y,d.x+21,124)<26;if(near&&!P.moving&&!G.cut&&P.atkT===0){sc.rescuing=s;if(!d.ws){d.ws=1;spawnEnemy(sc,'brasa',d.x-60,200);spawnEnemy(sc,'brasa',d.x+100,210)}d.prog+=1/(s.id==='st1'&&shibuya().given?85:180);if(d.prog>=1){s.saved=d.saved=true;if(c1Rescue(s.id))gainXP(25,s.x,s.y-60);c1Save();s.pose=null;s.shiver=false;addWord(C1People[s.id].toUpperCase()+' A SALVO!',s.x,s.y-50,'#6aff8a');sfx.ok();corObj();bark(s.id,({st1:'— Minha irmã tá me esperando!',st2:'— Vi a Haru na 2-A!',st3:'— Vou buscar a lista!'})[s.id],125);walkTo(s,-30,180,1.6).then(()=>{s.hidden=true})}}}
   if(sc.rescuing){const d=sc.rescuing.door;qte('TIRANDO O COLEGA','▮'.repeat(Math.round(d.prog*10))+'▯'.repeat(10-Math.round(d.prog*10)))}else if(QTE&&QTE.a==='TIRANDO O COLEGA')qte(null);
-  if(!sc.kuroDone&&P.x>=440&&!G.cut){sc.kuroDone=true;sc.kuroScene()}
+  if(!sc.kuroDone&&P.x>=440&&!G.cut){sc.kuroDone=true;shibuya().kuro=true;sc.kuroScene()}
   if(G.t%3===0)ash();if(G.t%5===0)ember(rnd(cam.x,cam.x+VIEW.w),rnd(104,140));
-  if(!G.cut&&!sc.pipe.got&&P.x>200&&!sc.pipeHint){sc.pipeHint=1;}},
- async kuroScene(){const sc=this;G.cut=true;const k=mk('kuro',500,110,{face:'d',dirty:true});k.v='d';sc.actors.push(k);for(let i=0;i<3;i++){const s=mk('st'+(i+1),500+i*12,104,{face:'s'});s.flip=true;sc.actors.push(s);walkTo(s,-30,170+i*10,1.4).then(()=>{s.hidden=true})}
-  await walkTo(k,486,150,1.4);k.face='s';k.flip=true;await zoomTo(2,k.x,k.y-20,14,.45);await say('kuro','— Tem gente presa nas salas! Tira quem der!','angry');await say('kuro','— Vai atrás dela, Shin! Eu levo esses aqui!','angry');await zoomReset(12);corObj();
+  if(!G.cut&&!sc.pipe.got&&P.x>200&&!sc.pipeHint){sc.pipeHint=1;toast('O cano de ferro ficou perto da entrada!');}},
+ async kuroScene(){const sc=this;G.cut=true;const k=mk('kuro',Math.min(915,P.x+60),110,{face:'d',dirty:true});k.v='d';sc.actors.push(k);for(let i=0;i<3;i++){const s=mk('st'+(i+1),k.x+i*12,104,{face:'s'});s.flip=true;sc.actors.push(s);walkTo(s,-30,170+i*10,1.4).then(()=>{s.hidden=true})}
+  await walkTo(k,k.x-14,150,1.4);k.face='s';k.flip=true;await zoomTo(2,k.x,k.y-20,14,.45);await say('kuro','— Tem gente presa nas salas! Tira quem der!','angry');await say('kuro','— Vai atrás dela, Shin! Eu levo esses aqui!','angry');await zoomReset(12);corObj();
   walkTo(k,-30,180,1.5).then(()=>{k.hidden=true});await narr('Kuro sumiu na fumaça.');G.cut=false},
  async foundHaru(d){const sc=this;G.cut=true;sc.en.forEach(e=>killEnemy(sc,e,true));sc.ep=[];sc.hz=[];obj('');const h=mk('haru',d.x+21,116,{pose:'crouch',shiver:true,v:'f'});sc.actors.push(h);await walkTo(P,d.x+21,138,1.2);P.face='u';
   await narr('Laranja. No canto, encolhida.');await say('haru','— Shin... você veio.','cry');await say('hakkai','— Vem. Segura em mim.','angry');sfx.heavy();await zoomTo(2,P.x,P.y-30,10,.5);shake(2,8,0,1);
   await narr('Ele agarrou o pulso dela e puxou.');sfx.rubble();chunks(P.x+30,P.y-6,14);shake(4,12,1,0);await wait(20);await zoomReset(10);
-  await fadeTo(1,30);G.prog.haruExit=true;go('schoolLoop',{room:'patio_interno',from:'ala_b'})},
+  await say('haru',progView().saved===3?'— Ouvi o Kuro chamar os três. Vamos pela Ala B.':'— Tem gente batendo nas portas. Eu consigo andar com você.');
+  G.prog.haruExit=true;talkOnce('haruSafe',130);
+  sc.partner=h;sc.path=[];h.pose=null;h.shiver=false;
+  c1Save();corObj();sc.baseHint='ALA B AO SUL · OU VOLTE PELOS COLEGAS';G.cut=false},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.cor,'cor');markPassages(sc);
-  for(const d of sc.doors){if(!d.open&&d.who!=='haru'&&Math.abs(P.x-d.x-21)<170){const bob=Math.round(Math.sin(G.t*.15)*2),bx=d.x+21,by=COR.top-86+bob;ctx.fillStyle='#0a0612';ctx.fillRect(bx-6,by-8,12,11);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-5,by-7,10,9);text('!',bx,by-5,'#8a1a2a',1,'c');if(!d.yell&&Math.abs(P.x-d.x-21)<90){d.yell=1;bark(d.who,'— Socorro! A porta emperrou!',110)}}
+  for(const d of sc.doors){if(!d.open&&d.who!=='haru'&&Math.abs(P.x-d.x-21)<170){const bob=Math.round(Math.sin(G.t*.15)*2),bx=d.x+21,by=COR.top-76+bob;text(C1People[d.who],bx,by+6,'#ffe6b0',1,'c');ctx.fillStyle='#0a0612';ctx.fillRect(bx-6,by-8,12,11);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-5,by-7,10,9);text('!',bx,by-5,'#8a1a2a',1,'c');if(!d.yell&&Math.abs(P.x-d.x-21)<90){d.yell=1;bark(d.who,'— Socorro! A porta emperrou!',110)}}
    if(!d.open)ctx.drawImage(SCENERY.prop(P2.door,'door'),d.x,COR.top-74+4);else{ctx.fillStyle='#120c0a';ctx.fillRect(d.x+3,COR.top-66,36,66);ctx.globalCompositeOperation='lighter';glow(d.x+21,COR.top-30,24,'#ff7a2a',.4);ctx.globalCompositeOperation='source-over'}if(d.prog>0&&d.prog<1){ctx.fillStyle='#0a0612';ctx.fillRect(d.x+5,COR.top-82,32,4);ctx.fillStyle='#6aff8a';ctx.fillRect(d.x+6,COR.top-81,Math.round(30*d.prog),2)}}
   for(const j of sc.jets){ctx.fillStyle='#4a4e56';ctx.fillRect(j.x-4,0,8,COR.top-8);ctx.fillRect(j.x-7,COR.top-12,14,5);if(j.tele){ctx.globalAlpha=.25+.2*Math.sin(G.t*.6);ctx.fillStyle='#ff9f1a';ctx.fillRect(j.x-10,COR.top+8,20,COR.H-COR.top-28);ctx.globalAlpha=1}
    if(j.on){for(let y=COR.top-8;y<COR.H-20;y+=4){const k=Math.sin(y*.3+G.t*.8)*3;ctx.fillStyle='#ff8a1a';ctx.fillRect(Math.round(j.x-8+k),y,16,4);ctx.fillStyle='#fff2a8';ctx.fillRect(Math.round(j.x-3+k),y,6,4)}}}
@@ -118,7 +136,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:P2.car2;return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
   sc.solids=RUBS.map(([x,y,i])=>{const im=PROP.chunk[i];return{x:x+2,y:y+im.height-10,w:im.width-4,h:8,rub:true,hp:3,img:im,ix:x,iy:y}}).concat(sc.covers.map(c=>{const s={x:c.x+3,y:c.base-10,w:c.w-6,h:8,cover:c};c.solid=s;return s}));
   sc.props=arenaProps();P.dead=false;P.dirty=true;P.hpMax=hpBase();if(a.retry)P.hp=P.hpMax;P.hp=Math.max(P.hp,1);
-  G.hud=true;G.boss=false;G.climax=true;G.climaxBar='ten';G.tenLabel=null;sc.fall=null;sc.bigTele=null;sc.echo=null;sc.erase=null;sc.taught={};A.loop('fire');A.loop('drone');MUS.state('combat');sc.phase=a.phase||2;
+  G.hud=true;G.boss=false;G.climax=true;G.climaxBar='ten';G.tenLabel=null;sc.protecting=false;sc.fall=null;sc.bigTele=null;sc.echo=null;sc.erase=null;sc.taught={};A.loop('fire');A.loop('drone');MUS.state('combat');sc.phase=a.phase||2;
   G.bossBar=()=>D.alive&&!D.fly&&!G.cut?{n:'ESCAMAS DO EXECUTOR',hp:D.hp,max:D.max}:null;
   if(sc.phase===2)sc.intro2();else if(sc.phase===4){sc.setup3(true);sc.bar.on=false;sc.lu.hidden=sc.ji.hidden=true;sc.start4(a.vn||0)}else sc.setup3(true)},
  async intro2(){const sc=this;G.cut=true;P.x=500;P.y=290;Object.assign(sc.haru,{x:516,y:294,follow:true,pose:null,down:false});
@@ -148,8 +166,13 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   if(D.fly){D.y-=D.vy;D.hy-=D.vy;D.vy*=1.06;return}
   if(G.cut||D.gone||!D.alive)return;if(--D.cd>0)return;const r=Math.random();
   if(sc.phase===2){if(r<.3)sc.atkLane(Math.random()<.4);else if(r<.5)sc.atkSlam(P.x,P.y,false);else if(r<.64)sc.atkWing();else if(r<.78)sc.atkTail();else if(r<.9)sc.atkRocks();else sc.atkLasca();D.cd=100+rnd(0,40)}
-  else{if(sc.phase===4)D.ty=Math.random()<.55?186:150;if(r<.34)sc.atkFire();else if(r<.54)sc.atkSlam(Math.random()<.6?rnd(30,180):P.x,Math.random()<.6?268:P.y,true);else if(r<.68)sc.atkLane(Math.random()<.5);else if(r<.8)sc.atkWing();else sc.atkRocks();D.cd=(84+rnd(0,36))*(sc.phase===4?.72:1)}},
- atkLane(sweep){const base=clamp(P.x-22,14,500),xs=sweep?[base-66,base,base+66].map(x=>clamp(x,14,500)):[base];if(sweep)this.eyeBeam(base+22,P.y,30);xs.forEach((x,i)=>this.hz.push({k:'lane',x,y:168,w:44,h:158,t:-i*16-(sweep?20:0),tele:44,act:26}));D.tx=xs[0]+22;D.ty=150;sfx.warn()},
+  else{if(sc.phase===4)D.ty=Math.random()<.55?186:150;
+   if(sc.phase===4&&D.hp<D.max*.5&&!(sc.comboTurn++%3)){
+    sc.atkTail();sc.atkLane(false);sc.hz.at(-1).t=-54;
+    D.cd=134;addWord('CAUDA + SOPRO',D.hx,D.hy-18,'#ffd68b');return
+   }
+   if(r<.34)sc.atkFire();else if(r<.54)sc.atkSlam(Math.random()<.6?rnd(30,180):P.x,Math.random()<.6?268:P.y,true);else if(r<.68)sc.atkLane(Math.random()<.5);else if(r<.8)sc.atkWing();else sc.atkRocks();D.cd=(84+rnd(0,36))*(sc.phase===4?.72:1)}},
+ atkLane(sweep){const base=clamp(P.x-22,14,500),xs=sweep?[base-66,base,base+66].map(x=>clamp(x,14,500)):[base];if(sweep)this.eyeBeam(base+22,P.y,30);xs.forEach((x,i)=>this.hz.push({k:'lane',x,y:168,w:44,h:158,t:-i*16-(sweep?20:0),tele:shibuya().side==='light'?58:44,act:26}));D.tx=xs[0]+22;D.ty=150;sfx.warn()},
  atkSlam(x,y,bar){sfx.warn();this.eyeBeam(x,y,40);this.hz.push({k:'slam',x,y,r:34,t:0,tele:56,defl:0,bar});D.arm={tx:x,ty:y,lift:80,big:1};sfx.roar()},
  atkRocks(){sfx.warn();for(let i=0;i<5;i++)this.hz.push({k:'rock',x:clamp(P.x+rnd(-70,70),20,540),y:clamp(P.y+rnd(-50,50),176,318),r:15,t:-i*7,tele:54});sfx.rubble();shake(2,20,0,1)},
  atkFire(){D.mt=1;D.tx=clamp(P.x,140,420);D.ty=150;setTimeout(()=>{D.mt=0},900);for(let i=0;i<3;i++){const toBar=i<2&&this.bar.on,tx=toBar?rnd(20,190):P.x,ty=toBar?266:P.y-8;this.hz.push({k:'fb',x:D.hx,y:D.hy+30,tx,ty,t:-i*16,v:2,ref:false})}sfx.fire()},
@@ -173,7 +196,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   /* fase 2 desperta: a Tensão escoa sem parar; acertar devolve; o Pulso Exponencial custa 30 */
   if(sc.phase===4&&!G.cut){P.ten=Math.max(0,P.ten-.08);if(P.moving&&G.t%3===0)ghost(P);if(sc.beamT>0&&--sc.beamT===0)sc.beam=null;
    if(inp.p('pulse')&&skillReady(P)){inp.eat('pulse');if(P.ten>=30){P.skillCd=30;P.ten-=30;sfx.violet(1.3);MUS.sting();G.hitstop=6;flash('#e5b8ff',.35);shake(4,14,0,-1);sc.beam={x:D.hx,y:D.hy+20,t:0};sc.beamT=16;for(let k=0;k<3;k++)sc.rings.push({x:P.x,y:P.y-10,r:6+k*10,max:90,c:k%2?'#b45cff':'#ffffff'});dmgDragon(Math.round(12*P.awakeMul),D.hx,D.hy+10,true)}else{sfx.fizzle();addWord('SEM TENSÃO',P.x,P.y-50,'#bbb')}}
-   if(P.ten<=0&&!P.dead){addWord('O FLUXO APAGOU',P.x,P.y-56,'#ff8aa0');hurt(9999,P.x,P.y,{force:true})}}
+   if(P.ten<=0&&!P.dead&&D.hp>0&&!sc.finaleOn){addWord('O FLUXO APAGOU',P.x,P.y-56,'#ff8aa0');hurt(9999,P.x,P.y,{force:true})}}
   if(G.t%3===0)ash();if(G.t%4===0)for(const fp of FIRES)ember(fp[0],fp[1]);
   if(D.alive&&!D.fly&&G.t%90===0&&!G.cut)D.ty=rnd(144,156);if(!D.mt&&!G.cut&&G.t%140===0)D.tx=rnd(200,360)},
  jiAI(){const ji=this.ji;if(ji.hidden)return;let best=null,bd=90;for(const e of this.en){const d=dist(ji.x,ji.y,e.x,e.y);if(d<bd){bd=d;best=e}}
@@ -231,8 +254,10 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.lu.fly={sx:sc.lu.x,sy:sc.lu.y,tx:22,ty:196,t:0,T:30,h:30};sc.ji.fly={sx:sc.ji.x,sy:sc.ji.y,tx:250,ty:316,t:0,T:30,h:24};await wait(40);D.arm=null;
   /* 2. as pilastras implodem: sombras de queda crescem sobre Haru; a esquiva vira escudo */
   const hx0=sc.haru.x,hy0=sc.haru.y;Object.assign(sc.haru,{pose:'crouch',shiver:true});sfx.rubble();shake(4,16,0,1);await sc.shot(hx0+10,hy0-28,2,18,.6);
+  await narr(TOUCH?'O teto vai cair sobre Haru! Assim que a marca aparecer, toque em ESQUIVA.':'O teto vai cair sobre Haru! Assim que a marca aparecer, aperte X.');
   sc.fall=[[-14,-8],[12,-4],[0,6],[-8,10],[16,8]].map(([dx,dy],k)=>({x:hx0+dx,y:hy0+dy,t:-k*8,T:110}));sfx.danger();
-  wprompt('dash',P,'PROTEJA');let ok=false;await new Promise(r=>{let n=0;waiters.push({c:()=>{n++;if(n%30===1)sfx.warn();if(inp.p('dash')){ok=true;inp.eat('dash')}return ok||n>110},r})});WP=null;
+  sc.protecting=true;wprompt('dash',sc.haru,'PROTEJA');let ok=false;await new Promise(r=>{let n=0;waiters.push({c:()=>{n++;if(n%30===1)sfx.warn();if(inp.p('dash')){ok=true;inp.eat('dash')}return ok||n>110},r})});WP=null;sc.protecting=false;
+  if(!ok){sc.fall=null;P.hp=0;P.dead=true;sc.onDeath();return}
   P.goal=null;sfx.dash();await dashTo(P,sc.haru.x,sc.haru.y+3,8);Object.assign(sc.haru,{pose:null,lie:true,shiver:true});P.lie=true;P.lieR=-Math.PI/2;sfx.dash();P.sq=1;
   for(const f of sc.fall)f.t=Math.max(f.t,f.T-14);
   for(let i=0;i<5;i++){sfx.rubble();sfx.thud(.8);shake(4,10,0,1);G.hitstop=3;chunks(P.x+rnd(-10,10),P.y-10,5);P.hurtT=12;await wait(14)}sc.fall=null;
@@ -270,6 +295,10 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   /* 2. lembranças como ecos no próprio pátio, ao lado dele */
   sc.echo={id:'haru',ex:'smile',x:P.x-24,y:P.y-2,t:0};flash('#ffffff',.5);await say('haru','— Depois da aula você vai me contar desse sonho.','smile');
   sc.echo={id:'kuro',ex:'grin',x:P.x+24,y:P.y,t:0};flash('#ffffff',.5);await say('kuro','— Ninguém foge do café depois da aula.','grin');
+  if(shibuya().given){
+   sc.echo={id:'st1',ex:'smile',x:P.x-22,y:P.y,t:0};sfx.thud(.45);await wait(14);sfx.thud(.45);
+   await narr(shibuya().saved.includes('st1')?'Duas batidas. Ren ainda ia levar o pássaro pra casa.':'Duas batidas. Ele ainda ouvia as duas batidas.');
+  }
   sc.echo=null;flash('#ffffff',.9);sc.gray=0;
   /* 3. a carne racha em luz: rachaduras, escombros subindo, a câmera fecha no peito */
   MUS.unhush(.4);MUS.state('ruin',.3);sfx.violet(.7);A.loop('core');
@@ -280,7 +309,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   P.lie=false;P.lieR=null;P.eyesV=true;P.pose=null;P.sq=-1;flash('#ffffff',1);shake(8,40,0,1);A.stop('core');await sc.shot(P.x,P.y-30,1,14,.4,'30,0,50');
   /* o despertar NÃO encerra a luta: vira a fase 2, jogável */
   sc.col=0;sc.crk=0;sc.lift=[];D.arm=null;D.armTop=false;D.gone=false;Object.assign(sc.haru,{lie:false,pose:null,shiver:false,hidden:false});walkTo(sc.haru,40,312,2.4).then(()=>Object.assign(sc.haru,{pose:'crouch',shiver:true}));if(P.x<170)shoveTo(170,P.y,16);await zoomReset(12);sc.focus=null;sc.start4(n)},
- start4(n){const sc=this;sc.phase=4;D.hp=D.max;sc.vn=n;sc.noPulse=true;P.eyesV=true;P.awakeMul=2+n*.4;sc.speedMul=1.4;P.ten=100;P.lie=false;P.lieR=null;P.pose=null;P.dead=false;
+ start4(n){const sc=this;sc.phase=4;sc.comboTurn=0;D.hp=D.max;sc.vn=n;sc.noPulse=true;P.eyesV=true;P.awakeMul=2+n*.4;sc.speedMul=1.4;P.ten=100;P.lie=false;P.lieR=null;P.pose=null;P.dead=false;
   G.climax=true;G.climaxBar='ten';G.tenLabel='×'+P.awakeMul.toFixed(1);G.bossBar=()=>D.alive&&!D.fly?{n:'EXECUTOR DE AETHERIA',hp:D.hp,max:D.max}:null;D.cd=50;D.ty=170;D.tx=280;sc.hz=[];sc.finaleOn=0;
   MUS.state('combat',.3);MUS.sting();G.cut=false;saveCk('yard',{phase:4,vn:n});bark('hakkai','— Agora é a minha vez.',120);
   if(!G.prog.seen.aw4){G.prog.seen.aw4=1;wprompt('pulse',P,'PULSO');setTimeout(()=>{if(WP&&WP.label==='PULSO')WP=null},4000)}},

@@ -180,7 +180,7 @@ function updPlayer(sc){const p=P,combat=!!sc.combat;
  if(p.dashT>0){p.dashT--;move(p,p.dvx*4.4,p.dvy*4.4,sc);if(G.t%2===0)ghost(p);p.moving=true;p.anim++;return}
  if(p.atkT>0){p.atkT--;if(p.atkT===9)doHit(p,sc);if(p.atkT===0){p.comboWin=p.combo<3?14:0;if(p.combo>=3)p.combo=0}}
  if(combat&&free){
-  if(inp.p('dash')&&p.dashCd<=0){let vx=dx,vy=dy;if(!vx&&!vy){vx=p.fx;vy=p.fy}const l=Math.hypot(vx,vy)||1;p.dvx=vx/l;p.dvy=vy/l;setFacing(p,vx,vy);p.dashT=9;p.iframe=Math.max(p.iframe,16);p.dashCd=24;p.atkT=0;p.combo=0;sfx.dash();G.stats.dashes++;burst(p.x,p.y-2,8,['#cfd6e4','#8d8a94'],1.2);return}
+  if(inp.p('dash')&&p.dashCd<=0){let vx=dx,vy=dy;if(!vx&&!vy){vx=p.fx;vy=p.fy}const l=Math.hypot(vx,vy)||1;p.dvx=vx/l;p.dvy=vy/l;setFacing(p,vx,vy);p.dashT=9;p.iframe=Math.max(p.iframe,16);p.dashCd=c1Gear()==='shoes'?18:24;p.atkT=0;p.combo=0;sfx.dash();G.stats.dashes++;burst(p.x,p.y-2,8,['#cfd6e4','#8d8a94'],1.2);return}
   if(inp.p('atk')&&p.atkT<=4){p.combo=(p.atkT>0||p.comboWin>0)?p.combo%3+1:1;p.atkT=14;p.comboWin=0;if(dx||dy)setFacing(p,dx,dy);move(p,p.fx*3,p.fy*3,sc);p.sq=-.55;p.weapon?sfx.pipe():sfx.swing()}
   if(inp.p('pulse')&&!sc.noPulse&&skillReady(p)){inp.eat('pulse');doPulse(p,sc)}
   if(inp.h('atk')&&p.dashT<=0){p.chg=(p.chg||0)+1;if(p.chg===30)sfx.blip()}else{if(p.chg>=30){p.combo=4;p.atkT=18;p.comboWin=0;sfx.swing();G.stats.spins=(G.stats.spins||0)+1}p.chg=0}}
@@ -203,7 +203,7 @@ function hurt(dmg,sx,sy,o={}){const p=P;if((!o.force&&(G.cut||G.t<G.safeUntil||G
   const scale=G.name==='a3malik'?2.45:G.name==='c2reactor'?2.05:G.scene?.q&&!G.scene.q.dead?2.15:G.name==='yard'?1.32:area>=20?2:area>=10?1.6:area>=5?1.34:1;
   dmg*=scale*clamp(1+diff*.055,.68,1.32)
  }
- if(p.guard&&!o.self){dmg*=p.id==='estein'? .4 : .35;p.risk=Math.min(100,p.risk+5);addWord('GUARDA',p.x,p.y-52,'#bfe9ff')}
+ if(p.guard&&!o.self){dmg*=p.id==='estein'? .4 : c1Gear()==='guard'? .25 : .35;p.risk=Math.min(100,p.risk+5);addWord('GUARDA',p.x,p.y-52,'#bfe9ff')}
  dmg=Math.max(1,Math.round(dmg));p.hp-=dmg;G.stats.taken+=dmg;p.iframe=40;p.hurtT=18;if(!o.self)p.risk=Math.min(100,p.risk+dmg*.5);
  const a=Math.atan2(p.y-sy,p.x-sx);for(let i=0;i<5;i++)move(p,Math.cos(a)*2,Math.sin(a)*2);
  shake(3,12,Math.cos(a),Math.sin(a));G.hitstop=Math.max(G.hitstop,4);sfx.hurt();burst(p.x,p.y-14,10,['#ff5a5a','#8d8a94'],1.6);addNum(Math.round(dmg),p.x,p.y-44,'#ff6b6b');

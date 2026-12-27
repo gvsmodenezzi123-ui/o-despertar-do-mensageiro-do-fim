@@ -50,11 +50,11 @@ async function visit(label,name,n=60){
  P.x=d.x;P.y=d.y;pressed.atk=true;await ticks(n,true);render()
  check(G.name===name&&!G.cut,label+' -> '+G.name+' / '+G.cut)
 }
-await visit('Pela galeria até o café','street',3500)
+await visit('Entrar na galeria','arcade');await visit('Sair na rua do café','street',3500)
 check(G.prog.seen.hunters,'caçadores')
 await visit('Voltar ao cruzamento','scramble')
 await visit('Voltar ao bairro','dogen')
-await visit('Pela galeria até o café','street')
+await visit('Entrar na galeria','arcade');await visit('Sair na rua do café','street')
 await visit('Entrar: Café','room')
 await visit('A mesa do canto','room',160)
 await visit('Sair','street')
@@ -69,7 +69,7 @@ check(G.prog.talked.afterClass,'memória')
 await visit('Sair','school')
 await visit('Voltar à rua do café','street')
 check(G.scene.walk&&G.scene.kuro&&G.scene.sleeveDone===2,'amigos')
-pause();shibuyaJournal();check(G.menu.text.length===2,'diário');closeMenu();G.paused=false
+pause();shibuyaJournal();check(G.menu.text.length===4,'diário');closeMenu();G.paused=false
 G.prog=newProg();G.col={pages:[],mem:[]}
 go('school',{ret:{x:560,y:135}});await ticks(40)
 await visit('Entrar: ARTES','room')
@@ -89,6 +89,78 @@ check(G.scene.page.got,'página')
 P.x=306;P.y=220;pressed.atk=true;await ticks(65)
 check(G.scene.depart&&!G.scene.free&&dlg.on,'conversa com Lúcios')
 console.log('Shibuya OK')
+async function shibuyaPaths(){
+ const reset=()=>{devBoot();newPlayer();G.prog=newProg();G.stats=newStats();G.prog.tut=true;G.fade=0;closeMenu()};
+ reset();
+ go('arcade',{ret:{x:420}});await ticks(25);render();saveFrame('galeria',cv);
+ await visit('Rádio · agudo','arcade');
+ check(!shibuya().signal.length,'erro no rádio');
+ for(const t of ['grave','médio','agudo'])await visit('Rádio · '+t,'arcade',230);
+ check(shibuya().radio&&c1Unlocked(),'rádio');
+ for(const [id,student] of [['nurse','Ren'],['club','Nao'],['nurse','Ren'],['library','Souta']]){
+  go('room',{id,ret:{x:100,y:120}});await ticks(30);
+  const it=G.scene.ints.find(i=>i.label==='Falar com '+student);
+  P.x=it.a.x;P.y=it.a.y+6;pressed.atk=true;await ticks(260,true);
+  check(!G.cut&&!dlg.on,'diálogo '+id);render()
+ }
+ check(shibuya().map&&shibuya().given,'missões');
+ for(const side of ['door','light']){
+  if(side==='light')reset();
+  go('classroom');await ticks(160,true);
+  await visit('Sentar na sua carteira','classroom',1400);
+  check(G.scene.blackout,'aula');render();saveFrame('apagao',cv);
+  await visit(side==='door'?'Destravar a porta':'Observar a luz','corridor',2400);
+  check(shibuya().side===side,'resultado do apagão');
+  await visit('Pegar o cano de ferro','corridor',120);
+  check(P.weapon,'cano');
+  await visit('Sala 2-B','schoolLoop');
+  await visit('Bolsa de atletismo','schoolLoop',90);
+  check(c1Gear()==='shoes','equipamento');saveFrame('salaQuebrada',cv);
+  await visit('Corredor principal','corridor');
+  pressed.dash=true;await ticks(1);check(P.dashCd===18,'recarga reduzida');await ticks(30);
+  await visit('Ala B','schoolLoop');
+  await visit('Fechar registro 1','schoolLoop');render();saveFrame('registro',cv);
+  if(side==='light'){
+   await visit('Passagem para a 2-A','schoolLoop',160);
+   check(!c1Unlocked(),'porta trancada');
+   continue
+  }
+  await visit('Passagem para a 2-A','corridor',450);
+  const sc=G.scene;
+  check(sc.en.length===3&&P.x>800,'onda leste isolada');
+  sc.en.forEach(e=>killEnemy(sc,e));await ticks(10);
+  check(!sc.lockR&&shibuya().cleared.length===1,'onda concluída '+JSON.stringify([sc.lockR,sc.en.length,P.x,P.y,shibuya().cleared,P.dead,G.cut]));
+  P.x=921;P.y=120;sc.hitDoor(sc.doors[3],10);await ticks(420,true);
+  check(G.prog.haruExit&&sc.partner&&!G.cut&&G.name==='corridor','Haru sem salto');
+  await visit('Ala B','schoolLoop');
+  check(G.scene.partner,'companhia');
+  await visit('Corredor principal','corridor');
+  P.x=350;P.y=122;sc.hitDoor(sc.doors[0],10);await ticks(3);
+  sc.en.forEach(e=>killEnemy(sc,e));await ticks(94);
+  check(progView().saved===1&&!c1Rescue('st1'),'resgate único');
+  const snapshot=JSON.parse(JSON.stringify(G.ck));
+  reset();G.prog=snapshot.prog;go('corridor',{...snapshot.arg,retry:true});await ticks(25);
+  check(sc.doors[0].open&&sc.doors[3].open&&sc.partner&&P.weapon,'retomada de save');
+  go('epi');held.right=true;await ticks(980,true);held.right=false;await ticks(290);
+  check(G.scene.witnesses.filter(i=>i.a).length===1,'testemunhas');
+  await visit('Falar com Ren','epi',230);render();saveFrame('ren',cv);
+  check(shibuya().visited.includes('st1'),'reencontro')
+ }
+ go('yard',{phase:3,retry:true});G.scene.climax();await ticks(520,true);
+ check(P.dead,'proteger Haru exige esquiva');
+ go('yard',{phase:4,vn:3,retry:true});await ticks(30);
+ const sc=G.scene;
+ sc.atkLane(false);check(sc.hz.at(-1).tele===58,'presságio');
+ D.hp=200;D.cd=1;sc.dragonAI();check(sc.hz.slice(-2).map(h=>h.k).join()==='tail,lane','combinação');
+ P.ten=.01;await ticks(2);check(P.dead,'dreno real');
+ reset();go('yard',{phase:4,vn:4,retry:true});await ticks(30);
+ D.hp=1;P.ten=30.08;pressed.pulse=true;await ticks(2);
+ check(sc.finaleOn&&!P.dead,'golpe final antes do esgotamento');
+ reset();console.log('Rotas de Shibuya, resgates e Voto OK')
+}
+await shibuyaPaths();
+if(process.env.ONLY_C1)process.exit(0);
+
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
 // As duas orientações, mapas menores que a vista, troca de sala e tremor.
 for(const view of [208,270,295,398,450,480,540])for(const size of [250,420,450,900]){

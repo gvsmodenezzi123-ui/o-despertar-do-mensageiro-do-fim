@@ -1,28 +1,18 @@
 # Shibuya · O início do fim
 
-Documento de design do primeiro capítulo. A referência narrativa é o roteiro em js/s_*.js da versão ee74bfe. A comparação com o manuscrito de Chūmon permanece em aberto.
+Versão de teste em `capitulo-1-shibuya`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A passagem ao Capítulo 2 permanece a da campanha original. A integração na main aguarda aprovação.
 
-## Uma promessa que o jogador pode descobrir
+## O que testar
 
-A manhã dá sentido ao custo do Voto de Sacrifício. Quem investiga a mesa dos três e o desenho do clube percebe que Haru já planejou o fim da tarde. Na despedida, Shin pede que guardem seu lugar. Quem vai direto à aula ouve a despedida original. O encontro com os amigos e a aparição dos caçadores continuam essenciais.
-
-## Primeira versão implementada
-
-- O jogador sai do apartamento e escolhe entre a multidão do cruzamento e a passagem da galeria, perto da loja de conveniência. A galeria liga as duas calçadas por transição curta. O cruzamento oferece uma página opcional. Ambos desembocam na rua do café e permitem o retorno.
-- O portão conecta a escola à cidade. A porta sul da 2-B devolve o grupo ao corredor. Sentar e confirmar encerra a manhã. Não há relógio de punição.
-- A pausa mostra Missões durante a exploração. Depois da aula aceita os dois objetos em qualquer ordem e rende 15 XP extras uma única vez. Última chamada usa o contador de resgates da campanha.
-- Nas ruínas, o relógio e a página são opcionais. Falar com Lúcios inicia a despedida. As respostas variam a conversa e a partida permanece comum.
-
-## Próximos trechos do mesmo capítulo
-
-| Trecho e diagnóstico | Mudança planejada | Critério jogável |
-| --- | --- | --- |
-| A aula em s_school encadeia os presságios até a queda | Devolver o controle após o apagão. A janela revela a fenda e ajudar Mori abre uma saída lateral | As duas ações conduzem ao impacto sem travar a turma |
-| foundHaru em s_fight salta ao pátio | Percorrer a Ala B com Haru, sinalizar espaços perigosos e manter a opção de socorrer os colegas | Resgates permanecem únicos ao voltar pela 2-B |
-| schoolDoor em s_routes exige nível 4 | Medir XP da rota direta e compensar com XP de missão se necessário | Chegar ao ginásio sem repetir ondas, mesmo ignorando os opcionais |
-| O dragão já tem escolta, barreira e despertar | Conferir o alcance do sopro, a leitura da cauda e o gasto de Tensão Vital após o Voto | Derrota e nova tentativa possíveis, vitória exige ação do jogador |
-| O relógio marca 07:03 antes da aula das 08:30 | Confirmar o horário no original antes de atribuir uma causa à parada | Manter coerência entre o objeto e as falas |
+1. Saia do apartamento e siga pelo cruzamento ou pela galeria coberta em Dōgenzaka. É possível voltar do colégio ao bairro antes da aula. Na pausa, abra Missões.
+2. Em **Sinal adiantado**, ouça os receptores de Som, Flores e Chá, nessa ordem. Depois procure Souta na biblioteca. A gravação de Mori indica a trava da passagem leste da Ala B.
+3. Em **Asas de papel**, peça ajuda a Nao em Artes, escolha a cor e entregue o pássaro a Ren na enfermaria. É possível conversar com Ren primeiro. O sinal combinado reduz o tempo de resgate de 180 para 85 quadros, aproximadamente. Em **Depois da aula**, procure a mesa no café e o cavalete em Artes em qualquer ordem.
+4. Confirmar na carteira encerra a manhã. Durante o apagão, ajude Mori na porta direita ou examine a janela à esquerda. A primeira opção abre o atalho mesmo sem resolver os rádios. A segunda aumenta o aviso do sopro de 44 para 58 quadros.
+5. Pegue o cano perto da entrada. Vá pelo corredor ou atravesse a Ala B para chegar ao extremo leste. Os dois registros desativam os respectivos jatos nos dois corredores. A 2-B contém a lista de chamada e uma bolsa de atletismo. Os tênis reduzem a recarga da esquiva de 24 para 18 quadros. A munhequeira reduz de 35% para 25% a parcela de dano que atravessa a guarda. Volte à bolsa para trocar.
+6. Quebre as portas e permaneça junto de cada colega para socorrê-lo. Depois de encontrar Haru na 2-A, saia pela Ala B ou volte pelos demais alunos. Encontrar Haru dá 130 XP uma vez. A última onda vale 33 XP e o pátio interno 24 XP, suficientes juntos para superar os 180 XP do nível 4 sem repetir ondas.
+7. Escolte Haru, proteja a barreira e use a esquiva no aviso de desabamento. O Voto pede três acertos em nove batidas. Abaixo da metade da vida, o Executor combina cauda e sopro na fase desperta. A Tensão Vital pode se esgotar.
+8. Nas ruínas, use o direcional para levantar. Procure os colegas que saíram ou seus objetos antes de falar com Lúcios. A ausência de alguém não confirma sua morte.
 
 ## Validação
 
-Execute node tests/arte.cjs com @napi-rs/canvas. As transições usam coordenadas simuladas. Em aparelho físico, caminhe pelos dois percursos, volte do clube ao café, cancele a aula, abra o diário e confira se os comandos por toque ficam livres. Teste também a derrota antes e depois do Voto e o carregamento dos checkpoints. Não publicar na versão principal até a aprovação.
+Execute `node tests/arte.cjs` com Node 22+ e @napi-rs/canvas. Para testar só Shibuya use `ONLY_C1=1 node tests/arte.cjs desktop`. A suíte controla a posição e os comandos, simula o DOM, encerra inimigos para isolar transições e verifica consequências, repetição, checkpoints e combate. Não mede o equilíbrio de uma partida humana. Em aparelho físico, conferir toques simultâneos, leitura dos avisos, áudio e retomada do save. Em saves antigos sem identidade dos resgatados, o total é preservado e atribuído pela ordem das portas.
