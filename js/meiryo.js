@@ -114,7 +114,7 @@ const Campus=(()=>{
    if(++sc.calm===6){P.pose='crouch';P.face='s';P.flip=c.x<P.x;sfx.cat()}
    if(sc.calm>25&&d>15){c.x+=(P.x-c.x)/d;c.y+=(P.y-c.y)/d}
    if(sc.calm>30&&d<16){
-    s.catHome=true;P.pose=null;sfx.ok();talkOnce('mugi',12);
+    s.catHome=true;P.pose=null;sfx.ok();talkOnce('mugi',12);Manha.save();
     walkTo(sc.actors[1],c.x-14,c.y+1,1.5);
     bark('obaa','— Mugi! O moço da cantina é meu filho. Fala que eu mandei caprichar no seu lanche.',240)
    }
@@ -135,9 +135,9 @@ const Campus=(()=>{
     for(const x of [112,255,395])for(const y of [207,275])prop(sc,SR.p.table,x,y);
     prop(sc,SR.p.cooler,495,156);
     person(sc,'npc2',181,161,'Pedir o lanche',async()=>{
-     if(s.lunch)return say('npc2:CANTINEIRO','— O resto é pro turno da tarde, campeão.');
+     if(s.lunch&&(!s.catHome||s.extraBread))return say('npc2:CANTINEIRO','— O resto é pro turno da tarde, campeão.');
      await say('npc2:CANTINEIRO',s.catHome?'— Foi você que achou o gato da mãe? Leva esse também. Ainda tá quentinho.':'— É o último pão de melão. O Kuro passou aqui três vezes.');
-     giveItem('pao');if(s.catHome)giveItem('pao');s.lunch=true;sfx.ok()
+     if(!s.lunch)giveItem('pao');if(s.catHome&&!s.extraBread){giveItem('pao');s.extraBread=true}s.lunch=true;sfx.ok()
     });
     person(sc,'kuro',358,220,'Dividir o café com Kuro',async()=>{
      if(s.breakfast)return say('kuro','— Na quadra eu te ensino o passe. Sem quebrar nada, juro.','grin');
@@ -152,11 +152,11 @@ const Campus=(()=>{
     person(sc,'haru',277,164,'Ficar com Haru',async()=>{
      if(s.roof)return say('haru',s.roof==='dream'?'— Duas vezes na minha mão se ficar com medo. Eu aperto de volta.':'— Guarda esse pedacinho de céu só pra gente, tá?','smile');
      await walkTo(P,250,165,1.7);P.face='u';sc.friend.face='u';
-     await say('haru','— Daqui dá pra ver a janela do seu quarto. Às quatro da manhã a luz ainda estava acesa.');
+     await say('haru',s.home?.reply==='dream'?'— Pensei no que você escreveu. Quer me contar o resto?':s.home?.reply==='silent'?'— Aqui dá pra conversar sem o Kuro ouvindo. Por que você ligou às quatro?':'— Eu conheço seu “bom dia”. Tem um pedacinho faltando nessa história.');
      const k=await choose(['Contar o sonho','Fotografar a manhã'],'O vento quase leva a gravata de Shin.');
      s.roof=k?'photo':'dream';
      if(k){
-      P.pose='reach';sfx.phone();flash('#fff4df',.23);await wait(22);P.pose=null;
+     P.pose='reach';sfx.phone();flash('#fff4df',.2);await MeiryoDay.photo();P.pose=null;
       await say('hakkai','— Saiu tremida.');await say('haru','— Manda assim mesmo. Dá pra ouvir a gente rindo só de olhar.','smile')
      }else{
       await say('hakkai','— Eu gritava seu nome. Você continuava andando. Acordei com a mão doendo.');
@@ -177,8 +177,8 @@ const Campus=(()=>{
     commuter(sc,'ped2',107,254,434,254);commuter(sc,'ped3',437,213,334,211);break;
    case 'gym':
     sc.kuro=person(sc,'kuro',353,212,'Treinar passes',async()=>{
-     if(s.volley)return say('kuro','— Três seguidas! Se eu chamar, já sabe. Manda na altura do peito.');
-     await say('kuro','— Três passes. Aperta a ação quando a bola chegar na sua mão. Se escapar eu busco.');
+     if(s.volley)return say('kuro','— Três passes! Se eu chamar, já sabe. Manda na altura do peito.');
+     await say('kuro','— Três acertos em cinco. Aperta a ação quando o círculo encostar na sua mão.');
      await walkTo(P,208,212,2);P.face='s';P.flip=false;
      sc.game={time:0,round:0,hits:0,x:353,y:190};sc.kuro.pose='reach';
      await until(()=>!sc.game);
@@ -244,7 +244,7 @@ const Campus=(()=>{
     task(sc,k.x,k.y,'Sentar ao lado de Kuro',async()=>{
      await say('kuro',s.children?'— O menor não largava a minha mão. Disse que tava com medo de eu me perder.':'— A Mori continuou voltando lá dentro. Eu só conseguia segurar a porta.');
      await say('hakkai','— E quantos passaram por ela, Kuro?');await wait(35);
-     await say('kuro','— Dezenove. Eu contei.');s.kuBye=true
+     await say('kuro','— Dezenove passaram pela recepção. Eu contei.');s.kuBye=true
     })
    }
   }
@@ -303,7 +303,7 @@ const Campus=(()=>{
   sortDraw(sc.actors,sc.props);
   if(sc.cat)drawCat(Math.round(sc.cat.x),Math.round(sc.cat.y),sc.cat.flee?'run':'sit',G.t);
   if(sc.game){
-   const {x,y}=sc.game;
+   const {x,y}=sc.game;MeiryoDay.pass(sc.game);
    ctx.fillStyle='#331d3755';ctx.fillRect(Math.round(x)-6,211,13,3);
    ctx.fillStyle='#47263b';ctx.fillRect(Math.round(x)-5,Math.round(y)-4,11,10);
    ctx.fillStyle='#ff9d51';ctx.fillRect(Math.round(x)-4,Math.round(y)-3,9,8);
@@ -326,10 +326,10 @@ const Campus=(()=>{
    if(sc.ruin){
     if(period==='fire'){c1Attach(sc);A.loop('fire')}else A.loop('siren');
     ruins(sc,s)
-   }else morning(sc,s);
+   }else{morning(sc,s);MeiryoDay.routine(sc)}
    camSnap(sc,P.x,P.y-38);G.hud=period==='fire';G.cut=false;G.fade=1;fadeTo(0,18);
    if(period==='day'&&id!=='lane'){A.stop('city');MUS.state('warm')}
-   if(period==='day')saveCk('campus',{id,at,period});
+
    obj(direction(sc));
    if(!sc.ruin&&id==='lobby'&&!s.arrived){s.arrived=true;bark('haru','— A escada do meio dá na nossa sala. Se quiser um pouco de ar, vou estar lá em cima.',217)}
    if(id==='lane')sfx.cat()

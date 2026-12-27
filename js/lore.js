@@ -10,7 +10,7 @@ const MEMS=[
  {t:'Foto da turma',x:'A foto do começo do ano. Kuro fazendo careta, Haru rindo de Kuro. Hakkai no canto, quase fora do quadro.'},
  {t:'O muro',x:'Todo dia, o mesmo pedaço de muro. Todo dia, ela já estava lá antes dele.'},
  {t:'A mesa do canto',x:'O café da galeria. Haru estudando de verdade, Kuro roubando batata, Hakkai fingindo que lia.'},
- {t:'O desenho',x:'No clube de artes, um desenho de Haru: três figuras num muro, sob um céu sem névoa. Ela nunca mostrou para ninguém.'}];
+ {t:'O desenho',x:'No clube de artes, um desenho de Haru. Três amigos junto à janela do café. Ninguém tinha visto ainda.'}];
 function gotPage(i){if(!G.col.pages.includes(i)){G.col.pages.push(i);gainXP(10);const v=progView();toast('Conto de Ninar · '+v.pages+'/'+v.pagesT+' · no Códice');sfx.ok()}}
 function gotMem(i){if(!G.col.mem.includes(i)){G.col.mem.push(i);gainXP(10);const v=progView();toast('Memória · '+MEMS[i].t+' · '+v.mem+'/'+v.memT);sfx.ok()}}
 

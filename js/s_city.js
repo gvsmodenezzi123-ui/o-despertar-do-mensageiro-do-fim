@@ -8,7 +8,7 @@ function signalObj(lx,ly,ped){return{y:ly,x:lx,draw(){const fa=behind(lx-4,ly-48
 const baseSolid=(x,base,w)=>({x:x,y:base-5,w:w,h:5});
 /* pedestres: desviam de postes/máquinas e esbarram no jogador em vez de atravessá-lo */
 function pedStep(p,sc,W){if(p.home0==null)p.home0=p.y;const nx=p.x+p.sp;if(blocked(nx,p.y,sc)){const dy=p.y>p.home0-6?-1:1;if(!blocked(p.x,p.y+dy*1.2,sc))p.y+=dy*1.2}else{p.x=nx;p.y+=(p.home0-p.y)*.04}p.anim++;
- if(!G.cut&&!P.hidden){const d=dist(P.x,P.y,p.x,p.y);if(d<10){const ux=(P.x-p.x)/(d||1),uy=(P.y-p.y)/(d||1);move(P,ux*1.2,uy*1.2,sc);p.y-=uy*.5;if(!sc.bumpT){sc.bumpT=50;A.noise(.05,.05,800)}}}if(sc.bumpT>0)sc.bumpT--;
+ if(!G.cut&&!P.hidden){const d=dist(P.x,P.y,p.x,p.y);if(d<10){const ux=(P.x-p.x)/(d||1),uy=(P.y-p.y)/(d||1);if(P.moving)move(P,ux*.6,uy*.6,sc);p.y-=Math.abs(uy)<.1?.65:uy*.9;if(!sc.bumpT){sc.bumpT=50;A.noise(.05,.05,800)}}}if(sc.bumpT>0)sc.bumpT--;
  if(p.x>W+20)p.x=-20;if(p.x<-20)p.x=W+20}
 /* fala curta que não trava o jogador (uma linha, some sozinha) */
 let barkT=null;
@@ -44,15 +44,20 @@ function restoreFriends(sc){
 SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds={x:8,y:132,w:DG.W-12,h:102};this.solids=[];
   this.lamps=[90,270,450,630,810].map(x=>({x,f:1}));this.props=this.lamps.map(l=>propObj(PROP.lamp,l.x,60,{base:130}));
   for(const x of[160,550,880])this.props.push(propObj(PROP.pole,x,-10,{base:130}));this.props.push(propObj(PROP.vend[0],300,84,{base:128}),propObj(PROP.vend[1],742,84,{base:128}),propObj(PROP.bike,560,104,{base:128}));this.solids=[baseSolid(300,134,PROP.vend[0].width),baseSolid(742,134,PROP.vend[1].width)];
-  this.obaa=mk('obaa',212,136,{face:'s',flip:false});this.cat={x:448,y:96,st:'sit',vx:0,t:0};this.talked=false;
+  this.obaa=mk('obaa',212,136,{face:'s',flip:false});this.cat={x:448,y:96,st:'sit',vx:0,t:0};this.talked=false;if(shibuya().catHome)this.cat.st='gone';
   this.peds=[mk('ped0',700,214,{face:'s',flip:true}),mk('ped2',120,226,{face:'s'}),mk('ped4',880,150,{face:'s',flip:true})];this.peds.forEach((p,i)=>{p.sp=[-.45,.4,-.35][i];p.moving=true;p.keepMoving=true});
   this.actors=[P,this.obaa,...this.peds];P.x=20;P.y=200;P.face='s';P.flip=false;camSnap(this,P.x,P.y);
   this.pg={x:640,y:138,got:G.col.pages.includes(1)};this.ints=[{a:this.obaa,r:26,label:'Cumprimentar',fn:()=>this.greet()},{x:640,y:140,r:16,label:'Folha no santuário',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[1].off=true;await narr('Uma página presa entre as oferendas.');gotPage(1)}}];
   this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:154,doorY:119}),keep:true});
   Campus.link(this,[666,134,0,-18],'Subir ao santuário',()=>Campus.goTo('lane',Campus.west));
   this.ints.push(cityLink(C1WAY.dogen,'Entrar na galeria','arcade',{x:62}));
-  A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
- async greet(){this.ints[0].off=true;this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;await say('obaa','— Bom dia, Hakkai-kun. Que névoa, hein?','smile');await say('hakkai','— Bom dia, dona Fumiko.','half');await narr('Ela voltou a varrer. Ele seguiu em frente.')},
+  Passeio.vending(this);
+  A.loop('city');MUS.play('city');G.fade=1;if(a.ret||a.retry){P.x=a.ret?.x??20;P.y=(a.ret?.y??192)+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await say('hakkai','— O sinal tá aberto... eu acho.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
+ async greet(){this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;const s=shibuya();
+  if(s.catHome)return say('obaa','— Mugi tá em casa, dormindo no meu avental. Obrigada, Hakkai-kun.','smile');
+  await say('obaa','— Hakkai-kun, ouviu um guizo? O Mugi fugiu. Anda pelos telhados até a escadaria do santuário.');
+  await say('hakkai','— O pretinho? Se eu correr atrás, ele some.');
+  await say('obaa','— Chega pertinho e fica quieto. Ele vem cheirar seu tênis.');s.fumiko=true},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
   for(const l of sc.lamps){const d=Math.abs(P.x-l.x);l.f=d<46?((G.t+l.x)%9<4?.1:1):Math.min(1,l.f+.05)}
   const c=sc.cat;c.t++;if(c.st==='sit'&&Math.abs(P.x-c.x)<70){c.st='hiss';c.t=0;sfx.cat()}else if(c.st==='hiss'&&c.t>40){c.st='run';c.vx=2.6}else if(c.st==='run'){c.x+=c.vx;c.y-=.25;if(c.x>DG.W+20)c.st='gone'}
@@ -77,10 +82,10 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   this.crowd=Array.from({length:36},(_,i)=>{const c=corners[i%4],p=mk('ped'+(i%5),rnd(c[0],c[1]),rnd(c[2],c[3]),{face:'d'});p.home=i%4;p.sp=rnd(.55,.85);p.wait=rnd(0,60);return p});
   this.props=[];for(const[x,y]of[[150,140],[476,140],[150,360],[476,360]])this.props.push(propObj(PROP.pole,x,y-140,{base:y}));
   this.pg={x:60,y:124,got:G.col.pages.includes(2)};this.ints=[{x:60,y:126,r:16,label:'Folha no banco',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[0].off=true;await narr('Outra página, esquecida num banco.');gotPage(2)}}];this.ints.push(cityLink(C1WAY.bairro,'Voltar ao bairro','dogen',{x:DG.W-55,y:218}));
-  this.actors=[P,...this.crowd];P.x=a.ret?.x??58;P.y=a.ret?.y??410;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
-  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret)await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse e siga pela calçada a nordeste');this.baseHint=''})()},
+  this.freezeT=0;this.ints.push(cityLink([SCR.W-15,409,15,0],'Pela margem do rio','river',{x:52}));this.actors=[P,...this.crowd];P.x=a.ret?.x??58;P.y=a.ret?.y??410;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
+  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret&&!a.retry)await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse e siga pela calçada a nordeste');this.baseHint=''})()},
  inRoad(x,y){return y>SCR.road[0]+4&&y<SCR.road[1]-2},
- update(){const sc=this,[h0,h1]=SCR.road;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
+ update(){const sc=this,[h0,h1]=SCR.road;if(Passeio.freeze(this))return;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
   const L=sc.L;L.t++;if(L.t>(L.ped?420:300)){L.t=0;L.ped=!L.ped;sfx.blip();if(L.ped){for(const p of sc.crowd){const opp=[3,2,1,0][p.home],side=Math.random()<.5?[1,0,3,2][p.home]:[2,3,0,1][p.home],tg=Math.random()<.45?opp:side,c=sc.corners[tg];p.tg={x:rnd(c[0],c[1]),y:rnd(c[2],c[3])};p.home=tg;p.wait=rnd(0,50)}}}
   for(const c of sc.cars){const base=c.dir>0?236:300,cw=c.img.width;let v=c.v;if(L.ped||L.t>270&&!L.ped){if(c.dir>0&&c.x+cw<SCR.vroad[0]-46&&c.x+cw>SCR.vroad[0]-90)v=0;if(c.dir<0&&c.x>SCR.vroad[1]+46&&c.x<SCR.vroad[1]+90)v=0}
    c.x+=v;if(c.x>SCR.W+140)c.x=-240;if(c.x<-240)c.x=SCR.W+140}
@@ -90,7 +95,7 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   for(const p of sc.crowd){if(p.wait>0){p.wait--;p.moving=false;continue}if(p.tg&&L.ped){const dx=p.tg.x-p.x,dy=p.tg.y-p.y,l=Math.hypot(dx,dy);if(l<2){p.tg=null;p.moving=false}else{p.x+=dx/l*p.sp;p.y+=dy/l*p.sp;setFacing(p,dx,dy);p.moving=true;p.anim++}}else if(p.tg&&!L.ped&&sc.inRoad(p.x,p.y)){const dx=p.tg.x-p.x,dy=p.tg.y-p.y,l=Math.hypot(dx,dy);p.x+=dx/l*p.sp*1.8;p.y+=dy/l*p.sp*1.8;p.moving=true;p.anim+=2}else p.moving=false;
    const d=dist(P.x,P.y,p.x,p.y);if(d<9&&!G.cut){const ux=(P.x-p.x)/(d||1),uy=(P.y-p.y)/(d||1);move(P,ux*1.6,uy*1.6,sc);p.x-=ux*.6;p.y-=uy*.6;if(!sc.bumpT){sc.bumpT=40;A.noise(.05,.05,800);addWord('ESBARRÃO',P.x,P.y-50,'#cfd6e4')}}}
   if(sc.bumpT>0)sc.bumpT--;
-  const tv=sc.tv;if(!tv.done&&dist(P.x,P.y,300,250)<80){tv.done=true;tv.st=70;sfx.static()}if(tv.st>0)tv.st--;
+  if(sc.tv.st>0)sc.tv.st--;
   if(!G.cut&&!sc.honkT&&!sc.near)hint(!L.ped&&(Math.abs(P.y-h0)<16||Math.abs(P.y-h1)<16)?'Sinal fechado — espere':'');
   if(!G.cut&&P.x>=SCR.W-20&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');if(G.prog.seen.hunters)go('street',{});else go('alley',{})})()}},
  drawTV(){const x=24,y=4,w=132,h=48,tv=this.tv;if(tv.st>0){for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=3){ctx.fillStyle=Math.random()<.5?'#b45cff':(Math.random()<.5?'#2a0a40':'#e8c4ff');ctx.fillRect(x+xx,y+yy,3,2)}ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#b45cff',.4);ctx.globalCompositeOperation='source-over';return}
@@ -103,11 +108,12 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   ctx.fillStyle='#081321';ctx.fillRect(x,y+30,w,18);
   text('NÉVOA  ·  50 M',x+w/2,y+35,'#ffcc7b',1,'c');
   ctx.fillStyle='#92ecff';ctx.fillRect(x,y+29,1+(G.t>>1)%w,1);ctx.restore()},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();if(ENV.scr.customPreview)ctx.drawImage(ENV.scr,0,0);else SCENERY.draw(ENV.scr,'scr');sc.drawTV();
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();if(ENV.scr.customPreview)ctx.drawImage(ENV.scr,0,0);else SCENERY.draw(ENV.scr,'scr');sc.drawTV();Passeio.bank('scramble');
   for(const b of ENV.scrBlds){ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,48,22,b.sign,.25);ctx.globalCompositeOperation='source-over'}
   const sig=[[146,146],[484,146],[146,352],[484,352]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.L.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?236:300));
   if(!sc.pg.got){ctx.fillStyle='#5a4a3a';ctx.fillRect(40,120,40,4);ctx.fillRect(42,124,2,6);ctx.fillRect(76,124,2,6);ctx.drawImage(P2.page,53,106+Math.sin(G.t*.08)*1.5)}
-  drawAccess(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  drawAccess(sc);if(G.name==='street')Passeio.bank('street');sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  if(sc.freezeT)Passeio.omen(sc);
   lighting('rgba(60,66,84,.28)',[{x:90,y:28,r:110,a:.8,c:sc.tv.st>0?'#b45cff':'#6a9aff',ca:.15},{x:P.x,y:P.y-20,r:50,a:.3}].concat(sc.cars.map(c=>({x:c.dir>0?c.x+c.img.width+30:c.x-30,y:c.dir>0?226:290,r:46,a:.6,c:'#fff6cf',ca:.1}))));
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.35,.2,110);fogLayer(cam.x*1.3+G.t*.1,h*.05,.15);ctx.fillStyle='rgba(200,206,216,.1)';ctx.fillRect(0,0,w,h)}};
 
@@ -118,27 +124,23 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   G.fade=1;camSnap(this,160,180);A.loop('wind');MUS.play('hunt');this.run(a.ret)},
  async run(ret){G.cut=true;await fadeTo(0,30);await banner('DUAS QUADRAS DALI...',100);
 
-  await narr('Num beco sem saída, o ar ferveu.');for(let i=0;i<50;i++){this.melt=i/50;await wait(1)}
-  sfx.rift();cine(PN.riftOpen,{fade:10});await wait(50);await narr('Uma fenda vermelha rasgou o espaço.');
-  await wait(30);await narr('Dois homens saíram do vazio.');await cineEnd(10);this.open=1;
+  for(let i=0;i<36;i++){this.melt=i/36;await wait(1)}
+  sfx.rift();cine(PN.riftOpen,{fade:10});await wait(64);await cineEnd(10);this.open=1;
   this.lu.hidden=false;walkTo(this.lu,170,176,.8);await wait(24);this.ji.hidden=false;this.ji.static=true;await walkTo(this.ji,152,196,.8);this.lu.face='d';this.ji.face='d';
-  await zoomTo(3,this.lu.x,this.lu.y-26,16,.55,'0,10,30');await narr('Um, de olhar frio e cirúrgico.');
-  await zoomTo(3,this.ji.x,this.ji.y-26,12,.55,'30,20,0');await narr('O outro, uma parede de músculos.');await zoomReset(12);
-  await say('lucios','— A transição foi uma merda.','cold');
-  await say('jinichi','— Chegamos vivos, Lúcios, é o que importa.','n');
-  await say('jinichi','— O rastreador não mente. O Núcleo Exponencial está neste quarteirão.','n');
+  await zoomTo(1.85,161,161,14,.36);
+  await say('jinichi','— Lúcios. Peguei o pulso do Núcleo Exponencial.');
   this.ji.face='s';this.ji.pose='reach';this.scan=1;sfx.blip();
-  await zoomTo(1.7,161,161,16,.32);await wait(32);sfx.static();this.scan=0;this.ji.pose=null;
-  await narr('Lúcios fechou os olhos.');this.lu.pose='slump';await zoomTo(1.65,this.lu.x,this.lu.y-18,12,.25);this.pulse=1;await wait(70);
-  this.lu.pose='lean';this.lu.face='s';this.lu.flip=true;await narr('E sorriu.');
-  await say('lucios','— Sente isso, Jinichi? Um garoto vazando energia pura.','cold');this.lu.pose=null;await zoomReset(10);
-  this.lu.face='s';this.ji.face='s';
-  await zoomTo(2,this.ji.x,this.ji.y-24,12,.45);await say('jinichi','— Achamos o moleque. Antes que as outras Nações cheguem.','grin');await zoomReset(10);
+  await wait(24);A.tone(830,.08,'sine',.06);await wait(14);sfx.static();
+  await say('jinichi','— Na estação. Espera... agora tem seis.');this.scan=0;this.ji.pose=null;
+  this.lu.pose='slump';this.pulse=1;await wait(52);this.lu.pose='lean';this.lu.face='s';this.lu.flip=true;
+  await say('lucios','— É o mesmo pulso. A névoa devolve o sinal de todos os lados.','cold');
+  this.lu.pose=null;this.lu.flip=false;this.ji.face='s';
+  await say('lucios','— Jinichi, pega os telhados. Vou seguir onde as luzes apagam.');await zoomReset(12);
   sfx.snap();shake(3,10);for(let i=0;i<14;i++){this.open=1-i/14;await wait(1)}this.open=0;for(let i=0;i<40;i++)part({x:80+rnd(-6,6),y:rnd(150,200),vx:rnd(-.3,.3),vy:rnd(-.4,0),l:60,L:60,c:pick(['#9fe8ff','#d9c2ff']),s:1,g:0,add:1});
-  await narr('O portal se fechou. Cheiro de ozônio.');
+  await wait(10);
   walkTo(this.lu,338,128,1.3);await walkTo(this.ji,346,132,1.3);this.lu.face=this.ji.face='u';
   for(let i=0;i<50;i++){this.lu.y-=2.2;this.ji.y-=(i>8?2.2:0);this.lu.anim+=2;this.ji.anim+=2;await wait(1)}sfx.dash();
-  await narr('E sumiram pelos telhados.');
+
   await fadeTo(1,30);A.stop('wind');G.prog.seen.hunters=1;go('street',{ret})},
  update(){updActors(this);camFollow(this,(this.lu.hidden?160:this.lu.x),Math.max(150,this.lu.hidden?180:this.lu.y),.05);if(this.melt>0&&G.t%3===0)part({x:80+rnd(-14,14),y:200+rnd(-3,3),vx:0,vy:-.3,l:30,L:30,c:pick(['#ff9f1a','#ffd23a']),s:1,g:0,add:1});if(this.open>0&&G.t%2===0)ember(80+rnd(-4,4),rnd(150,210),pick(['#ff5a2a','#ff9f1a']))},
  draw(){worldBegin();SCENERY.draw(ENV.alley,'alley');
@@ -169,11 +171,12 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   Campus.commuter(this,'ped0',1144,139,1388,127,5);Campus.commuter(this,'ped4',1378,132,1200,139,86);
   this.roof={x:-60,on:false};P.x=42;P.y=256;P.face='s';P.flip=false;this.ints=[{x:486,y:126,r:17,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:486,y:137,doorY:119}),keep:true}];
   this.ints.push(cityLink(C1WAY.praca,'Voltar ao cruzamento','scramble',{x:SCR.W-64,y:120}),
+   cityLink([951,261,0,16],'Descer até o rio','river',{x:725}),
    cityLink(C1WAY.street,'Entrar na galeria','arcade',{x:656}));
   if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8}
   G.prog.seen.hunters=1;restoreFriends(this);
-  camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
-  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);await narr('As lojas erguiam as portas de aço.');G.cut=false;obj('Chegue ao colégio — leste')})()},
+  camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret||a.retry){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
+  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);sfx.door();G.cut=false;obj('Chegue ao colégio — leste')})()},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);Campus.routines(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-40,.1);
   const L=sc.light;L.t++;if(L.t>(L.ped?280:250)){L.t=0;L.ped=!L.ped;sfx.blip()}
   for(const c of sc.cars){const base=c.dir>0?ST.lanes[0]:ST.lanes[1],cw=c.img.width;let v=c.v;if(L.ped||sc.stopCars){if(c.dir>0&&c.x+cw<sc.cw.x-4&&c.x+cw>sc.cw.x-40)v=0;if(c.dir<0&&c.x>sc.cw.x+sc.cw.w+4&&c.x<sc.cw.x+sc.cw.w+40)v=0}
@@ -189,23 +192,30 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
    if(!sc.sleeveDone&&P.x>1330&&P.y<160){sc.sleeveDone=1;sc.sleeve()}if(sc.sleeveDone===2&&P.y<136&&P.x>1360&&P.x<1410){sc.walk=0;sc.hunters()}}
   if(!G.cut&&!sc.gate&&!sc.honkT&&!sc.near)hint(P.x>660&&P.x<830&&!sc.light.ped&&(Math.abs(P.y-ST.road[0])<14||Math.abs(P.y-ST.road[1])<14)?'Sinal fechado — espere':'')},
  async gateScene(){G.cut=true;obj('');hint('');await walkTo(P,1328,136,1);P.face='s';P.flip=false;
-  await narr('A escola era seu porto seguro.');sfx.bell();await narr('Mas hoje a névoa estava fria demais.');
-  this.focus=this.haru;await zoomTo(3,this.haru.x,this.haru.y-24,26,.5,'40,24,10');MUS.state('warm');await narr('Até ele ver Haru.');await narr('Laranja no meio do cinza.');await narr('O nó no peito se desfez.');await zoomReset(16);this.focus=null;
-  this.haru.pose=null;this.haru.face='s';this.haru.flip=true;
-  await say('haru','— Você tá com uma cara péssima, Shin. Dormiu mal?','worry');
-  const c=await choose(['Forçar o melhor sorriso','Desviar o olhar'],'Hakkai...');if(c===1)await narr('Ela esperou. Ele não aguentou.');
-  await say('hakkai','— Tudo certo. Só um sonho estranho.','smile');
-  await say('haru','— Mentiroso.','smile');if(G.prog&&G.prog.gift){sfx.ok();await narr('Ele estendeu a lata de pêssego.');await say('haru','— ...Você lembrou.','smile');G.prog.gift=2}
-  await narr(G.tieBad?'Ela endireitou a gravata torta dele. Como todo dia.':'Ela ajeitou a gola dele. Como todo dia.');
-  await narr('Hakkai deixou. Era a parte boa da manhã.');
+  const s=shibuya(),h=s.home||{},a=this.haru;
+  sfx.bell();this.focus=a;a.pose=null;a.face='s';a.flip=true;MUS.state('warm');
+  await zoomTo(1.85,1341,115,16,.3,'40,24,10');
+  await say('haru',h.reply==='silent'?'— Três ligações, Shin. Já tava indo bater na sua porta.':h.reply==='dream'?'— Você falou dormindo de novo. Dessa vez, pediu pra eu ficar.':'— “Bom dia” é muito pouco pra quem me acordou às quatro.','worry');
+  const c=await choose(['Pedir desculpa','Perguntar se ela ficou'],'Haru ainda aperta o celular.');
+  s.stayed=c===1;
+  if(c){await say('hakkai','— E você ficou?');await say('haru','— Vinte e três minutos. Até você começar a roncar.','smile')}
+  else{await say('hakkai','— Foi mal te acordar.');await say('haru','— Pode ligar. Só me avisa quando passar, tá?')}
+  if(G.prog.gift===1){
+   P.pose='reach';a.pose='reach';await wait(16);sfx.ok();G.prog.gift=2;
+   await say('haru','— Pêssego! Você sempre lembra.','smile');P.pose=null
+  }
+  await walkTo(a,1342,136,1);a.pose='reach';P.pose='lean';await wait(18);
+  await say('haru',G.tieBad?'— A ponta fina da gravata vai por dentro, Shin. Aqui, ó.':'— Fica quieto. Tem um fio na sua gola.','smile');
+  a.pose=null;P.pose=null;await zoomReset(12);this.focus=null;
   const kuro=mk('kuro',1250,134,{speed:2.4});this.kuro=kuro;this.actors.push(kuro);await walkTo(kuro,1304,134,2.6);kuro.pose='atk3';for(let i=0;i<14;i++){kuro.x+=1.3;kuro.z=Math.sin(i/14*Math.PI)*16;await wait(1)}kuro.z=0;kuro.pose=null;kuro.x=1318;kuro.y=138;shake(4,14,0,1);sfx.heavy();P.y+=3;
-  await zoomTo(2,kuro.x,kuro.y-24,6,.3);await say('kuro','— Olha o milagre! O morto-vivo chegou no horário!','grin');await zoomReset(10);walkTo(kuro,1346,142,1.6).then(()=>{kuro.face='s'});
-  G.prog.seen.friends=1;this.walk=1;G.cut=false;obj('Entre no colégio com eles');this.baseHint=''},
- async sleeve(){G.cut=true;cine(PN.sleeve,{fade:10});await narr('A mão dele tremia.');await narr('Haru segurou a manga dele, sem dizer nada.');await cineEnd(8);
-  await zoomTo(3,this.haru.x,this.haru.y-24,16,.5,'40,24,10');await say('haru','— Depois da aula você vai me contar desse sonho.','smile');await zoomReset(14);gotMem(2);G.prog.seen.promise=1;this.sleeveDone=2;G.cut=false},
+  await zoomTo(2,kuro.x,kuro.y-24,6,.3);await say('kuro','— Opa! Guarda um espaço pro seu melhor amigo aqui!','grin');await zoomReset(10);walkTo(kuro,1346,142,1.6).then(()=>{kuro.face='s'});
+  G.prog.seen.friends=1;this.walk=1;Manha.save();G.cut=false;obj('Entre no colégio com eles');this.baseHint=''},
+ async sleeve(){G.cut=true;cine(PN.sleeve,{fade:10});await wait(24);await say('haru','— Ei. Tá tremendo. Segura aqui.','worry');await cineEnd(8);
+  await zoomTo(3,this.haru.x,this.haru.y-24,16,.5,'40,24,10');await say('haru','— Depois da aula você vai me contar desse sonho.','smile');await zoomReset(14);gotMem(2);G.prog.seen.promise=1;this.sleeveDone=2;G.cut=false;Manha.save()},
  async hunters(){G.cut=true;obj('');this.haru.moving=this.kuro.moving=false;P.face=this.haru.face=this.kuro.face='d';
-  if(!G.prog.seen.meiryo){G.prog.seen.meiryo=1;await narr('O caos de Kuro. O conforto de Haru.');await narr('Era tudo o que ele tinha.');await wait(30);
-  await narr('E era tudo o que ele estava prestes a perder.');}
+  if(!G.prog.seen.meiryo){G.prog.seen.meiryo=1;Manha.advance(3);
+   await say('kuro',shibuya().home?.food?'— Tem treino antes da aula. Dessa vez eu até trouxe a bola.':'— Quem chegar por último paga o pão de melão!');
+   await say('haru','— Kuro, o último ainda é você.','smile')}
   walkTo(this.haru,1370,119,1.7);walkTo(this.kuro,1400,119,1.7);
   await walkTo(P,1385,111,1.7);await fadeTo(1,40);A.stop('city');Campus.goTo('lobby',Campus.west)},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');
@@ -218,8 +228,8 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   ctx.strokeStyle='#2a2a30';ctx.lineWidth=1;for(let x=110;x<1010;x+=230){for(const dy of[14,18]){ctx.beginPath();ctx.moveTo(x+5,dy);ctx.quadraticCurveTo(x+120,dy+14,x+235,dy);ctx.stroke()}}
   const sig=[[686,140],[804,262]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.light.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?ST.lanes[0]:ST.lanes[1]));
   {const cx=460;ctx.fillStyle='#4a2e20';ctx.fillRect(cx,40,52,10);text('CAFÉ',cx+26,42,'#ffe08a',1,'c');ctx.globalCompositeOperation='lighter';glow(cx+26,90,36,'#ffc880',.3);ctx.globalCompositeOperation='source-over'}
-  drawAccess(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
-  viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.45,.24,110);fogLayer(cam.x*1.25+G.t*.1,h*.1,.15);
+  drawAccess(sc);if(G.name==='street')Passeio.bank('street');sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  Passeio.haze(sc,w,h);
   {const px=P.x-cam.x;for(let i=0;i<9;i++){const x=((i*190-cam.x*1.3)%1710+1710)%1710-60;if(x<w+20){ctx.globalAlpha=Math.abs(x+3-px)<16?.3:1;ctx.fillStyle='#16161c';ctx.fillRect(Math.round(x),Math.round(h*.55),6,h)}}ctx.globalAlpha=1}
   ctx.fillStyle='rgba(200,206,216,.12)';ctx.fillRect(0,0,w,h);if(sc.rot>0){ctx.globalAlpha=sc.rot*.42;ctx.fillStyle='#8a9a2a';ctx.fillRect(0,0,w,h);ctx.globalAlpha=sc.rot*.25;ctx.fillStyle='#2a1a04';ctx.fillRect(0,0,w,h*.4);ctx.globalAlpha=1}}};
 

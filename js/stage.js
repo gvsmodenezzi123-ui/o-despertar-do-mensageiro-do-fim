@@ -210,20 +210,20 @@ const STAGE=(()=>{
    grad(w,h,'#192541','#865962');
    for(let i=0;i<5;i++)dot(ctx,i*37,10,'#f8ba8050',29,46);
    shine(30,42,64,gold,.34);
-   const k=ease(clamp(t/23,0,1)),buzz=st.buzz?Math.sin(t*2)*2:0;
+   const k=ease(clamp(t/23,0,1)),buzz=!RM&&st.buzz?Math.sin(t*2)*2:0;
    ctx.save();ctx.translate(Math.round(w/2+buzz),Math.round(h*.5+(1-k)*h));
    ctx.rotate((1-k)*-.31+buzz*.009);
    poly(ctx,'#212239',-65,95,-38,13,10,16,18,92);
    oval(ctx,-9,38,35,30,'#c47b64');
    for(let i=0;i<3;i++){oval(ctx,30,i*11-4,8,6,ink);oval(ctx,30,i*11-4,7,5,'#e8a57d')}
-   dot(ctx,-34,-49,68,100,ink);dot(ctx,-32,-51,64,104,ink);
+   dot(ctx,-34,-49,ink,68,100);dot(ctx,-32,-51,ink,64,104);
    dot(ctx,-32,-49,'#688099',64,98);dot(ctx,-31,-48,'#0f1120',62,98);
    dot(ctx,-7,-47,'#566284',14,2);
    if(t>25){
     for(let i=0;i<88;i++)dot(ctx,-29,-43+i,'hsl('+(218+i*.65)+',47%,'+(28+i*.23)+'%)',58);
     poly(ctx,'#483565',-29,24,-9,1,6,12,18,4,28,12,28,44,-29,44);
-    text('06:20',0,-39,white,2,'c');text('AULA EM 40 MIN',0,-26,white,1,'c');
-    const cards=[['3 CHAMADAS','PERDIDAS'],['VOCÊ VEM','HOJE, NÉ?']];
+    text('06:23',0,-39,white,2,'c');text('AULA 08:30',0,-26,white,1,'c');
+    const cards=[['3 CHAMADAS','PERDIDAS'],['ME DÁ UM','SINAL?']];
     cards.forEach(([a,b],i)=>{
      const life=t-48-i*40;if(life<0)return;
      const d=ease(clamp(life/12,0,1)),x=Math.round(-27+16*(1-d)),y=-15+27*i;

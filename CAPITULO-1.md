@@ -2,6 +2,16 @@
 
 Versão de teste em `capitulo-1-shibuya`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A passagem ao Capítulo 2 permanece a da campanha original. A integração na main aguarda aprovação.
 
+## A vida antes do fim
+
+A etapa começa com Hakkai criança e termina na ruptura do céu. O capítulo continua jogável após o apagão.
+
+Abra **Menu → Mapa** e alterne entre Shibuya e Meiryo. Toque em um local ou use as setas horizontais. A opção **Seguir** mantém a próxima indicação na tela durante o percurso. O caminho dourado mostra as conexões entre áreas. No apartamento, sair pela porta de entrada é definitivo.
+
+**Menu → Missões** mostra três páginas. O relógio avança ao alcançar lugares e eventos. A aula depende da confirmação do jogador. Em **Páginas esquecidas**, procure a estante se pulou o livro, o santuário e o banco do cruzamento ou a biblioteca. As duas últimas folhas vêm após a ruptura.
+
+**Continuar** recupera uma entrada segura da área e as escolhas concluídas. Recarregar durante o apagão volta à sala antes da aula. O navegador mantém o progresso localmente. No inventário, a aba **Memórias** inclui os objetos e as conversas da manhã.
+
 ## Treino e gráficos
 
 Abra `index.html?treino=executor` para entrar na escolta, na defesa da barreira ou no duelo. O treino usa o nível 4, o cano e, no acesso direto ao duelo, cinco acertos no Voto. Ele não grava checkpoints. Ao vencer, você retorna ao menu de treino. A opção **Jogo completo** abre o título da campanha.
@@ -10,12 +20,12 @@ Use **Pausa → Gráficos**. A qualidade baixa mantém luz, gradação de cor e 
 
 ## O que testar
 
-1. Saia do apartamento e siga pelo cruzamento ou pela galeria coberta em Dōgenzaka. É possível voltar do colégio ao bairro antes da aula. Na pausa, abra Missões. Entre a loja e o cruzamento, a escadaria também leva à galeria. Converse com Fumiko e fique parado a alguns passos de Mugi para ele se aproximar. Depois procure o cantineiro.
+1. Comece pelo livro de Chūmon. Em casa, responda a Haru ou guarde o celular. Confira o espelho, a geladeira, o altar e o uniforme. Na rua, procure as máquinas, a galeria ou o cruzamento. Para ver a margem do rio, desça a escada a sudeste do cruzamento e fale com o pescador. A margem também dá acesso à rua do café. Em **O pequeno fugitivo**, fique parado a alguns passos de Mugi na escadaria do santuário. O cantineiro dá o lanche extra mesmo que você tenha passado por lá antes.
 2. Em **Sinal adiantado**, ouça os receptores de Som, Flores e Chá, nessa ordem. Depois procure Souta na biblioteca. A gravação de Mori indica a trava da passagem leste da Ala B.
 3. Em **Asas de papel**, peça ajuda a Nao em Artes, escolha a cor e entregue o pássaro a Ren na enfermaria. É possível conversar com Ren primeiro. O sinal combinado reduz o tempo de resgate de 180 para 85 quadros, aproximadamente. Em **Depois da aula**, procure a mesa no café e o cavalete em Artes em qualquer ordem.
 4. Entre pelo portão do colégio. A escada central da recepção leva ao segundo andar. A porta de vidro leva à cantina. À direita, o pátio liga a recepção ao ginásio e à Ala B. No andar de cima, a escada sul retorna à manutenção e a leste fica o terraço.
 5. Antes do sinal, escolha o tema do quadro de Nao junto à fonte. No terraço, conte o sonho a Haru ou tire uma foto. Converse com Kuro na cantina e tente devolver três passes em até cinco tentativas na quadra. Use ação quando aparecer PASSE. O treino pode ser repetido até acertar.
-6. Confirmar na carteira encerra a manhã. Durante o apagão, ajude Mori na porta direita ou examine a janela à esquerda. A primeira opção abre o atalho mesmo sem resolver os rádios. A segunda aumenta o aviso do sopro de 44 para 58 quadros.
+6. Confirmar na carteira encerra a manhã. Durante o apagão, ajude Mori na porta direita para abrir o atalho. Se já tiver sintonizado os rádios, Mori também fecha o primeiro registro. Para receber um curativo, proteja Ren e Nao no centro. Examinar a janela à esquerda aumenta o aviso do sopro de 44 para 58 quadros. As três escolhas preservam os resgates jogáveis.
 7. Pegue o cano perto da entrada. Vá pelo corredor ou atravesse a Ala B para chegar ao extremo leste. Os dois registros desativam os respectivos jatos nos dois corredores. A 2-B contém a lista de chamada e uma bolsa de atletismo. Os tênis reduzem a recarga da esquiva de 24 para 18 quadros. A munhequeira reduz de 35% para 25% a parcela de dano que atravessa a guarda. Volte à bolsa para trocar.
 8. Quebre as portas com o cano. Sem o origami, responda a Ren com duas batidas e fique perto dele para erguer a viga. Em Artes, passe pelo fogo intermitente, abra a válvula vermelha à direita e leve Nao até a saída sul. Para Souta, ligue o painel da 2-B do grave ao agudo. Visitar a manutenção, resolver o rádio ou captar a transmissão no terraço dá acesso à sequência anotada.
 9. Na Ala B, desça à recepção. Chame as crianças à direita e guie as duas até Kuro junto ao portão. O treino rende um curativo nessa hora. Depois de encontrar Haru na 2-A, evite a queda do teto na Ala B andando junto à parede. É possível voltar pelos demais alunos. Encontrar Haru dá 130 XP uma vez. A última onda vale 33 XP e o pátio interno 24 XP, suficientes juntos para superar os 180 XP do nível 4 sem repetir ondas.

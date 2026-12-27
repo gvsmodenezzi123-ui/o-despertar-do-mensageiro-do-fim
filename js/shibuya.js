@@ -51,8 +51,7 @@ async function c1Student(id){
   await say(who,s.ren?'— O Ren te mandou? Senta aqui. Promete que não vai rir do primeiro.':'— Tô fazendo passarinhos pra irmã do Ren. Quer aprender? Ele tá na enfermaria.');
   const k=await choose(['Papel de céu','Papel de sol','Agora não'],'Escolha uma folha para dobrar.');
   if(k===2)return;
-  s.bird=k?'#ff9751':'#58c8ff';sfx.ok();
-  await narr('Nao guiou os dedos de Shin. Quando ele puxou a cauda, as asas se abriram.');
+  const color=k?'#ff9751':'#58c8ff';await MeiryoDay.fold(color);s.bird=color;
   await say(who,'— O desenho no cavalete do canto é da Haru. Dá uma olhada antes de ir.');
   toast('Asas de papel · entregar a Ren');return
  }
@@ -163,18 +162,17 @@ function c1ArcadeArt(){
 const C1Radios=[{x:178,tone:2},{x:418,tone:1},{x:610,tone:3}];
 async function c1Tune(r){
  const s=shibuya();
- if(s.radio)return narr('A voz sumiu. Só ficou o som da chuva no telhado.');
+  if(s.radio)return MeiryoDay.radio();
  A.tone(150*r.tone,.35,'sine',.1);
  if(r.tone!==s.signal.length+1){
-  s.signal=r.tone===1?[1]:[];sfx.fizzle();
+  s.mistuned=true;s.signal=r.tone===1?[1]:[];sfx.fizzle();
   toast(r.tone===1?'Grave · 1/3':'Estática · comece pelo grave, em SOM');return
  }
  s.signal.push(r.tone);
  if(r.tone<3){toast(r.tone===1?'Grave · procure o tom médio':'Médio · falta o agudo');return}
  s.radio=true;talkOnce('threeTones',20);sfx.bell();shake(1,10);
- await narr('Os três rádios tocaram o sinal do Meiryo. Depois, uma voz conhecida.');
- await say('teacher:VOZ DE MORI','— …afastem as carteiras! A trava da Ala B… debaixo da alavanca!');
- await narr('O relógio da gravação marcava 08:30. Ainda faltava quase uma hora.');
+  await MeiryoDay.radio();
+  await narr('Gravado hoje, às 08:30. No celular de Shin ainda são '+Manha.time()+'.');
  toast('Sinal adiantado · trava da Ala B')
 }
 SCN.arcade={
@@ -192,7 +190,7 @@ SCN.arcade={
   for(const x of [80,310,530])sc.props.push(propObj(x===310?PROP.bags:PROP.bike,x,213,{base:240}));
   const florist=npcObj(sc,'npc3',139,151),owner=npcObj(sc,'npc2',478,141);
   sc.ints.push({a:florist,r:23,label:'Falar com a florista',fn:()=>say('npc3:FLORISTA',shibuya().radio?'— Agora até as flores se viraram pro colégio.':'— Eu desliguei esse rádio ontem. Até tirei as pilhas. Tenta o da loja de som primeiro.')},
-   {a:owner,r:26,label:'Perguntar sobre os rádios',fn:()=>say('npc2:TÉCNICO',shibuya().radio?'— Oito e meia? Ainda nem abri a loja.':'— Começa aqui. Depois flores, depois chá. Se falhar, tenta de novo pelo grave.')});
+   {a:owner,r:26,label:'Perguntar sobre os rádios',fn:()=>say('npc2:TÉCNICO',shibuya().radio?'— Oito e meia? Minha loja ainda está fechada.':'— Cada barra é um tom. Suba um degrau de cada vez.')});
   sc.ped=npcObj(sc,'ped2',280,195,{sp:.45,keepMoving:true,moving:true,face:'s'});
   P.x=a.ret.x;P.y=a.ret.y??208;P.face='s';P.flip=P.x>350;
   camSnap(sc,P.x,174);G.fade=1;fadeTo(0,16);A.loop('city');
@@ -213,26 +211,29 @@ SCN.arcade={
    ctx.fillStyle='#261c35';ctx.fillRect(x-10,y,20,10);ctx.fillRect(x+6,y-8,1,9);
    ctx.fillStyle=on?'#86ffd6':'#ffc371';
    for(let k=0;k<r.tone;k++)ctx.fillRect(x-7+k*4,y+3,2,4);
-   ctx.restore();if(!on)c1Cue(x,y-12);
+   ctx.restore();if(!on)c1Cue(x,y-12);else for(let k=0;k<r.tone;k++)LUZ.ring(x,y-4,5+k*3+Math.sin(G.t*.13),1,'#89ffdc',.67,3.4,6.05);
    lamps.push({x,y,r:49,a:.75,c:on?'#64ffc8':'#ffbe73',ca:.22})
   }
   drawPts();lighting('rgba(28,28,56,.23)',lamps)
  }
 };
 
-/* Duas reações possíveis durante o apagão. A decisão é feita andando pela sala. */
+/* O apagão oferece três decisões espaciais. Nenhuma delas resolve os resgates. */
 function c1Blackout(sc){
  sc.blackout=true;sc.flick=1;G.cut=false;
- obj('Ajude Mori ou investigue a janela');
+ obj('Janela, colegas ou porta lateral');
  const finish=async side=>{
   sc.blackout=false;sc.flick=0;sc.ints=[];obj('');G.cut=true;
   shibuya().side=side;
   if(side==='door'){
-   sfx.thud(.8);shake(2,10);
-   await say('teacher','— Mais um empurrão, Shin! Isso! Vou tirar os pequenos pela Ala B.');
-   await say('kuro','— Comigo, pessoal! Em fila. Nada de pisar no meu tênis!');
-   for(const a of sc.cls.slice(2))walkTo(a,399,174,1.6).then(()=>{a.hidden=true});
-   await wait(60);
+   sfx.thud(.8);shake(2,10);P.pose='reach';
+   await say('teacher','— Mais um empurrão, Shin! Isso! Vou deixar o caminho aberto até a 2-A.');P.pose=null;
+   if(shibuya().radio){shibuya().valve0=true;await say('teacher','— Conhece a trava? Segura aqui que eu fecho o primeiro registro.');toast('Ala B · primeiro registro fechado')}
+  }else if(side==='cover'){
+   P.pose='guard';sc.cls[0].pose=sc.cls[1].pose='crouch';sfx.glass();
+   await say('hakkai','— Ren, Nao! Longe do vidro! Usem as mochilas!');
+   await say('st1:REN',shibuya().given?'— O pássaro tá aqui. Toma, põe isso na sua mão.':'— Você cortou a mão! Toma, eu peguei na enfermaria.');
+   giveItem('curativo');P.pose=sc.cls[0].pose=sc.cls[1].pose=null
   }else{
    sfx.heart();flash('#f8cd77',.24);
    await say('hakkai','— Haru, abaixa! Tem uma luz correndo pelo chão!');
@@ -243,9 +244,10 @@ function c1Blackout(sc){
  };
  sc.ints=[
   {x:49,y:82,r:27,label:'Observar a luz',keep:true,fn:()=>finish('light')},
+  {x:199,y:154,r:25,label:'Proteger os colegas',keep:true,fn:()=>finish('cover')},
   {x:385,y:168,r:29,label:'Destravar a porta',keep:true,fn:()=>finish('door')}
  ];
- walkTo(sc.teacher,360,158,1.8);
+ walkTo(sc.teacher,379,88,1.9).then(()=>{if(G.scene===sc&&sc.blackout)walkTo(sc.teacher,379,154,1.9)});
  bark('teacher','— Shin! A porta lateral emperrou!',140)
 }
 function c1Attach(sc){

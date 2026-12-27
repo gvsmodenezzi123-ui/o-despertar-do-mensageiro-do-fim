@@ -60,7 +60,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=
   await walkTo(sc.lu,P.x+18,P.y+2,1.2);sc.lu.face='s';sc.lu.flip=true;
   await say('lucios','— Deixa, moleque. Pra ela, você virou uma arma.','cold');
   await say('lucios','— Se ficar, o governo prende você e apaga ela.','cold');await say('lucios','— Se vier, ela vive achando que foi um pesadelo.','cold');
-  {const sv=progView();if(sv.saved>=sv.savedT)await say('lucios','— Os três que você tirou de lá vão viver. Ela também, se você for.','n');else if(sv.saved>0)await say('lucios','— Os que você tirou de lá vão viver. Ela também, se você for.','n');else await say('lucios','— Ninguém daquele corredor saiu. Ela é a única que sobrou.','cold')}
+  {const sv=progView();if(sv.saved>=sv.savedT)await say('lucios','— Os três que você tirou de lá vão viver. Ela também, se você for.','n');else if(sv.saved>0)await say('lucios','— Os que você tirou de lá vão viver. Ela também, se você for.','n');else await say('lucios','— Daqueles três, ainda não tenho notícia. A Haru tá viva.','cold')}
   await say('lucios','— Se quer proteger a Haru, precisa partir.','angry');
   const c=await choose(['Perguntar pelos colegas','Pedir um instante com Haru'],'Antes de partir');
   if(c===0)await say('lucios',progView().saved?'— Os que saíram com vida precisam que você suma daqui.':'— Não dá mais pra voltar àquele corredor.','cold');
@@ -76,13 +76,13 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=
   MUS.state('sad',2);await narr('A mão dela tocou a dele. Uma última vez.');
   await say('haru','— Shin... não vai...','cry');
   if(G.prog.talked.afterClass)await say('hakkai','— Guarda meu lugar na janela, tá?','sadsmile');
-  await narr('“Depois da aula você vai me contar desse sonho.”');
+  await narr(shibuya().roof==='photo'?'“Manda assim mesmo.”':shibuya().roof==='dream'?'“Então aperta duas vezes.”':'“Depois da aula você vai me contar desse sonho.”');
   await narr('Ele sorriu. Sem vida.');
   await say('hakkai','— Fica viva.','sadsmile');
   await wait(34);P.pose=null;await zoomReset(16);h.pose='crouch';h.v='c';
   await walkTo(sc.ji,RFX+24,RFY-6,1.3);sc.ji.face='l';sc.ji.flip=true;sc.ji.pose='raise';await wait(14);sfx.rift();for(let i=0;i<50;i++){sc.dark=i/50;await wait(1)}sc.ji.pose=null;walkTo(sc.lu,RFX-34,RFY+46,1.1);
   G.cut=false;obj('Caminhe até a fenda');sc.noBack=true;sc.speedMul=.32;sc.sobT=0;
-  const echoes=[['haru','— Depois da aula você vai me contar desse sonho.'],['kuro','— Olha o milagre! O morto-vivo chegou no horário!'],['haru','— Vocês dois são impossíveis.']];let ei=0;
+  const echoes=[['haru','— Depois da aula você vai me contar desse sonho.'],['kuro','— Opa! Guarda um espaço pro seu melhor amigo aqui!'],['haru','— Vocês dois são impossíveis.']];let ei=0;
   await until(()=>{if(ei<echoes.length&&P.x>296+ei*22){bark(echoes[ei][0],echoes[ei][1],190);ei++}return P.x>=346});
   G.cut=true;sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;obj('Caminhe até a fenda');
   await until(()=>P.x>=RFX-10);G.cut=true;obj('');

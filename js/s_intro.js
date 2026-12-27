@@ -3,7 +3,7 @@
    apartamento
    ===================================================================== */
 const SCN={};
-const CKS=['apt','dogen','scramble','street','school','corridor','yard','epi','c2cave','c2room','c2chain','belt'];
+const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
@@ -17,7 +17,7 @@ function go(name,arg){
  if(P){P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene)}
+ G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg)}
 /* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
    Assim ninguém atravessa cadeira, bicicleta, poste, armário ou máquina de venda. */
 function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(const p of sc.props){if(!p||!p.img||p.px==null||p.noSolid)continue;if(p._sol&&sc.solids.includes(p._sol))continue;const iw=p.img.width,ih=p.img.height;if(iw<6||ih<6)continue;
@@ -30,7 +30,7 @@ function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.
 function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(sc.baseHint||'');return}let best=null,bd=1e9;for(const it of sc.ints){if(it.off)continue;const ix=it.a?it.a.x:it.x,iy=it.a?it.a.y:it.y,d=dist(P.x,P.y,ix,iy);if(d<it.r&&d<bd){bd=d;best=it}}
  hint(best?(TOUCH?'AÇÃO':'Z')+' ▸ '+best.label:(sc.baseHint||''));sc.near=best;
  if(best&&inp.p('atk')){inp.eat('atk');hint('');(async()=>{G.cut=true;P.moving=false;sc.saving=/fonte|salvar|poço/i.test(best.label);
- try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep)G.cut=false}})()}}
+ const entrance=sc.ints;try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep&&(!Manha.active()||entrance===sc.ints)){G.cut=false;Manha.save()}}})()}}
 /* Y-sort com culling antes da ordenação: aceita várias listas (sem concat), descarta o que está fora da câmera,
    ordena por inserção num buffer reaproveitado (a ordem quase não muda de um quadro para o outro) */
 const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.exitJump)return !o.exitJump.done;if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
@@ -120,17 +120,8 @@ function drawCover(cx,cy,ch,noText){const cw=ch*.72,x=Math.round(cx-cw/2),y=Math
 SCN.prologue={enter(){this.ending=0;G.cut=true;MUS.play('sad');this.actors=[];this.mapW=W;this.mapH=H;BOOK.closed=0;BOOK.turn=0;BOOK.pg=null;this.run()},
  async page(fn,lines,each){if(BOOK.pg){for(let i=0;i<=24;i++){BOOK.turn=i/24;if(i===12){BOOK.pg=fn;BOOK.t=0}await wait(1)}BOOK.turn=0;sfx.menu()}else{BOOK.pg=fn;BOOK.t=0}
   for(let k=0;k<lines.length;k++){each&&each(k);await narr(lines[k])}},
- async run(){cine((t,w,h)=>{if(BOOK.pg)BOOK.t++;bookPanel(t,w,h)},{fade:30});await fadeTo(0,30);
-  /* prólogo em cartões: no máximo 8 palavras por batida; o lore completo das Nações vive no Códice */
-  await this.page(PRO.void,['Antes do tempo, havia só a Entidade.','Até deuses cansam do silêncio.']);
-  await this.page(PRO.tear,['Por tédio, ela rasgou a si mesma.','Da ferida, nasceu Chūmon.'],()=>sfx.rift());
-  await this.page(PRO.nations,['Cinco Nações.','Nenhuma sabia dividir o céu.'],k=>{PRO.sel=k*2;sfx.menu()});
-  await this.page(PRO.war,['A diferença virou guerra.','Dragões reduziram cidades a cinzas.']);
-  await this.page(PRO.envy,['Os humanos fizeram o impensável: sobreviveram.']);
-  sfx.crack();shake(3,24);await this.page(PRO.fracture,['A Entidade partiu o mundo em camadas.']);
-  await this.page(PRO.earth,['Aos humanos, coube a mais quieta.','Os monstros viraram contos de ninar.'],k=>{if(k===1)gotPage(0)});
-  this.end()},
- async end(){if(this.ending)return;this.ending=1;closeDlg();waiters=[];for(let i=0;i<=20;i++){BOOK.closed=i/20;await wait(1)}sfx.door();BOOK.closed=1;
+ async run(){await Manha.story(this);this.end()},
+ async end(){if(this.ending)return;this.ending=1;G.fade=0;closeDlg();waiters=[];for(let i=0;i<=20;i++){BOOK.closed=i/20;await wait(1)}sfx.door();BOOK.closed=1;
   CINE=null;G.cine=false;this.card=1;await wait(220);await fadeTo(1,40);this.card=0;go('apt',{})},
  update(){if(this.card)this.card++;if(inp.p('skip')&&!this.ending)this.end()},
  draw(){viewBegin();const w=VIEW.w,h=VIEW.h;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);if(!this.card)return;grad(w,h,'#0c0810','#000');drawCover(w/2,h/2,Math.min(h*.92,w*1.2),true);ctx.fillStyle='rgba(6,2,10,.58)';ctx.fillRect(0,0,w,h);
@@ -141,14 +132,15 @@ SCN.prologue={enter(){this.ending=0;G.cut=true;MUS.play('sad');this.actors=[];th
 SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
   this.solids=[{x:6,y:0,w:224,h:72},{x:246,y:0,w:168,h:72},{x:230,y:0,w:16,h:122},{x:6,y:166,w:144,h:62},{x:186,y:166,w:228,h:62},{x:300,y:166,w:16,h:82},{x:300,y:290,w:16,h:30},
    {x:8,y:74,w:50,h:76},{x:60,y:84,w:22,h:12},{x:116,y:72,w:66,h:16},{x:142,y:96,w:16,h:8},{x:188,y:72,w:38,h:10},{x:266,y:72,w:28,h:14},{x:306,y:74,w:20,h:12},{x:352,y:72,w:60,h:40},{x:84,y:226,w:26,h:8},{x:140,y:266,w:48,h:16},{x:380,y:264,w:32,h:12},{x:238,y:220,w:36,h:12}];
-  this.st={phone:false,uni:false,food:false,inc:false};this.inBed=!a.retry;this.wakeT=0;this.tie=null;this.tieBad=false;this.fridgeOpen=0;
-  P.id=a.retry&&a.uni?'hakkai':'hakkai_pj';if(a.retry){this.st.phone=true;this.st.uni=!!a.uni}
+  const s=shibuya();this.st=s.home||(s.home={});if(a.uni)this.st.uni=this.st.phone=true;
+  this.inBed=!a.retry;this.wakeT=0;this.tie=null;this.tieBad=!!this.st.tieBad;this.fridgeOpen=0;
+  P.id=this.st.uni?'hakkai':'hakkai_pj';
   this.props=[propObj(ENV.nstand,60,72),propObj(P2.shelf,88,40),propObj(ENV.desk,116,58),propObj(ENV.dlamp,166,44,{base:89}),propObj(ENV.chair,140,82),propObj(ENV.wardrobe,188,14),propObj(ENV.bag,214,98),
    propObj(P2.sink,266,52),propObj(P2.toilet,306,58),propObj(P2.tub,352,66),propObj(P2.counter,8,188),propObj(P2.fridge,84,180),propObj(P2.altar,238,184),propObj(P2.ktable,140,256),propObj(ENV.cushion,124,272,{base:276}),propObj(ENV.cushion,190,272,{base:276}),propObj(P2.shoes,380,250),propObj(ENV.basket,268,92)];
   this.actors=[P];P.x=a.retry?70:64;P.y=a.retry?160:160;P.face='d';
   const S=this.st;
-  this.ints=[{x:71,y:100,r:18,label:'Pegar o celular',fn:()=>this.usePhone()},{x:207,y:88,r:22,label:'Guarda-roupa',fn:()=>this.dress()},
-   {x:100,y:88,r:16,label:'Estante',fn:()=>this.shelf()},{x:149,y:108,r:18,label:'Janela',fn:()=>narr('Neblina lá fora. Dias riscados, todos iguais.')},
+  this.ints=[{x:71,y:100,r:18,label:S.phone?'Mensagens':'Pegar o celular',fn:()=>this.usePhone()},{x:207,y:88,r:22,label:'Guarda-roupa',fn:()=>this.dress()},
+   {x:100,y:88,r:16,label:'Estante',fn:()=>this.shelf()},{x:149,y:108,r:18,label:'Janela',fn:()=>narr('Neblina lá fora. O prédio em frente sumiu. Só dá pra ver o letreiro da estação.')},
    {x:280,y:92,r:18,label:'Espelho',fn:()=>this.mirror()},{x:382,y:118,r:22,label:'Banheira',fn:()=>narr('A água de ontem, fria. Esqueceu de novo.')},
    {x:97,y:240,r:18,label:'Geladeira',fn:()=>this.fridge()},{x:44,y:240,r:22,label:'Pia',fn:()=>narr('Uma tigela, um copo, um par de hashis. Louça para uma pessoa só.')},
    {x:164,y:254,r:26,label:'Mesa',fn:()=>this.bills()},{x:256,y:240,r:20,label:'Altar dos tios',fn:()=>this.altar()},{x:368,y:238,r:22,label:'Sair',fn:()=>this.door(),keep:true}];
@@ -180,32 +172,36 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
   if(!RM)await zoomTo(2,68,104,14,.42);
   sfx.boom();G.fade=0;
   await wait(96,()=>this.wakeT++);
-  await narr('Shin Hakkai acordou sem ar.');
-  await narr('O mesmo sonho. Ossos estalando.');await narr('Uma luz vazando do próprio peito.');
-  await say('hakkai','— De novo isso...','pain');
-  await fadeTo(1,10);await zoomReset(8);
-  this.inBed=false;P.x=64;P.y=160;P.face='d';burst(36,130,10,['#d9dde6'],1.2);sfx.step();MUS.play('apt');
-  await fadeTo(0,14);G.cut=false;this.setObj();this.baseHint=TOUCH?'':'WASD / SETAS ▸ MOVER'},
- async usePhone(){const S=this.st;if(S.phone){await narr('06:24. Melhor ir.');return}P.face='u';const st={buzz:0};cine(PN.phone(st),{fade:6});await wait(26);sfx.phone();await wait(22);
-  for(let i=0;i<2;i++){st.buzz=10;sfx.phone();A.noise(.3,.08,120);await wait(10);st.buzz=0;await wait(30)}
-  await narr('Três chamadas perdidas. Haru.');await say('hakkai','...','half');await cineEnd(10);S.phone=true;this.setObj()},
+  await wait(18);sfx.phone();
+  await say('hakkai','— De novo...','pain');
+  this.inBed=false;P.x=47;P.y=121;P.face='s';P.pose='slump';await wait(24);
+  P.pose='lean';await zoomReset(12);burst(49,126,6,['#d9dde6'],.7);sfx.step();
+  P.pose=null;await walkTo(P,73,137,1.2);P.face='u';MUS.play('apt');
+  G.cut=false;this.setObj();this.baseHint=TOUCH?'':'WASD / SETAS ▸ MOVER'},
+ async usePhone(){await Manha.phone(this.st);this.setObj()},
  async shelf(){await narr('Um porta-retrato sem foto.');await narr('E o velho livro de contos de ninar.');gotPage(0)},
  async mirror(){
   P.face='u';P.pose='lean';await zoomTo(1.6,P.x,P.y-18,12,.2);
-  await narr('Olheiras fundas. O cabelo branco espetado para todos os lados.');
-  sfx.static();P.pose='hurt';P.eyesV=true;await wait(9);P.eyesV=false;P.pose='slump';
-  await say('hakkai','— ...?','worry');P.pose=null;await narr('Sono. Só podia ser sono.');await zoomReset(12)
+  if(!this.st.mirror){
+   await say('hakkai','— ...');P.pose='reach';await wait(18);sfx.static();this.glitch=true;P.pose='idle';
+   await wait(RM?30:19);this.glitch=false;this.st.mirror=true;P.pose='hurt';await wait(12);
+   await say('hakkai','— Eu já tinha baixado a mão.','worry')
+  }else await say('hakkai',this.st.tieBad?'— Dá pra esconder com o casaco.':'— Agora tá normal.','half');
+  P.pose=null;await zoomReset(12)
  },
  async fridge(){const S=this.st;this.fridgeOpen=1;sfx.door();if(S.food){await narr('Mais nada. Só um pote de missô velho e uma garrafa de chá pela metade.');this.fridgeOpen=0;return}
-  await narr('Quase vazia. Meio onigiri embrulhado no plástico.');S.food=true;P.hp=Math.min(P.hpMax,P.hp+5);await narr('Ele comeu andando. Sem gosto de nada.');this.fridgeOpen=0},
- async bills(){await narr('Contas fechadas. Ninguém para abrir com ele.');await narr('Só ele e uma rotina empurrada com a barriga.')},
- async altar(){const S=this.st;P.face='u';P.pose='lean';await zoomTo(1.65,256,218,18,.32);await narr('Um butsudan pequeno. Duas tabuletas e nenhuma foto.');await narr('Os tios eram toda a família dele.');await narr('Desde então, a casa só encolhe.');
+  await narr('Quase vazia. Meio onigiri embrulhado no plástico.');S.food=true;P.hp=Math.min(P.hpMax,P.hp+5);await narr('O sal ficou nos dedos. Melhor do que ir de estômago vazio.');this.fridgeOpen=0},
+ async bills(){await narr('No verso da conta de luz, uma receita na letra da tia. “Duas xícaras de arroz pra nós três.”')},
+ async altar(){const S=this.st;P.face='u';P.pose='lean';await zoomTo(1.65,256,218,18,.32);
+  if(!G.col.mem.includes(0)){await narr('Duas tabuletas. Entre elas, o marcador de páginas do tio.');await say('hakkai','— Tia, sonhei com aquela história de novo.','worry')}
   if(!S.inc){const c=await choose(['Acender o incenso','Só olhar'],'O altar.');if(c===0){S.inc=true;P.pose='reach';sfx.blip();await wait(40)}}
   await say('hakkai','— Tô indo.','half');gotMem(0);P.pose=null;await zoomReset(14)},
  async dress(){const S=this.st;if(S.uni){await narr('O resto das roupas, dobradas de qualquer jeito.');return}if(!S.phone){await narr('Primeiro, o celular.');return}
-  sfx.door();await fadeTo(1,14);P.id='hakkai';await fadeTo(0,14);P.face='d';P.pose='guard';const st={x:0,n:0,res:[]};await zoomTo(1.45,P.x,P.y-18,14,.26);await narr('A gravata. Três voltas, sempre no mesmo ritmo.');
+  sfx.door();P.face='u';P.pose='reach';await wait(13);await Manha.uniform();
+  P.id='hakkai';P.face='d';P.pose='guard';const st={x:0,n:0,res:[]};await zoomTo(1.45,P.x,P.y-18,14,.26);
+  await say('hakkai','— Cruza, passa por baixo e puxa. Igual o tio fazia.');
   this.tie=st;qte((TOUCH?'AÇÃO':'Z')+' ▸ NO VERDE');for(let i=0;i<3;i++){let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));P.pose=hit?'raise':'lean';st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
-  qte(null);this.tie=null;P.pose=null;await zoomReset(12);const good=st.res.filter(Boolean).length;this.tieBad=good<2;G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');S.uni=true;this.setObj()},
+  qte(null);this.tie=null;P.pose=null;await zoomReset(12);const good=st.res.filter(Boolean).length;this.tieBad=good<2;S.tieBad=G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');S.uni=true;this.setObj()},
  async door(){const S=this.st;if(!S.phone||!S.uni){await narr(!S.phone?'Ele tateou o bolso vazio. O celular ficou no quarto.':'De pijama? Nem pensar.');G.cut=false;return}
   sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await banner('VINTE MINUTOS DEPOIS...',100);go('dogen',{})},
  update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-20,.1)},
@@ -214,7 +210,7 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
   for(let i=0;i<4;i++){ctx.globalAlpha=.5;ctx.fillStyle='#d8e0ec';ctx.fillRect(Math.round(122+((G.t*.1+i*13)%46)),12+i*9,9,2)}ctx.globalAlpha=1;
   ctx.drawImage(ENV.bed,8,74);if(this.inBed){{const f=charFrame('hakkai_pj','d','idle',0,G.cine?'p':'h');ctx.drawImage(f,Math.round(33-f.width/2),71+(RM?0:Math.round(Math.sin(G.t*.13))))}ctx.drawImage(ENV.blanket[0],10,100)}else ctx.drawImage(ENV.blanket[1],10,118);
   sortDraw(this.props.concat(this.inBed?[]:[P]));
-  ctx.fillStyle=S.phone?'#1a1a22':((G.t>>4)&1?'#9fd4ff':'#5a8ad8');ctx.fillRect(66,74,7,3);
+  Manha.home(this);
   if(this.tie){
    const st=this.tie,x=Math.round(P.x)-36,y=Math.round(P.y)+10;
    ctx.fillStyle='#0c0c21';ctx.fillRect(x-2,y-2,76,9);
@@ -222,7 +218,7 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
    ctx.fillStyle='#fffbe6';ctx.fillRect(x+Math.round(st.x*71),y-2,2,9)
   }
   if(S.inc)glow(256,211,22,'#ffb352',.5);
-  if(S.inc&&G.t%6===0)part({x:256+rnd(-1,1),y:212,vx:rnd(-.1,.1),vy:-.25,l:70,L:70,c:'#c8c4bc',s:1,g:0});
+  if(S.inc&&!RM&&G.t%6===0)part({x:256+rnd(-1,1),y:212,vx:rnd(-.1,.1),vy:-.25,l:70,L:70,c:'#c8c4bc',s:1,g:0});
   drawPts();
   const L=[{x:148,y:40,r:130,a:.95,c:'#c8d8ff',ca:.12},{x:386,y:16,r:70,a:.7,c:'#e0e8ff',ca:.08},{x:160,y:150,r:60,a:.4},{x:70,y:76,r:S.phone?16:34,a:.8,c:'#7ab4ff',ca:S.phone?.05:.3},{x:P.x,y:P.y-20,r:46,a:.35},{x:160,y:270,r:90,a:.5},{x:368,y:200,r:50,a:.4}];
   if(S.inc)L.push({x:256,y:212,r:30,a:.7,c:'#ffb050',ca:.25});if(this.fridgeOpen)L.push({x:97,y:220,r:40,a:.9,c:'#e8f4ff',ca:.25});

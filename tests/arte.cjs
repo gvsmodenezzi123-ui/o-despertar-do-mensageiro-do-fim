@@ -125,7 +125,7 @@ async function shibuyaPaths(){
   await visit('Sentar na sua carteira','classroom',1400);
   check(G.scene.blackout,'aula');render();saveFrame('apagao',cv);
   await visit(side==='door'?'Destravar a porta':'Observar a luz','corridor',2400);
-  check(shibuya().side===side,'resultado do apagão');
+  check(shibuya().side===side,'resultado do apagão');if(side==='door')check(shibuya().valve0,'Mori fecha o registro com os rádios');
   await visit('Pegar o cano de ferro','corridor',120);
   check(P.weapon,'cano');
   await visit('Sala 2-B','schoolLoop');
@@ -174,6 +174,87 @@ async function shibuyaPaths(){
  reset();console.log('Rotas de Shibuya, resgates e Voto OK')
 }
 await shibuyaPaths();
+// Usa a mesma chave e o mesmo fluxo de Continuar da tela inicial.
+async function morningPaths(){
+ const ck=()=>JSON.parse(localStorage.getItem('chumon_ck3'));
+ const resume=async()=>{start(ck());await ticks(45);check(!G.cut&&!dlg.on,'continuar em '+G.name)};
+ start();
+ for(let i=0;i<3200&&(G.name==='prologue'||G.cut);i++){
+  if(i%19===0&&dlg.on)pressed.atk=true;
+  await ticks(1);if(i%19===0)render()
+ }
+ check(G.name==='apt'&&!G.cut&&!G.scene.st.phone&&P.id==='hakkai_pj'&&G.col.pages.includes(0),'livro e despertar');
+ await resume();check(!G.scene.st.phone,'não antecipar celular');
+ await visit('Pegar o celular','apt',650);await resume();
+ check(G.scene.st.reply==='dream'&&G.scene.st.phone&&!G.scene.st.uni,'resposta a Haru');
+ await visit('Geladeira','apt',160);await visit('Altar dos tios','apt',420);await visit('Espelho','apt',230);await resume();
+ check(G.scene.st.inc&&G.scene.st.mirror&&G.scene.st.food,'objetos da casa');
+ const d=G.scene.ints.find(i=>i.label==='Guarda-roupa');P.x=d.x;P.y=d.y;pressed.atk=true;
+ for(let i=0;i<620;i++){if(G.scene.tie&&G.scene.tie.x<.13||dlg.on&&i%16===0)pressed.atk=true;await ticks(1);if(i%25===0)render()}
+ await resume();check(P.id==='hakkai'&&G.tieBad&&G.scene.st.uni,'resultado da gravata');
+ await visit('Sair','dogen',650);await visit('Máquina de bebidas','dogen',210);
+ await resume();check(G.prog.gift===1,'pêssego');
+ go('scramble',{ret:{x:40,y:400}});await ticks(45);
+ const q=G.scene;q.L.ped=true;q.L.t=10;P.x=330;P.y=248;camSnap(q,P.x,P.y-35);
+ const before=q.cars[0].x;await ticks(37);render();saveFrame('pressagio',cv);
+ check(q.freezeT&&G.cut&&before===q.cars[0].x,'tempo parado');
+ await ticks(68);check(!q.freezeT&&!G.cut&&q.L.ped&&q.L.t>10,'tempo retomado');
+ await visit('Pela margem do rio','river',95);await visit('Olhar o rio','river',390);
+ await resume();check(G.name==='river'&&shibuya().river&&shibuya().freeze,'margem e travessia');
+ await visit('Voltar ao cruzamento','scramble',110);await visit('Pela margem do rio','river');
+ await visit('Subir à rua do café','street',1600);check(G.prog.seen.hunters,'caçadores pelo rio');
+ await visit('Descer até o rio','river',88);await visit('Subir à rua do café','street',98);
+ P.x=1304;P.y=136;await ticks(880,true);
+ check(G.scene.walk&&G.prog.gift===2&&!G.cut,'portão e presente');
+ P.x=1334;P.y=135;await ticks(310,true);check(G.scene.sleeveDone===2,'manga de Hakkai');
+ await resume();check(G.scene.kuro&&G.scene.sleeveDone===2,'amigos ao continuar');
+ P.x=1384;P.y=128;await ticks(340,true);check(G.name==='campus'&&G.scene.id==='lobby','portão');
+ for(const k of Object.keys({...Guia.city,...Guia.school})){
+  check(Guia.path(k,'classroom').length,'itinerário de '+k)
+ }
+ pause();Guia.open();check(G.paused&&G.menu.guide,'mapa');G.menu.shift(1);
+ Guia.missions(1);check(G.menu.text.some(i=>i.t.includes('passe')),'página de missões');
+ Guia.missions(2);check(G.menu.text.some(i=>i.t.includes('Páginas')),'coleção');closeMenu();G.paused=false;
+ await visit('Visitar a cantina','campus');await visit('Pedir o lanche','campus',180);
+ const bread=G.prog.items.pao;Campus.goTo('lane',Campus.west);P.x=405;P.y=254;await ticks(90);await resume();
+ check(shibuya().catHome,'Mugi no save');
+ Campus.goTo('canteen',Campus.west);await visit('Pedir o lanche','campus',160);await visit('Pedir o lanche','campus',160);
+ check(G.prog.items.pao===bread+1,'Mugi depois da cantina, sem duplicação');
+ go('room',{id:'nurse',ret:{x:351,y:122}});await ticks(25);await visit('Falar com Ren','room',300);await resume();
+ check(shibuya().ren&&G.scene.id==='nurse','enfermaria');await visit('Sair','school',90);
+ go('classroom');await ticks(180,true);G.prog.tut=true;
+ await visit('Sentar na sua carteira','classroom',1400);check(G.scene.blackout,'apagão');
+ const firstAid=G.prog.items.curativo;
+ check(!blocked(P.x,P.y,G.scene),'levantar sem colidir com a carteira');
+ held.right=true;await ticks(75);held.right=false;held.up=true;await ticks(76);held.up=false;
+ held.right=true;await ticks(23);held.right=false;await ticks(3);
+ check(G.scene.near?.label==='Proteger os colegas','colegas a pé '+P.x+','+P.y);
+ pressed.atk=true;await ticks(2580,true);
+ check(G.name==='corridor'&&shibuya().side==='cover'&&G.prog.items.curativo===firstAid+1,'colegas e curativo');
+ check(!c1Unlocked(),'escolhas independentes');
+ start();await ticks(15);pressed.skip=true;await ticks(1030,true);
+ check(G.name==='apt'&&!G.cut,'pular o prólogo');
+ await visit('Estante','apt',180);check(G.col.pages.includes(0),'página depois de pular');
+ for(const pick of [1,2]){
+  const alt=async n=>{
+   for(let i=0;i<n;i++){
+    if(dlg.ch)dlg.ch.sel=pick;
+    if(dlg.on&&i%16===0)pressed.atk=true;
+    await ticks(1);if(i%23===0)render()
+   }
+  };
+  G.prog=newProg();newPlayer();go('apt',{retry:true});await ticks(40);
+  P.x=70;P.y=101;pressed.atk=true;await alt(570);
+  check(!G.cut&&G.scene.st.reply===(pick===1?'ok':'silent'),'resposta '+pick);
+  if(pick===1){
+   Campus.goTo('roof',Campus.west);P.x=274;P.y=171;pressed.atk=true;await alt(420);await resume();
+   check(shibuya().roof==='photo'&&Guia.memories().some(i=>i.n==='Terraço'),'foto do terraço')
+  }
+ }
+ console.log('Amanhecer, rio, colegas e retomada OK')
+}
+await morningPaths();
+
 async function meiryoPaths(){
  devBoot();newPlayer();G.prog=newProg();G.stats=newStats();G.prog.tut=true;closeMenu();
  const s=shibuya();
@@ -295,7 +376,7 @@ async function testAccess(){
  for(const [scene,arg] of [
   ['dogen',{ret:galleryReturn('dogen')}],['arcade',{ret:{x:62}}],['arcade',{ret:{x:656}}],
   ['street',{ret:galleryReturn('street')}],['scramble',{ret:{x:596,y:120}}],
-  ['school',{ret:{x:50,y:190}}],['classroom',{}],
+  ['river',{ret:{x:52}}],['river',{ret:{x:725}}],['school',{ret:{x:50,y:190}}],['classroom',{}],
   ...['library','club','nurse','cafe','konbini'].map(id=>['room',{id}]),
   ['corridor',{retry:true}],['schoolLoop',{room:'sala_2b',from:'ala_b'}],
   ['schoolLoop',{room:'ala_b',from:'sala_2b'}],['schoolLoop',{room:'patio_interno',from:'ala_b'}]

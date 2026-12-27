@@ -24,9 +24,14 @@ const PBUD={explore:220,fight:380,awake:520};
 function atmoFor(name,sc){switch(name){
  case 'campus':return [sc.period==='fire'?.72:sc.period==='ash'?.24:.08,0,0,0];
  case 'studio':case 'schoolLoop':return [.57,0,0,0];
- case 'street':case 'dogen':case 'scramble':case 'alley':return[.4,0,0,0];
+ case 'dogen':return[.22,0,0,0];
+ case 'river':return[.29,0,0,0];
+ case 'scramble':return[sc?.freezeT?.71:.35,0,0,0];
+ case 'street':return[.33+.15*clamp(P.x/1300,0,1),0,0,0];
+ case 'alley':return[.4,0,0,0];
  case 'corridor':return[.55,0,0,0];case 'yard':return[1,0,0,0];case 'epi':return[.8,0,.1,0];
- case 'school':case 'classroom':case 'room':return[.12,0,0,0];
+ case 'classroom':return[.09+(sc?.tint||0)*.62,0,0,0];
+ case 'school':case 'room':return[.12,0,0,0];
  case 'c2cave':return[0,.35,.45,0];
  case 'c2room':{const R=sc&&sc.R;if(R&&R.belt)return[0,.25,.15,1];return[0,.9,R&&R.rain?.85:sc&&sc.id==='covil'?1:.35,0]}
  case 'belt':return[0,.25,.15,1];
