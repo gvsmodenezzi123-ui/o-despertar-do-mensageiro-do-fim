@@ -181,8 +181,8 @@ SCN.arcade={
   resetPlayerFlags();const sc=this;
   sc.art??=c1ArcadeArt();
   Object.assign(sc,{mapW:720,mapH:300,bounds:{x:9,y:135,w:702,h:134},actors:[P],solids:[],props:[],ints:[
-   cityLink(34,212,'BAIRRO','Sair em Dōgenzaka','dogen',{x:510,y:182}),
-   cityLink(686,212,'CAFÉ','Sair na rua do café','street',{x:470,y:136})]});
+   cityLink(C1WAY.arcWest,'Sair em Dōgenzaka','dogen',galleryReturn('dogen')),
+   cityLink(C1WAY.arcEast,'Sair na rua do café','street',galleryReturn('street'))]});
   for(const r of C1Radios){
    sc.props.push(propObj(PROP.crate,r.x-9,125,{base:145}));
    sc.ints.push({x:r.x,y:151,r:25,label:'Rádio · '+['','grave','médio','agudo'][r.tone],fn:()=>c1Tune(r)})
@@ -202,7 +202,7 @@ SCN.arcade={
   camFollow(this,P.x,P.y-30)
  },
  draw(){
-  worldBegin();ctx.drawImage(this.art,0,0);markPassages(this);
+  worldBegin();ctx.drawImage(this.art,0,0);drawAccess(this);
   sortDraw(this.actors,this.props);
   const lamps=[];
   for(const r of C1Radios){
@@ -240,8 +240,8 @@ function c1Blackout(sc){
   await sc.impact()
  };
  sc.ints=[
-  {x:49,y:82,r:27,label:'Observar a luz',route:'JANELA',keep:true,fn:()=>finish('light')},
-  {x:385,y:168,r:29,label:'Destravar a porta',route:'AJUDAR MORI',keep:true,fn:()=>finish('door')}
+  {x:49,y:82,r:27,label:'Observar a luz',keep:true,fn:()=>finish('light')},
+  {x:385,y:168,r:29,label:'Destravar a porta',keep:true,fn:()=>finish('door')}
  ];
  walkTo(sc.teacher,360,158,1.8);
  bark('teacher','— Shin! A porta lateral emperrou!',140)
@@ -264,15 +264,15 @@ function c1Unlocked(){
 }
 function c1Hall(sc,east){
  const s=shibuya(),w=sc.mapW;
- if(east){P.x=w-93;P.y=180}
- sc.ints.push({x:w-92,y:227,r:23,label:'Passagem para a 2-A',route:'2-A',fn:async()=>{
+ if(east)arriveAt(C1WAY.shortcut);
+ sc.ints.push({x:C1WAY.shortcut[0],y:C1WAY.shortcut[1],r:23,label:'Passagem para a 2-A',exit:'shortcut',fn:async()=>{
   if(!P.weapon&&!G.prog.haruExit)return narr('Preciso do cano para abrir as portas. Ficou junto à entrada do corredor.');
   if(!c1Unlocked())return narr('A trava cede pelo outro lado. A passagem oeste leva ao início do corredor.');
-  await schoolDoor('corredor_principal','ala_b',true)
+  await schoolDoor('corredor_principal','ala_b',C1WAY.shortcut)
  }});
  sc.valves=[{x:204,y:123},{x:Math.round(w*.71),y:122}];
  for(const [i,v] of sc.valves.entries()){
-  sc.ints.push({...v,r:26,label:'Fechar registro '+(i+1),route:'REGISTRO',off:!!s['valve'+i],fn:async()=>{
+  sc.ints.push({...v,r:26,label:'Fechar registro '+(i+1),off:!!s['valve'+i],fn:async()=>{
    s['valve'+i]=true;sc.ints.find(it=>it.x===v.x).off=true;
    sfx.heavy();shake(2,10);talkOnce('steam'+i,10);
    toast('Vapor cortado · Ala B e corredor')
@@ -345,7 +345,7 @@ function c1Gear(){
 function c1ClassRuins(sc){
  const s=shibuya();
  sc.props.push(propObj(PROP.bags,337,137,{base:161}));
- sc.ints.push({x:349,y:172,r:26,label:'Bolsa de atletismo',route:'EQUIPAR',fn:async()=>{
+ sc.ints.push({x:349,y:172,r:26,label:'Bolsa de atletismo',fn:async()=>{
   const pick=await choose(['Tênis · esquiva mais rápida','Munhequeira · guarda mais forte','Deixar como está'],'Só cabe um. Dá para trocar aqui antes de enfrentar o dragão.');
   if(pick===2)return;
   s.gear=pick?'guard':'shoes';sfx.ok();

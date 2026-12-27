@@ -57,7 +57,7 @@ function corObj(){
 }
 SCN.corridor={enter(a){
  if(a.resume&&this.ints){
-  resetPlayerFlags();this.hz=[];this.ep=[];P.x=a.east?880:a.resume==='sala_2b'?152:62;P.y=206;
+  resetPlayerFlags();this.hz=[];this.ep=[];arriveAt(a.east?C1WAY.east:a.resume==='sala_2b'?C1WAY.annex:C1WAY.west);
   this.actors=this.actors.filter(a=>a.id!=='haru');c1Attach(this);
   G.hud=true;G.cut=false;camSnap(this,P.x,P.y-30);fadeTo(0,14);corObj();return
  }
@@ -71,8 +71,7 @@ SCN.corridor={enter(a){
   sc.studs=[];sc.actors=[P];P.x=(a.east??G.prog.haruExit)?880:40;P.y=190;c1Attach(sc);P.face='s';P.flip=false;camSnap(sc,P.x,P.y);A.loop('fire');G.hud=true;
   sc.ints=[{x:sc.pipe.x,y:sc.pipe.y,r:18,label:'Pegar o cano de ferro',off:sc.pipe.got,fn:()=>sc.takePipe()},{x:sc.photo.x,y:sc.photo.y,r:16,label:'Foto no chão',fn:()=>sc.takePhoto()},{x:sc.page.x,y:sc.page.y,r:16,label:'Folha de papel',off:sc.page.got,fn:()=>sc.takePage()}];
   corridorDoors(sc);
-  sc.ints.push({...passage(928,235,'ala_b','corredor_principal'),route:'ALA B'});
-  if(shibuya().side==='door'||shibuya().radio)sc.baseHint='ATALHO · ALA B AO SUL';
+  if(shibuya().side==='door'||shibuya().radio)sc.baseHint='ATALHO · ALA B A OESTE';
   if(a.retry){G.fade=1;fadeTo(0,20);G.cut=false;MUS.play('hunt');corObj();hudTutorial()}else sc.intro()},
  async intro(){const sc=this;G.cut=true;P.lie=true;P.lieR=Math.PI/2;A.loop('tinnitus');G.fade=1;await fadeTo(0,60);
   await narr('Zumbido. Fumaça. Cabelo queimado.');
@@ -111,8 +110,8 @@ SCN.corridor={enter(a){
   await say('haru',progView().saved===3?'— Ouvi o Kuro chamar os três. Vamos pela Ala B.':'— Tem gente batendo nas portas. Eu consigo andar com você.');
   G.prog.haruExit=true;talkOnce('haruSafe',130);
   sc.partner=h;sc.path=[];h.pose=null;h.shiver=false;
-  c1Save();corObj();sc.baseHint='ALA B AO SUL · OU VOLTE PELOS COLEGAS';G.cut=false},
- draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.cor,'cor');markPassages(sc);
+  c1Save();corObj();sc.baseHint='ALA B A LESTE · OU VOLTE PELOS COLEGAS';G.cut=false},
+ draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.cor,'cor');drawAccess(sc);
   for(const d of sc.doors){if(!d.open&&d.who!=='haru'&&Math.abs(P.x-d.x-21)<170){const bob=Math.round(Math.sin(G.t*.15)*2),bx=d.x+21,by=COR.top-76+bob;text(C1People[d.who],bx,by+6,'#ffe6b0',1,'c');ctx.fillStyle='#0a0612';ctx.fillRect(bx-6,by-8,12,11);ctx.fillStyle='#ffe08a';ctx.fillRect(bx-5,by-7,10,9);text('!',bx,by-5,'#8a1a2a',1,'c');if(!d.yell&&Math.abs(P.x-d.x-21)<90){d.yell=1;bark(d.who,'— Socorro! A porta emperrou!',110)}}
    if(!d.open)ctx.drawImage(SCENERY.prop(P2.door,'door'),d.x,COR.top-74+4);else{ctx.fillStyle='#120c0a';ctx.fillRect(d.x+3,COR.top-66,36,66);ctx.globalCompositeOperation='lighter';glow(d.x+21,COR.top-30,24,'#ff7a2a',.4);ctx.globalCompositeOperation='source-over'}if(d.prog>0&&d.prog<1){ctx.fillStyle='#0a0612';ctx.fillRect(d.x+5,COR.top-82,32,4);ctx.fillStyle='#6aff8a';ctx.fillRect(d.x+6,COR.top-81,Math.round(30*d.prog),2)}}
   for(const j of sc.jets){ctx.fillStyle='#4a4e56';ctx.fillRect(j.x-4,0,8,COR.top-8);ctx.fillRect(j.x-7,COR.top-12,14,5);if(j.tele){ctx.globalAlpha=.25+.2*Math.sin(G.t*.6);ctx.fillStyle='#ff9f1a';ctx.fillRect(j.x-10,COR.top+8,20,COR.H-COR.top-28);ctx.globalAlpha=1}
@@ -123,7 +122,7 @@ SCN.corridor={enter(a){
   sortDraw(sc.actors.concat(enemyObjs(sc)));drawEnemyProj(sc);
   for(const r of sc.rings){ctx.strokeStyle=r.c;ctx.globalAlpha=1-r.r/r.max;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.7,0,0,6.3);ctx.stroke();ctx.globalAlpha=1}
   if(sc.lockR!=null){for(const lx of[sc.lockL-8,sc.lockR+8]){ctx.globalAlpha=.35+.2*Math.sin(G.t*.2);ctx.fillStyle='#ff9f1a';for(let y=COR.top;y<COR.H-20;y+=6)ctx.fillRect(lx-1+Math.sin(y*.2+G.t*.3)*2,y,3,4);ctx.globalAlpha=1}}
-  drawPts();const L=[{x:P.x,y:P.y-20,r:64,a:.6},{x:930,y:110,r:80,a:.6,c:'#ff9a3a',ca:.25}];for(const j of sc.jets)if(j.on)L.push({x:j.x,y:170,r:70,a:.9,c:'#ff9f1a',ca:.25});for(const e of sc.en)L.push({x:e.x,y:e.y-12,r:30,a:.6,c:'#ffb02a',ca:.12});for(let x=60;x<COR.W;x+=150)L.push({x,y:100,r:50,a:.5,c:'#ff7a2a',ca:.12});
+  drawPts();const L=[{x:20,y:119,r:80,a:.82,c:'#ffc379',ca:.16},{x:141,y:62,r:78,a:.74,c:'#ffbd78',ca:.14},{x:960,y:119,r:80,a:.82,c:'#ffc379',ca:.16},{x:P.x,y:P.y-20,r:64,a:.6},{x:930,y:110,r:80,a:.6,c:'#ff9a3a',ca:.25}];for(const j of sc.jets)if(j.on)L.push({x:j.x,y:170,r:70,a:.9,c:'#ff9f1a',ca:.25});for(const e of sc.en)L.push({x:e.x,y:e.y-12,r:30,a:.6,c:'#ffb02a',ca:.12});for(let x=60;x<COR.W;x+=150)L.push({x,y:100,r:50,a:.5,c:'#ff7a2a',ca:.12});
   lighting('rgba(26,10,8,.6)',L);viewBegin();const g=ctx.createRadialGradient(w/2,h/2,40,w/2,h/2,w*.7);g.addColorStop(0,'rgba(30,24,26,0)');g.addColorStop(1,'rgba(30,24,26,.7)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);fogLayer(G.t*.3,h*.15,.3,120);
   if(P.x<820){ctx.globalCompositeOperation='lighter';glow(w-6,h*.4,30+Math.sin(G.t*.1)*6,'#ff7a1a',.5);ctx.globalCompositeOperation='source-over';text('▸',w-10,h*.4-3,'#ffb050',1,'c')}
   if(sc.blur>0){ctx.globalAlpha=sc.blur*.45;ctx.drawImage(cv,0,0,W,H,2,1,W,H);ctx.drawImage(cv,0,0,W,H,-2,-1,W,H);ctx.globalAlpha=sc.blur*.25;ctx.fillStyle='#e8e4f0';ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}}};

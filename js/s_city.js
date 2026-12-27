@@ -22,9 +22,10 @@ function drawCat(x,y,st,t){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0a1
 
 /* ---------------- 2A — DŌGENZAKA ---------------- */
 // As duas rotas da manhã compartilham a primeira aparição dos caçadores.
-function cityLink(x,y,route,label,to,ret){
- return {x,y,r:20,route,label,fn:async()=>{
+function cityLink([x,y,dx,dy],label,to,ret){
+ return {x,y,r:to==='arcade'?17:22,exit:to,label,fn:async()=>{
   G.cut=true;
+  await walkTo(P,x+dx,y+dy,2);
   await fadeTo(1,18);
   if(to==='street'&&!G.prog.seen.hunters){
    A.stop('city');
@@ -42,13 +43,13 @@ function restoreFriends(sc){
 }
 SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds={x:8,y:132,w:DG.W-12,h:102};this.solids=[];
   this.lamps=[90,270,450,630,810].map(x=>({x,f:1}));this.props=this.lamps.map(l=>propObj(PROP.lamp,l.x,60,{base:130}));
-  for(const x of[160,520,880])this.props.push(propObj(PROP.pole,x,-10,{base:130}));this.props.push(propObj(PROP.vend[0],300,84,{base:128}),propObj(PROP.vend[1],742,84,{base:128}),propObj(PROP.bike,560,104,{base:128}));this.solids=[baseSolid(300,134,PROP.vend[0].width),baseSolid(742,134,PROP.vend[1].width)];
+  for(const x of[160,550,880])this.props.push(propObj(PROP.pole,x,-10,{base:130}));this.props.push(propObj(PROP.vend[0],300,84,{base:128}),propObj(PROP.vend[1],742,84,{base:128}),propObj(PROP.bike,560,104,{base:128}));this.solids=[baseSolid(300,134,PROP.vend[0].width),baseSolid(742,134,PROP.vend[1].width)];
   this.obaa=mk('obaa',212,136,{face:'s',flip:false});this.cat={x:448,y:96,st:'sit',vx:0,t:0};this.talked=false;
   this.peds=[mk('ped0',700,214,{face:'s',flip:true}),mk('ped2',120,226,{face:'s'}),mk('ped4',880,150,{face:'s',flip:true})];this.peds.forEach((p,i)=>{p.sp=[-.45,.4,-.35][i];p.moving=true;p.keepMoving=true});
   this.actors=[P,this.obaa,...this.peds];P.x=20;P.y=200;P.face='s';P.flip=false;camSnap(this,P.x,P.y);
   this.pg={x:640,y:138,got:G.col.pages.includes(1)};this.ints=[{a:this.obaa,r:26,label:'Cumprimentar',fn:()=>this.greet()},{x:640,y:140,r:16,label:'Folha no santuário',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[1].off=true;await narr('Uma página presa entre as oferendas.');gotPage(1)}}];
-  this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:138}),keep:true});
-  this.ints.push(cityLink(510,218,'GALERIA','Entrar na galeria','arcade',{x:62}));
+  this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:154,doorY:119}),keep:true});
+  this.ints.push(cityLink(C1WAY.dogen,'Entrar na galeria','arcade',{x:62}));
   A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
  async greet(){this.ints[0].off=true;this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;await say('obaa','— Bom dia, Hakkai-kun. Que névoa, hein?','smile');await say('hakkai','— Bom dia, dona Fumiko.','half');await narr('Ela voltou a varrer. Ele seguiu em frente.')},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
@@ -56,11 +57,12 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
   const c=sc.cat;c.t++;if(c.st==='sit'&&Math.abs(P.x-c.x)<70){c.st='hiss';c.t=0;sfx.cat()}else if(c.st==='hiss'&&c.t>40){c.st='run';c.vx=2.6}else if(c.st==='run'){c.x+=c.vx;c.y-=.25;if(c.x>DG.W+20)c.st='gone'}
   for(const p of sc.peds)pedStep(p,sc,DG.W)
   if(G.t%40===0)sc.obaa.anim+=8;
-  if(!G.cut&&P.x>=DG.W-14){G.cut=true;(async()=>{await fadeTo(1,26);go('scramble',{})})()}},
+  if(!G.cut&&P.x>=DG.W-90&&!sc.near)hint(P.y<206?'Siga pela calçada de baixo':'');
+  if(!G.cut&&P.x>=DG.W-14&&P.y>=206){G.cut=true;(async()=>{await fadeTo(1,26);go('scramble',{})})()}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();SCENERY.draw(ENV.dogen,'dogen');
   for(const hs of ENV.dgHouses)if(hs.lit){ctx.globalCompositeOperation='lighter';glow(hs.lx||hs.x+23,hs.ly||44,16,'#ffd8a0',.25);ctx.globalCompositeOperation='source-over'}
   {const kx=364;ctx.fillStyle='#e8eef0';ctx.fillRect(kx,52,58,44);ctx.fillStyle='#3a9a5a';ctx.fillRect(kx,46,58,6);ctx.fillStyle='#e84a4a';ctx.fillRect(kx,52,58,3);ctx.fillStyle='#bfe8f4';ctx.fillRect(kx+4,60,22,34);ctx.fillRect(kx+32,60,22,34);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(kx+6,62,3,30);for(const dx of [4,32]){ctx.fillStyle='#364759';ctx.fillRect(kx+dx,68,22,2);ctx.fillRect(kx+dx+10,60,2,33);ctx.fillStyle='#c47444';ctx.fillRect(kx+dx+6,79,10,2)}text('KONBINI',kx+29,47,'#ffffff',1,'c');ctx.globalCompositeOperation='lighter';glow(kx+29,74,40,'#e8fff4',.25);ctx.globalCompositeOperation='source-over'}
-  markPassages(sc);const ob=sc.obaa;sortDraw(sc.props.concat(sc.actors,[{y:ob.y+1,draw(){const k=Math.sin(G.t*.12)*3;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ob.x+6,ob.y-22);ctx.lineTo(ob.x+10+k,ob.y);ctx.stroke();ctx.fillStyle='#c8a860';ctx.fillRect(Math.round(ob.x+7+k),Math.round(ob.y-2),6,3)}}]));
+  drawAccess(sc);const ob=sc.obaa;sortDraw(sc.props.concat(sc.actors,[{y:ob.y+1,draw(){const k=Math.sin(G.t*.12)*3;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ob.x+6,ob.y-22);ctx.lineTo(ob.x+10+k,ob.y);ctx.stroke();ctx.fillStyle='#c8a860';ctx.fillRect(Math.round(ob.x+7+k),Math.round(ob.y-2),6,3)}}]));
   if(sc.cat.st!=='gone')drawCat(sc.cat.x,sc.cat.y,sc.cat.st,G.t);if(!sc.pg.got){ctx.drawImage(P2.page,633,124+Math.sin(G.t*.08)*1.5);ctx.globalCompositeOperation='lighter';glow(640,132,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
   ctx.strokeStyle='#1e1e24';for(const[x0,x1]of[[164,524],[524,884]])for(const dy of[2,6]){ctx.beginPath();ctx.moveTo(x0,dy);ctx.quadraticCurveTo((x0+x1)/2,dy+14,x1,dy);ctx.stroke()}
   drawPts();const L=sc.lamps.map(l=>({x:l.x+6,y:66,r:60*l.f,a:.75*l.f,c:'#ffe8b0',ca:.18*l.f}));L.push({x:P.x,y:P.y-20,r:50,a:.3},{x:312,y:104,r:30,a:.6,c:'#ffb0b0',ca:.12},{x:754,y:104,r:30,a:.6,c:'#e0f0ff',ca:.12});
@@ -73,9 +75,9 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   const corners=[[20,150,96,146],[490,640,96,146],[20,150,352,456],[490,640,352,456]];this.corners=corners;
   this.crowd=Array.from({length:36},(_,i)=>{const c=corners[i%4],p=mk('ped'+(i%5),rnd(c[0],c[1]),rnd(c[2],c[3]),{face:'d'});p.home=i%4;p.sp=rnd(.55,.85);p.wait=rnd(0,60);return p});
   this.props=[];for(const[x,y]of[[150,140],[476,140],[150,360],[476,360]])this.props.push(propObj(PROP.pole,x,y-140,{base:y}));
-  this.pg={x:60,y:124,got:G.col.pages.includes(2)};this.ints=[{x:60,y:126,r:16,label:'Folha no banco',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[0].off=true;await narr('Outra página, esquecida num banco.');gotPage(2)}}];this.ints.push(cityLink(34,416,'BAIRRO','Voltar ao bairro','dogen',{x:DG.W-55,y:190}));
-  this.actors=[P,...this.crowd];P.x=a.ret?.x??70;P.y=a.ret?.y??430;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
-  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret)await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse — esquina nordeste');this.baseHint=''})()},
+  this.pg={x:60,y:124,got:G.col.pages.includes(2)};this.ints=[{x:60,y:126,r:16,label:'Folha no banco',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[0].off=true;await narr('Outra página, esquecida num banco.');gotPage(2)}}];this.ints.push(cityLink(C1WAY.bairro,'Voltar ao bairro','dogen',{x:DG.W-55,y:218}));
+  this.actors=[P,...this.crowd];P.x=a.ret?.x??58;P.y=a.ret?.y??410;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
+  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret)await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse e siga pela calçada a nordeste');this.baseHint=''})()},
  inRoad(x,y){return y>SCR.road[0]+4&&y<SCR.road[1]-2},
  update(){const sc=this,[h0,h1]=SCR.road;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
   const L=sc.L;L.t++;if(L.t>(L.ped?420:300)){L.t=0;L.ped=!L.ped;sfx.blip();if(L.ped){for(const p of sc.crowd){const opp=[3,2,1,0][p.home],side=Math.random()<.5?[1,0,3,2][p.home]:[2,3,0,1][p.home],tg=Math.random()<.45?opp:side,c=sc.corners[tg];p.tg={x:rnd(c[0],c[1]),y:rnd(c[2],c[3])};p.home=tg;p.wait=rnd(0,50)}}}
@@ -89,7 +91,7 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   if(sc.bumpT>0)sc.bumpT--;
   const tv=sc.tv;if(!tv.done&&dist(P.x,P.y,300,250)<80){tv.done=true;tv.st=70;sfx.static()}if(tv.st>0)tv.st--;
   if(!G.cut&&!sc.honkT&&!sc.near)hint(!L.ped&&(Math.abs(P.y-h0)<16||Math.abs(P.y-h1)<16)?'Sinal fechado — espere':'');
-  if(!G.cut&&P.x>500&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');if(G.prog.seen.hunters)go('street',{});else go('alley',{})})()}},
+  if(!G.cut&&P.x>=SCR.W-20&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');if(G.prog.seen.hunters)go('street',{});else go('alley',{})})()}},
  drawTV(){const x=24,y=4,w=132,h=48,tv=this.tv;if(tv.st>0){for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=3){ctx.fillStyle=Math.random()<.5?'#b45cff':(Math.random()<.5?'#2a0a40':'#e8c4ff');ctx.fillRect(x+xx,y+yy,3,2)}ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#b45cff',.4);ctx.globalCompositeOperation='source-over';return}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   ctx.fillStyle='#162338';ctx.fillRect(x,y,w,h);
@@ -104,7 +106,7 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   for(const b of ENV.scrBlds){ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,48,22,b.sign,.25);ctx.globalCompositeOperation='source-over'}
   const sig=[[146,146],[484,146],[146,352],[484,352]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.L.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?236:300));
   if(!sc.pg.got){ctx.fillStyle='#5a4a3a';ctx.fillRect(40,120,40,4);ctx.fillRect(42,124,2,6);ctx.fillRect(76,124,2,6);ctx.drawImage(P2.page,53,106+Math.sin(G.t*.08)*1.5)}
-  markPassages(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  drawAccess(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
   lighting('rgba(60,66,84,.28)',[{x:90,y:28,r:110,a:.8,c:sc.tv.st>0?'#b45cff':'#6a9aff',ca:.15},{x:P.x,y:P.y-20,r:50,a:.3}].concat(sc.cars.map(c=>({x:c.dir>0?c.x+c.img.width+30:c.x-30,y:c.dir>0?226:290,r:46,a:.6,c:'#fff6cf',ca:.1}))));
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.35,.2,110);fogLayer(cam.x*1.3+G.t*.1,h*.05,.15);ctx.fillStyle='rgba(200,206,216,.1)';ctx.fillRect(0,0,w,h)}};
 
@@ -163,9 +165,9 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   this.props=[];for(const b of ENV.blds)if(b.vend)this.props.push(propObj(PROP.vend[b.x%2],b.x+6,88,{base:134}));for(let x=110;x<1240;x+=230)this.props.push(propObj(PROP.pole,x,4,{base:144}));for(let x=60;x<ST.W;x+=170)this.props.push(propObj(PROP.lamp,x,180,{base:250}));this.props.push(propObj(PROP.bike,560,240,{base:258}),propObj(PROP.bags,1180,116,{base:134}));for(let x=60;x<ST.W;x+=170)this.solids.push(baseSolid(x+3,250,6));for(let x=110;x<1240;x+=230)this.solids.push(baseSolid(x+2,144,6));this.solids.push(baseSolid(686,140,3),baseSolid(804,262,3));
   this.haru=mk('haru',1352,132,{pose:'lean',face:'d'});this.actors=[P,this.haru];
   this.peds=Array.from({length:10},(_,i)=>{const p=mk('ped'+(i%5),rnd(30,1200),i%2?rnd(128,142):rnd(250,264));p.sp=(i%3?1:-1)*rnd(.4,.7);p.face='s';p.flip=p.sp<0;p.moving=true;p.keepMoving=true;this.actors.push(p);return p});
-  this.roof={x:-60,on:false};P.x=30;P.y=256;P.face='s';P.flip=false;this.ints=[{x:470,y:132,r:20,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:470,y:136}),keep:true}];
-  this.ints.push(cityLink(42,250,'PRAÇA','Voltar ao cruzamento','scramble',{x:444,y:120}),
-   cityLink(388,140,'GALERIA','Entrar na galeria','arcade',{x:656}));
+  this.roof={x:-60,on:false};P.x=42;P.y=256;P.face='s';P.flip=false;this.ints=[{x:486,y:126,r:17,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:486,y:137,doorY:119}),keep:true}];
+  this.ints.push(cityLink(C1WAY.praca,'Voltar ao cruzamento','scramble',{x:SCR.W-64,y:120}),
+   cityLink(C1WAY.street,'Entrar na galeria','arcade',{x:656}));
   if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8}
   G.prog.seen.hunters=1;restoreFriends(this);
   camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
@@ -202,7 +204,8 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
  async hunters(){G.cut=true;obj('');this.haru.moving=this.kuro.moving=false;P.face=this.haru.face=this.kuro.face='d';
   if(!G.prog.seen.meiryo){G.prog.seen.meiryo=1;await narr('O caos de Kuro. O conforto de Haru.');await narr('Era tudo o que ele tinha.');await wait(30);
   await narr('E era tudo o que ele estava prestes a perder.');}
-  await fadeTo(1,40);A.stop('city');go('school',G.prog.seen.inSchool?{ret:{x:50,y:190}}:{})},
+  walkTo(this.haru,1370,119,1.7);walkTo(this.kuro,1400,119,1.7);
+  await walkTo(P,1385,111,1.7);await fadeTo(1,40);A.stop('city');go('school',G.prog.seen.inSchool?{ret:{x:50,y:190}}:{})},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');
   const ox1=-((cam.x*.25)%900),ox2=-((cam.x*.5)%1100);for(let x=ox1-900;x<w;x+=900)ctx.drawImage(SCENERY.bake(ENV.sky1,'sky1'),Math.round(x),Math.round(-cam.y*.3+10));fogLayer(cam.x*.3+G.t*.05,10,.8);
   for(let x=ox2-1100;x<w;x+=1100)ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),Math.round(x),Math.round(-cam.y*.5+10));
@@ -212,8 +215,8 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
    if(s.on>.05){const f=(.55+.25*Math.sin(G.t*.05+b.x))*s.on;ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,46,26,b.sign,.25*f);if(b.lit)glow(b.x+b.w/2,90,34,'#ffd8a0',.15*s.on);ctx.globalCompositeOperation='source-over'}}
   ctx.strokeStyle='#2a2a30';ctx.lineWidth=1;for(let x=110;x<1010;x+=230){for(const dy of[14,18]){ctx.beginPath();ctx.moveTo(x+5,dy);ctx.quadraticCurveTo(x+120,dy+14,x+235,dy);ctx.stroke()}}
   const sig=[[686,140],[804,262]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.light.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?ST.lanes[0]:ST.lanes[1]));
-  {const cx=444;ctx.fillStyle='#4a2e20';ctx.fillRect(cx,40,52,10);text('CAFÉ',cx+26,42,'#ffe08a',1,'c');ctx.globalCompositeOperation='lighter';glow(cx+26,90,36,'#ffc880',.3);ctx.globalCompositeOperation='source-over'}
-  markPassages(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  {const cx=460;ctx.fillStyle='#4a2e20';ctx.fillRect(cx,40,52,10);text('CAFÉ',cx+26,42,'#ffe08a',1,'c');ctx.globalCompositeOperation='lighter';glow(cx+26,90,36,'#ffc880',.3);ctx.globalCompositeOperation='source-over'}
+  drawAccess(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.45,.24,110);fogLayer(cam.x*1.25+G.t*.1,h*.1,.15);
   {const px=P.x-cam.x;for(let i=0;i<9;i++){const x=((i*190-cam.x*1.3)%1710+1710)%1710-60;if(x<w+20){ctx.globalAlpha=Math.abs(x+3-px)<16?.3:1;ctx.fillStyle='#16161c';ctx.fillRect(Math.round(x),Math.round(h*.55),6,h)}}ctx.globalAlpha=1}
   ctx.fillStyle='rgba(200,206,216,.12)';ctx.fillRect(0,0,w,h);if(sc.rot>0){ctx.globalAlpha=sc.rot*.42;ctx.fillStyle='#8a9a2a';ctx.fillRect(0,0,w,h);ctx.globalAlpha=sc.rot*.25;ctx.fillStyle='#2a1a04';ctx.fillRect(0,0,w,h*.4);ctx.globalAlpha=1}}};

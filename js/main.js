@@ -84,13 +84,13 @@ function shibuyaJournal(){
  const p=G.prog,t=p.talked,s=shibuya();
  const main={
   apt:'Pegue o celular, vista o uniforme e saia.',
-  dogen:'Encontre Haru no colégio. A galeria ao sul leva ao café. A leste fica o cruzamento.',
+  dogen:'Encontre Haru no colégio. A galeria depois do konbini leva ao café. A leste fica o cruzamento.',
   arcade:'Oeste para o bairro, leste para o café. Ouça os rádios das bancas.',
   scramble:'Atravesse para nordeste ou volte ao bairro pelo sudoeste.',
   street:'O portão fica a leste. A galeria e a praça levam de volta ao bairro.',
   school:'Entre na 2-B. O portão a oeste leva à rua.',
   classroom:G.scene.blackout?'Ajude Mori à direita ou observe a janela no alto à esquerda.':'Sente-se para começar a aula ou saia ao sul.',
-  corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B ao sul da 2-A.':'Cano a oeste. Haru na 2-A a leste. Quebre as portas e fique perto dos colegas.'+(c1Unlocked()?' Atalho pela Ala B.':''),
+  corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B no fim do corredor, após a 2-A.':'Cano a oeste. Haru na 2-A a leste. Quebre as portas e fique perto dos colegas.'+(c1Unlocked()?' Atalho pela Ala B a oeste.':''),
   schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':c1Unlocked()?'Na Ala B, use a passagem leste para a 2-A. Leve o cano.':'Pegue o cano no corredor e procure Haru na 2-A.',
   yard:G.scene.phase===4?'Vença antes que a Tensão Vital acabe. Ataques físicos recuperam Tensão.':G.scene.phase===3?'Defenda a barreira. Rebata as bolas de fogo com um golpe.':'Leve Haru ao canto inferior esquerdo. Se ela cair, segure o ataque ao lado dela.',
   epi:'Explore as ruínas e procure Lúcios.'

@@ -19,7 +19,8 @@ function levelBarrier(sc,label,level){
  }
  return true
 }
-async function schoolDoor(room,from,east=false){
+async function schoolDoor(room,from,way){
+ const east=way===C1WAY.shortcut||way===C1WAY.east;
  if(!schoolGraph[from]?.includes(room))return;
  if(from==='corredor_principal'&&(G.scene.lockR!=null||G.scene.rescuing||G.scene.en.some(e=>!e.dead))){toast('Termine o resgate ou a onda primeiro');return}
  if(room==='ginasio_selado'&&!G.prog.haruExit){await narr('Haru ainda está no corredor. Preciso encontrá-la.');return}
@@ -28,46 +29,54 @@ async function schoolDoor(room,from,east=false){
  }
  if(from==='corredor_principal')c1Save();
  else if(room!=='ginasio_selado')saveCk('corridor',{east:room==='corredor_principal'?east:!!G.prog.haruExit});
- sfx.door();await fadeTo(1,12);
+ const [x,y,dx,dy]=way;
+ await walkTo(P,x+dx,y+dy,2);sfx.door();await fadeTo(1,12);
  if(room==='ginasio_selado'){A.stop('fire');go('yard',{phase:2});return}
  if(room==='corredor_principal'){
 
   go('corridor',{resume:from,east,noCk:true});return
  }
- go('schoolLoop',{room,from,east:from==='corredor_principal'&&P.x>800})
+ go('schoolLoop',{room,from,east})
 }
-function passage(x,y,room,from){
- return {x,y,r:22,label:roomNames[room]+(room==='ginasio_selado'?' · Nv. '+accessLv.gym:''),fn:()=>schoolDoor(room,from)}
+// Cada passagem usa o ponto de interação e a direção em que se cruza a soleira.
+const C1WAY={
+ dogen:[502,134,0,-18],street:[386,128,0,-10],bairro:[16,410,-12,0],praca:[16,256,-12,0],
+ arcWest:[16,208,-13,0],arcEast:[704,208,13,0],school:[16,182,-13,0],classroom:[210,283,0,12],
+ annex:[141,110,0,-12],west:[18,180,-14,0],east:[962,180,14,0],
+ lateral:[400,176,16,0],patio:[781,110,0,-12],shortcut:[962,180,14,0],gym:[464,171,0,-21]
+};
+function galleryReturn(side){
+ const [x,y]=C1WAY[side];return {x,y:y+(side==='street'?10:20)}
 }
-function markPassages(sc){
- for(const d of sc.ints)if(d.route&&!d.off){
-  const x=d.x,y=d.y;
-  ctx.fillStyle='#291d32';ctx.fillRect(x-13,y-4,26,7);
-  ctx.fillStyle='#f6c26d';ctx.fillRect(x-12,y-3,24,1);
-  for(let i=0;i<6;i++)ctx.fillRect(x-5+i,y-11+i,11-i*2,1);
-  text(d.route,x,y-23,'#fff1c0',1,'c')
- }
+function arriveAt([x,y,dx,dy]){
+ P.x=x-38*Math.sign(dx);P.y=y-33*Math.sign(dy);setFacing(P,-dx,-dy)
+}
+function passage(way,room,from){
+ const [x,y]=way;
+ return {x,y,r:22,exit:room,way,label:roomNames[room]+(room==='ginasio_selado'?' · Nv. '+accessLv.gym:''),fn:()=>schoolDoor(room,from,way)}
 }
 function corridorDoors(sc){
- sc.ints.push(Object.assign(passage(152,236,'sala_2b','corredor_principal'),{route:'2-B'}),
-  Object.assign(passage(62,236,'ala_b','corredor_principal'),{route:'ALA B'}))
+ sc.ints.push(passage(C1WAY.annex,'sala_2b','corredor_principal'),passage(C1WAY.west,'ala_b','corredor_principal'),passage(C1WAY.east,'ala_b','corredor_principal'))
 }
+const annexDoors={
+ sala_2b:{corredor_principal:C1WAY.classroom,ala_b:C1WAY.lateral},
+ ala_b:{sala_2b:C1WAY.annex,corredor_principal:C1WAY.west,patio_interno:C1WAY.patio},
+ patio_interno:{ala_b:[18,227,-14,0],ginasio_selado:C1WAY.gym}
+};
 SCN.schoolLoop={
  enter({room,from,east}){
   resetPlayerFlags();roomProps();const yard=room==='patio_interno',hall=room==='ala_b';
   if(!SR.cls)SR.cls=C1ENV.classroom||buildRoomBG(420,300,{floor:'wood',windows:true});
   const bg=yard?ENV.arena:hall?ENV.cor:SR.cls,w=bg.width,h=bg.height;
   Object.assign(this,{room,bg,mapW:w,mapH:h,actors:[P],props:[],solids:[],combat:yard,en:[],ep:[],hz:[],rings:[],bounds:{x:14,y:yard?168:hall?105:92,w:w-28,h:yard?146:hall?140:h-108}});
-  const b=this.bounds,y=b.y+b.h-12,links=schoolGraph[room];
-  this.steam=[];this.ints=links.map((to,i)=>Object.assign(passage(Math.round(52+(w-104)*i/(links.length-1)),y,to,room),{route:roomNames[to].toUpperCase()}));
-  const entry=this.ints.find(d=>d.label===roomNames[from])||this.ints[0];
-  P.x=entry.x;P.y=y-32;P.face='u';P.dirty=true;
+  this.steam=[];this.ints=schoolGraph[room].map(to=>passage(annexDoors[room][to],to,room));
+  arriveAt(annexDoors[room][from]||this.ints[0].way);P.dirty=true;
   if(!yard){
    const key=hall?'ala_socorro':'turma_lista';
-   this.ints.push({x:hall?Math.round(w*.35):w/2,y:hall?172:y-37,r:24,label:hall?'Usar kit de emergência':'Examinar chamada',off:!!G.prog.talked[key],
-    route:hall?'SOCORRO':'LISTA',fn:async()=>{
+   this.ints.push({x:hall?351:w/2,y:hall?111:206,r:24,label:hall?'Usar kit de emergência':'Examinar chamada',off:!!G.prog.talked[key],
+    item:key,fn:async()=>{
      if(!talkOnce(key,25))return;
-     this.ints.find(i=>i.route===(hall?'SOCORRO':'LISTA')).off=true;
+     this.ints.find(i=>i.item===key).off=true;
      if(hall){heal(45);sfx.ok();toast('Kit de emergência · +45 HP')}
      else{P.ten=Math.min(100,P.ten+30);await narr('Três nomes sem resposta. Há colegas atrás das portas emperradas. O cano no corredor pode abri-las.')}
     }})
@@ -102,7 +111,7 @@ SCN.schoolLoop={
  },
  draw(){
   worldBegin();SCENERY.draw(this.bg,this.combat?'arena':this.room==='ala_b'?'cor':'classroom');
-  c1Scorch(this);c1Steam(this,true);markPassages(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
+  c1Scorch(this);c1Steam(this,true);drawAccess(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
   lighting('rgba(36,12,34,.28)',[{x:P.x,y:P.y-16,r:74,a:.5,c:'#ffb271'}])
  }
 };

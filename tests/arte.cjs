@@ -52,6 +52,14 @@ async function visit(label,name,n=60){
 }
 await visit('Entrar na galeria','arcade');await visit('Sair na rua do café','street',3500)
 check(G.prog.seen.hunters,'caçadores')
+check(P.x===C1WAY.street[0],'volta à galeria na rua do café')
+await visit('Entrar na galeria','arcade');await visit('Sair em Dōgenzaka','dogen')
+check(P.x===C1WAY.dogen[0],'volta à galeria no bairro')
+await visit('Entrar: Konbini','room');await visit('Sair','dogen')
+P.x=961;P.y=226;held.right=true;await ticks(6);held.right=false;await ticks(180,true)
+check(G.name==='scramble'&&!G.cut,'acesso pela calçada do bairro')
+P.x=637;P.y=120;held.right=true;await ticks(5);held.right=false;await ticks(200,true)
+check(G.name==='street'&&!G.cut,'saída nordeste do cruzamento')
 await visit('Voltar ao cruzamento','scramble')
 await visit('Voltar ao bairro','dogen')
 await visit('Entrar na galeria','arcade');await visit('Sair na rua do café','street')
@@ -69,6 +77,10 @@ check(G.prog.talked.afterClass,'memória')
 await visit('Sair','school')
 await visit('Voltar à rua do café','street')
 check(G.scene.walk&&G.scene.kuro&&G.scene.sleeveDone===2,'amigos')
+check(P.x===1385&&P.y>=136&&P.y<148,'volta à calçada do colégio')
+held.up=true;await ticks(12);held.up=false;await ticks(160,true)
+check(G.name==='school'&&!G.cut,'reentrada pelo portão')
+await visit('Voltar à rua do café','street')
 pause();shibuyaJournal();check(G.menu.text.length===4,'diário');closeMenu();G.paused=false
 G.prog=newProg();G.col={pages:[],mem:[]}
 go('school',{ret:{x:560,y:135}});await ticks(40)
@@ -159,6 +171,55 @@ async function shibuyaPaths(){
  reset();console.log('Rotas de Shibuya, resgates e Voto OK')
 }
 await shibuyaPaths();
+// Verifica os acessos a partir de cada chegada, respeitando as colisões do jogo.
+async function testAccess(){
+ const seen=new Set();
+ function reachable(){
+  const sc=G.scene,b=sc.bounds,key=G.name+'/'+(sc.room||sc.id||'');
+  const exits=sc.ints.filter(i=>i.exit||i.label==='Sair'||i.label.startsWith('Entrar'));
+  if(G.name==='dogen')exits.push({x:970,y:226,label:'cruzamento',r:8});
+  if(G.name==='scramble')exits.push({x:646,y:120,label:'calçada',r:8});
+  if(G.name==='street')exits.push({x:1380,y:131,label:'colégio',r:8});
+  check(!blocked(P.x,P.y,sc),key+' chegada bloqueada '+P.x+','+P.y);
+  for(const e of exits){
+   check(!blocked(e.x,e.y,sc),key+' bloqueada '+e.label);
+   check(dist(e.x,e.y,P.x,P.y)>=e.r,key+' retorno sobre '+e.label);
+   check(Math.min(e.x,b.x+b.w-e.x,e.y-b.y,b.y+b.h-e.y)<22,key+' saída no meio da sala '+e.label)
+  }
+  const w=Math.floor(b.w/2)+1,h=Math.floor(b.h/2)+1;
+  const queue=new Int32Array(w*h),visited=new Uint8Array(w*h);
+  const start=Math.round((P.y-b.y)/2)*w+Math.round((P.x-b.x)/2);
+  queue[0]=start;visited[start]=1;
+  for(let read=0,end=1;read<end;read++){
+   const n=queue[read],u=n%w;
+   for(const next of [n-1,n+1,n-w,n+w]){
+    if(visited[next]!==0||Math.abs(next%w-u)>1)continue;
+    const x=b.x+(next%w)*2,y=b.y+Math.floor(next/w)*2;
+    if(blocked(x,y,sc)){visited[next]=2;continue}
+    visited[next]=1;queue[end++]=next
+   }
+  }
+  for(const e of exits){
+   const n=Math.round((e.y-b.y)/2)*w+Math.round((e.x-b.x)/2);
+   check(visited[n]===1,key+' sem caminho até '+e.label);
+   seen.add(key+e.label+e.x)
+  }
+ }
+ devBoot();newPlayer();G.prog=newProg();G.stats=newStats();G.prog.tut=true;closeMenu();
+ Object.assign(G.prog.seen,{hunters:1,seated:1});
+ for(const [scene,arg] of [
+  ['dogen',{ret:galleryReturn('dogen')}],['arcade',{ret:{x:62}}],['arcade',{ret:{x:656}}],
+  ['street',{ret:galleryReturn('street')}],['scramble',{ret:{x:596,y:120}}],
+  ['school',{ret:{x:50,y:190}}],['classroom',{}],
+  ...['library','club','nurse','cafe','konbini'].map(id=>['room',{id}]),
+  ['corridor',{retry:true}],['schoolLoop',{room:'sala_2b',from:'ala_b'}],
+  ['schoolLoop',{room:'ala_b',from:'sala_2b'}],['schoolLoop',{room:'patio_interno',from:'ala_b'}]
+ ]){
+  go(scene,arg);reachable();render()
+ }
+ console.log(seen.size+' acessos alcançáveis')
+}
+await testAccess();
 if(process.env.ONLY_C1)process.exit(0);
 
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
@@ -432,9 +493,11 @@ for(const [from,to] of [['corredor_principal','sala_2b'],['sala_2b','ala_b'],['a
  if(to==='patio_interno'&&!G.prog.training.dead.length){killEnemy(G.scene,G.scene.en[0]);await ticks(2)}
 }
 check(G.scene.en.length===2,'respawn')
-econHud=oldEcon;G.prog.haruExit=true;G.prog.lv=3;G.prog.xp=XPN[2];G.cut=true;
-await schoolDoor('ginasio_selado','patio_interno');check(G.room==='patio_interno','bloqueio do ginásio')
-gainXP(XPN[3]-G.prog.xp);schoolDoor('ginasio_selado','patio_interno');await ticks(23);check(G.zone==='ARENA_BOSS','arena')
+econHud=oldEcon;G.prog.haruExit=true;G.prog.lv=3;G.prog.xp=XPN[2];G.cut=false;
+const gymDoor=G.scene.ints.find(i=>i.exit==='ginasio_selado');
+P.x=gymDoor.x;P.y=gymDoor.y;pressed.atk=true;await ticks(4);
+check(G.room==='patio_interno'&&!G.cut,'bloqueio do ginásio')
+gainXP(XPN[3]-G.prog.xp);pressed.atk=true;await ticks(36);check(G.zone==='ARENA_BOSS','arena')
 devA();devGo('a3zaman',{stage:0})
 for(let k=0;k<900&&G.cut;k++){if(dlg.on&&k%22===0)pressed.atk=true;step();await Promise.resolve()}
 const jumping=G.scene.allies, peaks=new Map(),launches=new Set()
