@@ -41,6 +41,54 @@ setTimeout(()=>{
 },800)
 
 async function run(){
+devBoot();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu()
+go('dogen',{ret:{x:510,y:210}})
+await ticks(22)
+async function visit(label,name,n=60){
+ const d=G.scene.ints.find(i=>i.label===label)
+ check(d,'missing '+label)
+ P.x=d.x;P.y=d.y;pressed.atk=true;await ticks(n,true);render()
+ check(G.name===name&&!G.cut,label+' -> '+G.name+' / '+G.cut)
+}
+await visit('Pela galeria até o café','street',3500)
+check(G.prog.seen.hunters,'caçadores')
+await visit('Voltar ao cruzamento','scramble')
+await visit('Voltar ao bairro','dogen')
+await visit('Pela galeria até o café','street')
+await visit('Entrar: Café','room')
+await visit('A mesa do canto','room',160)
+await visit('Sair','street')
+G.prog.seen.friends=G.prog.seen.promise=1
+go('school',{ret:{x:120,y:128}})
+await ticks(40)
+await visit('Entrar na sala 2-B','classroom',110)
+await visit('Voltar ao corredor','school')
+await visit('Entrar: ARTES','room')
+await visit('Cavalete do canto','room',200)
+check(G.prog.talked.afterClass,'memória')
+await visit('Sair','school')
+await visit('Voltar à rua do café','street')
+check(G.scene.walk&&G.scene.kuro&&G.scene.sleeveDone===2,'amigos')
+pause();shibuyaJournal();check(G.menu.text.length===2,'diário');closeMenu();G.paused=false
+G.prog=newProg();G.col={pages:[],mem:[]}
+go('school',{ret:{x:560,y:135}});await ticks(40)
+await visit('Entrar: ARTES','room')
+await visit('Cavalete do canto','room',150)
+await visit('Sair','school')
+await visit('Voltar à rua do café','street')
+await visit('Entrar: Café','room')
+await visit('A mesa do canto','room',200)
+check(G.prog.talked.afterClass,'ordem inversa')
+go('epi',{});held.right=true;await ticks(900,true);held.right=false
+await ticks(1100)
+check(G.scene.free&&!G.cut,'ruínas sem limite')
+await visit('Relógio do colégio','epi',180)
+check(G.scene.free&&G.scene.clock.seen,'relógio')
+await visit('Folha chamuscada','epi',150)
+check(G.scene.page.got,'página')
+P.x=306;P.y=220;pressed.atk=true;await ticks(65)
+check(G.scene.depart&&!G.scene.free&&dlg.on,'conversa com Lúcios')
+console.log('Shibuya OK')
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
 // As duas orientações, mapas menores que a vista, troca de sala e tremor.
 for(const view of [208,270,295,398,450,480,540])for(const size of [250,420,450,900]){
@@ -359,3 +407,4 @@ check(!PFREE.activeCount&&!EPP.activeCount,'leak')
 console.log(process.argv[2],iCase,'casos, duna e Lua Negra OK')
 process.exit(0)
 }
+

@@ -80,7 +80,30 @@ function updMenu(){const m=G.menu;if(!m)return;if(inp.p('up')){m.sel=(m.sel+m.it
 function closeMenu(){G.menu=null;$('menu').hidden=true}
 function gallery(back){const text=[];MEMS.forEach((m,i)=>text.push(G.col.mem.includes(i)?{t:'Memória · '+m.t,x:m.x}:{t:'Memória · ???',x:'Ainda não encontrada.'}));CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
  openMenu({title:'MEMÓRIAS E CÓDICE',sub:'',text,items:[{t:'VOLTAR',fn:back}],back:true})}
-function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function shibuyaJournal(){
+ const p=G.prog,t=p.talked;
+ const main={
+  apt:'Pegue o celular, vista o uniforme e saia.',
+  dogen:'Encontre Haru no colégio. A galeria ao sul leva ao café. A leste fica o cruzamento.',
+  scramble:'Atravesse para nordeste ou volte ao bairro pelo sudoeste.',
+  street:'O portão fica a leste. A galeria e a praça levam de volta ao bairro.',
+  school:'Entre na 2-B. O portão a oeste leva à rua.',
+  classroom:'Sente-se para começar a aula ou saia ao sul.',
+  corridor:'Encontre Haru. Use o cano para soltar as portas.',
+  schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':'Retorne ao corredor e encontre Haru.',
+  yard:'Proteja Haru e enfrente o dragão.',
+  epi:'Explore as ruínas e procure Lúcios.'
+ };
+ const key=G.name==='room'?G.scene.R.from:G.name;
+ const notes=[{t:'O início do fim',x:main[key]}];
+ if(['corridor','schoolLoop','yard','epi'].includes(key)){
+  notes.push({t:'Última chamada',x:progView().saved+' de 3 colegas resgatados.'})
+ }else{
+  notes.push({t:'Depois da aula · opcional',x:t.afterClass?'Concluída · três lugares junto da janela.':t.c_mem?'Procure o cavalete no clube de artes.':t.a_mem?'Examine a mesa do canto no café.':'Investigue o café e o clube de artes em qualquer ordem.'})
+ }
+ openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
+}
+function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&['apt','dogen','scramble','street','school','classroom','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -227,3 +250,4 @@ drawControls=function(){screenBegin();if(hideOverlay())return;
   ctx.globalAlpha=.06;ctx.fillStyle='#b77cff';for(let i=0;i<W;i+=6)for(let j=y+8;j<y+h;j+=6)if(((i+j)/6|0)%4===0)ctx.fillRect(i,j,1,1);ctx.globalAlpha=1}
  const show=PANEL&&(PANEL.mode==='panel'||!G.menu);if(show&&CTRL.stick){const st=CTRL.stick,a=PANEL.mode==='overlay'?overlayAlpha(.62):1;ctx.globalAlpha=a;const b=ctlBase(st.r);ctx.drawImage(b,Math.round(st.cx-b.width/2),Math.round(st.cy-b.height/2));const kr=Math.round(st.r*.44),k=ctlKnob(kr);ctx.drawImage(k,Math.round(st.cx+stickV.x*st.r*.55-k.width/2),Math.round(st.cy+stickV.y*st.r*.55-k.height/2));
   for(const bt of CTRL.btns){const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2)+(on?1:0))}ctx.globalAlpha=1}};
+

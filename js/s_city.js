@@ -21,6 +21,25 @@ function drawCat(x,y,st,t){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0a1
  ctx.fillStyle='#f2d23a';if(st!=='run'){ctx.fillRect(x+(st==='hiss'?4:-1),y-(st==='hiss'?9:9),1,1);ctx.fillRect(x+(st==='hiss'?6:1),y-9,1,1)}}
 
 /* ---------------- 2A — DŌGENZAKA ---------------- */
+// As duas rotas da manhã compartilham a primeira aparição dos caçadores.
+function cityLink(x,y,route,label,to,ret){
+ return {x,y,r:20,route,label,fn:async()=>{
+  G.cut=true;
+  await fadeTo(1,18);
+  if(to==='street'&&!G.prog.seen.hunters){
+   A.stop('city');
+   go('alley',{ret});
+  }else go(to,{ret});
+ }}
+}
+function restoreFriends(sc){
+ sc.gate=0;sc.walk=0;sc.sleeveDone=0;sc.focus=null;sc.honkT=0;
+ if(!G.prog.seen.friends)return;
+ sc.gate=1;sc.walk=1;sc.sleeveDone=G.prog.seen.promise?2:0;
+ sc.haru.pose=null;sc.haru.x=P.x-18;sc.haru.y=P.y;
+ sc.kuro=mk('kuro',P.x+18,P.y,{speed:2.4});
+ sc.actors.push(sc.kuro);
+}
 SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds={x:8,y:132,w:DG.W-12,h:102};this.solids=[];
   this.lamps=[90,270,450,630,810].map(x=>({x,f:1}));this.props=this.lamps.map(l=>propObj(PROP.lamp,l.x,60,{base:130}));
   for(const x of[160,520,880])this.props.push(propObj(PROP.pole,x,-10,{base:130}));this.props.push(propObj(PROP.vend[0],300,84,{base:128}),propObj(PROP.vend[1],742,84,{base:128}),propObj(PROP.bike,560,104,{base:128}));this.solids=[baseSolid(300,134,PROP.vend[0].width),baseSolid(742,134,PROP.vend[1].width)];
@@ -29,7 +48,8 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
   this.actors=[P,this.obaa,...this.peds];P.x=20;P.y=200;P.face='s';P.flip=false;camSnap(this,P.x,P.y);
   this.pg={x:640,y:138,got:G.col.pages.includes(1)};this.ints=[{a:this.obaa,r:26,label:'Cumprimentar',fn:()=>this.greet()},{x:640,y:140,r:16,label:'Folha no santuário',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[1].off=true;await narr('Uma página presa entre as oferendas.');gotPage(1)}}];
   this.ints.push({x:392,y:134,r:20,label:'Entrar: Konbini',fn:()=>enterRoom('konbini',{x:392,y:138}),keep:true});
-  A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Siga para o cruzamento — leste');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Siga para o cruzamento — leste')})()},
+  this.ints.push(cityLink(510,218,'GALERIA','Pela galeria até o café','street',{x:470,y:136}));
+  A.loop('city');MUS.play('city');G.fade=1;if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);fadeTo(0,16);G.cut=false;obj('Colégio via galeria ou cruzamento');this.lamps.forEach(l=>l.f=1);return}(async()=>{G.cut=true;await fadeTo(0,40);await narr('Shibuya, engolida pela neblina.');await narr('Cabeça baixa. Mãos nos bolsos.');G.cut=false;obj('Colégio via galeria ou cruzamento')})()},
  async greet(){this.ints[0].off=true;this.obaa.face='s';this.obaa.flip=P.x<this.obaa.x;await say('obaa','— Bom dia, Hakkai-kun. Que névoa, hein?','smile');await say('hakkai','— Bom dia, dona Fumiko.','half');await narr('Ela voltou a varrer. Ele seguiu em frente.')},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
   for(const l of sc.lamps){const d=Math.abs(P.x-l.x);l.f=d<46?((G.t+l.x)%9<4?.1:1):Math.min(1,l.f+.05)}
@@ -40,7 +60,7 @@ SCN.dogen={enter(a){resetPlayerFlags();this.mapW=DG.W;this.mapH=DG.H;this.bounds
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');worldBegin();SCENERY.draw(ENV.dogen,'dogen');
   for(const hs of ENV.dgHouses)if(hs.lit){ctx.globalCompositeOperation='lighter';glow(hs.lx||hs.x+23,hs.ly||44,16,'#ffd8a0',.25);ctx.globalCompositeOperation='source-over'}
   {const kx=364;ctx.fillStyle='#e8eef0';ctx.fillRect(kx,52,58,44);ctx.fillStyle='#3a9a5a';ctx.fillRect(kx,46,58,6);ctx.fillStyle='#e84a4a';ctx.fillRect(kx,52,58,3);ctx.fillStyle='#bfe8f4';ctx.fillRect(kx+4,60,22,34);ctx.fillRect(kx+32,60,22,34);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(kx+6,62,3,30);for(const dx of [4,32]){ctx.fillStyle='#364759';ctx.fillRect(kx+dx,68,22,2);ctx.fillRect(kx+dx+10,60,2,33);ctx.fillStyle='#c47444';ctx.fillRect(kx+dx+6,79,10,2)}text('KONBINI',kx+29,47,'#ffffff',1,'c');ctx.globalCompositeOperation='lighter';glow(kx+29,74,40,'#e8fff4',.25);ctx.globalCompositeOperation='source-over'}
-  const ob=sc.obaa;sortDraw(sc.props.concat(sc.actors,[{y:ob.y+1,draw(){const k=Math.sin(G.t*.12)*3;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ob.x+6,ob.y-22);ctx.lineTo(ob.x+10+k,ob.y);ctx.stroke();ctx.fillStyle='#c8a860';ctx.fillRect(Math.round(ob.x+7+k),Math.round(ob.y-2),6,3)}}]));
+  markPassages(sc);const ob=sc.obaa;sortDraw(sc.props.concat(sc.actors,[{y:ob.y+1,draw(){const k=Math.sin(G.t*.12)*3;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ob.x+6,ob.y-22);ctx.lineTo(ob.x+10+k,ob.y);ctx.stroke();ctx.fillStyle='#c8a860';ctx.fillRect(Math.round(ob.x+7+k),Math.round(ob.y-2),6,3)}}]));
   if(sc.cat.st!=='gone')drawCat(sc.cat.x,sc.cat.y,sc.cat.st,G.t);if(!sc.pg.got){ctx.drawImage(P2.page,633,124+Math.sin(G.t*.08)*1.5);ctx.globalCompositeOperation='lighter';glow(640,132,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
   ctx.strokeStyle='#1e1e24';for(const[x0,x1]of[[164,524],[524,884]])for(const dy of[2,6]){ctx.beginPath();ctx.moveTo(x0,dy);ctx.quadraticCurveTo((x0+x1)/2,dy+14,x1,dy);ctx.stroke()}
   drawPts();const L=sc.lamps.map(l=>({x:l.x+6,y:66,r:60*l.f,a:.75*l.f,c:'#ffe8b0',ca:.18*l.f}));L.push({x:P.x,y:P.y-20,r:50,a:.3},{x:312,y:104,r:30,a:.6,c:'#ffb0b0',ca:.12},{x:754,y:104,r:30,a:.6,c:'#e0f0ff',ca:.12});
@@ -53,8 +73,9 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   const corners=[[20,150,96,146],[490,640,96,146],[20,150,352,456],[490,640,352,456]];this.corners=corners;
   this.crowd=Array.from({length:36},(_,i)=>{const c=corners[i%4],p=mk('ped'+(i%5),rnd(c[0],c[1]),rnd(c[2],c[3]),{face:'d'});p.home=i%4;p.sp=rnd(.55,.85);p.wait=rnd(0,60);return p});
   this.props=[];for(const[x,y]of[[150,140],[476,140],[150,360],[476,360]])this.props.push(propObj(PROP.pole,x,y-140,{base:y}));
-  this.pg={x:60,y:124,got:G.col.pages.includes(2)};this.ints=[{x:60,y:126,r:16,label:'Folha no banco',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[0].off=true;await narr('Outra página, esquecida num banco.');gotPage(2)}}];this.actors=[P,...this.crowd];P.x=70;P.y=430;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
-  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse — esquina nordeste');this.baseHint=''})()},
+  this.pg={x:60,y:124,got:G.col.pages.includes(2)};this.ints=[{x:60,y:126,r:16,label:'Folha no banco',off:this.pg.got,fn:async()=>{this.pg.got=true;this.ints[0].off=true;await narr('Outra página, esquecida num banco.');gotPage(2)}}];this.ints.push(cityLink(34,416,'BAIRRO','Voltar ao bairro','dogen',{x:DG.W-55,y:190}));
+  this.actors=[P,...this.crowd];P.x=a.ret?.x??70;P.y=a.ret?.y??430;P.face='u';camSnap(this,P.x,P.y);MUS.play('city');A.loop('city');
+  G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret)await narr('O cruzamento. Um mar de gente na névoa.');G.cut=false;obj('Atravesse — esquina nordeste');this.baseHint=''})()},
  inRoad(x,y){return y>SCR.road[0]+4&&y<SCR.road[1]-2},
  update(){const sc=this,[h0,h1]=SCR.road;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-40,.1);
   const L=sc.L;L.t++;if(L.t>(L.ped?420:300)){L.t=0;L.ped=!L.ped;sfx.blip();if(L.ped){for(const p of sc.crowd){const opp=[3,2,1,0][p.home],side=Math.random()<.5?[1,0,3,2][p.home]:[2,3,0,1][p.home],tg=Math.random()<.45?opp:side,c=sc.corners[tg];p.tg={x:rnd(c[0],c[1]),y:rnd(c[2],c[3])};p.home=tg;p.wait=rnd(0,50)}}}
@@ -67,8 +88,8 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
    const d=dist(P.x,P.y,p.x,p.y);if(d<9&&!G.cut){const ux=(P.x-p.x)/(d||1),uy=(P.y-p.y)/(d||1);move(P,ux*1.6,uy*1.6,sc);p.x-=ux*.6;p.y-=uy*.6;if(!sc.bumpT){sc.bumpT=40;A.noise(.05,.05,800);addWord('ESBARRÃO',P.x,P.y-50,'#cfd6e4')}}}
   if(sc.bumpT>0)sc.bumpT--;
   const tv=sc.tv;if(!tv.done&&dist(P.x,P.y,300,250)<80){tv.done=true;tv.st=70;sfx.static()}if(tv.st>0)tv.st--;
-  if(!G.cut&&!sc.honkT)hint(!L.ped&&(Math.abs(P.y-h0)<16||Math.abs(P.y-h1)<16)?'Sinal fechado — espere':'');
-  if(!G.cut&&P.x>500&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');go('alley',{})})()}},
+  if(!G.cut&&!sc.honkT&&!sc.near)hint(!L.ped&&(Math.abs(P.y-h0)<16||Math.abs(P.y-h1)<16)?'Sinal fechado — espere':'');
+  if(!G.cut&&P.x>500&&P.y<150){G.cut=true;hint('');(async()=>{await fadeTo(1,30);A.stop('city');if(G.prog.seen.hunters)go('street',{});else go('alley',{})})()}},
  drawTV(){const x=24,y=4,w=132,h=48,tv=this.tv;if(tv.st>0){for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=3){ctx.fillStyle=Math.random()<.5?'#b45cff':(Math.random()<.5?'#2a0a40':'#e8c4ff');ctx.fillRect(x+xx,y+yy,3,2)}ctx.globalCompositeOperation='lighter';glow(x+w/2,y+h/2,60,'#b45cff',.4);ctx.globalCompositeOperation='source-over';return}
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   ctx.fillStyle='#162338';ctx.fillRect(x,y,w,h);
@@ -83,7 +104,7 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   for(const b of ENV.scrBlds){ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,48,22,b.sign,.25);ctx.globalCompositeOperation='source-over'}
   const sig=[[146,146],[484,146],[146,352],[484,352]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.L.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?236:300));
   if(!sc.pg.got){ctx.fillStyle='#5a4a3a';ctx.fillRect(40,120,40,4);ctx.fillRect(42,124,2,6);ctx.fillRect(76,124,2,6);ctx.drawImage(P2.page,53,106+Math.sin(G.t*.08)*1.5)}
-  sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  markPassages(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
   lighting('rgba(60,66,84,.28)',[{x:90,y:28,r:110,a:.8,c:sc.tv.st>0?'#b45cff':'#6a9aff',ca:.15},{x:P.x,y:P.y-20,r:50,a:.3}].concat(sc.cars.map(c=>({x:c.dir>0?c.x+c.img.width+30:c.x-30,y:c.dir>0?226:290,r:46,a:.6,c:'#fff6cf',ca:.1}))));
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.35,.2,110);fogLayer(cam.x*1.3+G.t*.1,h*.05,.15);ctx.fillStyle='rgba(200,206,216,.1)';ctx.fillRect(0,0,w,h)}};
 
@@ -91,8 +112,8 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
 SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];this.open=0;this.melt=0;this.pulse=0;
   this.lu=mk('lucios',80,186,{speed:1});this.ji=mk('jinichi',80,190,{speed:1});this.lu.hidden=this.ji.hidden=true;this.actors=[this.lu,this.ji];
   this.props=[propObj(PROP.bags,40,196,{base:212}),propObj(PROP.crate,300,190),propObj(PROP.crate,316,196),propObj(PROP.ac,140,70,{base:126}),propObj(PROP.ac,212,60,{base:126})];
-  G.fade=1;camSnap(this,160,180);A.loop('wind');MUS.play('hunt');this.run()},
- async run(){G.cut=true;await fadeTo(0,30);await banner('DUAS QUADRAS DALI...',100);
+  G.fade=1;camSnap(this,160,180);A.loop('wind');MUS.play('hunt');this.run(a.ret)},
+ async run(ret){G.cut=true;await fadeTo(0,30);await banner('DUAS QUADRAS DALI...',100);
 
   await narr('Num beco sem saída, o ar ferveu.');for(let i=0;i<50;i++){this.melt=i/50;await wait(1)}
   sfx.rift();cine(PN.riftOpen,{fade:10});await wait(50);await narr('Uma fenda vermelha rasgou o espaço.');
@@ -115,7 +136,7 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   walkTo(this.lu,338,128,1.3);await walkTo(this.ji,346,132,1.3);this.lu.face=this.ji.face='u';
   for(let i=0;i<50;i++){this.lu.y-=2.2;this.ji.y-=(i>8?2.2:0);this.lu.anim+=2;this.ji.anim+=2;await wait(1)}sfx.dash();
   await narr('E sumiram pelos telhados.');
-  await fadeTo(1,30);A.stop('wind');go('street',{})},
+  await fadeTo(1,30);A.stop('wind');G.prog.seen.hunters=1;go('street',{ret})},
  update(){updActors(this);camFollow(this,(this.lu.hidden?160:this.lu.x),Math.max(150,this.lu.hidden?180:this.lu.y),.05);if(this.melt>0&&G.t%3===0)part({x:80+rnd(-14,14),y:200+rnd(-3,3),vx:0,vy:-.3,l:30,L:30,c:pick(['#ff9f1a','#ffd23a']),s:1,g:0,add:1});if(this.open>0&&G.t%2===0)ember(80+rnd(-4,4),rnd(150,210),pick(['#ff5a2a','#ff9f1a']))},
  draw(){worldBegin();SCENERY.draw(ENV.alley,'alley');
   if(this.melt){ctx.globalCompositeOperation='lighter';glow(80,202,40*this.melt,'#ff7a1a',.5);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff9f1a';ctx.globalAlpha=.55*this.melt;ctx.beginPath();ctx.ellipse(80,204,22*this.melt,5*this.melt,0,0,7);ctx.fill();ctx.globalAlpha=1}
@@ -142,7 +163,12 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   this.props=[];for(const b of ENV.blds)if(b.vend)this.props.push(propObj(PROP.vend[b.x%2],b.x+6,88,{base:134}));for(let x=110;x<1240;x+=230)this.props.push(propObj(PROP.pole,x,4,{base:144}));for(let x=60;x<ST.W;x+=170)this.props.push(propObj(PROP.lamp,x,180,{base:250}));this.props.push(propObj(PROP.bike,560,240,{base:258}),propObj(PROP.bags,1180,116,{base:134}));for(let x=60;x<ST.W;x+=170)this.solids.push(baseSolid(x+3,250,6));for(let x=110;x<1240;x+=230)this.solids.push(baseSolid(x+2,144,6));this.solids.push(baseSolid(686,140,3),baseSolid(804,262,3));
   this.haru=mk('haru',1352,132,{pose:'lean',face:'d'});this.actors=[P,this.haru];
   this.peds=Array.from({length:10},(_,i)=>{const p=mk('ped'+(i%5),rnd(30,1200),i%2?rnd(128,142):rnd(250,264));p.sp=(i%3?1:-1)*rnd(.4,.7);p.face='s';p.flip=p.sp<0;p.moving=true;p.keepMoving=true;this.actors.push(p);return p});
-  this.roof={x:-60,on:false};P.x=30;P.y=256;P.face='s';P.flip=false;this.ints=[{x:470,y:132,r:20,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:470,y:136}),keep:true}];camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8;P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
+  this.roof={x:-60,on:false};P.x=30;P.y=256;P.face='s';P.flip=false;this.ints=[{x:470,y:132,r:20,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:470,y:136}),keep:true}];
+  this.ints.push(cityLink(42,250,'PRAÇA','Voltar ao cruzamento','scramble',{x:444,y:120}),
+   cityLink(388,140,'GALERIA','Voltar pela galeria','dogen',{x:510,y:182}));
+  if(a.ret){P.x=a.ret.x;P.y=a.ret.y+8}
+  G.prog.seen.hunters=1;restoreFriends(this);
+  camSnap(this,P.x,P.y);A.loop('city');MUS.play('city');if(a.ret){P.face='d';camSnap(this,P.x,P.y);this.shops.forEach(s=>{s.s=0;if(s.b.x+s.b.w+50<P.x)s.on=0});fadeTo(0,16);G.fade=1;G.cut=false;obj('Chegue ao colégio — leste');return}
   G.fade=1;(async()=>{G.cut=true;await fadeTo(0,30);await narr('As lojas erguiam as portas de aço.');G.cut=false;obj('Chegue ao colégio — leste')})()},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-40,.1);
   const L=sc.light;L.t++;if(L.t>(L.ped?280:250)){L.t=0;L.ped=!L.ped;sfx.blip()}
@@ -156,8 +182,8 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   if(!G.cut&&!sc.gate&&P.x>=1290&&P.y<160){sc.gate=1;sc.gateScene()}
   if(sc.walk&&!G.cut){const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>3){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false;a.face=P.face;a.flip=P.flip}};fl(sc.haru,-18,2);fl(sc.kuro,18,3);
    if(G.t%200===20)bark('kuro',pick(['— ...e aí o professor nem percebeu que eu tava dormindo!','— Hoje tem pão de melão na cantina, eu juro.','— Shin, cê viu o jogo ontem? Não? Cara, perdeu!']),150);if(G.t%200===120)bark('haru',pick(['— Kuro, ninguém acredita nessa história.','— Shin, você vai almoçar com a gente hoje.','— Vocês dois são impossíveis.']),130);
-   if(!sc.sleeveDone&&P.x>1330){sc.sleeveDone=1;sc.sleeve()}if(sc.sleeveDone===2&&P.y<136&&P.x>1360&&P.x<1410){sc.walk=0;sc.hunters()}}
-  if(!G.cut&&!sc.gate&&!sc.honkT)hint(P.x>660&&P.x<830&&!sc.light.ped&&(Math.abs(P.y-ST.road[0])<14||Math.abs(P.y-ST.road[1])<14)?'Sinal fechado — espere':'')},
+   if(!sc.sleeveDone&&P.x>1330&&P.y<160){sc.sleeveDone=1;sc.sleeve()}if(sc.sleeveDone===2&&P.y<136&&P.x>1360&&P.x<1410){sc.walk=0;sc.hunters()}}
+  if(!G.cut&&!sc.gate&&!sc.honkT&&!sc.near)hint(P.x>660&&P.x<830&&!sc.light.ped&&(Math.abs(P.y-ST.road[0])<14||Math.abs(P.y-ST.road[1])<14)?'Sinal fechado — espere':'')},
  async gateScene(){G.cut=true;obj('');hint('');await walkTo(P,1328,136,1);P.face='s';P.flip=false;
   await narr('A escola era seu porto seguro.');sfx.bell();await narr('Mas hoje a névoa estava fria demais.');
   this.focus=this.haru;await zoomTo(3,this.haru.x,this.haru.y-24,26,.5,'40,24,10');MUS.state('warm');await narr('Até ele ver Haru.');await narr('Laranja no meio do cinza.');await narr('O nó no peito se desfez.');await zoomReset(16);this.focus=null;
@@ -170,13 +196,13 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   await narr('Hakkai deixou. Era a parte boa da manhã.');
   const kuro=mk('kuro',1250,134,{speed:2.4});this.kuro=kuro;this.actors.push(kuro);await walkTo(kuro,1304,134,2.6);kuro.pose='atk3';for(let i=0;i<14;i++){kuro.x+=1.3;kuro.z=Math.sin(i/14*Math.PI)*16;await wait(1)}kuro.z=0;kuro.pose=null;kuro.x=1318;kuro.y=138;shake(4,14,0,1);sfx.heavy();P.y+=3;
   await zoomTo(2,kuro.x,kuro.y-24,6,.3);await say('kuro','— Olha o milagre! O morto-vivo chegou no horário!','grin');await zoomReset(10);walkTo(kuro,1346,142,1.6).then(()=>{kuro.face='s'});
-  this.walk=1;G.cut=false;obj('Entre no colégio com eles');this.baseHint=''},
+  G.prog.seen.friends=1;this.walk=1;G.cut=false;obj('Entre no colégio com eles');this.baseHint=''},
  async sleeve(){G.cut=true;cine(PN.sleeve,{fade:10});await narr('A mão dele tremia.');await narr('Haru segurou a manga dele, sem dizer nada.');await cineEnd(8);
-  await zoomTo(3,this.haru.x,this.haru.y-24,16,.5,'40,24,10');await say('haru','— Depois da aula você vai me contar desse sonho.','smile');await zoomReset(14);gotMem(2);this.sleeveDone=2;G.cut=false},
+  await zoomTo(3,this.haru.x,this.haru.y-24,16,.5,'40,24,10');await say('haru','— Depois da aula você vai me contar desse sonho.','smile');await zoomReset(14);gotMem(2);G.prog.seen.promise=1;this.sleeveDone=2;G.cut=false},
  async hunters(){G.cut=true;obj('');this.haru.moving=this.kuro.moving=false;P.face=this.haru.face=this.kuro.face='d';
-  await narr('O caos de Kuro. O conforto de Haru.');await narr('Era tudo o que ele tinha.');await wait(30);
-  await narr('E era tudo o que ele estava prestes a perder.');
-  await fadeTo(1,40);A.stop('city');go('school',{})},
+  if(!G.prog.seen.meiryo){G.prog.seen.meiryo=1;await narr('O caos de Kuro. O conforto de Haru.');await narr('Era tudo o que ele tinha.');await wait(30);
+  await narr('E era tudo o que ele estava prestes a perder.');}
+  await fadeTo(1,40);A.stop('city');go('school',G.prog.seen.inSchool?{ret:{x:50,y:190}}:{})},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');
   const ox1=-((cam.x*.25)%900),ox2=-((cam.x*.5)%1100);for(let x=ox1-900;x<w;x+=900)ctx.drawImage(SCENERY.bake(ENV.sky1,'sky1'),Math.round(x),Math.round(-cam.y*.3+10));fogLayer(cam.x*.3+G.t*.05,10,.8);
   for(let x=ox2-1100;x<w;x+=1100)ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),Math.round(x),Math.round(-cam.y*.5+10));
@@ -187,7 +213,8 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   ctx.strokeStyle='#2a2a30';ctx.lineWidth=1;for(let x=110;x<1010;x+=230){for(const dy of[14,18]){ctx.beginPath();ctx.moveTo(x+5,dy);ctx.quadraticCurveTo(x+120,dy+14,x+235,dy);ctx.stroke()}}
   const sig=[[686,140],[804,262]].map(([lx,ly])=>signalObj(lx,ly,()=>sc.light.ped)),cars=sc.cars.map(c=>carObj(c,c.dir>0?ST.lanes[0]:ST.lanes[1]));
   {const cx=444;ctx.fillStyle='#4a2e20';ctx.fillRect(cx,40,52,10);text('CAFÉ',cx+26,42,'#ffe08a',1,'c');ctx.globalCompositeOperation='lighter';glow(cx+26,90,36,'#ffc880',.3);ctx.globalCompositeOperation='source-over'}
-  sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
+  markPassages(sc);sortDraw(sc.props.concat(sc.actors,cars,sig));drawPts();
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.45,.24,110);fogLayer(cam.x*1.25+G.t*.1,h*.1,.15);
   {const px=P.x-cam.x;for(let i=0;i<9;i++){const x=((i*190-cam.x*1.3)%1710+1710)%1710-60;if(x<w+20){ctx.globalAlpha=Math.abs(x+3-px)<16?.3:1;ctx.fillStyle='#16161c';ctx.fillRect(Math.round(x),Math.round(h*.55),6,h)}}ctx.globalAlpha=1}
   ctx.fillStyle='rgba(200,206,216,.12)';ctx.fillRect(0,0,w,h);if(sc.rot>0){ctx.globalAlpha=sc.rot*.42;ctx.fillStyle='#8a9a2a';ctx.fillRect(0,0,w,h);ctx.globalAlpha=sc.rot*.25;ctx.fillStyle='#2a1a04';ctx.fillRect(0,0,w,h*.4);ctx.globalAlpha=1}}};
+

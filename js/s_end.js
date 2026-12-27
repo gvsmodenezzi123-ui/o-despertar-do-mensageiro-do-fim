@@ -23,9 +23,9 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   MUS.state('ruin',1);await zoomTo(3,P.x,P.y-8,24,.75,'30,0,40');await narr('Aqueles não eram mais seus braços.');
   await narr('Roxos. Necrosados até os ombros.');sfx.violet(.6);shake(1.5,10);await narr('Veias de luz pulsando sob a pele.');await zoomReset(14);
   hint(TOUCH?'USE O ANALÓGICO PARA LEVANTAR':'MOVA-SE PARA LEVANTAR');let mv=0;await until(()=>{if(inp.h('left')||inp.h('right')||inp.h('up')||inp.h('down'))mv++;return mv>20});hint('');P.lie=false;P.lieR=null;P.pose=null;sfx.hurt();shake(2,10);
-  MUS.state('explore',2);A.loop('siren');sc.siren=.4;sc.speedMul=.45;G.cut=false;obj('Ande pelas ruínas');sc.free=true;sc.freeT=0;
-  sc.ints=[{x:sc.clock.x,y:sc.clock.y+10,r:20,label:'Relógio do colégio',fn:()=>sc.seeClock()},{x:sc.page.x,y:sc.page.y,r:16,label:'Folha chamuscada',off:sc.page.got,fn:()=>sc.takePage()}];
-  await until(()=>sc.clock.seen||sc.freeT>900);sc.free=false;sc.ints=null;G.cut=true;obj('');hint('');
+  MUS.state('explore',2);A.loop('siren');sc.siren=.4;walkTo(sc.lu,306,212,1.4);sc.speedMul=.45;G.cut=false;sc.free=true;sc.depart=false;
+  obj('Explore ou fale com Lúcios');sc.ints=[{x:sc.clock.x,y:sc.clock.y+10,r:20,label:'Relógio do colégio',fn:()=>sc.seeClock()},{x:sc.page.x,y:sc.page.y,r:16,label:'Folha chamuscada',off:sc.page.got,fn:()=>sc.takePage()},{a:sc.lu,r:28,label:'Falar com Lúcios',keep:true,fn:()=>{sc.depart=true}}];
+  await until(()=>sc.depart);sc.free=false;sc.ints=null;G.cut=true;obj('');hint('');
   sc.ji.lie=false;await walkTo(sc.lu,P.x-26,P.y+4,.9);sc.lu.face='s';sc.lu.flip=false;P.face='s';P.flip=true;
   await say('lucios','— Isso nos seus braços, garoto, é o recibo.','cold');
   await say('hakkai','— Q-Que... porra é essa... em mim?','pain');
@@ -53,9 +53,10 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   await say('lucios','— Deixa, moleque. Pra ela, você virou uma arma.','cold');
   await say('lucios','— Se ficar, o governo prende você e apaga ela.','cold');await say('lucios','— Se vier, ela vive achando que foi um pesadelo.','cold');
   {const sv=progView();if(sv.saved>=sv.savedT)await say('lucios','— Os três que você tirou de lá vão viver. Ela também, se você for.','n');else if(sv.saved>0)await say('lucios','— Os que você tirou de lá vão viver. Ela também, se você for.','n');else await say('lucios','— Ninguém daquele corredor saiu. Ela é a única que sobrou.','cold')}
-  await say('lucios','— Escolhe. Salvar a menina, ou provar que é humano?','angry');
-  const c=await choose(['Salvar a menina','Provar que é humano'],'Escolhe.');
-  if(c===1){await zoomTo(2,h.x,h.y-16,16,.5);await narr('Ela ainda chorava. Com medo dele.');await zoomReset(12);await narr('Hakkai sempre aguentava calado.');await choose(['Salvar a menina'],'Escolhe.')}
+  await say('lucios','— Se quer proteger a Haru, precisa partir.','angry');
+  const c=await choose(['Perguntar pelos colegas','Pedir um instante com Haru'],'Antes de partir');
+  if(c===0)await say('lucios',progView().saved?'— Os que saíram com vida precisam que você suma daqui.':'— Não dá mais pra voltar àquele corredor.','cold');
+  else await say('lucios','— Um instante. Eu vigio a entrada.','n');
   await narr('O peito virou um vazio gelado.');
   P.dot=false;G.cut=false;obj('Vá até Haru');
   let zin=false;
@@ -66,6 +67,7 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   await say('hakkai','— Desculpa, Haru.','sadsmile');await say('hakkai','— Eu te amo. Sempre amei.','sadsmile');
   MUS.state('sad',2);await narr('A mão dela tocou a dele. Uma última vez.');
   await say('haru','— Shin... não vai...','cry');
+  if(G.prog.talked.afterClass)await say('hakkai','— Guarda meu lugar na janela, tá?','sadsmile');
   await narr('“Depois da aula você vai me contar desse sonho.”');
   await narr('Ele sorriu. Sem vida.');
   await say('hakkai','— Fica viva.','sadsmile');
@@ -83,12 +85,12 @@ SCN.epi={enter(){resetPlayerFlags();const sc=this;sc.mapW=AR.W;sc.mapH=AR.H;sc.b
   P.hidden=true;P.fadeOut=0;P.alpha=null;sc.lu.hidden=true;sc.ji.hidden=true;sc.dark=0;await zoomReset(6);await wait(30);sc.focus={x:h.x,y:h.y};await zoomTo(3,h.x,h.y-16,40,.8,'10,0,20');await wait(40);await say('haru','— ...Depois da aula.','cry');await wait(40);await zoomReset(30);G.hud=false;A.stop('siren');sc.siren=0;await fadeTo(1,60);
   await banner('Shin Hakkai deixou de existir em Shibuya.',190);
   await banner('Agora, restava apenas a guerra.',190,true);c1ToC2()},
- async seeClock(){this.clock.seen=true;this.focus=this.clock;await zoomTo(3,this.clock.x,this.clock.y,20,.6);await narr('O relógio do colégio. Parado.');await narr('07:03. A hora em que a vida dele acabou.');await zoomReset(14);this.focus=null},
+ async seeClock(){this.clock.seen=true;this.focus=this.clock;await zoomTo(3,this.clock.x,this.clock.y,20,.6);await narr('O relógio do colégio. Parado.');await narr('Os ponteiros pararam antes da primeira aula.');await zoomReset(14);this.focus=null},
  async takePage(){this.ints[1].off=true;this.page.got=true;await narr('Outra página do livro de contos.');gotPage(4)},
  onBack(){if(++this.sobT%80===1){sfx.sob();hint('NÃO OLHE PARA TRÁS.')}},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.08);
   if(P.fadeOut)P.alpha=Math.max(0,(P.alpha==null?1:P.alpha)-.012);if(sc.tear!=null&&sc.tear<70){sc.tear++;const tx=P.x+(P.flip?-2:2),ty=P.y-35+Math.min(8,sc.tear*.25);if(sc.tear<32)part({x:tx,y:ty,vx:0,vy:0,l:2,L:2,c:'#bfe9ff',s:1,g:0});else if(sc.tear===32)part({x:tx,y:ty,vx:0,vy:.4,l:30,L:30,c:'#bfe9ff',s:1,g:.05,gy:P.y,b:0})}
-  if(sc.free){sc.freeT++;if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&Math.random()<.004&&!P.stun){P.stun=26;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
+  if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&Math.random()<.004&&!P.stun){P.stun=26;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
   for(const hl of sc.heli){hl.x+=hl.v;if(hl.x>720)hl.x=-120;if(hl.x<-140)hl.x=700}if(G.t%50===0&&sc.siren)sfx.heli();
   sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.dark>0&&G.t%2===0)part({x:RFX+rnd(-24,24),y:RFY+4+rnd(-40,30),vx:-.5,vy:0,l:30,L:30,c:pick(['#5e2370','#1c1922','#9fe8ff']),s:1,g:0,add:1});if(sc.noBack&&G.t%140===0)sfx.sob()},
  draw(){const sc=this;worldBegin();drawArena(sc);if(sc.dark)rift(RFX,RFY,90,sc.dark,'#3a1450','#7d22c0',true,5);
@@ -107,3 +109,4 @@ function showEnd(){const s=G.stats,t=Math.round((performance.now()-s.start)/1000
  const V=progView(),rows=[['TEMPO',Math.floor(t/60)+'M '+String(t%60).padStart(2,'0')+'S'],['NÍVEL',V.lv],['COLEGAS SALVOS',V.saved+'/'+V.savedT],['MEMÓRIAS',V.mem+'/'+V.memT],['CONTOS DE NINAR',V.pages+'/'+V.pagesT],['PULSO EXPONENCIAL','×'+(s.voto||1)],['ESQUIVAS PERFEITAS',s.perfect],['QUEDAS',s.deaths]];
  try{localStorage.removeItem('chumon_ck3')}catch(e){}G.ck=null;G.hud=false;
  openMenu({title:'CAPÍTULO 1 CONCLUÍDO',sub:'A GUERRA COMEÇOU',stats:rows,items:[{t:'CAPÍTULO 2 ▸',fn:()=>startC2()},{t:'REJOGAR',fn:()=>start()},{t:'REJOGAR A LUTA',fn:()=>{newPlayer();G.stats=newStats();go('corridor',{retry:true,noCk:true})}},{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(showEnd)},{t:'TÍTULO',fn:()=>go('title')}]})}
+
