@@ -134,9 +134,21 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   /* presságio 4: o tremor */
   sfx.rubble();shake(3,40,0,1);for(const s of sc.cls.concat([sc.haru,sc.kuro]))s.shiver=true;await narr('As carteiras tremeram. O giz caiu da mão da professora.');for(const s of sc.cls.concat([sc.haru,sc.kuro]))s.shiver=false;
   /* lá fora: os caçadores percebem */
-  MUS.stop();cine(PN.face('lucios','shock','',['#1c2238','#0a0e1c'],{}),{fade:8});await narr('Na rua, dois homens pararam ao mesmo tempo.');
-  await say('lucios','— Tarde demais.','shock');cine(PN.face('jinichi','angry','',['#3a2a10','#1a1208'],{glow:'#ffd23a'}),{fade:4});await say('jinichi','— Coletores?','angry');
-  cine(PN.face('lucios','cold','',['#1c2238','#0a0e1c'],{}),{fade:4});await say('lucios','— Não... Aetheria mandou um executor.','cold');await cineEnd(8);
+  MUS.stop();
+  cine((t,w,h)=>{
+   const x=Math.floor(w/2),y=Math.floor(h*.65);
+   ctx.drawImage(ENV.alley,Math.round((400-w)/2),Math.round(180-y),w,h,0,0,w,h);
+   for(const [id,sg] of [['lucios',-1],['jinichi',1]]){
+    const speaking=dlg.who===id;
+    const pose=t<22?'walk':speaking?(t%36<16?'reach':'lean'):'idle';
+    const im=charFrame(id,'s',pose,pose==='walk'?(t>>2)&3:(t>>4)&1,'');
+    ctx.save();ctx.translate(x+sg*(21+Math.max(0,22-t)),y);ctx.scale(-sg,1);
+    ctx.drawImage(im,-16,-FY);ctx.restore()
+   }
+  },{fade:8});
+  await narr('Dois homens pararam ao mesmo tempo.');
+  await say('lucios','— Tarde demais.','shock');await say('jinichi','— Coletores?','angry');
+  await say('lucios','— Não... Aetheria mandou um executor.','cold');await cineEnd(8);
   /* o silêncio e a janela */
   A.stop('drone');await wait(50);await narr('Então, silêncio. Nem os carros.');
   for(const s of sc.cls)walkTo(s,s.x<210?50+Math.random()*30:330+Math.random()*40,82+Math.random()*10,1.2);await say('st2','— Gente... olha o céu.','shock');

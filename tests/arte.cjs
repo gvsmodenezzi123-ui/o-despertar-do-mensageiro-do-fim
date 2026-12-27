@@ -65,6 +65,32 @@ for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
 
  }catch(e){console.error(t);throw e}}}
 if(iCase!==63)throw Error('Total inesperado de casos '+iCase)
+G.tutDone=null;$('tut').hidden=true;devBoot();G.prog=newProg();G.stats=newStats();newPlayer()
+devB(5);G.prog.lv=19;G.prog.xp=XPN[18];devGo('c2canal',{});await ticks(30)
+const canal=G.scene
+for(const [x,y] of [[120,260],[267,408],[623,570],[820,262],[1190,610],[1372,403],[1477,250]]){
+ check(!blocked(x,y,canal),'Ponte bloqueada');P.x=x;P.y=y;camSnap(canal,x,y);render();saveFrame('canal'+x,cv)
+}
+P.x=1660;P.y=255;await ticks(2);check(G.name==='c2canal'&&P.x<1655,'Galpão 19')
+gainXP(XPN[19]-G.prog.xp);P.x=1660;await ticks(25);check(G.name==='c2gate','Galpão 20')
+G.prog.seen.gateIn=1;devGo('c2gate');await ticks(115)
+const gate=G.scene;check(gate.ji.exitJump?.done,'Saída de Jinichi')
+P.x=388;P.y=318;pressed.atk=true;await ticks(90,true)
+check(G.ck.arg.at?.[0]===388&&gate.ji.exitJump?.done,'Fonte sem nova saída')
+devGo('c2reactor',{phase:'B'});await ticks(260,true)
+const rx=G.scene;check(!G.cut,'Entrada de Julios')
+rx.hitJ(999,true);await ticks(280)
+check(rx.J.hp===0&&rx.J.st==='final','Sem regeneração na esquiva')
+P.x=rx.J.x-31;P.y=rx.J.y;P.fx=1;P.fy=0;held.right=true;pressed.dash=true;await ticks(16);held.right=false
+check(rx.fin,'Esquiva atravessou');await ticks(350,true);check(rx.J.dead,'Julios morreu')
+devGo('a3malik');await ticks(25);const king=G.scene
+check(king.m.hp===king.m.max&&G.bossBar(),'Rei vivo')
+for(let i=0;i<4600&&!G.menu;i++)await ticks(1)
+check(P.dead&&G.name==='a3malik','Derrota real na fronteira')
+devGo('school');await ticks(220,true)
+for(const friend of [G.scene.haru,G.scene.kuro]){
+ leaveParty(friend);check(!friend.exitJump,'Colega saiu da tela '+friend.id)
+}
 // Exercita a ligação de ida e volta sem contornar o covil nem alterar Belt.
 G.tutDone=null;$('tut').hidden=true
 devBoot();G.prog=newProg();G.stats=newStats();newPlayer()
@@ -107,7 +133,7 @@ P.x=1660;P.y=1100;pressed.atk=true;await ecoWait(1)
 if(G.ck?.arg?.at?.[0]!==1660)throw Error('Fonte')
 closeDlg();start(JSON.parse(JSON.stringify(G.ck)));await ecoWait(18)
 if(!G.scene.loot[10]||lootAt(10)||blocked(P.x,P.y,G.scene))throw Error('Retorno aos Ecos')
-devA();G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
+devA();gainXP(XPN[25]-G.prog.xp);P.hp=P.hpMax;G.prog.passiva=1;G.prog.ae.estein=1;go('a3dune',{})
 for(let j=0;j<3000&&G.cut&&!G.menu;j++){if(dlg.on&&j%32===0)pressed.atk=true;step();await Promise.resolve();if(j%4==0){render();if(G.scene.ji.aura&&j%16===0)saveFrame('dune'+j,cv)}}
 if(G.scene.ji.aura!=='red')throw Error('Tensão de Jinichi');
 const dune=G.scene
@@ -156,7 +182,14 @@ for(let i=0;i<28000&&!G.menu&&!P.dead;i++){
   if(!goldShots.has(G.scene.shot)){render();goldShots.add(G.scene.shot)}
   check(G.cut&&!G.hud,'Audiência sem HUD')
  }
- if(!G.cut&&G.name==='a3kaiser'){
+ if(!G.cut&&G.name==='a3malik'){
+  const m=G.scene.m,dx=m.x-P.x,dy=m.y-P.y
+  G.prog.kSel=KSK.findIndex(k=>k.id==='passiva');if(!P.passiva&&P.ten>=25)pressed.pulse=true;
+  held.right=dx>9;held.left=dx<-9;held.up=dy<-8;held.down=dy>8
+  if(!m.hidden&&Math.hypot(dx,dy)<40&&P.atkT<=4)pressed.atk=true
+  if(m.mark&&m.t===46||m.st==='knee'&&m.t===13)pressed.dash=true
+  if(G.scene.t%25===0)render()
+ }else if(!G.cut&&G.name==='a3kaiser'){
   rounds.add(G.scene.phase);playKaiser(G.scene)
  }else if(!G.cut){
   const r=dune.trilha,[x,y]=r.nodes[r.main[waypoint]]
@@ -171,7 +204,7 @@ for(let i=0;i<28000&&!G.menu&&!P.dead;i++){
 held.guard=held.atk=held.right=held.left=held.up=held.down=false
 if(!G.menu?.title.includes('CONTINUA')||!dune.finish||dune.spawn<8||!dune.refuge||dune.m.hidden||dune.so.hidden||!dune.ji.hidden||!G.prog.ae.dune||G.prog.ae.duneWin!=null)throw Error('Final da fuga '+P.x+' '+P.y+' hp '+P.hp+' alvo '+waypoint+' encontros '+dune.spawn)
 if(!G.prog.ae.epitafio||G.ck.name!=='a3kaiser'||!SCN.a3epitafio.cast.m.hidden||!SCN.a3epitafio.cast.s.lie||!SCN.a3epitafio.cast.j.lie||!SCN.a3epitafio.cast.h.lie)throw Error('Desfecho da fronteira')
-check(plates.size===3,"Ilustrações do final")
+check(G.prog.ae.frontier,'Vitória sobre Malik');check(plates.size===3,"Ilustrações do final")
 for(const shot of ['thor','aperto','soco','nevoa','forca','lamina','casulo','correntes','reliquia','ravina','fenda','queda','magnolia','missao'])if(!shots.has(shot))throw Error('Corte perdido '+shot)
 for(const id of ['muralha','audiencia','lancas','cicatriz','pacto','geada','parede','vitral','pouso','telhados','choque'])check(goldShots.has(id),id)
 check(rounds.size===2&&G.prog.ae.kaiser&&G.scene.l.lie&&G.ck.arg.complete,'Queda de Kaiser')
@@ -232,7 +265,7 @@ G.prog=newProg();devB(5);G.prog.seen.hallIn=1;G.prog.c2hallClear=1
 devGo('c2hall',{});await ecoWait(36)
 const hall=G.scene;P.x=hall.L.door[0]-48;await ecoWait(3)
 check(!hall.done&&hall.en.length===3,'Reforços do reator')
-gainXP(XPN[11]-G.prog.xp);await ecoWait(2);check(!hall.done,'Reator ainda em combate')
+gainXP(XPN[19]-G.prog.xp);await ecoWait(2);check(!hall.done,'Reator ainda em combate')
 for(const e of hall.en)e.dead=true
 await ecoWait(2);check(hall.done,'Reator liberado')
 devA();G.prog.passiva=1;G.prog.kUnlock=1;G.prog.kSel=1;
@@ -301,9 +334,13 @@ for(let i=0;i<1600&&G.name==='a3zaman';i++){
 }
 check(z.props[0].hidden&&!z.solids.includes(z.props[0]._sol),'statue');check(G.name==='a3estein'&&G.prog.passiva,'passiva')
 await ticks(58);render();saveFrame('estein',cv)
+const heroXP=G.prog.xp
+G.buff.atk=60;gainXP(500);openInv()
+check(P.hpMax===320&&pwr()===4.2&&!INV.on&&G.prog.xp===heroXP,'Ficha e XP de Estein')
+G.buff.atk=0
 
 check(P.y-cam.y<VIEW.h-30&&G.scene.m.y-cam.y>45,'missing fighter')
-devGo('a3dune',{retry:true});await ticks(560,true);check(!G.cut,'run')
+devGo('a3dune',{retry:true});await ticks(560,true);check(!G.cut,'run');check(P.id!=='estein'&&P.hpMax===hpBase(),'Retorno de Hakkai')
 P.hp=1;held.right=true;await ticks(124);held.right=false
 for(let i=0;i<1000&&!P.dead;i++)await ticks(1)
 check(P.dead,'wipe')

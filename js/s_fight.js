@@ -49,7 +49,7 @@ function heal(n){P.hp=Math.min(P.hpMax,P.hp+n);addWord('+'+n+' HP',P.x,P.y-50,'#
 function corObj(){const v=progView();obj(v.saved>=v.savedT?'Encontre Haru':'Encontre Haru · presos salvos '+v.saved+'/'+v.savedT)}
 SCN.corridor={enter(a){
  if(a.resume&&this.ints){
-  resetPlayerFlags();this.hz=[];this.ep=[];P.x=a.resume==='sala_2b'?152:254;P.y=206;
+  resetPlayerFlags();this.hz=[];this.ep=[];P.x=a.resume==='sala_2b'?152:62;P.y=206;
   G.hud=true;G.cut=false;camSnap(this,P.x,P.y-30);fadeTo(0,14);corObj();return
  }
  G.prog.haruExit=false;resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=COR.W;sc.mapH=COR.H;sc.bounds={x:8,y:104,w:COR.W-16,h:142};sc.solids=[];sc.en=[];sc.ep=[];sc.hz=[];sc.rings=[];
@@ -117,7 +117,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.haru=mk('haru',P.x,P.y,{v:'f'});sc.lu=mk('lucios',-30,290);sc.ji=mk('jinichi',-30,300);sc.lu.hidden=sc.ji.hidden=true;sc.actors=[P,sc.haru,sc.lu,sc.ji];
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:P2.car2;return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
   sc.solids=RUBS.map(([x,y,i])=>{const im=PROP.chunk[i];return{x:x+2,y:y+im.height-10,w:im.width-4,h:8,rub:true,hp:3,img:im,ix:x,iy:y}}).concat(sc.covers.map(c=>{const s={x:c.x+3,y:c.base-10,w:c.w-6,h:8,cover:c};c.solid=s;return s}));
-  sc.props=arenaProps();P.dead=false;P.dirty=true;P.hpMax=hpBase();if(a.retry)P.hp=100;P.hp=Math.max(P.hp,1);
+  sc.props=arenaProps();P.dead=false;P.dirty=true;P.hpMax=hpBase();if(a.retry)P.hp=P.hpMax;P.hp=Math.max(P.hp,1);
   G.hud=true;G.boss=false;G.climax=true;G.climaxBar='ten';G.tenLabel=null;sc.fall=null;sc.bigTele=null;sc.echo=null;sc.erase=null;sc.taught={};A.loop('fire');A.loop('drone');MUS.state('combat');sc.phase=a.phase||2;
   G.bossBar=()=>D.alive&&!D.fly&&!G.cut?{n:'ESCAMAS DO EXECUTOR',hp:D.hp,max:D.max}:null;
   if(sc.phase===2)sc.intro2();else if(sc.phase===4){sc.setup3(true);sc.bar.on=false;sc.lu.hidden=sc.ji.hidden=true;sc.start4(a.vn||0)}else sc.setup3(true)},

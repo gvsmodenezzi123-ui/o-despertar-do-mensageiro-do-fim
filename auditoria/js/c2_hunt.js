@@ -46,7 +46,7 @@ function stepLeaps(list){for(const a of list){const L=a.leap;if(!L)continue;L.t+
 
 /* ---------- inimigos humanos (capangas e guardas) ---------- */
 const HUMT={capanga:{hp:11,r:8,dmg:9,spd:1.15,xp:12,coin:5,wind:16,knife:1},guarda:{hp:17,r:8,dmg:11,spd:1,xp:16,coin:7,wind:18,block:.45,combo:2}};
-function humSpawn(sc,k,x,y,o={}){const T=HUMT[k],e=mk(k,x,y,Object.assign({k,hum:1,hp:T.hp,max:T.hp,r:T.r,st:'in',t:0,cd:rnd(20,60),vx:0,vy:0,hitT:0,dead:false,speed:T.spd,face:'d',slot:rnd(0,6.28),knCd:rnd(60,160),hits:0},o));(sc.en||(sc.en=[])).push(e);burst(x,y-10,8,['#8a8478','#cfd6e4'],1.2,16,1);return e}
+function humSpawn(sc,k,x,y,o={}){const T=HUMT[k],e=mk(k,x,y,Object.assign({k,hum:1,hp:fieldHP(sc,T.hp),max:fieldHP(sc,T.hp),r:T.r,st:'in',t:0,cd:rnd(20,60),vx:0,vy:0,hitT:0,dead:false,speed:T.spd,face:'d',slot:rnd(0,6.28),knCd:rnd(60,160),hits:0},o));(sc.en||(sc.en=[])).push(e);burst(x,y-10,8,['#8a8478','#cfd6e4'],1.2,16,1);return e}
 function humTargets(sc){const L=[];for(const e of sc.en||[])if(!e.dead)L.push({owner:e,x:e.x,y:e.y-14,r:e.r+4,hit:(n,h)=>humHit(sc,e,n,h)});for(const k of sc.knives||[])L.push({owner:k,x:k.x,y:k.y,r:5,hit:()=>{k.dead=1;burst(k.x,k.y,6,['#cfd6e4','#ffffff'],1.2,10,1);sfx.clang()}});return L}
 function humHit(sc,e,n,heavy){const T=HUMT[e.k];
  /* o guarda bloqueia golpes leves de frente: quebre com golpe pesado ou pelas costas */
@@ -54,7 +54,7 @@ function humHit(sc,e,n,heavy){const T=HUMT[e.k];
  const d=Math.round(n*(e.stun>0?1.4:1)*10)/10;e.hp-=d;e.hitT=10;e.shiver=true;const a=Math.atan2(e.y-P.y,e.x-P.x),k=heavy?4.6:2.2;e.vx+=Math.cos(a)*k;e.vy+=Math.sin(a)*k;
  if(heavy&&e.st==='guard'){e.stun=40;addWord('GUARDA QUEBRADA',e.x,e.y-44,'#ffe08a')}if(e.st==='wind'||e.st==='strike'||heavy){e.st='rec';e.t=0}
  addNum(d,e.x,e.y-34,'#ffe08a');burst(e.x,e.y-14,6,['#ffffff','#ffd0a0'],1.5,12,1);
- if(e.hp<=0){e.dead=true;e.lie=true;e.shiver=false;e.st='dead';e.t=0;sfx.thud(1);gainXP(T.xp,e.x,e.y-40);coinDrop(e.x,e.y,T.coin+(Math.random()*3|0));P.ten=Math.min(100,P.ten+6);G.stats.brasas++}}
+ if(e.hp<=0){e.dead=true;e.lie=true;e.shiver=false;e.st='dead';e.t=0;sfx.thud(1);gainXP(T.xp*rewardRate(sc),e.x,e.y-40);coinDrop(e.x,e.y,T.coin+(Math.random()*3|0));P.ten=Math.min(100,P.ten+6);G.stats.brasas++}}
 function humUpdate(sc){if(!sc.en)return;const live=sc.en.filter(e=>!e.dead),atk=live.filter(e=>e.st==='wind'||e.st==='strike'||e.st==='throw').length;let n=0;
  for(const e of sc.en){e.t++;if(e.hitT>0&&--e.hitT===0)e.shiver=false;if(e.stun>0)e.stun--;
   if(e.dead){e.alpha=Math.max(0,1-(e.t-40)/30);if(e.t>70)e.gone=1;continue}
@@ -324,7 +324,7 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
   await say('coletor2','— É suicídio ir lá. O mandante governa as sombras de Belt há décadas. Não deixa testemunhas.','fear');
   sc.ji.aura=0;await narr('Jinichi retirou a eletricidade e fez sinal para o homem fugir. Ele não olhou para trás.');
   c.face='l';walkTo(c,880,L.G0+60,2.4);await wait(50);c.hidden=true;sc.girls=0;
-  G.prog.c2docks=1;gainXP(50);sc.focus=null;await zoomReset(12);await timeCard('22:00','O ESTALEIRO DA CORRENTE');go('c2gate',{})},
+  G.prog.c2docks=1;gainXP(50);sc.focus=null;await zoomReset(12);await timeCard('22:00','O ESTALEIRO DA CORRENTE');go('c2canal',{})},
  draw(){const sc=this,L=sc.L,c=sc.col;hDraw(sc,'rgba(8,12,24,.5)',{floor(){
    for(const[lx,ly]of DOCK_LIT){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22;ctx.fillStyle='#ffd884';ctx.beginPath();ctx.ellipse(lx,ly,54,34,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
    if(sc.done||G.cut)return;const sneak=inp.h('guard');
@@ -343,11 +343,11 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
 SCN.c2gate={enter(a){const sc=this,L=C2LAY.gate;hBase(sc,L,'h_gate');sc.bounds={x:6,y:L.F+6,w:L.W-12,h:L.H-L.F-10};
   sc.props=[];for(const x of[150,330])sc.props.push(propObj(C2ENV.gaslamp||PROP.lamp,x-6,L.F+30-50,{base:L.F+30}));
   P.x=240;P.y=L.H-110;P.face='u';sc.ji=mk('jinichi',262,L.H-104,{face:'u'});sc.actors=[P,sc.ji];sc.open=0;camSnap(sc,P.x,P.y-40);MUS.state('tension',1);saveCk('c2gate',a&&a.at?{at:a.at}:{});G.fade=1;
-  sc.ints=[{x:240,y:L.F+14,r:26,label:'Portão do estaleiro',fn:()=>sc.gate()}];mkFont(sc,388,300,()=>saveCk('c2gate',{at:[388,326]}));
+  sc.ints=[{x:240,y:L.F+14,r:26,label:'Portão do estaleiro',fn:()=>sc.gate()}];sc.ints.push({x:110,y:sc.L.H-70,r:34,label:'Voltar ao canal',fn:async()=>go('c2canal',{at:[1590,265],back:true})});mkFont(sc,388,300,()=>saveCk('c2gate',{at:[388,326]}));
   if(a&&a.at){P.x=a.at[0];P.y=a.at[1];sc.ji.x=P.x-20;sc.ji.y=P.y+6}
   (async()=>{G.cut=true;await fadeTo(0,30);if(!G.prog.seen.gateIn){G.prog.seen.gateIn=1;sc.focus={x:70,y:40};await wait(70);await narr('A estrutura era colossal. A corrente subia da base do estaleiro até as nuvens, rumo a Psico.');sc.focus=null;await wait(30)}
    G.cut=false;obj('Entre no estaleiro');hint('Depois do portão não há volta · a fonte de latão cura e salva');setTimeout(()=>hint(''),5000)})()},
- async gate(){const sc=this;G.cut=true;obj('');P.face='u';await walkTo(P,232,sc.L.F+16,1.2);await walkTo(sc.ji,256,sc.L.F+18,1.2);await frameOn(sc,[P,sc.ji],2,16);
+ async gate(){const sc=this;if(progView().lv<20){go('c2canal',{at:[1590,265],back:true});return}G.cut=true;obj('');P.face='u';await walkTo(P,232,sc.L.F+16,1.2);await walkTo(sc.ji,256,sc.L.F+18,1.2);await frameOn(sc,[P,sc.ji],2,16);
   await say('hakkai','— Jinichi, essa luta não é sua. Pode esperar lá fora se quiser.','n');
   sc.ji.face='s';sc.ji.flip=true;await say('jinichi','— O chefe fica pra você, Hakkai. Mas os capangas? Esses são todos meus.','grin');
   sc.focus=null;await zoomReset(10);P.pose='fist';sc.ji.pose='fist';await wait(14);sfx.boom();shake(7,22);sc.open=1;burst(240,sc.L.F,30,['#5aff7a','#c8ffd0','#8a8478'],2.6,30,1);
@@ -432,7 +432,7 @@ function c2Block3End(){const V=progView();openMenu({title:'CAPÍTULO 2 · CONTIN
 function mkFont(sc,x,y,save,o={}){const f={x,y,save,off:!!o.off,draw(){drawFont(this)}};sc.props=sc.props||[];sc.props.push(f);sc.solids=sc.solids||[];sc.solids.push({x:x-17,y:y-9,w:34,h:12});
  const it={x,y:y+14,r:26,label:'Fonte de latão',off:f.off,fn:()=>useFont(sc,f)};f.it=it;(sc.ints||(sc.ints=[])).push(it);(sc.fonts||(sc.fonts=[])).push(f);return f}
 function fontOn(f,on){f.off=!on;if(f.it)f.it.off=!on}
-async function useFont(sc,f){if(G.cut||f.off)return;econFlush();P.hp=P.hpMax;P.ten=Math.max(P.ten,50);sfx.ok();A.tone(880,.2,'sine',.05);A.tone(1320,.3,'sine',.04,0,.12);
+async function useFont(sc,f){if(f.off)return;econFlush();P.hp=P.hpMax;P.ten=Math.max(P.ten,50);sfx.ok();A.tone(880,.2,'sine',.05);A.tone(1320,.3,'sine',.04,0,.12);
  burst(f.x,f.y-14,24,['#7ae8e8','#ffffff','#bfe8ff'],2,26,1);f.pulse=40;f.save();
  const k='font_'+G.name;if(!G.prog.seen[k]){G.prog.seen[k]=1;G.cut=true;await narr('Água espectral escorre do latão. Não molha. Mas a dor recua.');G.cut=false}toast('Vida cheia · progresso salvo')}
 function drawFont(f){const x=Math.round(f.x),y=Math.round(f.y),t=G.t,E=(cx,cy,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fill()};
@@ -451,3 +451,104 @@ SCN.beltRoof.ownBlack=true;if(SCN.c2room)SCN.c2room.noBlack=true;if(SCN.c2chain)
 /* inimigos mais duros em todo o jogo: criaturas de Psico e brasas do Capítulo 1 */
 for(const k in C2E){C2E[k].hp=Math.round(C2E[k].hp*1.3);C2E[k].dmg=Math.round(C2E[k].dmg*1.25)}
 Object.assign(ETYPE.brasa,{spd:1.12,dmg:9,hp:4});Object.assign(ETYPE.maior,{spd:.6,hp:10,dmg:12});ETYPE.lasca.hp=7;
+
+// Canal das Fundições. A mesma geometria delimita a água, as passarelas e os encontros.
+const CANAL=(()=>{
+ const W=1700,H=830,bridges=[212,781,1320];
+ const roads=[[0,165,690,170],[600,165,320,490],[130,535,1570,160],[1090,165,610,170]];
+ for(const x of bridges)roads.push([x,305,104,260]);
+ const inside=(x,y)=>roads.some(([X,Y,w,h])=>x>=X&&x<X+w&&y>=Y&&y<Y+h);
+ const sites=[[340,254],[218,627],[630,580],[776,258],[866,467],[1050,621],[1378,301],[1502,607]];
+ let bg;
+ function build(){
+  const [c,g]=mkC(W,H),rng=prng(326);
+  const block=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+  g.imageSmoothingEnabled=false;
+  block(0,0,W,H,'#132137');
+  for(let i=0;i<5300;i++)block(rng()*W|0,rng()*H|0,2+(rng()*22|0),1,rng()<.6?'#263a50':'#102031');
+  for(let x=0;x<W;x+=1200)g.drawImage(C2ENV.belt,0,24,1200,165,x,0,1200,165);
+  for(const [x,y,w,h] of roads){
+   for(let i=0;i<w;i+=200)for(let j=0;j<h;j+=60)
+    g.drawImage(C2ENV.h_docks,202,144,Math.min(200,w-i),Math.min(60,h-j),x+i,y+j,Math.min(200,w-i),Math.min(60,h-j));
+   for(let i=0;i<w;i++){
+    if(!inside(x+i,y-1)){
+     block(x+i,y,1,5,'#181825');block(x+i,y,1,1,'#a89170')
+    }
+    if(!inside(x+i,y+h)){
+     block(x+i,y+h,1,17,'#111523');block(x+i,y+h,1,6,i%32<2?'#272332':'#524453');
+     block(x+i,y+h,1,1,'#be9261')
+    }
+   }
+  }
+  for(const x of bridges){
+   if(x===781)continue;
+   for(let y=335;y<535;y+=8){
+    block(x,y,104,7,y%3?'#705143':'#644639');block(x,y,104,1,'#ad8262');
+    for(const i of [x,x+100])block(i,y,4,8,'#393042')
+   }
+  }
+  for(const x of [55,445,720,1140,1450,1630]){
+   for(const y of [167,681]){
+    block(x,y-36,3,36,'#171522');block(x-3,y-40,9,12,'#392634');block(x-1,y-38,5,8,'#ffc875');
+    const r=g.createRadialGradient(x,y-35,0,x,y-35,59);
+    r.addColorStop(0,'#ffbe6270');r.addColorStop(1,'#ffbe6200');block(x-60,y-95,120,120,r)
+   }
+  }
+  return c
+ }
+ return {W,H,inside,sites,draw(){if(!bg)bg=build();ctx.drawImage(bg,0,0)}}
+})();
+SCN.c2canal={
+ enter(a){
+  resetPlayerFlags();c2Init();c2UseEnv();beltDress();
+  const {W,H,inside}=CANAL;
+  Object.assign(this,{mapW:W,mapH:H,bounds:{x:12,y:165,w:W-24,h:530},voidAt:(x,y)=>!inside(x,y),
+   combat:true,en:[],knives:[],actors:[P],props:[],solids:[],ints:[],fonts:[],camps:CANAL.sites.map(([x,y])=>({x,y,next:0})),t:0});
+  [P.x,P.y]=a.at||[66,253];P.face='s';P.flip=!!a.back;P.hpMax=hpBase();if(a.retry)P.hp=P.hpMax;
+  for(const [x,y] of [[95,202],[707,570],[1550,209]])mkFont(this,x,y,()=>saveCk('c2canal',{at:[x,y+28]}));
+  for(const [x,y] of [[242,675],[1604,642],[1110,197]]){
+   const key='canal'+x;
+   this.ints.push({x,y,r:25,label:'Abrir remessa',key,off:!!G.prog.talked[key],
+    fn:async()=>{if(talkOnce(key,320)){this.ints.find(i=>i.key===key).off=true;heal(35);sfx.ok()}}})
+  }
+  camSnap(this,P.x,P.y);G.hud=true;G.cut=false;MUS.state('hunt',.4);fadeTo(0,16);
+  saveCk('c2canal',{at:[P.x,P.y]})
+ },
+ targets(){return humTargets(this)},
+ onDeath(){deathMenu(this,()=>go('c2canal',{...G.ck.arg,retry:true}))},
+ update(){
+  this.t++;updPlayer(this);updInts(this);camFollow(this,P.x,P.y-20);
+  if(G.cut||P.dead)return;
+  const lv=progView().lv;
+  const route=P.y>=535?(P.x<1320?'Siga a leste':P.x>=1424?'Volte à ponte a oeste':'Suba pela ponte'):
+    P.x>=1090?(P.y>=335?'Suba pela ponte':'Galpão a leste'):
+    P.x<212?'Ponte a leste':P.x<316||P.x>=600?'Desça até o cais sul':'Desça pelo cais central a leste';
+  obj(route+' · Nv. 20'+(lv<20?' · faltam '+(XPN[19]-G.prog.xp)+' XP':''));
+  for(const camp of this.camps){
+   const d=dist(camp.x,camp.y,P.x,P.y);
+   if(d>185||d<58||camp.next>this.t||this.en.filter(e=>!e.dead).length>=4||this.en.some(e=>e.camp===camp&&!e.dead))continue;
+   camp.next=this.t+930;
+   for(const i of [-1,1])humSpawn(this,i<0?'guarda':'capanga',camp.x+19*i,camp.y,{camp})
+  }
+  humUpdate(this);
+  if(P.x>1655&&P.y<335){
+   if(levelBarrier(this,'Galpão',20))return;
+   G.cut=true;fadeTo(1,14).then(()=>go('c2gate',{}))
+  }
+ },
+ draw(){
+  worldBegin();CANAL.draw();
+  for(const it of this.ints)if(it.key&&!it.off){
+   ctx.drawImage(C2.chest,it.x-12,it.y-17);text('◆',it.x,it.y-28,'#ffdd77',1,'c')
+  }
+  for(const [x,y,dir] of [[264,316,1],[785,316,1],[1372,559,-1]]){
+   for(let i=0;i<2;i++)for(let j=-6;j<=6;j++){
+    ctx.fillStyle=i?'#ca9661':'#ffdc84';
+    ctx.fillRect(x+j,y+dir*(i*8-Math.abs(j)),1,2)
+   }
+  }
+  text('GALPÃO  >',1630,239,'#ffe99d',1,'c');
+  sortDraw(this.actors,this.props,this.en);humTele(this);drawPts();
+  lighting('rgba(15,12,30,.19)',[{x:P.x,y:P.y-15,r:64,a:.4}])
+ }
+};

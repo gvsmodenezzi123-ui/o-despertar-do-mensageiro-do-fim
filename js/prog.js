@@ -11,9 +11,19 @@ Object.defineProperty(G,'col',{configurable:true,get(){if(!G.prog)G.prog=newProg
 const SAVED_T=3;
 function progView(){const pr=G.prog||newProg(),col=pr.col||{pages:[],mem:[]},max=pr.lv>=XPN.length,nx=XPN[pr.lv]||pr.xp,pv=XPN[pr.lv-1]||0;
  return{lv:pr.lv,xp:pr.xp,next:max?null:nx,xpK:max?1:(pr.xp-pv)/Math.max(1,nx-pv),pages:col.pages.length,pagesT:PAGES.length,mem:col.mem.length,memT:MEMS.length,saved:pr.saved||0,savedT:SAVED_T,awake:!!(P&&(P.eyesV||P.necro))||!!(G.stats&&G.stats.voto)}}
-function hpBase(){return 100+((G.prog&&G.prog.lv)||1)*5-5}
-function gainXP(n,x,y){const pr=G.prog;if(!pr)return;pr.xp+=n;if(P&&x!=null)addWord('+'+n+' XP',x,y,'#9fe8ff');
- while(pr.lv<XPN.length&&pr.xp>=XPN[pr.lv]){pr.lv++;if(P&&!P.necro){P.hpMax=hpBase();P.hp=Math.min(P.hpMax,P.hp+20)}toast('NÍVEL '+pr.lv+' · HP máximo +5');sfx.ok();A.tone(660,.1,'square',.06);A.tone(990,.16,'square',.06,0,.1);if(P)burst(P.x,P.y-20,18,['#9fe8ff','#ffffff','#ffe08a'],2,24,1)}}
+function hpBase(){return 100+((G.prog&&G.prog.lv)||1)*9-9}
+function areaLevel(sc){
+ if(G.name==='a3malik'||G.name==='a3dune'||G.name==='a3zaman')return 28;
+ if(G.name?.startsWith('a3'))return sc?.id==='d1'?20:sc?.id==='bacia'?22:25;
+ if(['c2hall','c2reactor'].includes(G.name))return 20;
+ if(G.name==='c2canal')return 16;
+ if(G.name?.startsWith('c2'))return sc?.id==='covil'?10:sc?.id==='ecos'?8:sc?.id==='t4'?9:G.prog.c2boss?12:6;
+ return G.name==='yard'?4:1
+}
+function rewardRate(sc){const lv=areaLevel(sc);return lv>=20?10:lv>=16?7:lv>=10?3:lv>=6?2:1}
+function fieldHP(sc,base){return Math.ceil(base*(1+.079*areaLevel(sc)))}
+function gainXP(n,x,y){if(P?.id==='estein'||n<=0)return;const pr=G.prog;if(!pr)return;pr.xp+=n;if(P&&x!=null)addWord('+'+n+' XP',x,y,'#9fe8ff');
+ while(pr.lv<XPN.length&&pr.xp>=XPN[pr.lv]){pr.lv++;if(P&&!P.necro){P.hpMax=hpBase();P.hp=Math.min(P.hpMax,P.hp+20)}toast('NÍVEL '+pr.lv+' · HP máximo +9');sfx.ok();A.tone(660,.1,'square',.06);A.tone(990,.16,'square',.06,0,.1);if(P)burst(P.x,P.y-20,18,['#9fe8ff','#ffffff','#ffe08a'],2,24,1)}}
 function giveItem(k,n=1){G.prog.items[k]=(G.prog.items[k]||0)+n;toast('Obteve: '+ITEMS[k].n+(n>1?' ×'+n:''));sfx.ok();gainXP(5)}
 function useItem(k){const it=ITEMS[k],pr=G.prog;if(!pr.items[k])return false;if(P.hp>=P.hpMax&&!(it.ten&&P.ten<100)){toast('HP já está cheio.');return false}pr.items[k]--;P.hp=Math.min(P.hpMax,P.hp+it.hp);if(it.ten)P.ten=Math.min(100,P.ten+it.ten);sfx.ok();addWord('+'+it.hp+' HP',P.x,P.y-50,'#6aff8a');return true}
 function talkOnce(key,xp=5){const pr=G.prog;if(pr.talked[key])return false;pr.talked[key]=1;gainXP(xp);return true}
@@ -46,7 +56,7 @@ function hudTutorial(){if(G.prog.tut)return Promise.resolve();G.prog.tut=true;co
 /* ---------- inventário ---------- */
 const INV={on:false,tab:0,sel:0};const TABS=['ITENS','MEMÓRIAS','CÓDICE','PODERES'];
 const SKILLS=[{x:50,y:12,core:1},{x:22,y:36},{x:50,y:40},{x:78,y:36},{x:12,y:64},{x:34,y:66},{x:50,y:70},{x:66,y:66},{x:88,y:64},{x:30,y:90},{x:50,y:94},{x:70,y:90}],SKL=[[0,1],[0,2],[0,3],[1,4],[1,5],[2,6],[3,7],[3,8],[5,9],[6,10],[7,11]];
-function openInv(){if(INV.on||G.menu||!P||G.name==='title'||G.name==='prologue')return;INV.on=true;G.paused=true;INV.sel=0;$('inv').hidden=false;sfx.menu();renderInv()}
+function openInv(){if(['a3estein','a3kaiser'].includes(G.name)||INV.on||G.menu||!P||G.name==='title'||G.name==='prologue')return;INV.on=true;G.paused=true;INV.sel=0;$('inv').hidden=false;sfx.menu();renderInv()}
 function closeInv(){INV.on=false;$('inv').hidden=true;G.paused=false;sfx.menu()}
 function invEntries(){const pr=G.prog;if(INV.tab===0)return Object.keys(ITEMS).filter(k=>(typeof ITEM_BASE==='undefined'||ITEM_BASE.includes(k))||pr.items[k]>0||(pr.got&&pr.got[k])).map(k=>({k,ico:k,n:ITEMS[k].n,c:pr.items[k]||0,d:ITEMS[k].d,use:true}));
  if(INV.tab===1)return MEMS.map((m,i)=>{const g=G.col.mem.includes(i);return{ico:'mem',n:g?m.t:'Memória ???',d:g?m.x:'Ainda não encontrada.',got:g}});

@@ -6,6 +6,7 @@ const SCN={};
 const CKS=['apt','dogen','scramble','street','school','corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function saveCk(name,arg){if(!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
+ if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
  if(G.scene?.ep)G.scene.ep.length=0;
  if(G.name==='schoolLoop'&&G.scene?.combat&&!G.scene.en.length){const tr=G.prog.training;if(tr&&!tr.until)tr.until=G.t+900}
@@ -28,7 +29,8 @@ function behind(x,y,w,h,base){if(behind1(P,x,y,w,h,base))return true;const L=G.s
 function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.height,flip:o.flip,hidden:false,noSolid:!!o.noSolid,draw(){if(this.hidden)return;const fa=o.noFade?1:behind(this.px,this.py,img.width,img.height,this.y)?.45:1;ctx.globalAlpha=fa;SCENERY.shade(this);this._d();ctx.globalAlpha=1},_d(){const image=SCENERY.object(this.img);if(this.flip){ctx.save();ctx.translate(Math.round(this.px+img.width),Math.round(this.py));ctx.scale(-1,1);ctx.drawImage(image,0,0);ctx.restore()}else ctx.drawImage(image,Math.round(this.px),Math.round(this.py))}}}
 function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(sc.baseHint||'');return}let best=null,bd=1e9;for(const it of sc.ints){if(it.off)continue;const ix=it.a?it.a.x:it.x,iy=it.a?it.a.y:it.y,d=dist(P.x,P.y,ix,iy);if(d<it.r&&d<bd){bd=d;best=it}}
  hint(best?(TOUCH?'AÇÃO':'Z')+' ▸ '+best.label:(sc.baseHint||''));sc.near=best;
- if(best&&inp.p('atk')){inp.eat('atk');hint('');(async()=>{G.cut=true;P.moving=false;await best.fn();if(G.scene===sc&&!best.keep)G.cut=false})()}}
+ if(best&&inp.p('atk')){inp.eat('atk');hint('');(async()=>{G.cut=true;P.moving=false;sc.saving=/fonte|salvar|poço/i.test(best.label);
+ try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep)G.cut=false}})()}}
 /* Y-sort com culling antes da ordenação: aceita várias listas (sem concat), descarta o que está fora da câmera,
    ordena por inserção num buffer reaproveitado (a ordem quase não muda de um quadro para o outro) */
 const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.exitJump)return !o.exitJump.done;if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
@@ -126,7 +128,9 @@ PN.altar=(st)=>(t,w,h)=>{grad(w,h,'#1a100c','#080404');const cx=w/2,cy=h/2+6;ctx
  for(const dx of[-14,14]){ctx.fillStyle='#1a1212';ctx.fillRect(cx+dx-7,cy-26,14,40);ctx.beginPath();ctx.ellipse(cx+dx,cy-26,7,4,0,0,7);ctx.fill();ctx.fillStyle='#c8a050';ctx.fillRect(cx+dx-1,cy-18,2,26)}
  ctx.fillStyle='#a07828';ctx.fillRect(cx-30,cy+22,60,5);if(st.lit){ctx.globalCompositeOperation='lighter';glow(cx,cy+16,20,'#ffb050',.6);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff7a2a';ctx.fillRect(cx-1,cy+14,2,2);for(let i=0;i<14;i++){const yy=cy+12-i*3-(t*.4%3),xx=cx+Math.sin(i*.6+t*.05)*(i*.6);ctx.globalAlpha=.3*(1-i/14);ctx.fillStyle='#d8d4cc';ctx.fillRect(Math.round(xx),Math.round(yy),2,2)}ctx.globalAlpha=1}
  ctx.fillStyle='#6a707a';ctx.fillRect(cx-6,cy+14,12,6);vign(w,h,.7)};
-PN.tie=(st)=>(t,w,h)=>{grad(w,h,'#2a3456','#10142a');bust('hakkai',st.ok===false?'worry':'n','',w/2,h/2+16);const bx=Math.round(w/2-40),by=Math.round(h-24);ctx.fillStyle='#0a0814';ctx.fillRect(bx-2,by-2,84,12);ctx.fillStyle='#2a2440';ctx.fillRect(bx,by,80,8);ctx.fillStyle='#3dff9c';ctx.fillRect(bx+34,by,12,8);const cx=bx+st.x*80;ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(cx)-1,by-4,3,16);
+PN.tie=(st)=>(t,w,h)=>{ctx.drawImage(ENV.apt,clamp(Math.round(P.x-w/2),0,ENV.apt.width-w),clamp(Math.round(P.y-h/2-16),0,ENV.apt.height-h),w,h,0,0,w,h);
+ const image=charFrame('hakkai','d',st.ok===false?'slump':st.x>.5?'guard':'raise',0,'');
+ ctx.drawImage(image,Math.round(w/2-16),Math.round(h/2+16-FY));const bx=Math.round(w/2-40),by=Math.round(h-24);ctx.fillStyle='#0a0814';ctx.fillRect(bx-2,by-2,84,12);ctx.fillStyle='#2a2440';ctx.fillRect(bx,by,80,8);ctx.fillStyle='#3dff9c';ctx.fillRect(bx+34,by,12,8);const cx=bx+st.x*80;ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(cx)-1,by-4,3,16);
  for(let i=0;i<3;i++){ctx.fillStyle=i<st.n?(st.res[i]?'#3dff9c':'#ff5a5a'):'#4a4060';ctx.fillRect(Math.round(w/2-12+i*10),by-12,6,6)}vign(w,h,.4)};
 SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
   this.solids=[{x:6,y:0,w:224,h:72},{x:246,y:0,w:168,h:72},{x:230,y:0,w:16,h:122},{x:6,y:166,w:144,h:62},{x:186,y:166,w:228,h:62},{x:300,y:166,w:16,h:82},{x:300,y:290,w:16,h:30},
@@ -180,8 +184,12 @@ SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds
   for(let i=0;i<2;i++){st.buzz=10;sfx.phone();A.noise(.3,.08,120);await wait(10);st.buzz=0;await wait(30)}
   await narr('Três chamadas perdidas. Haru.');await say('hakkai','...','half');await cineEnd(10);S.phone=true;this.setObj()},
  async shelf(){await narr('Um porta-retrato sem foto.');await narr('E o velho livro de contos de ninar.');gotPage(0)},
- async mirror(){const st={v:0,ex:'half'};cine(PN.mirror(st),{fade:8});await narr('Olheiras fundas. O cabelo branco espetado para todos os lados.');await wait(20);st.v=1;sfx.static();await wait(4);st.v=0;await wait(30);st.ex='worry';
-  await say('hakkai','— ...?','worry');await narr('Sono. Só podia ser sono.');await cineEnd(8)},
+ async mirror(){
+  P.face='u';P.pose='lean';await zoomTo(1.6,P.x,P.y-18,12,.2);
+  await narr('Olheiras fundas. O cabelo branco espetado para todos os lados.');
+  sfx.static();P.pose='hurt';P.eyesV=true;await wait(9);P.eyesV=false;P.pose='slump';
+  await say('hakkai','— ...?','worry');P.pose=null;await narr('Sono. Só podia ser sono.');await zoomReset(12)
+ },
  async fridge(){const S=this.st;this.fridgeOpen=1;sfx.door();if(S.food){await narr('Mais nada. Só um pote de missô velho e uma garrafa de chá pela metade.');this.fridgeOpen=0;return}
   await narr('Quase vazia. Meio onigiri embrulhado no plástico.');S.food=true;P.hp=Math.min(P.hpMax,P.hp+5);await narr('Ele comeu andando. Sem gosto de nada.');this.fridgeOpen=0},
  async bills(){await narr('Contas fechadas. Ninguém para abrir com ele.');await narr('Só ele e uma rotina empurrada com a barriga.')},

@@ -18,8 +18,8 @@ function addCoins(n){if(!G.prog)return;G.prog.coins=coins()+n;econHud(true)}
 /* ---------- efeitos temporários ---------- */
 G.buff={ten:0,atk:0,def:0};
 const BUFFC={ten:'#ffc43a',atk:'#ff6a4a',def:'#8ad8ff'},BUFFN={ten:'TENSÃO',atk:'FORÇA',def:'DEFESA'};
-{const _pwr=pwr;pwr=function(){return _pwr()*(G.buff.atk>0?1.35:1)}}
-{const _hurt=hurt;hurt=function(d,...r){if(G.buff.def>0)d*=.6;return _hurt(d,...r)}}
+{const _pwr=pwr;pwr=function(){return _pwr()*(P?.id!=='estein'&&G.buff.atk>0?1.35:1)}}
+{const _hurt=hurt;hurt=function(d,...r){if(P?.id!=='estein'&&G.buff.def>0)d*=.6;return _hurt(d,...r)}}
 useItem=function(k){const it=ITEMS[k],pr=G.prog;if(!pr.items[k])return false;
  if(it.buff){pr.items[k]--;G.buff[it.buff]=it.bt;if(it.buff==='ten')P.ten=Math.min(100,P.ten+30);sfx.ok();A.tone(520,.12,'square',.05,240);
   addWord(BUFFN[it.buff]+' +',P.x,P.y-50,BUFFC[it.buff]);burst(P.x,P.y-20,16,[BUFFC[it.buff],'#ffffff'],1.8,22,1);econHud(true);return true}
@@ -31,7 +31,7 @@ function coinDrop(x,y,n){n=Math.max(1,Math.round(n));let k=Math.min(8,Math.ceil(
 function econFlush(){let s=0;for(const c of CD)s+=c.v;CD.length=0;if(s)addCoins(s)}
 function econTick(sc){
  for(const b in G.buff)if(G.buff[b]>0){G.buff[b]--;if(G.buff[b]===0)econHud(true)}
- if(G.buff.ten>0&&P){P.ten=Math.min(100,P.ten+.28);if(G.t%5===0)part({x:P.x+rnd(-6,6),y:P.y-rnd(4,30),vx:0,vy:-.5,l:16,L:16,c:pick(['#ffc43a','#fff0b0']),s:1,g:0,add:1})}
+ if(G.buff.ten>0&&P&&P.id!=='estein'){P.ten=Math.min(100,P.ten+.28);if(G.t%5===0)part({x:P.x+rnd(-6,6),y:P.y-rnd(4,30),vx:0,vy:-.5,l:16,L:16,c:pick(['#ffc43a','#fff0b0']),s:1,g:0,add:1})}
  if(G.buff.atk>0&&P&&G.t%7===0)part({x:P.x+rnd(-7,7),y:P.y-rnd(4,26),vx:0,vy:-.4,l:14,L:14,c:'#ff6a4a',s:1,g:0,add:1});
  if(G.buff.def>0&&P&&G.t%7===0)part({x:P.x+rnd(-7,7),y:P.y-rnd(4,26),vx:0,vy:-.3,l:14,L:14,c:'#8ad8ff',s:1,g:0,add:1});
  for(const c of CD){c.t++;if(c.z>0||c.vz>0){c.z+=c.vz;c.vz-=.22;c.x+=c.vx;c.y+=c.vy;if(c.z<=0){c.z=0;c.vz=c.vz<-1?-c.vz*.4:0;c.vx*=.5;c.vy*=.5}}

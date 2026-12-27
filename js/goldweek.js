@@ -21,8 +21,6 @@ SCN.a3goldweek={
   const L=(line,e='cold')=>say('lucios','— '+line,e),K=(line,e='n')=>say('kaiser','— '+line,e);
   const shot=id=>{sc.shot=id;f.since=sc.t};
   function ramp(n,fn){let i=0;return wait(n,()=>fn(++i/n))}
-  const plate=async(id,n=10)=>{f.frame=id;f.start=sc.t;await ramp(n,u=>f.opacity=u)};
-  const clear=()=>ramp(10,u=>f.opacity=1-u);
   function moveTo(a,x,y,z,n,arc=0){
    const X=a.x,Y=a.y,Z=a.z;
    return ramp(n,u=>{
@@ -72,8 +70,8 @@ SCN.a3goldweek={
   l.pose='atk2';await wait(5);f.broken=true;sfx.snap();hit(240,187,0,'#dc9962');await wait(20);l.pose=null;
   await K('Lúcios...','angry');
   await L('As correntes dele roubam a Tensão Vital de quem elas atingem.','angry');
-  shot('cicatriz');A.noise(.22,.14,1900);await plate(1);await wait(32);
-  await narr('“FOI ELE QUEM FEZ ISSO COMIGO!”');await clear();
+  shot('cicatriz');A.noise(.22,.14,1900);l.pose='reach';await wait(23);
+  await narr('“FOI ELE QUEM FEZ ISSO COMIGO!”');l.pose=null;
   await L('Vocês estão juntos desde o início, não estão, Kaiser Frigs?!','angry');
   shot('pacto');MUS.hush(500,false);k.pose='slump';await zoomTo(2,240,130,21,.61);await wait(52);
   k.pose=null;k.shiver=true;await K('Ha... Hahahaha!','grin');k.shiver=false;
@@ -99,14 +97,14 @@ SCN.a3goldweek={
   l.moving=true;await moveTo(l,225,202,0,22);l.moving=false;sfx.glass();
   await L('Lembra disso, Kaiser?');await wait(18);await L('Você estava certo.');
   shot('parede');l.pose='dash';sfx.dash();await moveTo(l,232,183,0,4);
-  k.pose='hurt';l.pose='fist';f.grip=true;
-  await Promise.all([moveTo(k,241,126,10,7),moveTo(l,234,138,0,7),zoomReset(7)]);
+  k.pose='hurt';l.face='s';l.flip=false;l.pose='reach';f.grip=true;
+  await Promise.all([moveTo(k,246,129,5,7),moveTo(l,233,132,0,7),zoomReset(7)]);
   hit(240,102,1,'#b1efff');sfx.glass();f.cracks=true;
   await Promise.all(guards.map((a,i)=>{
    const d=i?1:-1;a.lie=true;
    return Promise.all([moveTo(a,240+d*176,232,0,26,44),ramp(26,u=>a.lieR=d*u*1.53)])
   }));
-  sfx.thud();shake(2,9,0,1);await plate(2,6);await wait(72);await clear();
+  sfx.thud();shake(2,9,0,1);await wait(21);
   await zoomTo(1.8,240,105,18,.48);await K('Tsk... Você... não muda mesmo...','angry');
   shot('vitral');f.grip=false;k.pose='raise';l.pose='hurt';
   await ramp(19,u=>f.heat=u);hit(240,105,-1,'#ffbe58');sfx.explode();
@@ -128,17 +126,13 @@ SCN.a3goldweek={
   await Promise.all([moveTo(l,231,203,58,13,9),moveTo(k,249,203,58,13,5)]);
   l.pose=k.pose='atk2';MUS.hush(900,false);flash('#fffce7',.35);G.hitstop=6;
   await wait(8);DUELO.hit(sc,l,false,4);DUELO.hit(sc,k,true,4);hit(240,126,1,'#fff6ce');sfx.glass();
-  await ramp(19,u=>f.wave=u);await plate(3,5);await wait(27);
+  await ramp(19,u=>f.wave=u);await wait(12);
   await fadeTo(1,10);MUS.unhush();aeState().goldweek=1;go('a3kaiser',{})
  }
 };
 
 const GOLDWEEK=(()=>{
  const images={},ice='#c0f4ff',gold='#ffbb63';
- for(const name of ['goldweek','coroa']){
-  const img=new Image();img.onload=()=>{images[name]=img};img.onerror=()=>{};
-  img.src='cinema/'+name+'.webp'
- }
  const {sin,cos,round}=Math;
  function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),w,h)}
  function line(x,y,X,Y,c,w=1){
@@ -186,7 +180,7 @@ const GOLDWEEK=(()=>{
    line(x-d*12,y,x,y,'#4e2b1d',3);line(x,y,X,Y,'#321930',3);line(x,y,X,Y,gold);
    for(let i=0;i<8;i++)box(X-i*d,Y-(i>>2),1,1+(i>>2)*2,ice)
   }
-  if(f.grip){line(l.x+3,l.y-21,k.x,k.y-k.z-20,'#11182a',5);box(k.x-1,k.y-k.z-20,5,4,'#f7c29b')}
+
   if(f.ice){
    glow(l.x,l.y-l.z-16,46,'#58cbff',.36*f.ice);
    for(let i=0;i<80*f.ice;i++)box((i*71+t*.36)%480,(i*59+t*.57)%310,1,2,ice);
@@ -204,8 +198,7 @@ const GOLDWEEK=(()=>{
  }
  function rooftops(sc,t){
   const {l,k,fx:f}=sc;
-  if(images.coroa)ctx.drawImage(images.coroa,0,0,480,270);
-  else ctx.drawImage(C2ENV.a_magnolia,0,0);
+  DUELO.plaza(t,false);
   box(0,0,480,270,'#24154330');
   for(const a of [l,k]){
    const x=a.x,y=a.y-a.z-21,c=a===l?ice:gold;
@@ -233,17 +226,14 @@ const GOLDWEEK=(()=>{
   drawPts();ctx.restore()
  }
  function plate(sc){
-  const {opacity,frame:i,start}=sc.fx,img=images.goldweek;
-  if(!opacity||!img)return;
-  const w=VIEW.w,h=round(w*9/16),top=round((VIEW.h-h)/2),t=RM?0:sc.t-start;
-  const z=round(3+Math.min(1,t/160)*14),x=i%2*836+z,y=(i>>1)*471+z;
-  ctx.save();ctx.globalAlpha=opacity;box(0,0,w,VIEW.h,'#080818');
-  ctx.drawImage(img,x,y,836-z*2,470-z*2,0,top,w,h);
-  if(i!==1)for(let j=0;j<26;j++){
-   const u=(t*.33+j*33)%h;
-   box((j*73+t*.32)%w,top+(i===2?u:h-u),1,1,i===2?ice:'#fff6d8')
-  }
+  if(sc.shot!=='muralha'||!C2ENV.a_magnolia)return;
+  ctx.save();viewBegin();
+  const w=VIEW.w,h=VIEW.h,x=round(w*.56),y=round(h*.67);
+  ctx.drawImage(C2ENV.a_magnolia,450,0,w,h,0,0,w,h);
+  const im=charFrame('lucios','u',sc.t<65?'lean':'idle',(sc.t>>5)&1,'');
+  ctx.drawImage(im,x-16,y-FY);
+  for(let i=0;i<3;i++)DUELO.vapor(x+6+sin(sc.t*.05+i)*4,y-30-(sc.t*.3+i*13)%36,3,.27);
   ctx.restore()
  }
- return {draw,plate,loaded:()=>C3ENVN===C3ENVT&&images.goldweek&&images.coroa}
+ return {draw,plate,loaded:()=>C3ENVN===C3ENVT}
 })();

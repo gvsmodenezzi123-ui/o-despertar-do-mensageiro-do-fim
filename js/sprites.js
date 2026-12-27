@@ -246,7 +246,7 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
  ART.wardrobe(pb,id,dir,cx+ln,top,hip);
  contour(pb);
  if(necro){const g=PK(v.includes('q')?'#ffffff':'#e8b4ff');for(const a of side?[aR]:[aL,aR]){pb.set(a[0],a[1]-2,g)}}
- return ART.relief(pb.canvas())}
+ const frame=ART.relief(pb.canvas());frame.grip=[aR[0]-cx,aR[1]-FY];return frame}
 function outfit(pb,sp,B,cx,top,hip,dir,tm){const side=dir==='s',back=dir==='u',M=()=>new MK(FW,FH),D=sp.top[3],o=sp.out;if(o==='tee'){if(!back&&!side){const n=M();n.ell(cx,top+.2,2.4,1.4);fabric(pb,n,sp.skin,{nohi:true})}lineP(pb,cx-B.wa,hip-.5,cx+B.wa,hip-.5,D);return}
  if(o==='blazer'||o==='girl'||o==='open'||o==='coat'){
   if(back){lineP(pb,cx,top+1.5,cx,hip,dk(sp.top[1],.72));const c=M();c.ell(cx,top+.2,2.6,1.2);fabric(pb,c,sp.shirt,{nohi:true});return}

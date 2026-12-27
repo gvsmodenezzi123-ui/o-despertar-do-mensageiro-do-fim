@@ -21,9 +21,7 @@ function speakerId(who){
  if(who==='julios'&&(G.scene?.J?.big||G.scene?.J?.armCut))id='julios_b';
  return id
 }
-function subFace(who,ex,v){
- FACES.show($('spc'),speakerId(who),ex,v)
-}
+
 /* legenda: uma frase inteira por vez (até duas linhas).
    prefere pontuação e só separa por palavras se ainda faltar espaço. */
 function chunkText(text,who){
@@ -48,7 +46,7 @@ function showChunk(){dlg.full=dlg.chunks[dlg.ci]||'';dlg.i=0;$('stx').textConten
 function whoOf(who){if(!who)return{id:null,name:''};const i=who.indexOf(':');return i<0?{id:who,name:NAMES[who]||who.toUpperCase()}:{id:who.slice(0,i),name:who.slice(i+1)}}
 function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.role=W.name;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
  const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':'';
- if(who)subFace(who,ex||(SPEC[who]&&SPEC[who].ex)||'n',portraitV(who));
+
  dlg.chunks=chunkText(text,who);dlg.ci=0;showChunk()})}
 const narr=t=>say(null,t);
 function choose(opts,prompt){return new Promise(r=>{dlg.on=true;dlg.res=null;dlg.who=null;dlg.ch={opts,sel:0,r};const sub=$('sub');sub.hidden=false;sub.classList.add('narr');$('snm').textContent='';dlg.chunks=[prompt||'Escolha:'];dlg.ci=0;showChunk();
@@ -56,7 +54,7 @@ function choose(opts,prompt){return new Promise(r=>{dlg.on=true;dlg.res=null;dlg
 function markChoice(){[...$('schoice').children].forEach((b,i)=>b.classList.toggle('on',i===dlg.ch.sel))}
 function pickChoice(i){const c=dlg.ch;if(!c)return;dlg.ch=null;$('schoice').innerHTML='';$('schoice').hidden=true;dlg.on=false;$('sub').hidden=true;sfx.ok();c.r(i)}
 function updDlg(){if(!dlg.on)return;
- if(dlg.who&&!dlg.ch)subFace(dlg.who,dlg.shotEx,portraitV(dlg.who));const done=dlg.i>=dlg.full.length;
+ const done=dlg.i>=dlg.full.length;
  if(!done){const prev=dlg.i|0;dlg.i=Math.min(dlg.full.length,dlg.i+1.4);$('stx').textContent=dlg.full.slice(0,dlg.i|0);if((dlg.i|0)!==prev&&prev%3===0&&dlg.full[prev]!==' ')A.tone(420+Math.random()*60,.02,'square',.022);if(dlg.i>=dlg.full.length&&!dlg.ch)$('smore').hidden=false}
  if(dlg.ch){if(inp.p('up')||inp.p('left')){dlg.ch.sel=(dlg.ch.sel+dlg.ch.opts.length-1)%dlg.ch.opts.length;markChoice();sfx.menu()}if(inp.p('down')||inp.p('right')){dlg.ch.sel=(dlg.ch.sel+1)%dlg.ch.opts.length;markChoice();sfx.menu()}if(inp.p('atk')){inp.eat('atk');pickChoice(dlg.ch.sel)}return}
  if(inp.p('atk')){inp.eat('atk');if(!done){dlg.i=dlg.full.length;$('stx').textContent=dlg.full;$('smore').hidden=false}else if(dlg.ci<dlg.chunks.length-1){dlg.ci++;showChunk();sfx.menu()}else{dlg.on=false;$('sub').hidden=true;const r=dlg.res;dlg.res=null;r&&r()}}}
@@ -82,7 +80,7 @@ function updMenu(){const m=G.menu;if(!m)return;if(inp.p('up')){m.sel=(m.sel+m.it
 function closeMenu(){G.menu=null;$('menu').hidden=true}
 function gallery(back){const text=[];MEMS.forEach((m,i)=>text.push(G.col.mem.includes(i)?{t:'Memória · '+m.t,x:m.x}:{t:'Memória · ???',x:'Ainda não encontrada.'}));CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
  openMenu({title:'MEMÓRIAS E CÓDICE',sub:'',text,items:[{t:'VOLTAR',fn:back}],back:true})}
-function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(G.name==='a3kaiser'?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -94,11 +92,7 @@ function syncSpeaker(){
  ui.classList.toggle('reading',!!dlg.on);
  ui.classList.toggle('inspecting',!!(G.menu||INV.on||SHOP.on));
  ui.classList.toggle('waking',!!inBedroomIntro());
- face.hidden=!who;
- if(who){
-  face.classList.toggle('right',!/^(hakkai|estein|haru|jinichi|lucios)/.test(who));
-  FACES.show(face,speakerId(who),dlg.shotEx,portraitV(who))
- }
+ face.hidden=true;
  return !!who
 }
 function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G.hud&&!CINE&&G.fade<.5,cl=!!G.climax,ui=$('ui');$('hud').hidden=!showHud;
@@ -109,7 +103,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
   FACES.show($('pf'),P.id==='estein'?'estein':'hakkai','n');
   const nb=document.querySelector('#hud .hnm b'),nm=P.id==='estein'?'ESTEIN':'SHIN HAKKAI';
   if(nb&&nb.textContent!==nm)nb.textContent=nm;
-  setT('hlv','NV '+progView().lv)
+  setT('hlv',P.id==='estein'?'ZEUS':'NV '+progView().lv)
  }
   /* só o que importa agora: fora de combate, só a vida; em combate, vida + Tensão + Risco; no Modo Clímax, vida + um estado */
   const combat=!!(G.scene&&G.scene.combat),showTen=cl?G.climaxBar!=='risk':(combat||P.ten>0),showRisk=cl?G.climaxBar==='risk':combat&&(P.risk>1||P.ten>=30);
@@ -125,7 +119,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
  if(climate)climate.style.top=showHud&&o?($('obj').offsetTop+$('obj').offsetHeight+3)+'px':'';
  setT('hint',dlg.on||G.menu||CINE||cl?'':HINT);ui.classList.toggle('bossOn',!$('bossbar').hidden);
  if(QTE&&!cl){$('qte').hidden=false;setT('qte-a',QTE.a);setT('qte-b',QTE.b)}else $('qte').hidden=true;
- $('bskip').hidden=G.name!=='prologue';const nm=G.name==='title'||G.name==='prologue'||!!G.menu;$('bmenu').hidden=nm;$('binv').hidden=nm||INV.on||!G.hud}
+ $('bskip').hidden=G.name!=='prologue';const nm=G.name==='title'||G.name==='prologue'||!!G.menu;$('bmenu').hidden=nm;$('binv').hidden=['a3kaiser','a3estein'].includes(G.name)||nm||INV.on||!G.hud}
 
 /* ---------- controles de toque em pixel art ---------- */
 const CTLC={};

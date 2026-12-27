@@ -28,8 +28,8 @@
 Object.assign(HUMT,{soldado:{hp:13,r:8,dmg:10,spd:1.25,xp:9,coin:3,wind:15,knife:1},falange:{hp:20,r:9,dmg:12,spd:.95,xp:12,coin:4,wind:18,block:.7,combo:2},carrasco:{hp:34,r:9,dmg:15,spd:1.35,xp:30,coin:12,wind:12,block:.5,combo:2,knife:1}});
 
 /* ---------- Tensão Passiva: estado jogável (liga/desliga no PULSO) ---------- */
-{const _p=pwr;pwr=function(){return _p()*1*(P&&P.id==='estein'?2.4:1)}}
-{const _h=hurt;hurt=function(d,...r){if(P&&P.passiva)d*=.5;if(P&&P.id==='estein'&&P.guard){d*=.4;if(G.scene&&G.scene.onBlock)G.scene.onBlock()}const ok=_h(d,...r);return ok}}
+// Estein usa os atributos fixos de combate, sem os multiplicadores de Hakkai.
+{const _h=hurt;hurt=function(d,...r){if(P&&P.passiva)d*=.5;if(P&&P.id==='estein'&&P.guard&&!P.iframe&&!G.cut){if(G.scene&&G.scene.onBlock)G.scene.onBlock()}const ok=_h(d,...r);return ok}}
 /* ===== barra de poderes: duas TRANSFORMAÇÕES (Lâmina do Julgamento, Tensão Passiva) + golpes da lâmina =====
    PODER usa a marcada. A lâmina não multiplica o dano base: o dano dela se SOMA a cada golpe. */
 /* Tensão Passiva: dobra os status e consome Tensão Vital enquanto dura; PODER de novo desliga.
@@ -79,9 +79,16 @@ function updRings(sc){for(let i=sc.rings.length;i--;){const r=sc.rings[i];r.r+=2
 /* montante de Estein: nas costas ou no golpe */
 let MONT=null;function montC(){if(MONT)return MONT;const c=document.createElement('canvas');c.width=44;c.height=9;const g=c.getContext('2d'),R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
  R(0,3,8,3,'#4a2a16');R(1,3,6,1,'#7a4a2a');R(8,0,3,9,'#b07a1c');R(8,0,1,9,'#ffd25a');R(11,2,30,5,'#8a90a0');R(11,2,30,2,'#e8ecf4');R(11,4,30,1,'#ffffff');R(41,3,2,3,'#cfd6e4');R(43,4,1,1,'#cfd6e4');R(14,4,24,1,'#5a606c');MONT=c;return c}
-function drawMontante(a,swing){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0));const fx=a.fx!=null?a.fx:(a.flip?-1:1),fy=a.fy||0,base=Math.atan2(fy,fx);let ang,px=x+fx*4,py=y-20;
- if(swing){const T=a===P?14:14,k=a===P?1-(P.atkT||0)/14:1-(a.swing||0)/14;ang=base-1.6+k*3;ctx.globalAlpha=.5*(1-k*.6);ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,34,base-1.6,ang);ctx.stroke();ctx.strokeStyle='#ffe08a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,30,base-1.6,ang);ctx.stroke();ctx.globalAlpha=1}
- else{ang=a.flip?-2.3:-.85;px=x+(a.flip?5:-5);py=y-14}
+function drawMontante(a,swing){const x=Math.round(a.x),y=Math.round(a.y-(a.z||0));const fx=a.fx!=null?a.fx:(a.flip?-1:1),fy=a.fy||0,base=Math.atan2(fy,fx);if(a.exitJump||a.hidden||a.lie)return;const grip=handPoint(a);let ang,px=grip.x,py=grip.y;
+ if(swing){
+  const u=clamp((14-(a===P?P.atkT:a.swing||0))/10,0,1),dir=(a.flip?-1:1)*(a.combo===2?-1:1);
+  ang=base+dir*(u-.5)*2.6;
+  if(u>0&&u<1){
+   ctx.save();ctx.globalAlpha*=.65*Math.sin(Math.PI*u);
+   ctx.strokeStyle='#fff4c4';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,35,ang-dir*Math.min(.93,u*2.6),ang,dir<0);ctx.stroke();ctx.restore()
+  }
+ }
+ else{ang=a.flip?-2.3:-.85}
  ctx.save();ctx.translate(px,py);ctx.rotate(ang);if(swing){STAGE.bolt(3,0,36,0,'#6cecff',G.t);STAGE.shine(32,0,16,'#ffe08a')}ctx.drawImage(montC(),-6,-4);ctx.restore()}
 /* barba de Malik e queimaduras */
 function drawMalikExtra(m){if(m.hidden)return;const x=Math.round(m.x),y=Math.round(m.y);ctx.globalCompositeOperation='lighter';glow(x,y-20,30,'#ffc83a',.22+.06*Math.sin(G.t*.1));ctx.globalCompositeOperation='source-over';
@@ -318,7 +325,7 @@ const MK_MAX=600;
 SCN.a3estein={
  enter(a){const sc=this,L=C3LAY.alzaman;hBase(sc,L,'a_alzaman');sc.L=L;sc.combat=true;sc.noPulse=true;sc.t=0;sc.rings=[];sc.orbs=[];sc.shots=[];sc.ints=[];sc.spk=[];sc.roar=null;
   sc.props=[];sc.phaseEnd=0;sc.dis=null;sc.bolt=null;sc.hilt=0;sc.zeus=0;
-  sc.hk={id:P.id==='estein'?(G.prog.c2outfit?'hakkai_belt':'hakkai'):P.id,ten:60};P.id='estein';P.passiva=false;P.hpMax=320;P.hp=320;P.ten=60;P.speed=1.45;
+  sc.hk={id:P.id==='estein'?(G.prog.c2outfit?'hakkai_belt':'hakkai'):P.id,ten:60};P.id='estein';P.passiva=P.katana=P.katanaLock=false;P.hpMax=320;P.hp=320;P.ten=60;P.speed=1.45;
   sc.outFill=C2ENV.a_roofpat;P.x=493;P.y=497;P.face='s';P.flip=false;const m=mk('malik',607,419,{face:'s',flip:true});sc.m=m;Object.assign(m,{hp:MK_MAX,max:MK_MAX,post:0,st:'intro',t:0,cd:60,hitT:0});
   sc.actors=[P,m];camSnap(sc,550,444);MUS.state('malik',1);obj('');fadeTo(0,20);G.cut=true;sc.intro()},
  onDeath(){const sc=this;deathMenu(sc,()=>go('a3estein',{retry:true}))},
@@ -336,7 +343,7 @@ SCN.a3estein={
  breakP(){const m=this.m;m.st='broken';m.t=0;m.post=100;sfx.heavy();shake(4,14);addWord('POSTURA QUEBRADA!',m.x,m.y-56,'#ffe08a');m.pose='slump'},
  onBlock(){const m=this.m;if(!m||m.st==='broken')return;const perfect=P.guardT!=null&&G.t-P.guardT<10;m.post=Math.min(100,m.post+(perfect?32:14));if(perfect){addWord('BLOQUEIO PERFEITO',P.x,P.y-56,'#bff4ff');m.st='stag';m.t=0;sfx.clang()}if(m.post>=100)this.breakP()},
  /* IA de Malik: diretos em sequência, joelhada, sumiço com gancho, pisão, esferas */
- mAI(){const sc=this,m=sc.m;if(G.cut||!m)return;m.t++;if(m.hitT>0)m.hitT--;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,rage=m.hp<MK_MAX*.7;
+ mAI(){const sc=this,m=sc.m;if(G.cut||!m)return;m.t++;if(m.hitT>0)m.hitT--;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,rage=m.hp<m.max*.7;
   if(m.st!=='broken'&&m.st!=='vanish')setFacing(m,dx,dy);if(m.st!=='broken'&&m.post>0&&m.t%3===0)m.post=Math.max(0,m.post-.25);
   const pick2=()=>{m.t=0;const r=Math.random();m.st=d<40?(r<.5?'knee':r<.75?'flurry':'roar'):r<.2?'flurry':r<.34?'vanish':r<.46?'orbs':r<.58?'quake':r<.7?'meteor':r<.82?'claws':r<.92?'spikes':'roar';m.n=0;if(m.st!=='vanish')sfx.danger()};
   if(mSpecial(sc,m,dx,dy,d)){}
@@ -345,7 +352,7 @@ SCN.a3estein={
    else{m.tele=null;m.pose='atk1';move(m,m.ax*7,m.ay*7,sc);if(!m.hitP&&dist(m.x,m.y,P.x,P.y)<16){m.hitP=1;hurt(18,m.x,m.y)}if(ph===T+9){m.hitP=0;m.n++;if(m.n>=3){m.st='rec';m.t=0}}}}
   else if(m.st==='knee'){m.pose='guard';if(m.t===18){m.pose='atk3';sfx.swing();sc.rings.push({x:m.x,y:m.y,r:4,max:30,c:'#ffd23a'});if(d<30)hurt(22,m.x,m.y)}if(m.t>30){m.st='rec';m.t=0}}
   else if(m.st==='vanish'){if(m.t===1){burst(m.x,m.y-20,14,['#1e1e28','#ffd23a'],2,16,1);sfx.dash();m.hide=1;m.hidden=true}
-   if(m.t===26){const s=Math.random()<.5?-1:1;m.tx=P.x+s*26;m.ty=P.y;sfx.danger();m.mark=1}if(m.t===52){m.x=m.tx;m.y=m.ty;m.hidden=false;m.hide=0;m.mark=0;m.pose='atk2';sfx.swing();if(dist(m.x,m.y,P.x,P.y)<36)hurt(30,m.x,m.y)}if(m.t>66){m.st='rec';m.t=0}}
+   if(m.t===26){const s=Math.random()<.5?-1:1;m.tx=clamp(P.x+s*26,sc.bounds.x,sc.bounds.x+sc.bounds.w);m.ty=P.y;sfx.danger();m.mark=1}if(m.t===52){m.x=m.tx;m.y=m.ty;m.hidden=false;m.hide=0;m.mark=0;m.pose='atk2';sfx.swing();if(dist(m.x,m.y,P.x,P.y)<36)hurt(30,m.x,m.y)}if(m.t>66){m.st='rec';m.t=0}}
   else if(m.st==='quake'){m.pose='raise';if(m.t===30){sfx.boom();shake(4,16);m.qr=1}if(m.qr){m.qr+=3.2;if(!m.qhit&&Math.abs(dist(P.x,P.y,m.x,m.y)-m.qr)<8){m.qhit=1;hurt(16,m.x,m.y)}if(m.qr>150){m.qr=0;m.qhit=0;m.st='rec';m.t=0}}}
   else if(m.st==='orbs'){m.pose='fist';if(m.t===24){sfx.fire();const a=Math.atan2(dy,dx);for(let i=-2;i<=2;i++)sc.shots.push({x:m.x,y:m.y-20,vx:Math.cos(a+i*.22)*2.4,vy:Math.sin(a+i*.22)*2.4,t:0})}if(m.t>40){m.st='rec';m.t=0}}
   else if(m.st==='stag'){m.pose='hurt';if(m.t>24){m.st='walk';m.cd=20}}
@@ -389,12 +396,12 @@ SCN.a3estein={
    if(inp.p('pulse')&&!sc.dis&&skillReady(P)){inp.eat('pulse');if(P.ten>=25){P.skillCd=32;P.ten-=25;const x=P.x+P.fx*30,y=P.y+P.fy*20;sc.rings.push({x,y,r:6,max:70,c:'#ffe08a'});sfx.boom();shake(4,12);burst(x,y-10,24,['#ffe08a','#7ad8ff','#ffffff'],2.6,22,2);if(dist(x,y,m.x,m.y)<70&&m.st!=='vanish'&&!m.hidden)sc.hitM(5*pwr(),true)}else addWord('TENSÃO BAIXA',P.x,P.y-50,'#cfd6e4')}
    sc.mAI();sc.disUpd()}
   for(const s of sc.shots){s.t++;s.x+=s.vx;s.y+=s.vy;if(!s.dead&&!G.cut&&dist(s.x,s.y,P.x,P.y-14)<(s.claw?14:9)){s.dead=1;hurt(s.claw?18:12,s.x,s.y)}}sc.shots=sc.shots.filter(s=>!s.dead&&s.t<160);if(!G.cut)mFxUpd(sc)},
- draw(){const sc=this,m=sc.m;hDraw(sc,'rgba(20,10,30,.25)',{floor(){drawRings(sc);mFxDraw(sc);if(sc.zeus&&!P.hidden&&P.id==='estein'){const fr=frameOf(P),sl=silhouette(fr,'#ffe08a'),k=2.6;ctx.globalAlpha=.2+.05*Math.sin(G.t*.15);ctx.drawImage(sl,Math.round(P.x-fr.width*k/2),Math.round(P.y-FY*k-4),fr.width*k,fr.height*k);ctx.globalAlpha=1}if(m.tele){ctx.strokeStyle=`rgba(255,80,60,${.4+.3*Math.sin(G.t*.8)})`;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(m.tele.x0,m.tele.y0);ctx.lineTo(m.tele.x1,m.tele.y1);ctx.stroke();ctx.lineWidth=1}
-    if(m.mark){ctx.strokeStyle=G.t&4?'#ff3a3a':'#ffd23a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y,16,8,0,0,7);ctx.stroke();ctx.lineWidth=1}
+ draw(){const sc=this,m=sc.m;hDraw(sc,'rgba(20,10,30,.25)',{floor(){drawRings(sc);mFxDraw(sc);if(m.tele){ctx.strokeStyle=`rgba(255,80,60,${.4+.3*Math.sin(G.t*.8)})`;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(m.tele.x0,m.tele.y0);ctx.lineTo(m.tele.x1,m.tele.y1);ctx.stroke();ctx.lineWidth=1}
+    if(m.mark){ctx.strokeStyle=G.t&4?'#ff3a3a':'#ffd23a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.tx,m.ty,16,8,0,0,7);ctx.stroke();ctx.lineWidth=1}
     if(m.qr){ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(m.x,m.y,m.qr,m.qr*.5,0,0,7);ctx.stroke();ctx.lineWidth=1}
     if(sc.dis&&sc.dis.win!=null){const k=Math.max(0,1-sc.dis.win/60);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.ellipse(m.x,m.y-16,14,7,0,0,7);ctx.stroke();ctx.strokeStyle=k<.14?'#7aff9a':'#ffe08a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y-16,14+k*90,7+k*45,0,0,7);ctx.stroke();ctx.lineWidth=1}
     if(sc.hilt){ctx.fillStyle='#8a90a0';ctx.fillRect(P.x-1,P.y-8,3,8);ctx.fillStyle='#e8b84a';ctx.fillRect(P.x-3,P.y-9,7,2)}},
-   top(){if(!P.hidden&&P.id==='estein'){drawMontante(P,P.atkT>0);if(sc.zeus){ctx.globalCompositeOperation='lighter';glow(P.x,P.y-30,44,'#ffe08a',.3+.1*Math.sin(G.t*.2));if(G.t%5===0)part({x:P.x+rnd(-20,20),y:P.y-rnd(20,90),vx:0,vy:-.6,l:12,L:12,c:'#bff4ff',s:1,g:0,add:1});ctx.globalCompositeOperation='source-over'}
+   top(){if(!P.hidden&&P.id==='estein'){drawMontante(P,P.atkT>0);
      if(P.guard){ctx.strokeStyle='#7ad8ff';ctx.globalAlpha=.7;ctx.beginPath();ctx.ellipse(P.x+P.fx*10,P.y-18,10,18,0,0,7);ctx.stroke();ctx.globalAlpha=1}
      if(sc.dis){const x=Math.round(P.x-16),y=Math.round(P.y-58);ctx.fillStyle='#0a0616';ctx.fillRect(x-1,y-1,34,5);ctx.fillStyle='#ffe08a';ctx.fillRect(x,y,Math.round(32*sc.dis.g/100),3)}}
     drawMalikExtra(m);if(m.claw){ctx.fillStyle='#1e1e28';ctx.beginPath();ctx.moveTo(m.x,m.y-20);ctx.lineTo(m.x-50,m.y-70);ctx.lineTo(m.x-30,m.y-30);ctx.lineTo(m.x-60,m.y-40);ctx.lineTo(m.x-10,m.y-10);ctx.fill()}
@@ -461,7 +468,7 @@ SCN.a3dune={
   await say('hakkai','— Malik?! Onde está o Jinichi?!','shock');
   await say('malik','— Vocês correram bastante.','grin');
   await narr('Entre Hakkai, Sora e a fronteira, o Rei Dissidente ergue a mão.');
-  await fadeTo(1,22);go('a3epitafio',{})
+  await fadeTo(1,22);go('a3malik',{})
  },
  update(){
   const sc=this;sc.t++;updPlayer(sc);updActors(sc);updRings(sc);
@@ -493,7 +500,7 @@ SCN.a3dune={
   aeHeat(.85);ROTAS.mini(sc)
  }};
 function aeEnd2(){const V=progView();G.hud=true;openMenu({title:'CAPÍTULO 3 · CONTINUA',sub:'A BATALHA POR MAGNÓLIA',stats:[['NÍVEL',V.lv],['ESCARAVELHOS',talisN()+' / 6'],['MOEDAS',coins()],['QUEDAS',(G.stats&&G.stats.deaths)||0]],
- items:[{t:'LUTAR COM KAISER',fn:()=>go('a3kaiser',{})},{t:'REVER LÚCIOS',fn:()=>go('a3goldweek',{})},{t:'REVER O CONFRONTO',fn:()=>go('a3epitafio',{})},{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
+ items:[{t:'LUTAR COM KAISER',fn:()=>go('a3kaiser',{})},{t:'REVER LÚCIOS',fn:()=>go('a3goldweek',{})},{t:'LUTAR COM MALIK',fn:()=>go('a3malik',{})},{t:'REVER O CONFRONTO',fn:()=>go('a3epitafio',{})},{t:'REJOGAR A DUNA',fn:()=>{closeMenu();go('a3dune',{})}},{t:'TÍTULO',fn:()=>go('title')}]})}
 
 /* o mapa da viagem agora segue para a rota */
 SCN.a3map.run=async function(){await wait(40);await banner('RUMO A ASKADDIN',150,true);await wait(160);await fadeTo(1,30);go('a3route',{})};
@@ -510,3 +517,61 @@ SCN.a3isle={enter(){const sc=this;sc.t=0;sc.mapW=0;G.hud=false;G.cut=true;MUS.st
  update(){this.t++},
  draw(){const w=VIEW.w,h=VIEW.h,im=SCENERY.bake(C2ENV.a_isle,'a_isle');viewBegin();ctx.fillStyle='#140a26';ctx.fillRect(0,0,w,h);if(!im)return;const k=Math.max(w/im.width,h/im.height)*(1.06-Math.min(.06,this.t/4000)),iw=im.width*k,ih=im.height*k,py=Math.max(0,(ih-h))*(1-Math.min(1,this.t/400));
   ctx.drawImage(im,Math.round((w-iw)/2),Math.round(h-ih+py),Math.round(iw),Math.round(ih));STAGE.island((w-iw)/2,h-ih+py,iw,ih,this.t)}};
+
+// A vitória abre uma brecha para Jinichi chegar. A fuga e o epílogo têm saves distintos.
+SCN.a3malik={
+ enter(){
+  const sc=this;hBase(sc,C3LAY.dune,'a_dune');
+  Object.assign(sc,{combat:true,noPulse:true,props:[],ints:[],orbs:[],rings:[],spk:[],shots:[],roar:null,
+   speedMul:1,phaseEnd:false,bounds:{x:259,y:245,w:380,h:166}});
+  Object.assign(P,{x:380,y:334,face:'s',flip:false,fx:1,fy:0,hp:hpBase(),hpMax:hpBase(),ten:60,passiva:false});
+  const m=sc.m=mk('malik_b',529,334,{face:'s',flip:true,burnt:1,hp:840,max:840,st:'walk',cd:34,post:0,t:0,hitT:0});
+  sc.actors=[P,m];G.hud=true;G.cut=false;G.fade=1;saveCk('a3malik',{});
+  G.bossBar=()=>!sc.phaseEnd?{n:'MALIK · REI DISSIDENTE',hp:m.hp,max:m.max}:null;
+  camSnap(sc,450,310);fadeTo(0,20);MUS.state('malik',.35);obj('Abra caminho para Sora')
+ },
+ onDeath(){deathMenu(this,()=>go('a3malik',{}))},
+ targets:SCN.a3estein.targets,
+ hitM(n,heavy){
+  const m=this.m;if(G.cut||m.hidden||this.phaseEnd||P.dead)return;
+  const d=Math.min(m.hp,65,Math.max(1,Math.round(n*(m.st==='rec'?1.55:1))));
+  m.hp-=d;m.hitT=6;addNum(d,m.x,m.y-42,heavy?'#ffcf87':'#f3eaff');burst(m.x,m.y-18,5,['#ffd489','#bd88ef'],1.8,10,1);
+  if(!m.hp)this.win()
+ },
+ async win(){
+  this.phaseEnd=true;this.combat=false;G.cut=true;G.bossBar=null;obj('');G.hitstop=5;
+  this.m.pose='slump';this.m.tele=null;this.m.moving=false;P.atkT=P.dashT=0;
+  this.shots=[];this.orbs=[];this.rings=[];this.spk=[];this.roar=null;
+  shake(4,15);sfx.heavy();aeState().frontier=1;saveCk('a3epitafio',{});
+  await wait(38);await fadeTo(1,18);go('a3epitafio',{})
+ },
+ update(){
+  const m=this.m;this.t++;updPlayer(this);
+  if(G.cut||P.dead)return;
+  passivaUpd(this);updRings(this);
+  SCN.a3estein.mAI.call(this);
+  m.x=clamp(m.x,259,639);m.y=clamp(m.y,245,411);
+  if(m.st==='walk'&&m.cd>32)m.cd=32;
+  if(m.st==='rec'){m.tele=null;m.hitP=0}
+  for(const s of this.shots){
+   s.x+=s.vx;s.y+=s.vy;s.t++;
+   if(!s.dead&&dist(s.x,s.y,P.x,P.y-14)<(s.claw?14:9)){s.dead=true;hurt(s.claw?18:12,s.x,s.y)}
+  }
+  this.shots=this.shots.filter(s=>!s.dead&&s.t<140);
+  if(!P.dead)mFxUpd(this);
+  camFollow(this,P.x+clamp((m.x-P.x)*.5,-VIEW.w*.27,VIEW.w*.27),P.y-26,.17)
+ },
+ draw(){
+  const sc=this,m=sc.m;
+  hDraw(sc,'rgba(63,17,35,.18)',{floor(){
+   drawRings(sc);mFxDraw(sc);
+   const b=sc.bounds;ctx.fillStyle='#63312f55';
+   for(let i=0;i<b.w;i+=8)for(const y of [b.y,b.y+b.h])ctx.fillRect(b.x+i,y,4,1);
+   for(let i=0;i<b.h;i+=8)for(const x of [b.x,b.x+b.w])ctx.fillRect(x,b.y+i,1,4);
+   if(m.mark)ART.target(m.tx,m.ty,36,36,(m.t-26)/26,'#ff3d26');
+   if(m.qr)STAGE.arc(m.x,m.y,m.qr,m.qr,'#ffd447',0,6.29,2);
+   if(m.st==='knee'&&m.t<18)ART.target(m.x,m.y,30,30,m.t/18,'#e64320');
+   if(m.tele){ctx.strokeStyle='#a02624';ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.tele.x1,m.tele.y1);ctx.stroke()}
+  },top(){drawMalikExtra(m);for(const s of sc.shots)mShotDraw(s)}})
+ }
+};

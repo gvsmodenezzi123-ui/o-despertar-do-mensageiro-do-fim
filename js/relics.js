@@ -78,11 +78,23 @@ const RELICS=(()=>{
  }
  function cave(g,light){
   const {b,l,p}=brushes(g);
-  for(let i=0;i<17;i++){
-   const a=i*Math.PI/17+.014,c=a+.15;
-   const pos=(q,r)=>[110+Math.cos(q)*r,66-Math.sin(q)*r*1.93];
-   p(['#414059','#49445a','#35334e'][i%3],...pos(a,29),...pos(c,29),...pos(c,23),...pos(a,23));
-   l(...pos(a,29),...pos(c,29),'#787084');l(...pos(a,23),...pos(c,23),'#161025',2);
+  // Pedras de aduela irregulares e uma segunda camada de rocha sobre a abertura.
+  const r=prng(529);
+  for(let row=0;row<3;row++)for(let j=0;j<10;j++){
+   const x=47+j*13+(row%2)*6,y=row*9-5+(r()*4|0);
+   const w=16+(r()*5|0);
+   p('#171828',x,y+3,x+w-4,y,x+w,y+9,x+w-5,y+14,x+1,y+11);
+   p(row===0?'#345548':'#393752',x,y+3,x+w-5,y,x+w-2,y+6,x+4,y+10);
+   l(x+2,y+3,x+w-6,y,row?'#5c5972':'#699460',2)
+  }
+  p('#090917',88,68,89,42,96,30,107,25,119,26,130,42,132,68);
+  for(let i=0;i<13;i++){
+   const point=(j,q)=>[110+Math.cos(Math.PI*j/13)*(22+q),67-Math.sin(Math.PI*j/13)*(42+q)];
+   const a=point(i,0),b=point(i+1,0),c=point(i+1,11),d=point(i,11),e=point(i+.5,12+r()*6);
+   p('#131526',...a,...b,...c,...e,...d);
+   p(['#44445c','#353751','#504c65'][i%3],...point(i+.1,3),...point(i+.92,3),...c,...e,...d);
+   l(...c,...e,'#69657c',2);l(...e,...d,'#4a665b',2);
+   if(i%3===1)l(...point(i+.3,10),...point(i+.5,6),ink)
   }
   for(const x of [79,137]){
    b(x,64,6,10,ink);b(x,48,6,13,'#154447');b(x+2,50,2,8,jade);light(x+3,54,jade,32);

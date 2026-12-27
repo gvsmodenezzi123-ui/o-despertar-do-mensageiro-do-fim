@@ -21,7 +21,7 @@ function devC1(){openMenu({title:'DEV · CAPÍTULO 1',sub:'',items:[
 function devC2(){const rooms=Object.keys(C2R);openMenu({title:'DEV · CAPÍTULO 2',sub:'',items:[
  {t:'Abertura do capítulo',fn:()=>{closeMenu();devBoot();G.prog.c1done=1;startC2()}},{t:'Caverna',fn:()=>devGo('c2cave')}]
  .concat(rooms.map(id=>({t:'Sala: '+(C2R[id].n||id),fn:()=>devGo('c2room',{id,at:devC2At(id)})})))
- .concat([{t:'Quimera (chefe vivo)',fn:()=>{devBoot();G.prog.c2boss=0;if(G.prog.lv<8){G.prog.lv=8;G.prog.xp=XPN[7]}devGo('c2room',{id:'covil',at:devC2At('covil')})}},{t:'BELT E A CAÇADA ▸',fn:devBelt},{t:'VOLTAR',fn:devMenu}]),back:true})}
+ .concat([{t:'Quimera (chefe vivo)',fn:()=>{devBoot();G.prog.c2boss=0;if(G.prog.lv<10){G.prog.lv=10;G.prog.xp=XPN[9]}devGo('c2room',{id:'covil',at:devC2At('covil')})}},{t:'BELT E A CAÇADA ▸',fn:devBelt},{t:'VOLTAR',fn:devMenu}]),back:true})}
 /* etapas de Belt: s = quanto da história já aconteceu */
 function devB(s){devBoot();const p=G.prog;p.c1done=1;p.c2boss=1;p.c2belt=s>=1?1:0;p.c2outfit=s>=2?1:0;p.c2b2=s>=3?1:0;p.c2roof=s>=4?1:0;p.c2inv=s>=4?{}:null;p.c2docks=s>=5?1:0;if(p.lv<10){p.lv=10;p.xp=XPN[9]}if(s>=2)P.id='hakkai_belt'}
 function devA(){devB(5);const p=G.prog;p.c2julios=1;p.kUnlock=1;if(p.lv<12){p.lv=12;p.xp=XPN[11]}P.hpMax=hpBase();P.hp=P.hpMax;aeState()}
@@ -42,7 +42,7 @@ function devBelt(){openMenu({title:'DEV · BELT',sub:'Capítulo 2 · blocos 2 e 
  {t:'Galpão',fn:()=>{devB(5);G.prog.c2hallClear=0;devGo('c2hall')}},{t:'Julios',fn:()=>{devB(5);devGo('c2reactor')}},{t:'Julios · abominação',fn:()=>{devB(5);devGo('c2reactor',{phase:'B'})}},{t:'Relógio · 23:59',fn:()=>{devB(5);G.prog.c2julios=1;devGo('c2clock')}},{t:'+100 moedas',fn:()=>{devBoot();addCoins(100);toast('+100 moedas')}},{t:'VOLTAR',fn:devC2}],back:true})}
 function devTools(){const pr=G.prog||newProg();openMenu({title:'DEV · FERRAMENTAS',sub:'Nível '+pr.lv+' · '+(DEV.god?'INVENCÍVEL':'normal'),items:[
  {t:'Nível +1',fn:()=>{devBoot();if(G.prog.lv<XPN.length)gainXP(XPN[G.prog.lv]-G.prog.xp);devTools()}},
- {t:'Nível 8 (covil)',fn:()=>{devBoot();if(G.prog.xp<XPN[7])gainXP(XPN[7]-G.prog.xp);devTools()}},
+ {t:'Nível 10 (covil)',fn:()=>{devBoot();if(G.prog.xp<XPN[9])gainXP(XPN[9]-G.prog.xp);devTools()}},
  {t:'Nível 10 (corrente)',fn:()=>{devBoot();if(G.prog.xp<XPN[9])gainXP(XPN[9]-G.prog.xp);devTools()}},
  {t:(DEV.god?'Desligar':'Ligar')+' invencível',fn:()=>{DEV.god=!DEV.god;devTools()}},
  {t:'Vida e Tensão cheias',fn:()=>{devBoot();P.hp=P.hpMax;P.ten=100;P.risk=0;devTools()}},

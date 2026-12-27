@@ -13,7 +13,7 @@ function pedStep(p,sc,W){if(p.home0==null)p.home0=p.y;const nx=p.x+p.sp;if(block
 /* fala curta que não trava o jogador (uma linha, some sozinha) */
 let barkT=null;
 function bark(who,text,f=150){if(dlg.on)return;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').hidden=true;$('smore').hidden=true;
- const W=whoOf(who);who=W.id;const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':'';if(who)subFace(who,(SPEC[who]&&SPEC[who].ex)||'n','')
+ const W=whoOf(who);who=W.id;const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':''
  $('stx').textContent=text;clearTimeout(barkT);barkT=setTimeout(()=>{if(!dlg.on)sub.hidden=true},f*16.7)}
 function drawCat(x,y,st,t){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0a10';if(st==='run'){const l=(t>>2)&1;ctx.fillRect(x-6,y-5,11,4);ctx.fillRect(x+4,y-7,4,4);ctx.fillRect(x+4,y-9,1,2);ctx.fillRect(x+7,y-9,1,2);ctx.fillRect(x-9,y-7+l,4,1);ctx.fillRect(x-5+l*2,y-1,1,2);ctx.fillRect(x+2-l*2,y-1,1,2)}
  else if(st==='hiss'){ctx.fillRect(x-6,y-8,10,4);ctx.fillRect(x-7,y-5,2,5);ctx.fillRect(x+3,y-5,2,5);ctx.fillRect(x+3,y-10,5,5);ctx.fillRect(x+4,y-12,1,2);ctx.fillRect(x+7,y-12,1,2);for(let i=0;i<5;i++)ctx.fillRect(x-6+i*2,y-10,1,2);ctx.fillRect(x-9,y-12,1,6)}
@@ -102,9 +102,9 @@ SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];
   await say('jinichi','— Chegamos vivos, Lúcios, é o que importa.','n');
   await say('jinichi','— O rastreador não mente. O Núcleo Exponencial está neste quarteirão.','n');
   cine(PN.tracker,{fade:8});sfx.blip();await wait(70);sfx.static();await wait(40);await cineEnd(8);
-  await narr('Lúcios fechou os olhos.');cine(PN.sense,{fade:12});this.pulse=1;await wait(70);
+  await narr('Lúcios fechou os olhos.');this.lu.pose='slump';await zoomTo(1.65,this.lu.x,this.lu.y-18,12,.25);this.pulse=1;await wait(70);
   await narr('E sorriu.');
-  await say('lucios','— Sente isso, Jinichi? Um garoto vazando energia pura.','cold');await cineEnd(10);
+  await say('lucios','— Sente isso, Jinichi? Um garoto vazando energia pura.','cold');this.lu.pose=null;await zoomReset(10);
   this.lu.face='s';this.ji.face='s';
   await zoomTo(2,this.ji.x,this.ji.y-24,12,.45);await say('jinichi','— Achamos o moleque. Antes que as outras Nações cheguem.','grin');await zoomReset(10);
   sfx.snap();shake(3,10);for(let i=0;i<14;i++){this.open=1-i/14;await wait(1)}this.open=0;for(let i=0;i<40;i++)part({x:80+rnd(-6,6),y:rnd(150,200),vx:rnd(-.3,.3),vy:rnd(-.4,0),l:60,L:60,c:pick(['#9fe8ff','#d9c2ff']),s:1,g:0,add:1});

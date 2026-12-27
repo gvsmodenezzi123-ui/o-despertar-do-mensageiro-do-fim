@@ -82,8 +82,8 @@ SCN.a3epitafio={
   await say('malik','— Então você também dá nomes de deuses às suas técnicas?','cold');
   shot('fumaca');m.moving=true;await Promise.all([glide(m,460,332,32),ramp(32,u=>f.smoke=1-u)]);m.moving=false;f.eyes=true;
   await say('malik','— O que lhes faz pensar...','cold');
-  m.hidden=true;sfx.dash();await wait(8);m.x=427;m.y=337;m.hidden=false;m.pose='fist';j.pose='hurt';j.aura=0;
-  shot('aperto');hit(j);await Promise.all([close(j,m),ramp(14,u=>j.z=14*u)]);
+  m.hidden=true;sfx.dash();await wait(8);m.x=423;m.y=337;m.hidden=false;m.flip=true;m.pose='reach';j.pose='hurt';j.aura=0;
+  shot('aperto');hit(j);await Promise.all([close(j,m),ramp(14,u=>j.z=7*u)]);
   await say('malik','— ...QUE SÃO DIGNOS DE USAR NOMES DE DEUSES EM VÃO?!','angry');
   h.v='v';f.violet=true;h.pose='guard';sfx.violet(1);
   await say('hakkai','— SOLTA ELE!','angry');
@@ -311,11 +311,6 @@ const EPITAFIO=(()=>{
    const x=h.x-11+i*4;pixelLine(x,h.y-10,x+3,h.y-6+(i%3),sin(t*.1)>.1?'#632774':'#210c32')
   }
   if(f.eyes&&!m.hidden)box(m.x+(m.flip?-5:3),m.y-25,3,1,'#ff2342');
-  if(sc.shot==='aperto'){
-   pixelLine(m.x-4,m.y-18,j.x+5,j.y-j.z-22,'#24172b',5);
-   pixelLine(m.x-3,m.y-19,j.x+5,j.y-j.z-22,'#986051',2);
-   box(j.x+4,j.y-j.z-22,5,4,'#d59463')
-  }
   if(f.ice){
    pixelLine(m.x+6,m.y-26,m.x-5,m.y-23,'#b3cdec',3);
    for(let i=0;i<48*f.ice;i++){

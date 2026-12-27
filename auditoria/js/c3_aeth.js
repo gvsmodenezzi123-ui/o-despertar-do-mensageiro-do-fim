@@ -65,7 +65,7 @@ function aeHud(sc){const on=!!(sc&&sc.aeRoom&&G.hud&&!G.cut&&!G.menu);
 Object.assign(C2E,{escorp:{hp:24,r:13,dmg:11,xp:20},verme:{hp:30,r:11,dmg:15,xp:30}});
 /* o nível não trava mais no 15 */
 while(XPN.length<40){const n=XPN.length;XPN.push(XPN[n-1]+500+(n-15)*90)}
-const MAG_LV=14;
+const MAG_LV=25;
 function aeAggro(sc){return(sc.leak?230:140)*(aeNight()>.5?.8:1)}
 function aeStep(sc,e,dx,dy,d,sp){const nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(!blocked(nx,e.y,sc))e.x=nx;if(!blocked(e.x,ny,sc))e.y=ny}
 function aeAi(sc,e){
@@ -145,7 +145,7 @@ SCN.a3room={aeRoom:true,
   sc.ints=[];const S=aeState();
   if(R.shop){const m=mk('mercador',R.shop[0],R.shop[1],{face:'d'});sc.actors.push(m);sc.ints.push({x:m.x,y:m.y+8,r:28,label:'Caravana de Razim',fn:async()=>{if(!G.prog.talked.razim){talkOnce('razim');await say('mercador','— Viajantes vindos do nada, com cara de quem caiu do céu. Água primeiro, perguntas depois.','grin')}openShop('caravana')}})}
   if(R.nomad){const n=mk('nomade',R.nomad[0],R.nomad[1],{face:'d'});sc.actors.push(n);sc.ints.push({x:n.x,y:n.y+8,r:26,label:'Ishara, a nômade',fn:()=>sc.ishara()})}
-  if(R.well)sc.ints.push({x:R.well[0],y:R.well[1]+10,r:30,label:'Poço antigo (salvar)',fn:async()=>{P.hp=P.hpMax;S.sede=0;sfx.ok();burst(P.x,P.y-20,16,['#7ad0ff','#ffffff'],1.8,22,1);saveCk('a3room',{id:sc.id,at:[R.well[0],R.well[1]+24]});await narr('S água do fundo é gelada. S garganta para de arder.');toast('Vida cheia · sede zerada · progresso salvo')}});
+  if(R.well)sc.ints.push({x:R.well[0],y:R.well[1]+10,r:30,label:'Poço antigo (salvar)',fn:async()=>{P.hp=P.hpMax;S.sede=0;sfx.ok();burst(P.x,P.y-20,16,['#7ad0ff','#ffffff'],1.8,22,1);saveCk('a3room',{id:sc.id,at:[R.well[0],R.well[1]+24]});await narr('A água do fundo é gelada. A garganta para de arder.');toast('Vida cheia · sede zerada · progresso salvo')}});
   if(R.fire)sc.ints.push({x:R.fire[0],y:R.fire[1]+6,r:30,label:'Fogueira',fn:()=>sc.campfire()});
   for(const p of R.props)if(p[0]==='a_jar0'){const id=p[1]+'_'+p[2];sc.ints.push({x:p[1]+8,y:p[2]+22,r:20,label:'Jarro de barro',fn:async()=>{if(sc.jars[id]){toast('Vazio.');return}sc.jars[id]=1;S.sede=Math.max(0,S.sede-.45);P.hp=Math.min(P.hpMax,P.hp+8);sfx.ok();addWord('ÁGUA',P.x,P.y-50,'#7ad0ff')}})}
   if(R.gate)sc.ints.push({x:R.gate[0],y:R.gate[1],r:40,label:'Portões de Magnólia',fn:()=>sc.toMagnolia()});
@@ -168,18 +168,18 @@ SCN.a3room={aeRoom:true,
   sc.focus={x:P.x+120,y:P.y-60};await wait(30);await narr('Dunas de areia branca. Um céu roxo. Lá no alto, dragões de escamas polidas cruzam o calor em silêncio.');sc.focus=null;
   await say('lucios','— Você é um idiota, Jinichi. Eu esperava os portões da cidade, não este cemitério de areia.','cold');
   await say('jinichi','— Os mantimentos de Tensão pra manter a fenda acabaram no meio do túnel. Um metro a mais e a gente virava poeira entre os planos.','angry');
-  await say('hakkai','— S Tensão aqui é rala... é como respirar no topo de uma montanha.','n');
+  await say('hakkai','— A Tensão aqui é rala... é como respirar no topo de uma montanha.','n');
   await say('lucios','— Duas vezes menor que a da Nação Psicopomba. E a sua Relíquia vaza como um farol. Os predadores vão sentir.','cold');
   await say('hakkai','— Ir pro coração de Aetheria não é suicídio? Eles vão me sentir a quilômetros.','fear');
   await say('lucios','— Você está comigo. E eu sou o mais forte nesse local.','cold');
   sc.rift=0;sfx.fizzle();await wait(20);G.cut=false;G.hud=true;obj(sc.objective());
-  tutBox('DESERTO DE AETHERIA',['☀ De dia a <b>sede</b> sobe — beba em poços, jarros ou cantis.','☾ À noite faz <b>frio</b> e a visão encurta.','S Tensão rarefeita cai até <b>15%</b> fora de combate.','Tensão alta = <b>VAZAMENTO</b>: predadores te sentem de longe.'])},
+  tutBox('DESERTO DE AETHERIA',['☀ De dia a <b>sede</b> sobe — beba em poços, jarros ou cantis.','☾ À noite faz <b>frio</b> e a visão encurta.','A Tensão rarefeita cai até <b>15%</b> fora de combate.','Tensão alta = <b>VAZAMENTO</b>: predadores te sentem de longe.'])},
  async nightfall(){const sc=this,S=aeState();G.cut=true;await wait(20);for(let i=0;i<60;i++){S.clk=Math.max(S.clk,.5+i/59*.08);await wait(1)}S.clk=Math.max(S.clk,.6);sc.music();
-  await narr('S noite cai de uma vez, como se alguém tivesse apagado o céu roxo.');await say('lucios','— Acampamos aqui. Nesta vila não sobrou ninguém para reclamar.','n');
-  walkTo(sc.ji,sc.R.fire[0]-30,sc.R.fire[1]+16,1.2);await say('jinichi','— Finalmente... eu queimei o resto do combustível naquela fenda. Acordem-me no fim do mundo.','grin');sc.ji.lock=1;await wait(30);sc.ji.lie=true;
+  await narr('A noite cai de uma vez, como se alguém tivesse apagado o céu roxo.');await say('lucios','— Acampamos aqui. Nesta vila não sobrou ninguém para reclamar.','n');
+  sc.ji.lie=false;sc.ji.lock=1;await walkTo(sc.ji,sc.R.fire[0]-30,sc.R.fire[1]+16,1.2);await say('jinichi','— Finalmente... eu queimei o resto do combustível naquela fenda. Acordem-me no fim do mundo.','grin');sc.ji.pose='slump';await wait(16);sc.ji.pose='crouch';await wait(18);sc.ji.pose=null;sc.ji.lie=true;
   walkTo(sc.lu,sc.R.fire[0]+40,sc.R.fire[1]-36,1.2);sc.lu.lock=1;G.cut=false;obj('Descanse perto da fogueira')},
  async campfire(){const sc=this,S=aeState();
-  if(!S.camp){G.cut=true;await placeP(sc.R.fire[0]-6,sc.R.fire[1]+22,1.4);P.lie=true;await narr('Hakkai fecha os olhos. Procura o gatilho, o ponto de equilíbrio. S Relíquia rosna numa jaula de vidro.');await wait(30);P.lie=false;
+  if(!S.camp){G.cut=true;await placeP(sc.R.fire[0]-6,sc.R.fire[1]+22,1.4);P.lie=true;await narr('Hakkai fecha os olhos. Procura o gatilho, o ponto de equilíbrio. A Relíquia rosna numa jaula de vidro.');await wait(30);P.lie=false;
    await placeP(sc.lu.x-14,sc.lu.y+6,1.2);P.face='u';sc.lu.face='u';sc.auro=1;await zoomTo(1.5,sc.lu.x-6,sc.lu.y-30,24,.5);await narr('No céu, véus verdes e púrpuras dançam entre as estrelas.');
    await say('hakkai','— Por que eu?','n');await say('lucios','— O quê?','n');
    await say('hakkai','— Eu não controlo meu fluxo, não entendo de planos... Se essa Relíquia é tão importante, por que não a arrancaram de mim de uma vez?','angry');
@@ -190,7 +190,7 @@ SCN.a3room={aeRoom:true,
    await fadeTo(0,30);await narr('O sol de Aetheria não nasce: explode no horizonte e pinta o roxo de âmbar.');G.cut=false;obj(sc.objective());toast('Progresso salvo');return}
   const ch=await choose(['Descansar até o amanhecer','Só aquecer e salvar'],'S fogueira estala.');P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.5);sfx.ok();
   if(ch===0){await fadeTo(1,20);S.clk=.93;S.sede=0;sc.music();await fadeTo(0,20)}
-  saveCk('a3room',{id:sc.id,at:[P.x,P.y]});const L=[['lucios','— Durma. Eu vigio. Eu nunca durmo.'],['jinichi','— Se aparecer escorpião, é seu. Eu tô de folga.'],['lucios','— Respira devagar. S Tensão segue a respiração.'],['jinichi','— Esse deserto come gente devagar. Bebe água, garoto.']];const l=L[(G.t>>4)%L.length];bark(l[0],l[1],170);toast('Metade da vida recuperada · progresso salvo')},
+  saveCk('a3room',{id:sc.id,at:[P.x,P.y]});const L=[['lucios','— Durma. Eu vigio. Eu nunca durmo.'],['jinichi','— Se aparecer escorpião, é seu. Eu tô de folga.'],['lucios','— Respira devagar. A Tensão segue a respiração.'],['jinichi','— Esse deserto come gente devagar. Bebe água, garoto.']];const l=L[(G.t>>4)%L.length];bark(l[0],l[1],170);toast('Metade da vida recuperada · progresso salvo')},
  async morning(){const sc=this,S=aeState();G.cut=true;await wait(20);
   await say('jinichi','— O que você sentiu? Naquele momento no estaleiro.','n');await say('hakkai','— Hã? Do que você tá falando?','n');
   await say('jinichi','— Você manifestou o seu Traço da Alma. Pela primeira vez. O que sentiu quando aquela katana se formou?','n');
@@ -205,7 +205,7 @@ SCN.a3room={aeRoom:true,
    pr.talisQ=1;toast('MISSÃO: Os Seis Escaravelhos');obj(sc.objective());return}
   if(pr.talisDone){await say('nomade','— Que o sol não te seque, menino.','n');return}
   if(n<6){await say('nomade','— '+n+' de seis. As dunas ainda escondem '+(6-n)+'. O vale guarda os dele só para quem cala os vermes.','n');return}
-  await say('nomade','— Os seis... S vila agradece, mesmo morta. Leve a bênção do sol.','n');pr.talisDone=1;P.hpMax=hpBase();P.hp=P.hpMax;addCoins(150);sfx.ok();burst(P.x,P.y-20,24,['#ffe08a','#ffffff'],2.2,26,1);toast('Bênção do Sol: HP máximo +20 · +150 moedas');gainXP(80,P.x,P.y-40)},
+  await say('nomade','— Os seis... A vila agradece, mesmo morta. Leve a bênção do sol.','n');pr.talisDone=1;P.hpMax=hpBase();P.hp=P.hpMax;addCoins(150);sfx.ok();burst(P.x,P.y-20,24,['#ffe08a','#ffffff'],2.2,26,1);toast('Bênção do Sol: HP máximo +20 · +150 moedas');gainXP(80,P.x,P.y-40)},
  async toMagnolia(){const sc=this,S=aeState();if(!S.camp){bark('lucios','— Ainda não. Primeiro passamos a noite.',140);return}
   if(progView().lv<MAG_LV){G.cut=true;POST.gateKick&&POST.gateKick();shake(3,14,-1,0);sfx.thud(1);for(let i=0;i<14;i++){move(P,-3,0,sc);await wait(1)}if(!G.prog.seen.magGate){G.prog.seen.magGate=1;await say('lucios','— A barreira dos dragões sente a sua Tensão. Fraco assim, Magnólia nem abre o portão.','cold');await say('jinichi','— Volta pro deserto e caça. Os bichos voltam sempre que você retorna às salas.','n')}else bark('lucios','— Ainda fraco.',100);toast('NÍVEL '+MAG_LV+' PARA ENTRAR EM MAGNÓLIA · VOCÊ: NÍVEL '+progView().lv);G.cut=false;return}
   if(!S.morning)await sc.morning();G.cut=true;await say('lucios','— Chegamos.','cold');await narr('Depois da última crista de duna, uma civilização que desafia a lógica do deserto morto.');await fadeTo(1,30);go('a3mag',{arrive:true})},
@@ -233,7 +233,7 @@ SCN.a3room={aeRoom:true,
   if(!G.cut&&!sc.leaving){for(const ex of R.exits){const s=ex.side,hit=s==='e'?P.x>R.W-12&&P.y>ex.a&&P.y<ex.b:s==='w'?P.x<12&&P.y>ex.a&&P.y<ex.b:s==='n'?P.y<14&&P.x>ex.a&&P.x<ex.b:P.y>R.H-14&&P.x>ex.a&&P.x<ex.b;
     if(!hit)continue;
     if(sc.id==='bacia'&&ex.to==='d3'&&!S.camp&&levelBarrier(sc,'Vila',accessLv.village))break;
-    if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— S noite aqui mata. Acampamos primeiro.',120);break}
+    if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— A noite aqui mata. Acampamos primeiro.',120);break}
     sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('a3room',{id:ex.to,at:ex.at})})();break}}
   ROTAS.tick(sc);aeHud(sc)},
  talisOn(k){if(k==='t4'||k==='t5')return this.id!=='d4'||!this.en.some(e=>!e.dead&&e.k==='verme');return true},

@@ -10,7 +10,7 @@ function setZone(name,a){
  const room=({apt:'quarto_hakkai',school:'corredor_principal',classroom:'sala_2b',corridor:'corredor_principal',yard:'ginasio_selado',schoolLoop:a?.room})[name];
  G.room=room||name;G.zone=name==='apt'?'QUARTO':name==='yard'?'ARENA_BOSS':room||name==='room'?'ESCOLA':name
 }
-const accessLv={gym:4,bridge:6,reactor:12,village:13};
+const accessLv={gym:4,bridge:6,reactor:20,village:13};
 function levelBarrier(sc,label,level){
  if(progView().lv>=level)return false;
  move(P,-18,0,sc);
@@ -21,6 +21,7 @@ function levelBarrier(sc,label,level){
 }
 async function schoolDoor(room,from){
  if(!schoolGraph[from]?.includes(room))return;
+ if(from==='corredor_principal'&&(G.scene.lockR!=null||G.scene.rescuing)){toast('Termine o resgate ou a onda primeiro');return}
  if(room==='ginasio_selado'&&!G.prog.haruExit){await narr('Haru ainda está no corredor. Preciso encontrá-la.');return}
  if(room==='ginasio_selado'&&progView().lv<accessLv.gym){
   toast('Ginásio · nível '+accessLv.gym+' · treine no pátio');return
@@ -34,7 +35,7 @@ function passage(x,y,room,from){
  return {x,y,r:22,label:roomNames[room]+(room==='ginasio_selado'?' · Nv. '+accessLv.gym:''),fn:()=>schoolDoor(room,from)}
 }
 function markPassages(sc){
- for(const d of sc.ints)if(d.route){
+ for(const d of sc.ints)if(d.route&&!d.off){
   const x=d.x,y=d.y;
   ctx.fillStyle='#291d32';ctx.fillRect(x-13,y-4,26,7);
   ctx.fillStyle='#f6c26d';ctx.fillRect(x-12,y-3,24,1);
@@ -44,7 +45,7 @@ function markPassages(sc){
 }
 function corridorDoors(sc){
  sc.ints.push(Object.assign(passage(152,236,'sala_2b','corredor_principal'),{route:'2-B'}),
-  Object.assign(passage(254,236,'ala_b','corredor_principal'),{route:'ALA B'}))
+  Object.assign(passage(62,236,'ala_b','corredor_principal'),{route:'ALA B'}))
 }
 SCN.schoolLoop={
  enter({room,from}){
@@ -56,6 +57,16 @@ SCN.schoolLoop={
   this.ints=links.map((to,i)=>Object.assign(passage(Math.round(52+(w-104)*i/(links.length-1)),y,to,room),{route:roomNames[to].toUpperCase()}));
   const entry=this.ints.find(d=>d.label===roomNames[from])||this.ints[0];
   P.x=entry.x;P.y=y-32;P.face='u';P.dirty=true;
+  if(!yard){
+   const key=hall?'ala_socorro':'turma_lista';
+   this.ints.push({x:hall?Math.round(w*.35):w/2,y:hall?172:y-37,r:24,label:hall?'Usar kit de emergência':'Examinar chamada',off:!!G.prog.talked[key],
+    route:hall?'SOCORRO':'LISTA',fn:async()=>{
+     if(!talkOnce(key,25))return;
+     this.ints.find(i=>i.route===(hall?'SOCORRO':'LISTA')).off=true;
+     if(hall){heal(45);sfx.ok();toast('Kit de emergência · +45 HP')}
+     else{P.ten=Math.min(100,P.ten+30);await narr('Três nomes sem resposta. Há colegas atrás das portas emperradas. O cano no corredor pode abri-las.')}
+    }})
+  }
   if(!hall&&!yard)for(let i=0;i<4;i++)for(let j=0;j<3;j++)this.props.push(propObj(PROP.desk[(i+j)%2],82+i*70,97+j*39));
   if(yard){
    this.solids.push({x:227,y:160,w:94,h:27});
@@ -74,8 +85,12 @@ SCN.schoolLoop={
   if(!this.combat||G.cut)return;
   updEnemies(this);
   const state=G.prog.training;
-  if(!this.en.length&&!state.until)state.until=G.t+900;
-  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · volte pela Ala B em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Entre no ginásio a leste':'Volte para procurar Haru')
+  if(!this.en.length&&!state.until)state.until=G.t+600;
+  if(!this.en.length&&state.until&&G.t>=state.until&&progView().lv<accessLv.gym){
+   state.dead=[];state.until=0;
+   for(const [i,x] of [170,280,390].entries()){spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i}
+  }
+  obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · reforços em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Entre no ginásio a leste':'Volte para procurar Haru')
  },
  draw(){
   worldBegin();SCENERY.draw(this.bg,this.combat?'arena':this.room==='ala_b'?'cor':'classroom');

@@ -1,10 +1,6 @@
 // Os dois lutadores são locais. P e o inventário continuam pertencendo a Hakkai.
 const COROA=(()=>{
  const ice='#8decff',gold='#ffc553',white='#fff4ce',red='#c32145';
- const imgs={};
- for(const key of ['praca','dominios','juramento']){
-  const img=new Image();img.onload=()=>{imgs[key]=img};img.onerror=()=>{};img.src='cinema/'+key+'.webp'
- }
  const {sin,cos,round,hypot,PI}=Math;
  function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(round(x),round(y),round(w),round(h))}
  function line(x,y,X,Y,c,w=1){
@@ -31,15 +27,10 @@ const COROA=(()=>{
   camSnap(s,240,135)
  }
  function tip(s,msg,n=80){s.tip=msg;s.tipT=n}
- async function insert(s,index,t){
-  s.fx.index=index;s.fx.start=s.t;
-  await ramp(8,u=>s.fx.opacity=u);await wait(t);
-  await ramp(10,u=>s.fx.opacity=1-u)
- }
  function ground(s,a){
   s.fx.dust={x:a.x,y:a.y,at:s.t};sfx.rubble();shake(3,12,0,1)
  }
- const {act,stamp,sweep}=DUELO;
+ const {act,shard,frost,vapor,sweep}=DUELO;
  const names=['KAISER FRIGS','MAR DE SANGUE'];
  const moves={ // preparação, ação, recuperação, dano
   carga:[34,13,34,22],chutes:[28,26,35,15],nevoa:[32,11,35,16],
@@ -48,7 +39,7 @@ const COROA=(()=>{
  async function startRound(s){
   reset(s);saveCk('a3kaiser',{phase:s.phase,retry:true});
   MUS.unhush();MUS.state('combat',.45);
-  await until(()=>imgs.praca&&imgs.dominios&&imgs.juramento&&DUELO.ready()||s.t>=180);
+  await until(()=>C2ENV.a_magnolia||s.t>=180);
   await fadeTo(0,18);
   fight(s)
  }
@@ -303,7 +294,11 @@ const COROA=(()=>{
  }
  async function ending(s){
   G.cut=true;s.combat=false;s.result='won';s.k.freeze=1;MUS.hush(500,false);
-  sfx.glass();await insert(s,2,74);
+  sfx.glass();
+  const {l,k}=s,x=l.x,y=l.y;
+  l.flip=x>k.x;k.flip=!l.flip;k.pose='hurt';
+  await ramp(13,u=>{l.x=lerp(x,k.x+(l.flip?13:-13),u);l.y=lerp(y,k.y+1,u);act(l,'palm',8*u)});
+  G.hitstop=5;sfx.clang();await wait(19);
   sfx.boom();A.noise(1.8,.27,780);shake(6,32,0,1);
   await ramp(32,u=>s.fx.steam=u);s.k.hidden=true;s.l.pose='slump';s.l.x=240;s.l.y=177;s.l.power=false;s.l.flip=false;await zoomReset(10);
   await wait(64);await ramp(60,u=>s.fx.steam=1-u);
@@ -315,12 +310,8 @@ const COROA=(()=>{
   s.l.tilt=0;s.l.moving=false;s.l.pose='raise';MUS.state('sad',.9);
   await zoomTo(RM?1:1.65,240,185,36,.48);
   await narr('Lúcios atravessou o portão em ruínas. Na mão esquerda, a cabeça de Kaiser Frigs, presa em gelo e ouro.');
-  s.fx.index=3;s.fx.start=s.t;await ramp(22,u=>s.fx.opacity=u);await wait(60);
-  await wait(23);await ramp(14,u=>s.fx.opacity=1-u);
-  s.l.pose='slump';await wait(22);A.noise(.66,.095,860);
-  s.fx.close=3;s.fx.cutAt=s.t;await ramp(18,u=>s.fx.strength=u);await wait(50);
-  await narr('“O primeiro caiu, meu amor...”');await wait(55);MUS.unhush(1.8);
-  await ramp(25,u=>s.fx.strength=1-u);s.fx.close=null;
+  await wait(26);s.l.pose='slump';sfx.heart();
+  await narr('“O primeiro caiu, meu amor...”');await wait(45);MUS.unhush(1.8);
   s.l.pose='crouch';await wait(26);s.l.lie=true;sfx.thud();shake(2,8,0,1);
   await wait(42);await zoomReset(52);
   await narr('Lúcios Goldweek cumprira sua palavra.');
@@ -350,9 +341,7 @@ const COROA=(()=>{
  function draw(s){
   const {l,k,fx:f,attack:b}=s;
   ctx.save();worldBegin();box(cam.x-10,cam.y-10,VIEW.w+20,VIEW.h+20,'#14152a');
-  const bg=imgs[s.phase?'dominios':'praca'];
-  if(bg)ctx.drawImage(bg,0,0,480,270);
-  else ctx.drawImage(C2ENV.a_magnolia,0,0);
+  DUELO.plaza(s.t,s.phase);
   if(b&&!k.freeze){
    const u=Math.min(1,b.age/b.wind);
    if(b.id==='calcanhar')mark(b.target,35,u);
@@ -368,14 +357,14 @@ const COROA=(()=>{
   }
   for(const r of s.rain)if(r.age>0&&r.age<=29){
    mark(r,26,r.age/29);
-   if(r.age>12)stamp(12,r.x,r.y-12-(29-r.age)*6,15,36)
+   if(r.age>12)shard(r.x,r.y-30-(29-r.age)*6,PI/2,30,5,true)
   }
   if(s.result==='won')for(let i=0;i<l.y-177;i+=4)box(240+sin(i)*2,177+i,4,2,'#5a112a');
   for(const a of l.y<k.y?[l,k]:[k,l]){
    if(a.hidden)continue;
    DUELO.fighter(s,a);
    if(a===k&&k.freeze){
-    stamp(11,k.x,k.y-k.z-16,28,37,0,.37);
+    frost(k.x,k.y-k.z,Math.min(1,k.freeze/12+(s.result==='won'?1:0)));
     box(k.x-11,k.y-k.z-43,22*k.freeze/120,2,ice)
    }
    if(!a.freeze&&a.beat>=6&&a.beat<=10&&['lk_upper','lk_kick','lk_jab','lk_dive','lk_palm'].includes(a.pose)){
@@ -385,10 +374,15 @@ const COROA=(()=>{
   }
   for(const w of s.waves){
    const h=(w.cold?42:24)+sin(w.age*.55)*4;
-   stamp(10,w.x,w.y-h/2,h*1.24,h,Math.atan2(w.dy,Math.abs(w.dx)),.94,w.dx<0)
+   const a=Math.atan2(w.dy,w.dx);
+   for(let i=-2;i<=2;i++){
+    const x=w.x-w.dy*i*6,y=w.y+w.dx*i*6;
+    shard(x-w.dx*12,y-12-w.dy*12,a+i*.13,27-4*Math.abs(i),4,false);
+    if(w.cold)shard(x,y,-PI/2+w.dx*.28,h*.83-6*Math.abs(i),4,false)
+   }
   }
   for(const q of s.shards){
-   if(q.drill)stamp(8,q.x,q.y-17,31,12+3*sin(q.life*.8),Math.atan2(q.vy,q.vx));
+   if(q.drill)shard(q.x-3*q.vx,q.y-17-3*q.vy,Math.atan2(q.vy,q.vx),25,4+sin(q.life*.8),true);
    else{
     line(q.x,q.y-17,q.x-5*q.vx,q.y-17-5*q.vy,red,3);
     line(q.x,q.y-17,q.x-4*q.vx,q.y-17-4*q.vy,gold)
@@ -396,31 +390,24 @@ const COROA=(()=>{
   }
   if(f.change){
    const u=f.change;
-   for(const a of [l,k])stamp(a===l?3:7,a.x,a.y-18,100*u,110*u,0,sin(PI*u));
+   for(const a of [l,k])STAGE.sparks(a.x,a.y-15,38*u,a===l?ice:gold,s.t,11);
   }
   if(s.result==='won'&&k.hidden){
    const x=l.x+(l.lie?-19:-5),y=l.y-(l.lie?6:l.pose==='raise'?43:l.pose==='crouch'?9:16);
    if(!l.lie)line(l.x-4,l.y-(l.pose==='raise'?27:18),x,y-4,'#222037',3);
    ctx.save();ctx.beginPath();ctx.ellipse(x,y,7,8,0,0,PI*2);ctx.clip();
    ctx.drawImage(FACES.frame('kaiser','angry','',16),round(x-8),round(y-8));ctx.restore();
-   stamp(11,x,y,17,18,.2,.35)
+   shard(x-5,y+3,-1.9,11,2,false);shard(x+5,y+4,-1.2,9,2,true)
   }
   drawPts();DUELO.hits(s);
   if(f.steam){
-   for(let i=0;i<10;i++)stamp(15,10+i*53,130+sin(i+s.t*.03)*27,224,245,0,f.steam*.84);
+   for(let i=0;i<10;i++)vapor(10+i*53,140+sin(i+s.t*.03)*24,72,f.steam*.47);
    ctx.globalAlpha=f.steam*.84;box(0,0,480,270,'#e7f4ff')
   }
   ctx.restore()
  }
  function overlay(s){
   const {fx:f,l,k}=s,w=VIEW.w,h=VIEW.h;
-  if(f.opacity&&imgs.juramento){
-   const i=f.index,z=4+(RM?0:Math.min(14,Math.floor((s.t-f.start)/8))),H=round(w*9/16);
-   ctx.save();ctx.globalAlpha=f.opacity;box(0,0,w,h,'#0a0a16');
-   ctx.drawImage(imgs.juramento,i%2*836+z,(i>>1)*471+z,836-2*z,470-2*z,0,round((h-H)/2),w,H);
-   ctx.restore()
-  }
-  DUELO.cut(s);
   if(f.change){
    box(w/2-65,39,130,43,'#100e20df');
    text('RESSONÂNCIA',w/2,44,white,1,'c');text('Toque do Dominador',w/2,58,ice,1,'c');text('Mar de Sangue',w/2,70,gold,1,'c')

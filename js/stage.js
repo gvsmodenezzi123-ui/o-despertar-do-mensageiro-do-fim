@@ -361,35 +361,13 @@ const STAGE=(()=>{
   if(q.st==='pounce'&&t<=38&&q.tx!=null)sigil(q.tx,q.ty,32,'#ff8351',Math.min(1,t/22));
  }
  function hero(a,x,y){
-  if(a!==P||a.hidden)return;
-  const t=G.t,sc=G.scene,awakening=G.name==='yard'&&(sc.crk||sc.col);
-  if(a.passiva||awakening||a.eyesV&&G.name==='yard'){
-   const k=a.passiva?clamp((t-(a.passStart??0))/40,0,1):1;
-   const size=awakening?42:a.passiva?23:29;
-   sigil(x,y,size,violet);
-   if(k<1)arc(x,y-8,k*68,k*32,'#eccaff',0,6.29,2);
-   shine(x,y-20,size*1.33,violet,.43);
-   for(let i=0;i<12;i++){
-    const u=((t*1.7+i*37)%55)/55,dir=i%2?1:-1;
-    const X=x+dir*(8+Math.sin(u*6+i)*6+u*8),Y=y-u*(size+29);
-    poly(ctx,i%3?'#8a45f5a8':'#e1b6ffbf',X,Y,X-3,Y+9,X+dir*6,Y-9);
-   }
-   if(awakening||a.passiva&&k<1)for(const d of [-1,1])bolt(x,y-21,x+d*size,y-48,violet,t);
-   if(!a.passiva&&!a.lie)for(const d of [-1,1]){
-    const u=Math.sin(t*.06)*4;
-    poly(ctx,'#56267bb8',x,y-22,x+d*33,y-41-u,x+d*19,y-19,x+d*21,y-9);
-    for(let i=0;i<3;i++)stroke(ctx,x+d*9,y-18,x+d*(33-i*4),y-41-u+i*8,'#d695ff');
-   }
-  }
+  if(a!==P||a.hidden||a.lie||!a.passiva||RM)return;
+  const t=G.t-(a.passStart??0);
+  if(t>=0&&t<19)arc(x,y,5+t*2,3+t,violet,0,6.29)
  }
  function alchemy(sc){
   const j=sc.J,x=j.x,y=j.y,t=j.t||0,c=j.phase==='B'?acid:violet;
   if(G.cut||/W$/.test(j.st))sigil(x,y,24+8*(j.big||0),c);
-  if(sc.grabbing&&G.cut&&!j.armCut){
-   const u=P.x,v=P.y-28-(P.z||0);
-   stroke(ctx,x-2,y-25,u-2,v,'#1a172e',5);stroke(ctx,x,y-24,u,v,'#88728c',2);
-   shine(u,v,17,violet,.46);
-  }
   if(sc.suck||sc.rxCrack&&G.cut&&!sc.rxBroken){
    const X=sc.L.feed[0],Y=sc.L.core[1]+96;
    for(let i=0;i<14;i++){
@@ -428,24 +406,9 @@ const STAGE=(()=>{
    }
    if(sc.key==='a_throne')for(const x of [136,344])sparks(x,156,21,sun,t,9);
    if(sc.key==='a_ascent'&&P&&!P.hidden)shine(P.x,P.y-9,46,ice,.33);
-   if(sc.key==='a_dune'&&sc.ji?.aura){
-    const {x,y}=sc.ji;
-    shine(x,y-16,36,'#ff1023',.32);
-    for(const side of [-1,1])for(let i=0;i<4;i++){
-     const X=x+side*(10+i*3),Y=y-4-i*3,H=14+(i*13+Math.floor((RM?0:t)/3))%27;
-     poly(ctx,'#12030e',X-3,Y,X+side*4,Y-H*.45,X+side*2,Y-H,X+side*7,Y-H*.52,X+3,Y);
-     stroke(ctx,X,Y,X+side*4,Y-H*.45,'#ff0b26',2);
-     stroke(ctx,X+side*4,Y-H*.45,X+side*2,Y-H,'#b50922');
-    }
-   }
   }
   if(G.name==='a3estein'&&sc.zeus&&!P.hidden){
    const x=P.x,y=P.y;
-   sigil(x,y,26,sun);
-   for(const d of [-1,1]){
-    const r=t*.045+d;
-    bolt(x+d*7,y-18,x+d*(16+Math.sin(r)*7),y-48+Math.cos(r)*8,ice,t+d*15);
-   }
    if(P.guard)for(let j=0;j<3;j++)arc(x,y-19,21+j*2,24+j*2,ice,t*.07+j*2,1.85,2);
    if(sc.dis)shine(x,y-20,55,sun,.16+sc.dis.g*.005);
   }

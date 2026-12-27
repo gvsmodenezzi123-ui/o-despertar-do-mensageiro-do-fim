@@ -778,24 +778,41 @@ const SCENERY=(()=>{
    }
   }
  }
- function gulf(w,h,t){
-  // Duas distâncias de paralaxe. Não competir com a indicação dos elos.
-  ctx.save();
-  for(let j=0;j<2;j++){
-   const width=244+j*84,start=-Math.floor(((cam.x*(.21+j*.12))%width+width)%width);
-   for(let x=start-width;x<w+width;x+=width){
-    const y=Math.floor(h*(j?.88:.23)+6*Math.sin(t*.014+j));
-    ctx.globalAlpha=j?.46:.28;
-    const c=j?'#132539':'#1e1637';
-    for(let i=0;i<8;i++){
-     const v=(i*13%39)+5;
-     box(ctx,x+i*10,y-v,8,v,c);box(ctx,x+i*10+3,y-v+2,2,3,mint);
-    }
-    for(let i=0;i<24;i++)box(ctx,x-10+i*2,y+i,100-4*i,1,c);
-    for(let i=0;i<3;i++)box(ctx,x+13+i*22,y+10,2,35+i*17,'#adfdec70');
+ // Silhuetas reutilizam as rochas, árvores e ruínas de Psico em três planos.
+ const cliffs=[];
+ function vista(i){
+  if(cliffs[i])return cliffs[i];
+  const [c,g]=mkC(194,138),rng=prng(779+i);
+  g.imageSmoothingEnabled=false;
+  const half=52+i*8;
+  for(let x=-half;x<=half;x++){
+   const k=1-Math.abs(x)/half,y=54+Math.round(4*Math.sin(.09*x+i)+rng()*3);
+   const depth=Math.round(6+k*(35+11*Math.cos(x*.16)+9*Math.sin(x*.37))+rng()*7);
+   g.drawImage(C2ENV.t1,150+x,292,1,52,97+x,y,1,depth);
+   g.drawImage(C2ENV.t1,180+x,85,1,11,97+x,y-6,1,8);
+   if(rng()<.08){
+    g.fillStyle='#497461';g.fillRect(97+x,y,1,9+rng()*18|0)
    }
   }
-  ctx.restore();
+  for(let j=0;j<14;j++){
+   const x=Math.round(97+(rng()-.5)*half*1.6),h=Math.round(12+28*rng());
+   g.drawImage(j%5===i?C2ENV.column:C2ENV['tree'+(j%2)],x-9,53-h,18,h)
+  }
+  g.globalCompositeOperation='source-atop';g.fillStyle=['#34656499','#20475e88','#2c586455'][i];g.fillRect(0,0,194,138);
+  return cliffs[i]=c
+ }
+ function gulf(w,h,t){
+  if(!C2ENV.t1||!C2ENV.column||!C2ENV.tree1)return;
+  ctx.save();
+  for(let i=0;i<3;i++){
+   const stride=257+i*83,shift=Math.floor(cam.x*(.14+i*.12)+t*.025+i*91);
+   ctx.globalAlpha=.52+.13*i;
+   for(let x=-((shift%stride+stride)%stride);x<w;x+=stride){
+    const y=Math.round(h*[.21,.6,.88][i]-35-cam.y*.06+4*Math.sin(t*.017+i));
+    ctx.drawImage(vista(i),x,y,114+28*i,81+20*i)
+   }
+  }
+  ctx.restore()
  }
  function edge(cv,key){
   if(!cv||baked.has(cv))return cv;
