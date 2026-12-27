@@ -15,8 +15,8 @@ function devC1(){openMenu({title:'DEV · CAPÍTULO 1',sub:'',items:[
  {t:'Rua do colégio',fn:()=>devGo('street')},{t:'Viela',fn:()=>devGo('alley')},{t:'Colégio (corredor)',fn:()=>devGo('school')},
  {t:'Sala 2-B',fn:()=>devGo('classroom')},
  {t:'Salas ▸',fn:()=>openMenu({title:'DEV · SALAS',sub:'',items:Object.keys(ROOMS).map(id=>({t:ROOMS[id].name||id,fn:()=>devGo('room',{id,ret:{x:200,y:190},hud:true})})).concat([{t:'VOLTAR',fn:devC1}]),back:true})},
- {t:'Corredor em ruínas',fn:()=>devGo('corridor')},{t:'Pátio · chegada do dragão',fn:()=>devGo('yard',{phase:2})},
- {t:'Pátio · barreira (fase 3)',fn:()=>devGo('yard',{phase:3})},{t:'Pátio · despertar (fase 4)',fn:()=>{devGo('yard',{phase:4,vn:4});P.eyesV=true}},
+ {t:'Corredor em ruínas',fn:()=>devGo('corridor')},{t:'Ginásio · escolta',fn:()=>devGo('yard',{phase:2})},
+ {t:'Ginásio · escamas',fn:()=>devGo('yard',{phase:3})},{t:'Ginásio · despertar',fn:()=>{devGo('yard',{phase:4,vn:4});P.eyesV=true}},
  {t:'Epílogo',fn:()=>devGo('epi')},{t:'VOLTAR',fn:devMenu}],back:true})}
 function devC2(){const rooms=Object.keys(C2R);openMenu({title:'DEV · CAPÍTULO 2',sub:'',items:[
  {t:'Abertura do capítulo',fn:()=>{closeMenu();devBoot();G.prog.c1done=1;startC2()}},{t:'Caverna',fn:()=>devGo('c2cave')}]

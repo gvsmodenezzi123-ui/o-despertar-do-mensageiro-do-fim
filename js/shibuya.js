@@ -298,9 +298,7 @@ function c1Steam(sc,draw){
   }
   ctx.fillStyle=t>=110&&t<158?'#ff7423aa':t>=60&&t<110?'#ffc26766':'#160e2499';
   ctx.fillRect(x-9,106,18,139);
-  if(t>=110&&t<158)for(let y=107;y<244;y+=4){
-   ctx.fillStyle='#ffe89b';ctx.fillRect(x-3+Math.round(4*Math.sin(y+t*.4)),y,6,4)
-  }
+  if(t>=110&&t<158)LUZ.jet(x,106,139);
  })
 }
 function c1RememberWave(w){

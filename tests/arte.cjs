@@ -314,6 +314,74 @@ async function testAccess(){
  console.log(seen.size+' acessos alcançáveis')
 }
 await testAccess();
+async function executorPaths(){
+ const saved=G.ck,quality=QL,storage=localStorage.getItem('chumon_ck3');
+ const search=location.search;
+ location.search='?treino=executor';go('title');
+ check(G.menu.items.length===4,'menu de treino');
+ G.menu.sel=2;menuPick();await ticks(29);
+ check(G.practice&&G.scene.phase===4&&P.awakeMul===4,'duelo de treino');
+ const hp=P.hp;
+ P.guard=true;P.ten=40;
+ const wave=()=>({k:'nova',x:P.x-5,y:P.y,t:60,tele:55,r:0});
+ Executor.hazard(G.scene,wave());
+ check(P.hp===hp&&P.ten===52,'guarda absorve a onda');
+ P.guard=false;Executor.hazard(G.scene,wave());
+ check(P.hp<hp,'onda sem guarda');
+ for(const q of [0,1,2,quality]){POST.setQ(q,true);render()}
+ go('title');G.menu.sel=1;menuPick();
+ for(let i=0;i<2100&&!P.dead&&!G.scene.inClimax;i++)await ticks(1);
+ check(P.dead&&!G.scene.inClimax&&!G.scene.scales,'esperar não resolve a barreira');
+ go('title');G.menu.sel=0;menuPick();
+ check(G.scene.phase===2&&G.practice,'escolta de treino');
+ go('title');G.menu.sel=3;menuPick();location.search=search;
+ check(!G.practice&&G.ck===saved&&localStorage.getItem('chumon_ck3')===storage,'treino isolado');
+ // Do início da escolta ao epílogo, só comandos. Não alterar posições ou vida.
+ resetTestSeed();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu();G.prog.tut=true;
+ G.prog.lv=4;G.prog.xp=XPN[3];G.prog.haruExit=1;P.weapon=true;
+ go('yard',{phase:2,retry:true});
+ const sc=G.scene;
+let timer=0,awake=0,rage=false,broken=false;
+for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
+ const v=sc.voto;
+ for(const k of ['left','right','up','down','guard','atk'])held[k]=false;
+ if(dlg.on&&i%13===0)pressed.atk=true;
+ if(sc.protecting)pressed.dash=true;
+ if(v&&!v.done&&v.t+1===Math.round(v.per*.8))pressed.atk=true;
+ if(!G.cut&&!G.hitstop){
+  timer++;
+  if(sc.phase===2){
+   const h=sc.haru;
+   if(h.down&&dist(P.x,P.y,h.x,h.y)<24)held.atk=true;
+   else if(h.down){held.left=P.x>h.x+5;held.right=P.x<h.x-5;held.down=P.y<h.y-5;held.up=P.y>h.y+5}
+   else {held.down=P.y<318;held.left=P.y>=318;if(P.dashCd<=0&&P.y>=318&&P.x>100)pressed.dash=true}
+   if(timer%12===0)pressed.atk=true
+  }else if(sc.phase===3){
+   held.right=P.x<138;held.left=P.x>148;held.up=P.y>254;held.down=P.y<246;
+   const ball=sc.hz.find(h=>h.k==='fb'&&h.init&&!h.ref);
+   if(ball&&dist(ball.x,ball.y,P.x,P.y-12)<51)held.up=true;
+   if(P.atkT<=4)pressed.atk=true
+  }else{
+   awake++;rage||=sc.enraged;
+   const dx=D.hx-P.x,dy=D.hy+40-P.y;
+   held.right=dx>5;held.left=dx<-5;held.up=dy<-5;held.down=dy>5;
+   if(P.atkT<=4&&Math.hypot(dx,dy)<60)pressed.atk=true;
+   if(sc.opening&&P.ten>54&&P.skillCd===0)pressed.pulse=true;
+   if(sc.hz.some(h=>h.k==='dive'&&h.tele-h.t===5||h.k==='slam'&&h.tele-h.t===4||h.k==='tail'&&Math.abs(h.sx-P.x)<56))pressed.dash=true;
+   if(sc.hz.some(h=>h.k==='nova'&&h.t>h.tele))held.guard=true
+  }
+ }
+ broken||=sc.scales===3;
+ await ticks(1);
+ if(i%60===0)render()
+}
+for(const k of ['left','right','up','down','guard','atk'])held[k]=false;
+check(broken&&G.stats.deflect>0,'contra-ataque na barreira');
+check(rage&&awake>600&&sc.vn===9,'Voto perfeito e reação do Executor');
+check(!P.dead&&D.hp===0&&G.name==='epi','duelo até o epílogo');
+console.log('Treino, defesa e duelo OK',awake,'quadros de controle no duelo')
+}
+await executorPaths();
 if(process.env.ONLY_C1)process.exit(0);
 
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}

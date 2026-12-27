@@ -442,8 +442,7 @@ function drawFont(f){const x=Math.round(f.x),y=Math.round(f.y),t=G.t,E=(cx,cy,rx
  E(x,y-31,8,3,'#6a4a18');E(x,y-32,7,2.4,'#e0b050');E(x,y-32,5,1.4,'#1a3a3e');
  ctx.fillStyle='#c8942a';for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.01;ctx.fillRect(Math.round(x+Math.cos(a)*5)-1,Math.round(y-18+Math.sin(a)*5)-1,2,2)}E(x,y-18,3.4,3.4,'#e0b050');E(x,y-18,1.4,1.4,'#5a3a10');
  if(f.off)return;
- ctx.globalAlpha=.75;for(let s=0;s<4;s++){const dir=s<2?-1:1,sp=s%2?9:14;for(let k=0;k<10;k++){const u=((t*.03+k/10+s*.13)%1),px=x+dir*u*sp,py=y-33+(-10*u+26*u*u);ctx.fillStyle=k%3?'#bfe8ff':'#ffffff';ctx.fillRect(Math.round(px),Math.round(py),1,1)}}ctx.globalAlpha=1;
- for(let i=0;i<2;i++){const k=((t*.02+i/2)%1);ctx.strokeStyle=`rgba(200,255,255,${.6*(1-k)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y-4,3+k*13,1+k*4,0,0,7);ctx.stroke()}
+ LUZ.fountain(x,y-4,true);
  ctx.globalCompositeOperation='lighter';glow(x,y-14,26+(f.pulse>0?f.pulse:0),'#7ae8e8',.35+(f.pulse>0?f.pulse/60:0));ctx.globalCompositeOperation='source-over';if(f.pulse>0)f.pulse--;
  if(t%14===0)part({x:x+rnd(-8,8),y:y-6,vx:0,vy:-rnd(.2,.5),l:40,L:40,c:'#bfe8ff',s:1,g:0,add:1})}
 
@@ -537,7 +536,7 @@ SCN.c2canal={
   }
  },
  draw(){
-  worldBegin();CANAL.draw();
+  worldBegin();CANAL.draw();LUZ.canal(CANAL.inside);
   for(const it of this.ints)if(it.key&&!it.off){
    ctx.drawImage(C2.chest,it.x-12,it.y-17);text('◆',it.x,it.y-28,'#ffdd77',1,'c')
   }

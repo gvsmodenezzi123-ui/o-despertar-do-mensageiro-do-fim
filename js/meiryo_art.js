@@ -314,11 +314,10 @@ const MeiryoArt=(()=>{
     ctx.fillStyle='#f0e4df9c';ctx.fillRect(Math.floor((t*.16+i*53)%560),Math.floor((t*.3+i*78)%330),2,1)
    }
   }
-  if(id==='court'&&!ruin){
-   ctx.fillStyle='#cdf4ee';
-   for(let k=0;k<22;k++){
-    const a=(t+k*7)%26;ctx.fillRect(274+(k%2?1:-1)*Math.round(10+a*1.1),133+Math.round(a*a*.051),1,3)
-   }
+  if(id==='court'&&!ruin)LUZ.fountain(274,166);
+  if(ruin&&!after){
+   if(id==='lobby')for(const x of [234,262,313])LUZ.flame(x,138,x===262?1.1:.7);
+   else for(const x of [105,364])LUZ.flame(x,128,.65)
   }
   if(ruin||['lane','roof','court'].includes(id)){
    for(let i=0;i<38;i++){

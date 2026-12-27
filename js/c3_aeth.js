@@ -103,9 +103,7 @@ function aeDrawWorm(e){if(e.st==='under'||e.st==='mark'){if(e.st==='mark'){ctx.s
 function aeRift(x,y,t,k=1){ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y-30,60*k,'#b45cff',.5);glow(x,y-30,34*k,'#5aff9a',.35);ctx.globalCompositeOperation='source-over';
  for(let i=0;i<14;i++){const a=i/14*6.28,r=(18+Math.sin(t*.13+i*2.1)*5)*k;ctx.fillStyle=i%2?'#b45cff':'#5aff9a';ctx.fillRect(Math.round(x+Math.cos(a)*r*.55),Math.round(y-30+Math.sin(a)*r),2,2)}
  ctx.fillStyle='#0a0414';ctx.beginPath();ctx.moveTo(x,y-58*k);ctx.lineTo(x+7*k,y-36*k);ctx.lineTo(x+3*k,y-26*k);ctx.lineTo(x+8*k,y-8*k);ctx.lineTo(x,y);ctx.lineTo(x-6*k,y-14*k);ctx.lineTo(x-3*k,y-30*k);ctx.lineTo(x-8*k,y-44*k);ctx.closePath();ctx.fill();ctx.restore()}
-function aeFire(x,y,t){ctx.globalCompositeOperation='lighter';glow(x,y-8,46,'#ff8a2a',.5+.08*Math.sin(t*.3));ctx.globalCompositeOperation='source-over';
- for(let i=0;i<6;i++){const f=Math.sin(t*.35+i*1.7)*2,h=10+((i*5)%6)+f;ctx.fillStyle=i%3===0?'#fff0a0':i%3===1?'#ffb03a':'#e8501a';ctx.beginPath();ctx.moveTo(x-7+i*2.6,y-2);ctx.lineTo(x-6+i*2.6+Math.sin(t*.2+i)*2,y-2-h);ctx.lineTo(x-4+i*2.6,y-2);ctx.fill()}
- if(t%5===0)part({x:x+rnd(-4,4),y:y-12,vx:rnd(-.2,.2),vy:-rnd(.6,1.2),l:30,L:30,c:pick(['#ffd07a','#ff8a2a']),s:1,g:0,add:1})}
+function aeFire(x,y){LUZ.flame(x,y-1,.84)}
 function aeTalisDraw(x,y,t){const b=Math.sin(t*.08)*2,im=C2ENV.a_talis;ctx.globalCompositeOperation='lighter';glow(x,y-10+b,16,'#ffe08a',.5+.2*Math.sin(t*.15));ctx.globalCompositeOperation='source-over';if(im)ctx.drawImage(im,Math.round(x-im.width/2),Math.round(y-20+b));if((t>>3)%5===0){ctx.fillStyle='#fff';ctx.fillRect(x+4,y-20+b,1,1)}}
 /* sombras de dragões passando bem alto (dia) e aurora (noite) */
 function aeSkyOver(sc){const w=VIEW.w,h=VIEW.h,n=aeNight();
@@ -242,7 +240,7 @@ SCN.a3room={aeRoom:true,
  draw(){const sc=this,R=sc.R,n=aeNight();sc.ji.aura=0;
   const amb=`rgba(${Math.round(60-50*n)},${Math.round(20-12*n)},${Math.round(10+32*n)},${(.03+.72*n).toFixed(3)})`;sc.outDark=n*.72;
   hDraw(sc,amb,{floor(){aePrints(sc);ROTAS.floor(sc);if(R.gate&&progView().lv<MAG_LV&&typeof POST!=='undefined'&&POST.gateAt){for(let yy=200;yy<370;yy+=3){ctx.globalAlpha=.3+.15*Math.sin(yy*.3-G.t*.2);ctx.fillStyle=(yy+G.t)%12<6?'#ffd25a':'#fff6c0';ctx.fillRect(808+Math.sin(yy*.15+G.t*.12)*3,yy,2,2)}ctx.globalAlpha=1;POST.gateAt(810,clamp(P.y,210,360)-14,.5)}if(sc.rift&&R.rift)aeRift(R.rift[0],R.rift[1],G.t);if(R.fire)aeFire(R.fire[0],R.fire[1],G.t);
-    if(R.well){const[x,y]=R.well;for(let i=0;i<2;i++){const k=(G.t*.015+i/2)%1;ctx.strokeStyle=`rgba(150,230,255,${.4*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y-16,4+k*10,1.5+k*3,0,0,7);ctx.stroke()}}
+    if(R.well){const[x,y]=R.well;LUZ.pool(x,y-16,12,4,true);for(let i=0;i<2;i++){const k=(G.t*.015+i/2)%1;ctx.strokeStyle=`rgba(150,230,255,${.4*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y-16,4+k*10,1.5+k*3,0,0,7);ctx.stroke()}}
     for(const[x,y,k]of R.talis||[])if(!(G.prog.talis||{})[k]&&sc.talisOn(k))aeTalisDraw(x,y,G.t);
     for(const r of sc.rings){ctx.strokeStyle=r.c;ctx.globalAlpha=QAL-r.r/r.max;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.5,0,0,7);ctx.stroke();ctx.globalAlpha=QAL;ctx.lineWidth=1}
     for(const d of sc.drops){const b=Math.sin(d.t*.15)*2;ctx.drawImage(ICOC(d.k),Math.round(d.x-6),Math.round(d.y-14+b))}

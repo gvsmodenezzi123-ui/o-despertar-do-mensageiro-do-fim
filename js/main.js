@@ -94,7 +94,7 @@ function shibuyaJournal(){
   classroom:G.scene.blackout?'Ajude Mori à direita ou observe a janela no alto à esquerda.':'Sente-se para começar a aula ou saia ao sul.',
   corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B no fim do corredor, após a 2-A.':'Cano a oeste. Haru na 2-A a leste. Escute Ren, entre em Artes e ligue a 2-B.'+(c1Unlocked()?' Atalho pela Ala B a oeste.':''),
   schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':c1Unlocked()?'Na Ala B, use a passagem leste para a 2-A. Leve o cano.':'Pegue o cano no corredor e procure Haru na 2-A.',
-  yard:G.scene.phase===4?'Golpes recuperam Tensão. Acerte a garra três vezes antes do impacto para expor a cabeça.':G.scene.phase===3?'Defenda a barreira. Rebata as bolas de fogo com um golpe.':'Leve Haru ao canto inferior esquerdo. Se ela cair, segure o ataque ao lado dela.',
+  yard:G.scene.phase===4?'Golpes recuperam Tensão. Acerte a garra três vezes antes do impacto para expor a cabeça.':G.scene.phase===3?'Quebre três escamas antes que a barreira caia. Rebata as esferas ou acerte a garra três vezes.':'Leve Haru à saída iluminada no canto inferior esquerdo. Segure o golpe perto dela se cair.',
   epi:'Explore as ruínas e procure Lúcios.'
  };
  const key=G.name==='room'?G.scene.R.from:G.name==='campus'&&G.scene.ruin?(G.scene.period==='ash'?'epi':'schoolLoop'):G.name;
@@ -216,7 +216,7 @@ function step(){G.t++;captureActions();updDlg();updMenu();updInv();if(G.tutDone&
  G.scene&&G.scene.update();stepDepartures(G.scene);updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
 function render(){POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
  G.scene&&G.scene.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(G.name==='a3kaiser'&&G.scene.result!=='complete')COROA.overlay(G.scene);if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
- ctx.restore();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
+ ctx.restore();Lente.finish();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
 let last=performance.now(),acc=0;
 const TICK_MS=1000/60;
 let frameMs=TICK_MS;

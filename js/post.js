@@ -3,14 +3,14 @@
    ---------------------------------------------------------------------
    PIPELINE (por quadro)
      1. a cena é desenhada no canvas 2D de baixa resolução (cv), como antes;
-     2. os telegraphs também são carimbados numa MÁSCARA DE PROTEÇÃO (TELE);
+     2. Lente compõe luz difusa e tons por ambiente. Os avisos também são carimbados numa MÁSCARA DE PROTEÇÃO (TELE);
      3. cv e máscara viram texturas; um único passe de fragmento aplica:
         clima/atmosfera · ondas de choque · aberração cromática · bordas de
         Tensão/Risco · vinheta direcional + dessaturação do Clímax · campo da
         barreira · "luz devorada" da Lâmina Negra · punch sincronizado ao áudio;
         onde a máscara existe, nada distorce, dessatura ou embaça;
      4. o canvas cv é limpo e recebe só os controles de toque, por cima.
-   FALLBACK: sem WebGL, contexto perdido ou qualidade BAIXO -> canvas 2D puro.
+   FALLBACK: sem WebGL, contexto perdido ou qualidade BAIXO -> Lente em Canvas 2D.
    HUD é DOM: nenhum shader toca em HP, Tensão, Risco ou na barra do chefe.
    ===================================================================== */
 const QUAL=[
@@ -22,6 +22,8 @@ const PBUD={explore:220,fight:380,awake:520};
 
 /* clima por cena: [poeira de Shibuya, céu esmeralda, névoa/chuva violeta, vapor de Belt] */
 function atmoFor(name,sc){switch(name){
+ case 'campus':return [sc.period==='fire'?.72:sc.period==='ash'?.24:.08,0,0,0];
+ case 'studio':case 'schoolLoop':return [.57,0,0,0];
  case 'street':case 'dogen':case 'scramble':case 'alley':return[.4,0,0,0];
  case 'corridor':return[.55,0,0,0];case 'yard':return[1,0,0,0];case 'epi':return[.8,0,.1,0];
  case 'school':case 'classroom':case 'room':return[.12,0,0,0];
@@ -48,7 +50,8 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
    const al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
    const tex=u=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
-   this.ts=tex(0);this.tm=tex(1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+   this.ts=tex(0);this.tm=tex(1);TELE.up=0;
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    for(const n of['S','M','R','VW','T','CAM','ATM','TN','WV','CH','VG','FC','DS','GT','BL','ZC','MK','PU','QF','RK'])this.u[n]=gl.getUniformLocation(p,n);
    gl.uniform1i(this.u.S,0);gl.uniform1i(this.u.M,1);
    c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ok=false;this.on=false;this.fall('contexto WebGL perdido')});
@@ -81,7 +84,7 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
    /* qualidade adaptativa: só se o jogador não escolheu manualmente */
    if(!QMAN&&QL>0&&this.dtE>24&&document.visibilityState==='visible'){if(++this.slow>240){this.slow=0;this.setQ(QL-1)}}else this.slow=0}
   if(!this.on)return false;const gl=this.gl,u=this.u,r=QUAL[QL].res;
-  if(this.cv.width!==W*r||this.cv.height!==H*r)this.resize();
+  if(this.cv.width!==W*r||this.cv.height!==H*r||cv.style.width!==this.cv.style.width||cv.style.left!==this.cv.style.left||cv.style.top!==this.cv.style.top)this.resize();
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.ts);
   if(this.W!==W||this.H!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);this.W=W;this.H=H;TELE.size()}
   else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,cv);
@@ -129,7 +132,7 @@ void main(){
  /* deslocamentos: ondas de choque radiais e o campo da barreira */
  vec2 off=vec2(0.);
  for(int i=0;i<4;i++){vec4 w=WV[i];if(w.w>.01){vec2 d=p-w.xy;float r=length(d)+.001;float b=exp(-(r-w.z)*(r-w.z)/28.);off+=d/r*b*w.w;}}
- if(GT.z>.01){float dx=p.x-GT.x;float b=exp(-dx*dx/180.)*smoothstep(110.,40.,abs(p.y-GT.y));off.x+=sin(p.y*.23+T*7.)*b*GT.z*(1.4+GT.w*2.4);}
+ if(GT.z>.01){float dx=p.x-GT.x;float b=exp(-dx*dx/180.)*(1.-smoothstep(40.,110.,abs(p.y-GT.y)));off.x+=sin(p.y*.23+T*7.)*b*GT.z*(1.4+GT.w*2.4);}
  off*=1.-pr;
  vec2 q=clamp(p+off,VW.xy+.5,VW.xy+VW.zw-.5);
  vec2 c0=(q-VW.xy)/VW.zw-.5;float e=dot(c0,c0);
@@ -145,7 +148,7 @@ void main(){
   if(ATM.y>.01){float pu=.5+.5*sin(T*1.5);col+=vec3(.03,.2,.13)*ATM.y*pow(1.-ny,2.2)*(.45+.55*pu)*.7;float l=dot(col,vec3(.3,.59,.11));col=mix(col,col*vec3(.86,1.07,.98),ATM.y*.35*(1.-l));}
   /* névoa violeta rente ao chão + véu de chuva fantasma */
   if(ATM.z>.01){float n=fb(wp*vec2(.009,.03)+vec2(T*.06,T*.015));col=mix(col,vec3(.44,.31,.64),ATM.z*.2*n*smoothstep(.3,1.,ny));
-   if(QF>1.5){float cx=floor((wp.x+q.y*.3)/3.);float s=fract(q.y*.012-T*1.7+h1(vec2(cx,7.))*9.);col+=vec3(.22,.14,.32)*ATM.z*step(.93,h1(vec2(cx,1.)))*smoothstep(.0,.05,s)*smoothstep(.16,.05,s)*.6;}}
+   if(QF>1.5){float cx=floor((wp.x+q.y*.3)/3.);float s=fract(q.y*.012-T*1.7+h1(vec2(cx,7.))*9.);col+=vec3(.22,.14,.32)*ATM.z*step(.93,h1(vec2(cx,1.)))*smoothstep(.0,.05,s)*(1.-smoothstep(.05,.16,s))*.6;}}
   /* Belt: vapor industrial subindo */
   if(ATM.w>.01){float n=fb(vec2(wp.x*.018,wp.y*.012+T*.55));col=mix(col,vec3(.8,.78,.74),ATM.w*.22*smoothstep(.55,.92,n)*smoothstep(.1,.8,ny));}
  }
@@ -164,6 +167,11 @@ void main(){
  vec2 vc=c0-VG.yz*VG.w*.16;float vg=smoothstep(.12,.55,dot(vc,vc)*1.15);col*=1.-VG.x*vg*(1.-pr*.7);
  /* punch do áudio: contraste curto nos golpes pesados e nos stings */
  col=mix(col,(col-.5)*1.18+.52,PU);
+ /* Sombras frias, luz solar e compressão suave das altas luzes. */
+ float luma=dot(col,vec3(.2126,.7152,.0722));
+ col+=vec3(-.025,.011,.058)*luma*(1.-luma)*3.;
+ col+=vec3(.044,.016,-.024)*smoothstep(.48,.92,luma);
+ col=mix(col,col*col*(3.-2.*col),.115);
  /* onde há telegraph, a cor da cena volta inteira */
  col=mix(col,base,pr*.85);
  gl_FragColor=vec4(col,1.);
@@ -176,8 +184,8 @@ void main(){
 const RIMC=new WeakMap();
 function rimOf(img,col){let m=RIMC.get(img);if(!m){m={};RIMC.set(img,m)}let c=m[col];if(c)return c;const w=img.width,h=img.height,one=(dx,dy)=>{const[k,g]=mkC(w,h);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';g.drawImage(img,dx,dy);return k};
  const[k,g]=mkC(w,h);g.drawImage(one(-1,0),0,0);g.drawImage(one(0,1),0,0);return m[col]=k}
-function rimFx(a,img){const p=P;if(a!==p||p.lie||p.necro)return;const aw=p.awakeMul>1,k=aw?.9:clamp(p.ten/100*.55+p.risk/100*.45+(p.buffT>0?.35:0),0,.85);if(k<.08)return;
- const col=aw?'#f2d2ff':p.risk>=76?'#ff8ab8':'#c98bff',ga=ctx.globalAlpha;ctx.globalAlpha=ga*k;ctx.drawImage(rimOf(img,col),-img.width/2,-FY);if(aw||p.risk>=76){ctx.globalAlpha=ga*k*.5;ctx.drawImage(rimOf(img,col),-img.width/2-1,-FY)}ctx.globalAlpha=ga}
+function rimFx(a,img){const p=P;if(a!==p||p.lie||p.necro)return;const aw=p.awakeMul>1,k=aw?.66:clamp(p.ten/100*.55+p.risk/100*.45+(p.buffT>0?.35:0),0,.85);if(k<.08)return;
+ const col=aw?'#f2d2ff':p.risk>=76?'#ff8ab8':'#c98bff',ga=ctx.globalAlpha;ctx.globalAlpha=ga*k;ctx.drawImage(rimOf(img,col),-img.width/2,-FY);if(!aw&&p.risk>=76){ctx.globalAlpha=ga*k*.5;ctx.drawImage(rimOf(img,col),-img.width/2-1,-FY)}ctx.globalAlpha=ga}
 
 /* aura bicolor do Jinichi (Tensão Passiva): anel de 2 px vermelho+preto com ruído estável;
    4 variantes pré-geradas trocadas a cada 8 quadros. Escura de propósito: não soma brilho
@@ -215,7 +223,7 @@ function drawBlackBlade(x,y,ang,len,atk){const ca=Math.cos(ang),sa=Math.sin(ang)
  MUS.state=function(n){POST.mood=n;return st.apply(this,arguments)};
  if(du)MUS.duck=function(){POST.punch=Math.max(POST.punch,.22);return du.apply(this,arguments)};
  MUS.sting=function(){POST.punch=Math.max(POST.punch,.6);POST.chroma=Math.max(POST.chroma,1);return sg.apply(this,arguments)}})();
-function qualMenu(back){openMenu({title:'GRÁFICOS',sub:'ATUAL: '+QUAL[QL].n+(POST.on?' · SHADERS':' · 2D')+' · '+Math.round(POST.fps)+' FPS',items:QUAL.map((q,i)=>({t:(i===QL?'▸ ':'')+q.n+' — '+['2D puro, metade das partículas','shaders essenciais','shaders completos, 2× resolução de efeito'][i],fn:()=>{QMAN=true;try{localStorage.setItem('chumon_q',i)}catch(e){}POST.setQ(i);back&&back()}})).concat([{t:'VOLTAR',fn:()=>back&&back()}]),back:true})}
+function qualMenu(back){openMenu({title:'GRÁFICOS',sub:'ATUAL: '+QUAL[QL].n+(POST.on?' · WEBGL':' · CANVAS')+' · '+Math.round(POST.fps)+' FPS',items:QUAL.map((q,i)=>({t:(i===QL?'▸ ':'')+q.n+' — '+['Luz 2D · econômico','Brilho e atmosfera','Brilho intenso e efeitos 2×'][i],fn:()=>{QMAN=true;try{localStorage.setItem('chumon_q',i)}catch(e){}POST.setQ(i);back&&back()}})).concat([{t:'VOLTAR',fn:()=>back&&back()}]),back:true})}
 /* medidor de desempenho: tecla F3 ou ?perf na URL */
 const PERF={on:/[?&]perf/.test(location.search),el:null,
  draw(){if(!this.on)return;if(!this.el){this.el=document.createElement('div');this.el.style.cssText='position:fixed;left:4px;bottom:4px;z-index:50;font:12px monospace;color:#9fe8ff;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none';document.body.appendChild(this.el)}
@@ -257,3 +265,43 @@ function packCh2(){if(ATLAS.list.some(a=>a.name==='cap2'))return true;if(Object.
 function prewarm(){const p2=()=>{if(!packCh2())jobs.push(p2)},jobs=[packCh1,p2,()=>c2Init()].concat(Object.keys(C2R).map(id=>()=>c2RoomArt(C2R[id])));
  const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),50));
  const run=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){console.warn(e)}}if(jobs.length)ric(run)};ric(run)}
+
+/* Bloom no buffer de jogo, sem ler pixels na CPU. A base nítida fica em resolução nativa.
+   Na ausência de GL, mantém contraste, cor e luz de impacto com composição 2D. */
+const Lente=(()=>{
+ let near,far,rim,top,last='';
+ function finish(){
+  if(!G.scene||G.fade>=.985||G.name==='title'||G.name==='prologue')return;
+  const {x,y,w,h}=VIEW,hot=G.name==='yard'||G.name==='studio'||G.name==='corridor'||G.name==='schoolLoop'||G.scene.period==='fire',
+   ash=G.name==='epi'||G.scene.period==='ash',key=[x,y,w,h,hot,ash,QL].join();
+  if(key!==last){
+   last=key;
+   near=mkC(Math.ceil(w/3),Math.ceil(h/3));far=mkC(Math.ceil(w/10),Math.ceil(h/10));
+   rim=ctx.createRadialGradient(x+w*.51,y+h*.46,Math.min(w,h)*.29,x+w*.5,y+h*.5,Math.hypot(w,h)*.53);
+   rim.addColorStop(0,'#14122e00');rim.addColorStop(1,hot?'#1d0a286e':'#19102e68');
+   top=ctx.createLinearGradient(x,y,x,y+h);
+   top.addColorStop(0,hot?'#e843201b':ash?'#a69ffa24':'#ffbc631a');top.addColorStop(.6,'#8f719400');top.addColorStop(1,'#27225028')
+  }
+  ctx.save();screenBegin();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  const k=1-(G.fade||0);
+  if(QL>0){
+   const [c,g]=near,[d,e]=far;
+   g.imageSmoothingEnabled=true;g.globalCompositeOperation='copy';g.drawImage(cv,x,y,w,h,0,0,c.width,c.height);
+   g.globalCompositeOperation='color-burn';g.fillStyle='#434343';g.fillRect(0,0,c.width,c.height);
+   e.imageSmoothingEnabled=true;e.drawImage(c,0,0,d.width,d.height);
+   ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='screen';
+   ctx.globalAlpha=(POST.on?.24:.32)*k;ctx.drawImage(c,x,y,w,h);
+   ctx.globalAlpha=(hot?.56:.37)*k;ctx.drawImage(d,x,y,w,h)
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;
+  ctx.fillStyle=top;ctx.fillRect(x,y,w,h);
+  if(!POST.on){
+   ctx.fillStyle=rim;ctx.fillRect(x,y,w,h);
+   if(!RM&&POST.punch>.05){
+    ctx.globalCompositeOperation='screen';ctx.fillStyle='#ffbf8f';ctx.globalAlpha=k*POST.punch*.14;ctx.fillRect(x,y,w,h)
+   }
+  }
+  ctx.restore()
+ }
+ return {finish}
+})();

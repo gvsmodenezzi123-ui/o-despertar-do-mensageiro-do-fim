@@ -4,7 +4,7 @@
    ===================================================================== */
 const SCN={};
 const CKS=['apt','dogen','scramble','street','school','corridor','yard','epi','c2cave','c2room','c2chain','belt'];
-function saveCk(name,arg){if(!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
+function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem('chumon_ck3',JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
@@ -50,7 +50,24 @@ let LOGO=null;
 function buildLogo(){const a=bigText('O DESPERTAR DO',2,RMP('#f4ecff','#c8b4f0','#8a6ac8','#3a2a6a')),b=bigText('MENSAGEIRO',4,RMP('#fff8c8','#f2c232','#b07a0e','#5a3a04'),'#b45cff'),c2=bigText('DO FIM',4,RMP('#fff8c8','#f2c232','#b07a0e','#5a3a04'),'#b45cff');
  const w=Math.max(a.width,b.width,c2.width),h=a.height+b.height+c2.height-14,[cv2,g]=mkC(w,h);g.drawImage(a,Math.round((w-a.width)/2),0);g.drawImage(b,Math.round((w-b.width)/2),a.height-6);g.drawImage(c2,Math.round((w-c2.width)/2),a.height+b.height-14);return cv2}
 function drawLogo(cx,y,maxW,maxH){if(!LOGO)LOGO=buildLogo();const sc=Math.max(1,Math.floor(Math.min(maxW/LOGO.width,maxH/LOGO.height)));ctx.drawImage(LOGO,Math.round(cx-LOGO.width*sc/2),Math.round(y),LOGO.width*sc,LOGO.height*sc);return LOGO.height*sc}
-SCN.title={enter(){A.stopAll();MUS.play('title');G.cut=true;let ck=null;try{ck=JSON.parse(localStorage.getItem('chumon_ck3'))}catch(e){}if(!ck&&G.hotCk)ck=G.hotCk;this.ck=ck;
+// A arena usa inventário e progresso próprios. Não envia checkpoints para a campanha.
+function trainExecutor(phase){
+ G.practice={col:G.col,prog:G.prog,stats:G.stats};G.col={pages:[],mem:[]};
+ const prog=newProg();Object.assign(prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
+ start({name:'yard',weapon:true,prog,arg:{phase,vn:5}})
+}
+SCN.title={enter(){
+ if(G.practice){Object.assign(G,G.practice);G.practice=null}
+ A.stopAll();MUS.play('title');G.cut=true;let ck=null;try{ck=JSON.parse(localStorage.getItem('chumon_ck3'))}catch(e){}if(!ck&&G.hotCk)ck=G.hotCk;this.ck=ck;
+  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='executor'){
+   openMenu({title:'O EXECUTOR',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
+    {t:'ESCOLTA DE HARU',fn:()=>trainExecutor(2)},
+    {t:'DEFESA DA BARREIRA',fn:()=>trainExecutor(3)},
+    {t:'DUELO DESPERTO',fn:()=>trainExecutor(4)},
+    {t:'JOGO COMPLETO',fn:()=>{G.skipTraining=true;go('title')}}],
+    help:TOUCH?'':'Z Golpe · X Esquiva · C Pulso · Shift Guarda'});
+   return
+  }
   const items=[{t:'COMEÇAR',fn:()=>start()}];if(ck)items.push({t:'CONTINUAR',fn:()=>start(ck)});items.push({t:'MEMÓRIAS E CÓDICE',fn:()=>{if(ck&&ck.prog)G.prog=Object.assign(newProg(),JSON.parse(JSON.stringify(ck.prog)));if(ck&&ck.col)G.col=ck.col;gallery(()=>go('title'))}});
   openMenu({titleScreen:true,items,help:TOUCH?'':'Mover: WASD/Setas · Golpe: Z · Esquiva: X · Pulso: C · Guarda: Shift · Pausa: Esc'})},
  update(){if(G.t%3===0)part({x:cam.x+rnd(0,VIEW.w),y:VIEW.h+2,vx:rnd(-.1,.2),vy:rnd(-.5,-.2),l:220,L:220,c:pick(['#6c6873','#8d8a94','#b45cff']),s:1,g:0})},
