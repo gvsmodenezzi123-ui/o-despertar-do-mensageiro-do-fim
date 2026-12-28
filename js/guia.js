@@ -38,9 +38,9 @@ const Guia=(()=>{
  ];
  // O mapa de evacuação usa apenas ligações ainda transitáveis. Não há viagem rápida.
  const evacuation={
-  corridor:[108,89,'Corredor'],ren:[37,37,'Ren'],studio:[113,37,'Artes'],souta:[202,37,'Souta'],haru:[37,89,'2-A'],
-  sala_2b:[37,145,'Sala 2-B'],ala_b:[110,145,'Ala B'],lobby:[207,90,'Recepção'],canteen:[302,37,'Cantina'],
-  patio_interno:[294,133,'Pátio'],yard:[306,81,'Ginásio'],roof:[199,156,'Terraço']
+  corridor:[67,91,'Corredor'],ren:[82,36,'Ren'],studio:[145,36,'Artes'],souta:[215,36,'Souta'],haru:[298,36,'2-A · Haru'],
+  sala_2b:[33,143,'Sala 2-B'],ala_b:[115,143,'Ala B'],lobby:[181,93,'Recepção'],canteen:[248,80,'Cantina'],
+  patio_interno:[291,133,'Pátio'],yard:[310,80,'Ginásio'],roof:[201,155,'Terraço']
  };
  const fireEdges=[
   ['corridor','ren','Use o cano na enfermaria. Siga as batidas.'],
@@ -106,7 +106,11 @@ const Guia=(()=>{
     const i=route.indexOf(a);if((i>=0&&(route[i+1]===b||route[i-1]===b))!==hot)continue;
     const [x,y]=nodes[a],[u,v]=nodes[b];line(x,y,u,v,hot?4:3,hot?'#ffb564':'#717891');line(x,y,u,v,1,hot?'#fff5c3':'#a1a2b9')
    }
+   const s=nodes===evacuation?shibuya():null;
    for(const [id,[x,y,label]] of Object.entries(nodes)){
+    if(s&&(id==='haru'&&G.prog.haruExit||id==='lobby'&&s.children||s.saved.includes(({ren:'st1',studio:'st2',souta:'st3'})[id]))){
+     line(x+7,y-2,x+10,y+2,2,'#a4f5bb');line(x+10,y+2,x+15,y-5,2,'#a4f5bb')
+    }
     const col=id===at?'#87f5e7':id===to?'#ffcb77':'#e4e3f6';
     px(x-6,y-6,13,13,'#121528');px(x-4,y-4,9,9,col);px(x-2,y-2,5,5,'#282540');
     if(id===at){px(x-1,y-1,3,3,col);px(x-3,y-13,7,2,col);px(x-2,y-11,5,2,col);px(x-1,y-9,3,2,col)}
@@ -127,7 +131,9 @@ const Guia=(()=>{
    {t:'SEGUIR · '+name,fn:()=>{if(fire){s.escape=dest;Incendio.save()}else{s.track=dest;Manha.save()}G.paused=false;toast(instruction)}},
    {t:'VOLTAR',fn:pause}
   ],back:true,help:(TOUCH?'Toque num local':'Clique ou use ← →')+' para traçar o caminho'});
-  const c=atlas(nodes,here,dest,fire?fireEdges:edges);
+  const graph=fire&&here==='ala_b'&&dest==='haru'&&P.weapon&&c1Unlocked()
+   ?[...fireEdges,['ala_b','haru']]:fire?fireEdges:edges;
+  const c=atlas(nodes,here,dest,graph);
   c.style.width='min(78vw,94vh,560px)';c.style.maxWidth='100%';c.style.display='block';c.style.imageRendering='pixelated';
   c.addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();

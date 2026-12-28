@@ -69,7 +69,7 @@ function heal(n){P.hp=Math.min(P.hpMax,P.hp+n);addWord('+'+n+' HP',P.x,P.y-50,'#
 /* ---------------- 6.1 — CORREDOR EM CHAMAS ---------------- */
 /* 3 colegas presos (não o Kuro, que evacua outros): a contagem fica no objetivo e vai para a tela final */
 function corObj(){
- const task=G.prog.haruExit?'Saia pela Ala B':P.weapon?'Haru · 2-A a leste':'Pegue o cano a oeste';
+ const task=G.prog.haruExit?'Saia pela Ala B':P.weapon?'Haru · 2-A a leste':'Cano abaixo da porta VIA 2-B';
  obj(task+' · salvos '+progView().saved+'/3')
 }
 SCN.corridor={enter(a){
