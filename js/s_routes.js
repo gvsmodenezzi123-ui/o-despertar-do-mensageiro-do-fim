@@ -1,4 +1,4 @@
-/* O corredor destruído é preservado enquanto o jogador explora os anexos. */
+/* Salas de evacuação. Entradas e saídas compartilham a mesma soleira. */
 const schoolGraph={
  corredor_principal:['sala_2b','ala_b'],
  sala_2b:['corredor_principal','ala_b'],
@@ -22,16 +22,15 @@ function levelBarrier(sc,label,level){
 async function schoolDoor(room,from,way){
  const east=way===C1WAY.shortcut||way===C1WAY.east;
  if(!schoolGraph[from]?.includes(room))return;
- if(from==='corredor_principal'&&(G.scene.lockR!=null||G.scene.rescuing||G.scene.en.some(e=>!e.dead))){toast('Termine o resgate ou a onda primeiro');return}
+ if(from==='corredor_principal'&&G.scene.rescuing){toast('Afaste-se da viga para interromper o resgate');return}
  if(room==='ginasio_selado'&&!G.prog.haruExit){await narr('Haru ainda está no corredor. Preciso encontrá-la.');return}
  if(room==='ginasio_selado'&&progView().lv<accessLv.gym){
   toast('Ginásio · nível '+accessLv.gym+' · treine no pátio');return
  }
- if(from==='corredor_principal')c1Save();
- else if(room!=='ginasio_selado')saveCk('corridor',{east:room==='corredor_principal'?east:!!G.prog.haruExit});
+ if(room==='ginasio_selado'){await Queda.threshold(G.scene);A.stop('fire');go('yard',{phase:2});return}
+ else c1Save();
  const [x,y,dx,dy]=way;
  await walkTo(P,x+dx,y+dy,2);sfx.door();await fadeTo(1,12);
- if(room==='ginasio_selado'){A.stop('fire');go('yard',{phase:2});return}
  if(room==='corredor_principal'){
 
   go('corridor',{resume:from,east,noCk:true});return
@@ -68,8 +67,8 @@ SCN.schoolLoop={
   resetPlayerFlags();roomProps();const yard=room==='patio_interno',hall=room==='ala_b';
   if(!SR.cls)SR.cls=C1ENV.classroom||buildRoomBG(420,300,{floor:'wood',windows:true});
   const bg=yard?MeiryoArt.bg('court',true):hall?ENV.cor:SR.cls,w=bg.width,h=bg.height;
-  Object.assign(this,{room,bg,mapW:w,mapH:h,actors:[P],props:[],solids:[],combat:yard,en:[],ep:[],hz:[],rings:[],bounds:{x:14,y:yard?168:hall?105:92,w:w-28,h:yard?146:hall?140:h-108}});
-  this.collapses=[];this.steam=[];this.ints=schoolGraph[room].map(to=>passage(annexDoors[room][to],to,room));
+  Object.assign(this,{room,bg,mapW:w,mapH:h,actors:[P],props:[],solids:[],combat:yard||hall,en:[],ep:[],hz:[],rings:[],bounds:{x:14,y:yard?168:hall?105:92,w:w-28,h:yard?146:hall?140:h-108}});
+  this.stairs=0;this.collapses=[];this.steam=[];this.ints=schoolGraph[room].map(to=>passage(annexDoors[room][to],to,room));
   arriveAt(entry||annexDoors[room][from]||this.ints[0].way);P.dirty=true;
   if(!yard){
    const key=hall?'ala_socorro':'turma_lista';
@@ -89,6 +88,7 @@ SCN.schoolLoop={
    Campus.link(this,[18,227,-14,0],'Ir à recepção',()=>Campus.goTo('lobby',Campus.east,'fire'));
    this.solids.push({x:227,y:160,w:94,h:27});
    const state=G.prog.training??={dead:[],until:0};
+   state.until=Math.min(state.until,G.t+600);
    if(state.until&&G.t>=state.until){state.dead=[];state.until=0}
    for(const [i,x] of [170,280,390].entries())if(!state.dead.includes(i)){
     spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i
@@ -96,11 +96,11 @@ SCN.schoolLoop={
   }
   camSnap(this,P.x,P.y-30);G.hud=true;G.cut=false;fadeTo(0,14);obj(hall?(G.prog.haruExit?'Haru · pátio a leste':c1Unlocked()?'Atalho para a 2-A a leste':'Ala B · 2-A trancada'):roomNames[room])
  },
- targets(){return enemyTargets(this)},
- onDeath(){deathMenu(this,()=>go('corridor',{retry:true}))},
+ targets(){return Incendio.targets(this)},
+ onDeath(){deathMenu(this,Incendio.retry)},
  update(){
-  updPlayer(this);updInts(this);Rupture.collapse(this);c1Steam(this,false);c1Follow(this);camFollow(this,P.x,P.y-30);
-  if(!this.combat||G.cut)return;
+  updPlayer(this);updActors(this);updInts(this);Rupture.collapse(this);c1Steam(this,false);c1Follow(this);camFollow(this,P.x,P.y-30);
+  Incendio.tick(this);if(G.cut||!this.combat)return;if(this.room==='ala_b'){updEnemies(this);return}
   updEnemies(this);
   const state=G.prog.training;
   if(!this.en.length&&!state.until)state.until=G.t+600;
@@ -111,8 +111,8 @@ SCN.schoolLoop={
   obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · reforços em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Ginásio · escada a nordeste':'Volte para procurar Haru')
  },
  draw(){
-  worldBegin();if(this.combat){ctx.drawImage(this.bg,0,0);MeiryoArt.air('court',true)}else SCENERY.draw(this.bg,this.room==='ala_b'?'cor':'classroom');
-  c1Scorch(this);Rupture.warning(this);c1Steam(this,true);drawAccess(this);sortDraw(this.actors,this.props,this.en);drawEnemyProj(this);drawPts();
-  lighting('rgba(36,12,34,.28)',[{x:P.x,y:P.y-16,r:74,a:.5,c:'#ffb271'}])
+  worldBegin();if(this.room==='patio_interno'){ctx.drawImage(this.bg,0,0);MeiryoArt.air('court',true)}else SCENERY.draw(this.bg,this.room==='ala_b'?'cor':'classroom');
+  c1Scorch(this);Incendio.draw(this);Rupture.warning(this);c1Steam(this,true);drawAccess(this);if(this.stairs)Queda.gate(this);sortDraw(this.actors,this.props,this.crise.blocks,this.en);drawEnemyProj(this);drawPts();
+  lighting('rgba(36,12,34,.28)',Incendio.light(this,[{x:P.x,y:P.y-16,r:74,a:.5,c:'#ffb271'}]))
  }
 };

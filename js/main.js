@@ -103,6 +103,11 @@ function shibuyaJournal(){
  if(['studio','corridor','schoolLoop','yard','epi'].includes(key)){
   notes.push({t:'Última chamada · '+s.saved.length+'/3',x:Object.entries(C1People).map(([id,n])=>n+' · '+(s.saved.includes(id)?'a salvo':key==='epi'||key==='yard'?'sem notícias':'preso')).join(' / ')});
   if(key!=='epi')notes.push({t:'Atletismo',x:!s.gear?'Procure a bolsa na 2-B.':s.gear==='shoes'?'Tênis · recarga da esquiva 25% menor.':'Munhequeira · guarda absorve 75%.'});
+  if(G.scene.crise){
+   notes.push({t:'Caixa de água · Ala B',x:s.tank==null?'No painel entre o kit e a recepção, escolha entre a enfermaria e a 2-A. A reserva só dá para um lado.':s.tank?'A água protege a 2-A. Há menos um inimigo na porta.':'A água liberou a viga de Ren. Fique junto a ele para erguê-la.'});
+   notes.push({t:'Escada de incêndio',x:'Do terraço a leste, desça ao pátio. A escada volta pelo sul. '+(s.children?'Kuro abriu a 2-A.':'Ajude Kuro na recepção para abrir o atalho da 2-A.')});
+   if(s.core)notes.push({t:'Núcleo Exponencial · '+s.core+'/3',x:'Apare a Lasca com a guarda ou esquive no último instante. Use o golpe seguinte enquanto a mão estiver vermelha.'})
+  }
   if(key==='epi')notes.push({t:'O que ficou',x:'Procure os três sinais entre os escombros. '+s.visited.length+'/3.'});
   else if(key!=='yard')notes.push({t:'Ala B',x:(s.map?'Registros na parede norte, antes de cada jato. ':'Feche os registros para cortar o vapor nos dois corredores. ')+[s.valve0,s.valve1].filter(Boolean).length+'/2'})
  }else{
@@ -117,7 +122,7 @@ function shibuyaJournal(){
  }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&Manha.active()&&!G.scene.blackout?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -155,7 +160,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
   setW($('brk').firstChild,P.risk/100);{const can=P.ten>=30&&combat&&!G.cut,nx=Math.min(100,P.risk+24),danger=can&&P.risk+24>=100||P.risk>=76,b=$('brk').querySelector('b');$('brk').classList.toggle('cost',can);$('brk').classList.toggle('danger',danger);if(can){b.style.left=P.risk+'%';b.style.width=(nx-P.risk)+'%'}else{b.style.width='0'}}}
  {const bb=!side&&G.bossBar&&!CINE&&G.fade<.5?G.bossBar():null;$('bossbar').hidden=!bb;if(bb){setT('bbn',bb.n);setW($('bbb').querySelector('i'),Math.max(0,bb.hp/bb.max));{const k=Math.max(0,bb.hp/bb.max);UIc.bg=UIc.bg==null||k>UIc.bg?k:(UIc.bgD>0?(UIc.bgD--,UIc.bg):Math.max(k,UIc.bg-.008));if(k<UIc.bgK)UIc.bgD=20;UIc.bgK=k;$('bbg').style.width=(UIc.bg*100).toFixed(1)+'%'}$('bbb').classList.toggle('low',bb.hp/bb.max<.3)}}
  const nb=G.npcBar&&!CINE&&!cl?G.npcBar():null;$('npc').hidden=nb==null;if(nb!=null){$('npc').style.top=($('hud').offsetHeight+($('hud').offsetTop||0)+8)+'px';setW($('npc').querySelector('i'),nb/100)}
- const o=CINE||G.menu||cl?'':Manha.active()&&!G.cut?Guia.hud():OBJ;setT('obj',o);const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
+ const o=CINE||G.menu||cl?'':Manha.active()&&!G.cut?Guia.hud():G.scene?.crise?Guia.fireHud():OBJ;setT('obj',o);const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
  const hudEnd=$('hud').offsetTop+$('hud').offsetHeight+6;
  const extra=Math.max($('npc').hidden?0:$('npc').offsetHeight+6,skill?.offsetHeight?skill.offsetHeight+4:0);
  $('obj').style.top=narrow&&showHud?(hudEnd+extra)+'px':'';

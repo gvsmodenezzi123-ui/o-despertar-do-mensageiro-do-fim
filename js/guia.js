@@ -36,27 +36,62 @@ const Guia=(()=>{
   ['school','club','Porta de Artes, antes da 2-B.','Porta ao sul.'],
   ['school','classroom','Porta da 2-B, depois de Artes.','Porta ao sul.']
  ];
+ // O mapa de evacuação usa apenas ligações ainda transitáveis. Não há viagem rápida.
+ const evacuation={
+  corridor:[108,89,'Corredor'],ren:[37,37,'Ren'],studio:[113,37,'Artes'],souta:[202,37,'Souta'],haru:[37,89,'2-A'],
+  sala_2b:[37,145,'Sala 2-B'],ala_b:[110,145,'Ala B'],lobby:[207,90,'Recepção'],canteen:[302,37,'Cantina'],
+  patio_interno:[294,133,'Pátio'],yard:[306,81,'Ginásio'],roof:[199,156,'Terraço']
+ };
+ const fireEdges=[
+  ['corridor','ren','Use o cano na enfermaria. Siga as batidas.'],
+  ['corridor','souta','Quebre a trava da 2-B e ligue o painel.'],
+  ['corridor','haru','Vá à última porta a leste com o cano.'],
+  ['corridor','studio','Use o cano na porta de Artes e entre.','Saia pela porta ao sul.'],
+  ['corridor','sala_2b','Pela porta VIA 2-B, junto ao cano.','Saia pela porta sul.'],
+  ['corridor','ala_b','Saia por uma das pontas do corredor.','Volte pela extremidade oeste.'],
+  ['sala_2b','ala_b','Saída a leste.','Porta da 2-B, a oeste do primeiro registro.'],
+  ['ala_b','lobby','Desça pela escada TÉRREO.','Escada a oeste.'],
+  ['ala_b','roof','Escada do terraço, no alto à direita.','Desça pela escada a oeste.'],
+  ['ala_b','patio_interno','Saia pela porta PÁTIO, antes do terraço.','Saída leste para a Ala B.'],
+  ['lobby','canteen','Porta no alto à direita.','Volte pela porta oeste.'],
+  ['lobby','patio_interno','Vá pelo portão à direita.','Volte pela passagem oeste.'],
+  ['roof','patio_interno','Escada de incêndio, a leste.','Escada de incêndio, ao sul.'],
+  ['patio_interno','yard','Leve Haru até a escada a nordeste. Nível 4.']
+ ];
+ function fireHint(here,to){
+  const p=path(here,to,fireEdges);
+  if(here==='ala_b'&&to==='haru'&&c1Unlocked()&&P.weapon)return 'Passagem para a 2-A no extremo leste.';
+  return heading(p,fireEdges)
+ }
+ function fireHud(){
+  const s=shibuya(),id=G.scene.crise.id,dest=s.escape;
+  if(!dest)return OBJ;
+  if(id===dest||dest==='haru'&&G.prog.haruExit||dest==='ren'&&s.saved.includes('st1')||dest==='souta'&&s.saved.includes('st3')){
+   delete s.escape;return OBJ
+  }
+  return G.cut?OBJ:fireHint(id,dest)
+ }
  function locationId(){return G.name==='room'||G.name==='campus'?G.scene.id:G.name}
- function path(a,b){
+ function path(a,b,graph=edges){
   const queue=[[a]],seen=new Set([a]);
   for(const p of queue){
    const u=p[p.length-1];if(u===b)return p;
-   for(const [x,y] of edges){
+   for(const [x,y] of graph){
     const v=x===u?y:y===u&&x!=='apt'?x:null;
     if(v&&!seen.has(v)){seen.add(v);queue.push([...p,v])}
    }
   }
   return []
  }
- function heading(p){
-  for(const [x,y,f,r] of edges){
+ function heading(p,graph=edges){
+  for(const [x,y,f,r] of graph){
    if(x===p[0]&&y===p[1])return f;
    if(x===p[1]&&y===p[0])return r
   }
   return 'Você chegou.'
  }
- function atlas(nodes,at,to){
-  const [c]=mkC(344,178),route=path(at,to);
+ function atlas(nodes,at,to,graph=edges){
+  const [c]=mkC(344,178),route=path(at,to,graph);
   inner(c,()=>{
    const {px,line}=LUZ;
    grad(344,178,'#171935','#2b213c');
@@ -66,7 +101,7 @@ const Guia=(()=>{
      const x=190+Math.round(Math.sin(y/37)*24);px(x,y,16,1,'#244565');if(y%7===1)px(x+4,y,9,1,'#3f6585')
     }
    }
-   for(const hot of [false,true])for(const [a,b] of edges){
+   for(const hot of [false,true])for(const [a,b] of graph){
     if(!nodes[a]||!nodes[b])continue;
     const i=route.indexOf(a);if((i>=0&&(route[i+1]===b||route[i-1]===b))!==hot)continue;
     const [x,y]=nodes[a],[u,v]=nodes[b];line(x,y,u,v,hot?4:3,hot?'#ffb564':'#717891');line(x,y,u,v,1,hot?'#fff5c3':'#a1a2b9')
@@ -82,17 +117,17 @@ const Guia=(()=>{
  }
  function open(view,target){
   G.paused=true;
-  const here=locationId(),s=shibuya(),nodes=view||(here==='lobby'||here!=='street'&&school[here]?school:city);
+  const fire=G.scene?.crise,here=fire?fire.id:locationId(),s=shibuya(),nodes=fire?evacuation:view||(here==='lobby'||here!=='street'&&school[here]?school:city);
   const valid=Object.keys(nodes).filter(k=>k!=='apt'||here==='apt');
-  const dest=target||s.track||'classroom',p=path(here,dest);
-  const name=(school[dest]||city[dest])[2];
+  const dest=target||(fire?s.escape||(G.prog.haruExit?'yard':'haru'):s.track||'classroom'),p=path(here,dest,fire?fireEdges:edges),instruction=fire?fireHint(here,dest):heading(p);
+  const name=(nodes[dest]||school[dest]||city[dest])[2];
   const show=nodes===city?'SHIBUYA':'MEIRYO';
-  openMenu({title:show+' · '+Manha.time(),text:[],guide:true,items:[
-   {t:nodes===city?'VER MEIRYO':'VER SHIBUYA',fn:()=>open(nodes===city?school:city,dest)},
-   {t:'SEGUIR · '+name,fn:()=>{s.track=dest;Manha.save();G.paused=false;toast(heading(p))}},
+  openMenu({title:fire?'MEIRYO · EVACUAÇÃO':show+' · '+Manha.time(),text:[],guide:true,items:[
+   fire?{t:'LIMPAR ROTA',fn:()=>{delete s.escape;G.paused=false}}:{t:nodes===city?'VER MEIRYO':'VER SHIBUYA',fn:()=>open(nodes===city?school:city,dest)},
+   {t:'SEGUIR · '+name,fn:()=>{if(fire){s.escape=dest;Incendio.save()}else{s.track=dest;Manha.save()}G.paused=false;toast(instruction)}},
    {t:'VOLTAR',fn:pause}
   ],back:true,help:(TOUCH?'Toque num local':'Clique ou use ← →')+' para traçar o caminho'});
-  const c=atlas(nodes,here,dest);
+  const c=atlas(nodes,here,dest,fire?fireEdges:edges);
   c.style.width='min(78vw,94vh,560px)';c.style.maxWidth='100%';c.style.display='block';c.style.imageRendering='pixelated';
   c.addEventListener('pointerdown',e=>{
    e.preventDefault();e.stopPropagation();
@@ -100,7 +135,7 @@ const Guia=(()=>{
    const d=k=>dist(x,y,nodes[k][0],nodes[k][1]+4);
    const pick=valid.sort((a,b)=>d(a)-d(b))[0];if(d(pick)<27)open(nodes,pick)
   });
-  const caption=document.createElement('p');caption.textContent=name+' · '+heading(p);
+  const caption=document.createElement('p');caption.textContent=name+' · '+instruction;
   $('mtext').appendChild(c);$('mtext').appendChild(caption);fitMenu();
   G.menu.shift=n=>open(nodes,valid[(valid.indexOf(dest)+n+valid.length)%valid.length])
  }
@@ -141,5 +176,5 @@ const Guia=(()=>{
   }
   return OBJ
  }
- return {open,missions,path,locationId,atlas,city,school,memories,hud}
+ return {fireHud,fireHint,evacuation,open,missions,path,locationId,atlas,city,school,memories,hud}
 })();

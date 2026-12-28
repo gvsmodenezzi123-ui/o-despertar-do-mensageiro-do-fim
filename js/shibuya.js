@@ -252,19 +252,28 @@ function c1Blackout(sc){
 }
 function c1Attach(sc){
  sc.path=[];sc.partner=null;
- if(G.prog.haruExit)sc.partner=npcObj(sc,'haru',P.x-19,P.y+7,{v:'f',dirty:true});
+ if(G.prog.haruExit)sc.partner=npcObj(sc,'haru',P.x,P.y,{v:'f',dirty:true})
 }
 function c1Follow(sc){
- const a=sc.partner;if(!a||G.cut)return;
+ const a=sc.partner;if(!a||G.cut||a.goal)return;
  const path=sc.path;
  if(P.moving)path.push([P.x,P.y]);
  a.moving=false;
- if(path.length<=14)return;
- const [x,y]=path.shift();setFacing(a,x-a.x,y-a.y);a.x=x;a.y=y;a.anim++;a.moving=true
+ if(path.length<=12&&dist(P.x,P.y,a.x,a.y)<22)return;
+ // Refaça a curva de Shin, inclusive quando uma esquiva o afasta depressa.
+ let budget=path.length>18?3.9:2.1;
+ while(path.length&&budget>.01){
+  const [x,y]=path[0],dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);
+  if(l<.5){path.shift();continue}
+  setFacing(a,dx,dy);const n=Math.min(budget,l);
+  a.x+=dx/l*n;a.y+=dy/l*n;budget-=n;a.moving=true;
+  if(n===l)path.shift()
+ }
+ if(a.moving)a.anim++
 }
 function c1Unlocked(){
  const s=shibuya();
- return s.side==='door'||s.radio||G.prog.haruExit
+ return s.side==='door'||s.radio||s.children||s.valve0&&s.valve1||G.prog.haruExit
 }
 function c1Hall(sc,east){
  const s=shibuya(),w=sc.mapW;
@@ -273,7 +282,7 @@ function c1Hall(sc,east){
  if(east)arriveAt(C1WAY.shortcut);
  sc.ints.push({x:C1WAY.shortcut[0],y:C1WAY.shortcut[1],r:23,label:'Passagem para a 2-A',exit:'shortcut',fn:async()=>{
   if(!P.weapon&&!G.prog.haruExit)return narr('Preciso do cano para abrir as portas. Ficou junto à entrada do corredor.');
-  if(!c1Unlocked())return narr('A trava cede pelo outro lado. A passagem oeste leva ao início do corredor.');
+  if(!c1Unlocked())return narr('A trava está sob pressão. Feche os dois registros da Ala B ou peça ao Kuro que libere a passagem pela recepção.');
   await schoolDoor('corredor_principal','ala_b',C1WAY.shortcut)
  }});
  sc.valves=[{x:204,y:123},{x:Math.round(w*.71),y:122}];
@@ -281,7 +290,7 @@ function c1Hall(sc,east){
   sc.ints.push({...v,r:26,label:'Fechar registro '+(i+1),off:!!s['valve'+i],fn:async()=>{
    s['valve'+i]=true;sc.ints.find(it=>it.x===v.x).off=true;
    sfx.heavy();shake(2,10);talkOnce('steam'+i,10);
-   toast('Vapor cortado · Ala B e corredor')
+   toast(c1Unlocked()?'Pressão aliviada · passagem para a 2-A aberta':'Registro fechado · o fogo recuou nos dois corredores')
   }})
  }
  sc.props.push(propObj(PROP.locker,253,94),propObj(PROP.crate,592,184),propObj(PROP.crate,611,189));
@@ -292,14 +301,14 @@ function c1Steam(sc,draw){
  const s=shibuya();
  sc.steam.forEach(({x,offset},i)=>{
   if(s['valve'+i])return;
-  const t=(G.t+offset)%180;
+  const t=((sc.crise?.m.t??G.t)+offset)%180;
   if(!draw){
    if(t>=110&&t<158&&Math.abs(P.x-x)<10&&!G.cut)hurt(8,x,P.y-10);
    if(t>=110&&t<158&&t%2===0)ember(x,rnd(120,230));
    return
   }
-  ctx.fillStyle=t>=110&&t<158?'#ff7423aa':t>=60&&t<110?'#ffc26766':'#160e2499';
-  ctx.fillRect(x-9,106,18,139);
+  if(t<60)return;
+  if(t<110)for(let j=0;j<17;j++)LUZ.line(x-8,109+j*8,x+8,109+j*8,1,'#ffbf64',.2+.28*Math.sin(j*.7-G.t*.16)**2);
   if(t>=110&&t<158)LUZ.jet(x,106,139);
  })
 }
@@ -308,7 +317,7 @@ function c1RememberWave(w){
  if(!s.cleared.includes(w.x))s.cleared.push(w.x)
 }
 function c1Save(){
- if(!P.dead)saveCk('corridor',{east:P.x>800})
+ if(G.scene?.crise)Incendio.save();else if(!P.dead)saveCk('corridor',{east:P.x>800})
 }
 function c1Aftermath(sc){
  const s=shibuya();

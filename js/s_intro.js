@@ -14,18 +14,19 @@ function readCampaign(){
 }
 function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem(MORNING_SAVE,JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
+ if(G.name==='corridor')A.stop('tinnitus');
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
  if(G.scene?.ep)G.scene.ep.length=0;
- if(G.name==='schoolLoop'&&G.scene?.combat&&!G.scene.en.length){const tr=G.prog.training;if(tr&&!tr.until)tr.until=G.t+900}
+ if(G.name==='schoolLoop'&&G.scene?.room==='patio_interno'&&!G.scene.en.length){const tr=G.prog.training;if(tr&&!tr.until)tr.until=G.t+900}
  for(const id of ['toast','toast2','bcard'])$(id)?.classList.remove('on');
  clearTimeout(toastT);
  for(const pool of [ENP,EPP,HZP])pool.reset();
  pending.clear();KP.length=KX.length=0;G.safeUntil=G.t+24;
  if(P){P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
- if(CKS.includes(name)&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg)}
+ if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
+ G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg);Incendio.bind(name,arg||{})}
 /* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
    Assim ninguém atravessa cadeira, bicicleta, poste, armário ou máquina de venda. */
 function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(const p of sc.props){if(!p||!p.img||p.px==null||p.noSolid)continue;if(p._sol&&sc.solids.includes(p._sol))continue;const iw=p.img.width,ih=p.img.height;if(iw<6||ih<6)continue;
@@ -36,9 +37,11 @@ function behind1(a,x,y,w,h,base){return a&&!a.hidden&&a.y<base-1&&a.x+9>x&&a.x-9
 function behind(x,y,w,h,base){if(behind1(P,x,y,w,h,base))return true;const L=G.scene&&G.scene.actors;if(L)for(let i=0;i<L.length;i++){const a=L[i];if(a!==P&&!a.exitJump&&behind1(a,x,y,w,h,base))return true}return false}
 function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.height,flip:o.flip,hidden:false,noSolid:!!o.noSolid,draw(){if(this.hidden)return;const fa=o.noFade?1:behind(this.px,this.py,img.width,img.height,this.y)?.45:1;ctx.globalAlpha=fa;SCENERY.shade(this);this._d();ctx.globalAlpha=1},_d(){const image=SCENERY.object(this.img);if(this.flip){ctx.save();ctx.translate(Math.round(this.px+img.width),Math.round(this.py));ctx.scale(-1,1);ctx.drawImage(image,0,0);ctx.restore()}else ctx.drawImage(image,Math.round(this.px),Math.round(this.py))}}}
 function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(sc.baseHint||'');return}let best=null,bd=1e9;for(const it of sc.ints){if(it.off)continue;const ix=it.a?it.a.x:it.x,iy=it.a?it.a.y:it.y,d=dist(P.x,P.y,ix,iy);if(d<it.r&&d<bd){bd=d;best=it}}
+ // Não cancele um golpe para tentar uma interação que exige a sala livre.
+ if(best&&sc.crise&&sc.combat&&!best.exit&&Incendio.near(sc)){sc.near=null;hint('Afaste as criaturas para interagir');return}
  hint(best?(TOUCH?'AÇÃO':'Z')+' ▸ '+best.label:(sc.baseHint||''));sc.near=best;
- if(best&&inp.p('atk')){inp.eat('atk');hint('');(async()=>{G.cut=true;P.moving=false;sc.saving=/fonte|salvar|poço/i.test(best.label);
- const entrance=sc.ints;try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep&&(!Manha.active()||entrance===sc.ints)){G.cut=false;Manha.save()}}})()}}
+ if(best&&inp.p('atk')){inp.eat('atk');if(sc.crise){P.atkT=0;P.chg=0;P.combo=0}hint('');(async()=>{G.cut=true;P.moving=false;sc.saving=/fonte|salvar|poço/i.test(best.label);
+ const entrance=sc.ints;try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep&&(!Manha.active()||entrance===sc.ints)){G.cut=false;Manha.save();if(sc.crise)Incendio.save()}}})()}}
 /* Y-sort com culling antes da ordenação: aceita várias listas (sem concat), descarta o que está fora da câmera,
    ordena por inserção num buffer reaproveitado (a ordem quase não muda de um quadro para o outro) */
 const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.exitJump)return !o.exitJump.done;if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
@@ -60,13 +63,21 @@ function buildLogo(){const a=bigText('O DESPERTAR DO',2,RMP('#f4ecff','#c8b4f0',
 function drawLogo(cx,y,maxW,maxH){if(!LOGO)LOGO=buildLogo();const sc=Math.max(1,Math.floor(Math.min(maxW/LOGO.width,maxH/LOGO.height)));ctx.drawImage(LOGO,Math.round(cx-LOGO.width*sc/2),Math.round(y),LOGO.width*sc,LOGO.height*sc);return LOGO.height*sc}
 // A arena usa inventário e progresso próprios. Não envia checkpoints para a campanha.
 function trainExecutor(phase){
- G.practice={col:G.col,prog:G.prog,stats:G.stats};G.col={pages:[],mem:[]};
+ G.practice={col:G.col,prog:G.prog,stats:G.stats};
  const prog=newProg();Object.assign(prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
  start({name:'yard',weapon:true,prog,arg:{phase,vn:5}})
 }
 SCN.title={enter(){
  if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
+ if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
+  openMenu({title:'MEIRYO EM CHAMAS',sub:'CAPÍTULO 1 · TESTE SEM SALVAR',items:[
+   {t:'O APAGÃO NA 2-B',fn:()=>Queda.train(false)},
+   {t:'DIRETO AO CORREDOR',fn:()=>Queda.train(true)},
+   {t:'JOGO COMPLETO',fn:()=>{G.skipTraining=true;go('title')}}],
+   help:TOUCH?'':'Z Golpe · X Esquiva · C Pulso · Shift Guarda'});
+  return
+ }
   if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='executor'){
    openMenu({title:'O EXECUTOR',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
     {t:'ESCOLTA DE HARU',fn:()=>trainExecutor(2)},

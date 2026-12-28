@@ -13,11 +13,11 @@ const Rupture=(()=>{
   ctx.fill();ctx.restore()
  }
  function clear(sc){
-  if(sc.en.some(e=>!e.dead)||sc.lockR!=null||sc.rescuing){toast('Afaste as criaturas primeiro');return false}
+  if(Incendio.near(sc)||sc.rescuing){toast('Afaste as criaturas primeiro');return false}
   P.atkT=0;return true
  }
  function unlock(sc,d){
-  const s=shibuya(),x=d.x+21;
+  const s=shibuya(),x=d.x+21;if(d.who==='st1')s.beamOpen=true;
   if(d.who==='st2'){
    s.studioOpen=true;
    const it=Campus.task(sc,x,111,'Entrar em Artes',async()=>{
@@ -36,19 +36,19 @@ const Rupture=(()=>{
      if(s.breakers||s.radio||s.map){
       const skip=await choose(['Repetir a sequência anotada','Sair'],'Grave, médio, agudo. Shin reconheceu os fios.');
       if(skip)return;
-      for(const f of [330,440,660]){A.tone(f,.22,'sine',.1);await wait(16)}
+      d.step=0;for(const f of [330,440,660]){d.step++;A.tone(f,.22,'sine',.1);await wait(16)}
       break
      }
      const order=[2,0,1],j=await choose([...order.map(n=>notes[n]),'Sair'],'Disjuntor '+(i+1)+' de 3');
      if(j===3)return;
      A.tone([330,440,660][order[j]],.22,'sine',.09);
-     if(order[j]!==i){sfx.fizzle();await say('st3:SOUTA','— Caiu de novo. Grave, médio, agudo. Tenta mais uma vez.');return}
+     d.step=i+1;if(order[j]!==i){d.step=0;sfx.fizzle();await say('st3:SOUTA','— Caiu de novo. Grave, médio, agudo. Tenta mais uma vez.');return}
     }
     it.off=true;sfx.ok();d.saved=true;
     if(c1Rescue('st3'))gainXP(25,x,75);
     c1Save();corObj();
     const a=npcObj(sc,'st3',x,106,{dirty:true});await walkTo(a,x-23,146,1.3);
-    await say('st3:SOUTA',s.radio?'— Essa era a frequência do rádio. Você também ouviu, né?':'— Tenho a lista de chamada. Vou conferir os nomes no portão!');
+    await say('st3:SOUTA',s.radio?'— Essa era a frequência do rádio. Você também ouviu, né?':'— Vou ligar o alto-falante. Se o teto ceder de novo, eu te aviso!');
     walkTo(a,-24,180,1.6).then(()=>a.hidden=true)
    });return
   }
@@ -71,7 +71,7 @@ const Rupture=(()=>{
  }
  function restore(sc){
   for(const d of sc.doors){
-   if(!d.saved&&(d.who==='st2'&&shibuya().studioOpen||d.who==='st3'&&shibuya().fuseOpen)){
+   if(!d.saved&&(d.who==='st1'&&shibuya().beamOpen||d.who==='st2'&&shibuya().studioOpen||d.who==='st3'&&shibuya().fuseOpen)){
     d.open=true;unlock(sc,d)
    }
   }
@@ -90,8 +90,8 @@ const Rupture=(()=>{
   if(!nao.saved&&nao.open){glow(563,87,52,'#ff6021',.46);if((G.t>>3)&1)box(552,87,2,5,'#ffd390')}
   box(793,60,22,29,'#272131');box(795,62,18,25,'#58606c');
   for(let i=0;i<3;i++){
-   box(797+5*i,69,4,13,'#252235');box(797+5*i,souta.saved?70:77,4,4,'#c5c2bf');
-   box(797+5*i,65,3,2,souta.saved?'#72f6ab':(G.t>>4)&1?'#ff744e':'#763942')
+   box(797+5*i,69,4,13,'#252235');box(797+5*i,souta.saved||i<souta.step?70:77,4,4,'#c5c2bf');
+   box(797+5*i,65,3,2,souta.saved||i<souta.step?'#72f6ab':(G.t>>4)&1?'#ff744e':'#763942')
   }
  }
  function collapse(sc){
@@ -114,7 +114,7 @@ const Rupture=(()=>{
      P.y=P.y<f.y?155:215;hurt(8,x,f.y)
     }
    }
-   f.done=true;s[key]=true;sc.solids.push({x:x-38,y:f.y-8,w:76,h:18})
+   f.done=true;if(!s[key]){s[key]=true;c1Save()}sc.solids.push({x:x-38,y:f.y-8,w:76,h:18})
   }
  }
  function warning(sc){
@@ -186,7 +186,7 @@ SCN.studio={
   arriveAt([220,238,0,15]);P.dirty=true;c1Attach(sc);
   sc.nao=npcObj(sc,'st2',95,109,{dirty:true,pose:'crouch'});
   const valve=Campus.task(sc,387,82,'Abrir a água de emergência',async()=>{
-   sc.spray=true;valve.off=true;sfx.glass();A.noise(.9,.1,980);shake(2,10);
+   sc.spray=shibuya().spray=true;valve.off=true;sfx.glass();A.noise(.9,.1,980);shake(2,10);
    for(const f of sc.fires)burst(f.x,f.y,10,['#c0d4df','#f2e5cd'],1.8,23,2);
    obj('Ajude Nao à esquerda, nos cavaletes');bark('st2:NAO','— Shin! Aqui embaixo!',120)
   });
@@ -198,24 +198,26 @@ SCN.studio={
   },28);
   Campus.link(sc,[220,238,0,12],'Sair de Artes',()=>{
    if(sc.leading){
-    const d=SCN.corridor.doors[1];d.saved=true;d.access.off=true;
     if(c1Rescue('st2'))gainXP(25,P.x,P.y-40);
-    sfx.ok();c1Save()
+   sfx.ok()
    }
    go('corridor',{resume:'studio',noCk:true});
    if(sc.leading)bark('st2:NAO','— A Haru estava na 2-A! Eu vou atrás do Kuro!',180)
   });
   G.hud=true;camSnap(sc,P.x,P.y);G.fade=1;fadeTo(0,16);obj('Passe entre as chamas · válvula à direita')
  },
- onDeath(){deathMenu(this,()=>go('corridor',{retry:true}))},
+ onDeath(){deathMenu(this,Incendio.retry)},
  update(){
   const sc=this;updPlayer(sc);updActors(sc);updInts(sc);c1Follow(sc);
-  if(G.cut)return;
+  Incendio.tick(sc);if(G.cut)return;
   if(sc.leading){
    if(P.moving)sc.trail.push([P.x,P.y]);
    const a=sc.nao;a.moving=false;
-   if(sc.trail.length>10||sc.trail.length&&dist(P.x,P.y,a.x,a.y)>21){
-    const [x,y]=sc.trail.shift();setFacing(a,x-a.x,y-a.y);a.x=x;a.y=y;a.moving=true;a.anim++
+   if(sc.trail.length>12||sc.trail.length&&dist(P.x,P.y,a.x,a.y)>24){
+    const [x,y]=sc.trail[0],dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy)||1;
+    const n=Math.min(l,sc.trail.length>18?2.7:1.68);
+    setFacing(a,dx,dy);a.x+=dx*n/l;a.y+=dy*n/l;a.moving=true;a.anim++;
+    if(l<=n)sc.trail.shift()
    }
   }
   sc.time++;
@@ -233,7 +235,7 @@ SCN.studio={
  },
  draw(){
   const sc=this;worldBegin();SCENERY.draw(sc.bg,'room_club');drawAccess.sill(220,sc.mapH);
-  ctx.fillStyle='#34132d60';ctx.fillRect(0,0,sc.mapW,sc.mapH);
+  ctx.fillStyle='#34132d60';ctx.fillRect(0,0,sc.mapW,sc.mapH);Incendio.draw(sc);
   for(const f of sc.fires){
    ctx.fillStyle='#321a29ac';ctx.fillRect(f.x-23,f.y-3,46,7);
    if(sc.spray){
@@ -250,6 +252,6 @@ SCN.studio={
   ctx.strokeStyle='#fff1be';ctx.lineWidth=2;ctx.beginPath();ctx.arc(386,48,9,0,7);ctx.moveTo(377,48);ctx.lineTo(395,48);ctx.moveTo(386,39);ctx.lineTo(386,57);ctx.stroke();
   sortDraw(sc.props,sc.actors);drawPts();
   const lit=sc.fires.filter(f=>!sc.spray&&f.t<74).map(f=>({x:f.x,y:f.y-14,r:87,a:1,c:'#ff6317',ca:.41+.06*Math.sin(G.t*.27+f.x)}));
-  lighting('rgba(31,17,40,.41)',[...lit,{x:385,y:53,r:76,a:.66,c:'#ffba76'},{x:P.x,y:P.y-16,r:82,a:.63}])
+  lighting('rgba(31,17,40,.41)',Incendio.light(sc,[...lit,{x:385,y:53,r:76,a:.66,c:'#ffba76'},{x:P.x,y:P.y-16,r:82,a:.63}]))
  }
 };

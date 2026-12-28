@@ -39,7 +39,7 @@ const LUZ=(()=>{
   return atlas[t]=cv
  }
  function flame(x,y,size=1,smoke=true){
-  if(x<cam.x-65||x>cam.x+VIEW.w+65)return;
+  if(!G.cine&&(x<cam.x-65||x>cam.x+VIEW.w+65))return;
   const opacity=ctx.globalAlpha,t=G.t+ro(x*3+y*7),k=Math.floor(t/(RM?6:3))%24;
   ctx.save();
   if(smoke&&QL>0)for(let j=0;j<4;j++){
@@ -134,8 +134,21 @@ const LUZ=(()=>{
   if(a.lie||a.hidden||z>62||a.alpha===0||!img.width)return;
   let im=shadeCache.get(img);
   if(!im){const [c,g]=mkC(img.width,img.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#1e132e';g.fillRect(0,0,c.width,c.height);shadeCache.set(img,c);im=c}
-  const fire=G.name==='yard'||G.name==='studio'||G.name==='corridor'||G.scene?.ruin;
-  const source=G.name==='yard'?D.hx:G.name==='studio'?x<221?98:375:Math.floor(x/240)*240+110;
+  const fire=G.name==='yard'||G.scene?.crise||G.scene?.ruin;
+  let source=G.name==='yard'?D.hx:G.name==='studio'?x<221?98:375:Math.floor(x/240)*240+110;
+  if(G.scene?.crise){
+   const c=G.scene.crise;
+   let best=1e6;
+   for(const [X,Y] of c.d.lights){
+    const m=(X-x)**2+(Y-y)**2;
+    if(m<best){source=X;best=m}
+   }
+   for(const [X,Y,,i] of c.d.fronts||[]){
+    const m=(X-x)**2+(Y-y)**2;
+    if(!shibuya()['valve'+i]&&m<best){source=X;best=m}
+   }
+   if(c.warn&&c.warn.t>c.warn.T*.52&&Math.abs(c.warn.x-x)<87)source=c.warn.x
+  }
   const slope=fire?clamp((source-x)*.006,-.91,.91)+.034*sin(G.t*.2+x):-.42;
   ctx.save();ctx.globalAlpha=(a.alpha??1)*(fire?.46:.31)*clamp(1-z/85,.2,1);
   ctx.translate(x,y);ctx.transform(a.flip?-1:1,0,slope,fire?-.45:-.34,0,0);

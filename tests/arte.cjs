@@ -467,6 +467,125 @@ check(!P.dead&&D.hp===0&&G.name==='epi','duelo até o epílogo');
 console.log('Treino, defesa e duelo OK',awake,'quadros de controle no duelo')
 }
 await executorPaths();
+// A evacuação deve funcionar na campanha, no treino e após recarregar.
+async function fireSchool(){
+ const prev=G.ck,slot=localStorage.getItem(MORNING_SAVE),search=location.search;
+ const clean=()=>{resetTestSeed();newPlayer();G.prog=newProg();G.prog.tut=true;G.stats=newStats();closeMenu();G.paused=false;return shibuya()};
+ const quiet=()=>Object.assign(clean(),{pipe:true,kuro:true,cleared:[200,400,600,720,830]});
+ let s=clean();location.search='?treino=ruptura';G.skipTraining=false;go('title');
+ check(G.menu.items[0].t.includes('APAGÃO'),'atalho da evacuação');
+ G.menu.items[0].fn();await ticks(35);check(G.scene.blackout&&G.practice,'início no apagão');
+ await visit('Proteger os colegas','corridor',2300);
+ check(G.prog.items.curativo===1,'decisão na 2-B');
+ go('title');G.menu.items[1].fn();await ticks(160);
+ check(!G.cut&&G.name==='corridor','treino direto');
+ await visit('Pegar o cano de ferro','corridor',130);
+ go('title');check(!G.practice&&prev===G.ck&&slot===localStorage.getItem(MORNING_SAVE),'treinos não gravam campanha');location.search=search;
+ s=quiet();go('schoolLoop',{room:'ala_b',from:'corredor_principal'});await ticks(24);
+ await visit('Usar reserva do incêndio','schoolLoop',120);
+ check(s.tank===0&&s.valve0&&!s.valve1,'tanque para a enfermaria');
+ start(JSON.parse(localStorage.getItem(MORNING_SAVE)));await ticks(35);s=shibuya();
+ check(G.room==='ala_b'&&s.tank===0&&!G.scene.ints.some(d=>!d.off&&d.label==='Usar reserva do incêndio'),'tanque de uso único');
+ await visit('Fechar registro 2','schoolLoop');
+ check(c1Unlocked(),'abrir 2-A pelos registros');
+ await visit('Subir ao terraço','campus');await visit('Descer a escada de incêndio','schoolLoop');
+ check(G.room==='patio_interno'&&!blocked(P.x,P.y,G.scene),'escada no pátio');
+ await visit('Subir pela escada de incêndio','campus');
+ check(G.scene.id==='roof'&&P.x>450,'retorno pela escada');
+ start(JSON.parse(localStorage.getItem(MORNING_SAVE)));await ticks(25);
+ check(G.scene.id==='roof'&&G.scene.period==='fire','continuar no terraço');
+ Guia.open();check(G.menu.guide&&Guia.fireHint('roof','yard').includes('leste'),'mapa de evacuação');
+ closeMenu();G.paused=false;
+ await visit('Descer pela Ala B','schoolLoop');await visit('Corredor principal','corridor');
+ const sc=G.scene;
+ P.x=351;P.y=122;sc.hitDoor(sc.doors[0],10);
+ await visit('Bater duas vezes nos escombros','corridor');
+ await visit('Bater mais uma vez','corridor',200);
+ check(!sc.en.length&&shibuya().saved.includes('st1'),'Ren sem emboscada');
+ sc.hitDoor(sc.doors[1],10);await visit('Entrar em Artes','studio');await visit('Abrir a água de emergência','studio');
+ start(JSON.parse(localStorage.getItem(MORNING_SAVE)));await ticks(30);
+ check(G.name==='studio'&&G.scene.spray,'chuveiros e retorno a Artes');
+ await visit('Ajudar Nao','studio',160);await visit('Sair de Artes','corridor');
+ check(shibuya().saved.includes('st2'),'Nao após retomar');
+ s=quiet();go('corridor',{retry:true});await ticks(56);
+ P.x=244;P.y=171;setFacing(P,1,0);check(blocked(266,174,sc),'caixa sólida');
+ for(let i=0;i<2;i++){pressed.atk=true;await ticks(24)}
+ check(!blocked(266,174,sc)&&s.ruins.corridor.broken.includes(266),'caixa aberta com golpes');
+ const saved=JSON.parse(localStorage.getItem(MORNING_SAVE));start(saved);await ticks(50);
+ check(!blocked(266,174,sc)&&Math.abs(P.x-250)<11,'caixa e posição persistentes');
+ P.x=515;P.y=200;sc.crise.ready=1;await ticks(22);const danger=sc.crise.warn;
+ check(danger&&danger.x===515,'aviso fixado no chão');
+ const before=danger.t;G.cut=true;await ticks(90);G.cut=false;check(danger.t===before,'aviso pausa no diálogo');
+ held.left=true;await ticks(48);held.left=false;await ticks(72);
+ check(sc.crise.m.hits.length===1&&P.hp===P.hpMax&&!blocked(509,216,sc),'viga quebra caixa, jogador escapa');
+ P.x=380;P.y=174;sc.crise.ready=999;P.iframe=0;
+ const shard=spawnEnemy(sc,'lasca',462,174,{st:'wind',t:36,T:47,dx:-1,dy:0,hp:4});
+ render();saveFrame('miraLasca',cv);await ticks(42);held.guard=true;await ticks(9);held.guard=false;
+ check(shibuya().core===1&&sc.ep.some(p=>p.ref),'guarda perfeita devolve a Lasca');
+ await ticks(40);check(shard.dead,'Lasca destruída pelo próprio disparo');
+ const h=P.hp;spawnEnemy(sc,'maior',399,174,{st:'wind',t:50,T:53,dx:-1,dy:0});
+ await ticks(7);check(P.hp<h,'Brasa Maior acerta pela área');
+ s=clean();Object.assign(s,{kuro:true,pipe:true,tank:1,valve1:true});go('corridor',{retry:true,east:true});await ticks(32);
+ check(sc.en.length===2,'a água reduz o combate na 2-A');
+ held.left=true;await ticks(112);held.left=false;
+ check(P.x<819&&!sc.lockL&&!sc.lockR,'passagem livre durante o cerco');
+ s=quiet();Object.assign(s,{roof:'dream'});G.prog.haruExit=true;go('schoolLoop',{room:'ala_b',from:'corredor_principal'});
+ P.hp=25;await ticks(41);check(P.hp===63&&s.haruAid,'Haru usa o curativo');
+ P.hp=25;await ticks(42);check(P.hp===25,'Haru não cura infinitamente');
+ s=quiet();go('corridor',{retry:true});await ticks(635);
+ P.x=266;P.y=140;P.iframe=0;await ticks(20);check(P.hp<hpBase(),'fogo alcança a quarta seção');
+ s.valve0=true;const hp=P.hp;await ticks(115);check(hp===P.hp,'registro interrompe o alastramento');
+ s=quiet();go('corridor',{retry:true});await ticks(36);
+ P.x=610;P.y=226;setFacing(P,1,0);
+ const threat=spawnEnemy(sc,'brasa',627,226,{st:'rec',t:0});
+ pressed.atk=true;await ticks(12);
+ check(!dlg.on&&threat.hp<threat.max&&!sc.photo.got,'golpe tem prioridade sobre a foto');
+ P.x=18;P.y=180;spawnEnemy(sc,'brasa',39,180);pressed.atk=true;await ticks(41);
+ check(G.room==='ala_b','recuo pela porta mesmo sob ameaça');
+ console.log('Evacuação OK · posições, reservatório, resgates, guarda, rotas e danos')
+}
+await fireSchool();
+// Esta passagem joga apenas com o direcional, seleção da reserva e golpes.
+async function completeEvacuation(){
+ resetTestSeed();Queda.train(true);
+ const s=shibuya();
+async function play(n=20,fn=()=>{},until=()=>false){
+ for(let i=0;i<n;i++){
+  if(until())return;
+  if(dlg.on&&i%15===0)pressed.atk=true;
+  fn(i);await ticks(1)
+ }
+}
+const clear=()=>{for(const k of ['left','right','up','down','guard','atk'])held[k]=false};
+const dir=(x,y)=>{held.left=x<0;held.right=x>0;held.up=y<0;held.down=y>0};
+const toward=(x,y,d=2)=>dir(Math.abs(P.x-x)>d?x-P.x:0,Math.abs(P.y-y)>d?y-P.y:0);
+const walk=async(x,y,n=650)=>{await play(n,i=>toward(x,y),()=>dist(P.x,P.y,x,y)<4);clear();if(dist(P.x,P.y,x,y)>9){throw Error('stuck '+x+','+y)}};
+const use=async(n=46)=>{pressed.atk=true;await play(n)};
+await play(159);await walk(120,206);await use(100);await walk(20,183);await use();
+await walk(200,188);await walk(204,119);await use();
+await walk(202,161);await walk(478,161);await walk(481,112);
+pressed.atk=true;await play(117,i=>{if(dlg.ch&&dlg.ch.sel===0)pressed.down=true});
+await walk(475,225);await walk(933,225);await walk(961,180);await use(32);
+for(let i=0;i<1100;i++){
+ const sc=G.scene;if(P.dead||!sc.en?.length)break;
+ const e=sc.en.filter(e=>!e.dead).sort((a,b)=>dist(P.x,P.y,a.x,a.y)-dist(P.x,P.y,b.x,b.y))[0];if(!e){await ticks(1);continue}
+ const d=dist(P.x,P.y,e.x,e.y);toward(e.x,Math.max(106,e.y),2);
+ if(P.atkT<=4&&d<36)pressed.atk=true;
+ if(P.dashCd<=0&&d>63&&P.atkT===0)pressed.dash=true;
+ await ticks(1);if(i%128===0)render()
+}
+clear();if(P.dead||!G.scene.waves[4].done)throw Error('fight');
+await walk(921,117);
+await play(440,i=>{if(!G.cut&&!G.prog.haruExit){held.up=true;if(P.atkT<=4)pressed.atk=true}});
+clear();if(!G.prog.haruExit)throw Error('Haru');
+await walk(960,180);await use();await walk(922,232);await walk(780,232);await walk(781,110);await use();
+await walk(476,225);await walk(464,171);await use(260);if(G.name!=='yard')throw Error('gym');
+check(s.tank===1&&G.stats.hits>0&&G.stats.brasas>=2&&G.prog.haruExit,'percurso a leste');
+ console.log('Do corredor à escada por comandos OK',G.stats.brasas,'inimigos,',G.stats.taken,'de dano recebido');
+ go('title');closeMenu()
+}
+await completeEvacuation();
+
 if(process.env.ONLY_C1)process.exit(0);
 
 let depth=0;for(let k of ["save","restore"]){const f=ctx[k].bind(ctx);ctx[k]=()=>{depth+=k==="save"?1:-1;return f()}}
@@ -745,7 +864,7 @@ econHud=oldEcon;G.prog.haruExit=true;G.prog.lv=3;G.prog.xp=XPN[2];G.cut=false;
 const gymDoor=G.scene.ints.find(i=>i.exit==='ginasio_selado');
 P.x=gymDoor.x;P.y=gymDoor.y;pressed.atk=true;await ticks(4);
 check(G.room==='patio_interno'&&!G.cut,'bloqueio do ginásio')
-gainXP(XPN[3]-G.prog.xp);pressed.atk=true;await ticks(36);check(G.zone==='ARENA_BOSS','arena')
+gainXP(XPN[3]-G.prog.xp);pressed.atk=true;await ticks(50);check(G.scene.stairs&&G.cut,'subida com Haru');await ticks(194);check(G.zone==='ARENA_BOSS','arena')
 devA();devGo('a3zaman',{stage:0})
 for(let k=0;k<900&&G.cut;k++){if(dlg.on&&k%22===0)pressed.atk=true;step();await Promise.resolve()}
 const jumping=G.scene.allies, peaks=new Map(),launches=new Set()

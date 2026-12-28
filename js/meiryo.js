@@ -61,7 +61,10 @@ const Campus=(()=>{
    case 'canteen':join(west,'Voltar à recepção','lobby',[451,138,0,-12],'SAGUÃO');break;
    case 'roof':
     if(morning)exit(west,'Descer para o segundo andar','SALAS',()=>go('school',{ret:{x:918,y:184}}));
-    else if(!a)exit(west,'Descer pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[921,110,0,-12]}));
+    else if(!a){
+     exit(west,'Descer pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[921,110,0,-12]}));
+     exit(east,'Descer a escada de incêndio','PÁTIO',()=>go('schoolLoop',{room:'patio_interno',entry:south}))
+    }
     if(a)join(west,'Voltar à escada','court',east,'PÁTIO');break;
    case 'court':
     join(west,'Voltar à recepção','lobby',east,'SAGUÃO');
@@ -225,7 +228,7 @@ const Campus=(()=>{
    for(const x of [199,223,247,287,317,345])prop(sc,PROP.chunk[x%5],x,159);
    if(!after){
     sc.kuro=person(sc,'kuro',79,222,'Ajudar Kuro',async()=>{
-     if(s.children)return say('kuro','— A Mori levou os dois. Vai, eu cuido do portão!');
+     if(s.children)return say('kuro','— A Mori levou os dois. Destravei a grade da 2-A por aqui. Vai pela Ala B!');
      await say('kuro','— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
      await say('hakkai',s.breakfast?'— Igual ao seu irmão, lembra? Vou pedir pra eles me guiarem.':'— Segura aí. Vou trazer os dois.');
      s.search=true;obj('Procure os dois alunos à direita')
@@ -253,7 +256,7 @@ const Campus=(()=>{
    prop(sc,SR.p.cooler,495,156);
    task(sc,181,148,after?'Abrir a última marmita':'Procurar suprimentos',async()=>{
     if(after)return narr(s.lunch&&s.catHome?'O bilhete diz “Pro menino que achou o Mugi”. A tinta borrou no vapor.':'Três fatias de pão num saquinho. Kuro tinha separado a maior pra Haru.');
-    if(!s.meds){s.meds=true;giveItem('curativo');sfx.ok();saveCk('corridor',{east:!!G.prog.haruExit});toast('Curativo encontrado')}
+    if(!s.meds){s.meds=true;giveItem('curativo');sfx.ok();c1Save();toast('Curativo encontrado')}
     else await narr('O armário de primeiros socorros está vazio.')
    });
    prop(sc,SR.p.cab,181,133)
@@ -287,10 +290,10 @@ const Campus=(()=>{
   for(const a of sc.kids)walkTo(a,4,221,1.5).then(()=>a.hidden=true);
   bark('kuro',s.volley?'— Na altura do peito, Shin! Toma!':'— Levo os dois até a Mori. Ainda dá tempo de voltar por eles!',180);
   if(s.volley){giveItem('curativo');toast('Kuro passou um curativo para você')}
-  obj('Portão livre · volte pela Ala B');saveCk('corridor',{east:!!G.prog.haruExit})
+  s.kuro=true;obj('Kuro liberou a passagem para a 2-A');c1Save()
  }
  function render(sc){
-  worldBegin();ctx.drawImage(sc.art,0,0);
+  worldBegin();ctx.drawImage(sc.art,0,0);Incendio.draw(sc);
   for(const d of sc.ints)if(d.way){
    if(d.x===451){ctx.save();ctx.translate(0,28);drawAccess.north(451,'CANTINA',true);ctx.restore();continue}
    if(d.way===south){drawAccess.sill(280,330);continue}
@@ -311,7 +314,7 @@ const Campus=(()=>{
   }
   MeiryoArt.air(sc.id,sc.ruin,sc.period==='ash');drawPts();
   const a=sc.period==='ash'?[{x:P.x,y:P.y-12,r:73,a:.68,c:'#b698fa',ca:.16}]:sc.ruin?[{x:184,y:102,r:120,a:.85,c:'#ff883d',ca:.18},{x:P.x,y:P.y-20,r:82,a:.72}]:[{x:271,y:80,r:200,a:.6,c:'#ffdc90',ca:.1}];
-  lighting(sc.period==='ash'?'rgba(21,25,47,.35)':sc.ruin?'rgba(30,12,36,.39)':'rgba(31,31,63,.1)',a)
+  lighting(sc.period==='ash'?'rgba(21,25,47,.35)':sc.ruin?'rgba(30,12,36,.39)':'rgba(31,31,63,.1)',Incendio.light(sc,a))
  }
  SCN.campus={
   enter({id,at,period='day'}){
@@ -338,7 +341,7 @@ const Campus=(()=>{
    const sc=this;
    if(sc.game){volley(sc);return}
    updPlayer(sc);updActors(sc);updInts(sc);routines(sc);
-   if(sc.period==='fire')c1Follow(sc);
+   if(sc.period==='fire'){c1Follow(sc);Incendio.tick(sc)}
    if(sc.evacuating){follow(sc);kids(sc,shibuya())}
    if(sc.cat)cat(sc,shibuya());
    if(!G.cut&&sc.id==='roof'&&G.t%220===0)A.noise(.92,.022,360);
@@ -350,7 +353,7 @@ const Campus=(()=>{
  };
  function direction(sc){
   if(sc.period==='ash')return sc.id==='court'?'Lúcios no ginásio · siga quando quiser':'Volte pelo pátio para encontrar Lúcios';
-  if(sc.period==='fire')return sc.id==='lobby'?'Ajude Kuro · Ala B a oeste':sc.id==='roof'?'Procure o rádio junto à mochila':'Suprimentos no balcão';
+  if(sc.period==='fire')return sc.id==='lobby'?(shibuya().children?'Kuro abriu a 2-A · Ala B a oeste':'Ajude Kuro · Ala B a oeste'):sc.id==='roof'?'Rádio na mochila · escada a leste':'Suprimentos no balcão';
   return {lobby:'Escada central · 2-B no andar de cima',roof:'Terraço · escada a oeste',gym:'Quadra · converse com Kuro',lane:'Santuário · galeria a leste',court:'Fonte · ginásio ao norte',service:'Manutenção · salas a leste',canteen:'Cantina · recepção a oeste'}[sc.id]
  }
  return {link,task,person,prop,goTo,west,east,up,south,gate,routines,commuter,names,direction}
