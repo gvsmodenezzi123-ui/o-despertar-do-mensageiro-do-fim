@@ -10,18 +10,21 @@ PN.monster=(t,w,h)=>{grad(w,h,'#1a0208','#000');if(!PN.monster.img)PN.monster.im
  const k=Math.min(1,Math.max(0,(t-16)/20));if(k>0){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;const cx=w/2+6,cy=h/2;for(let i=0;i<9;i++){const a=i*.7+.3;ctx.beginPath();ctx.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=4;s++){px+=Math.cos(a+(s%2?.3:-.25))*w*.08*k;py+=Math.sin(a+(s%2?.3:-.25))*w*.05*k;ctx.lineTo(px,py)}ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(cx)-1,Math.round(cy)-1,3,3)}vign(w,h,.6)};
 /* a fenda de Jinichi abre no meio do pátio, longe dos armários */
 const RFX=380,RFY=200;
-SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=null;sc.noBack=false;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
+SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=null;sc.noBack=false;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[{x:217,y:143,w:126,h:43},{x:244,y:186,w:72,h:8}];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
   P.eyesV=true;P.pose='fist';P.dirty=true;P.x=280;P.y=262;P.face='d';P.hpMax=100;P.hp=Math.max(P.hp,30);P.weapon=false;
   sc.haru=mk('haru',104,228,{pose:'crouch',v:'f'});sc.lu=mk('lucios',-24,320);sc.ji=mk('jinichi',440,224,{lie:true});sc.actors=[P,sc.haru,sc.lu,sc.ji];sc.props=arenaProps();
   sc.clock={x:420,y:216,seen:!!(sc.back&&sc.clock?.seen)};sc.page={x:150,y:300,got:G.col.pages.includes(4)};sc.heli=[{x:-80,y:30,v:.5},{x:600,y:12,v:-.35}];sc.smoke=1;
   sc.dark=0;sc.touchK=0;G.hud=true;camSnap(sc,280,230);sc.run()},
  async run(){const sc=this;G.cut=true;if(!sc.back){await wait(50);
-  await narr('A adrenalina passou.');await narr('E a realidade cobrou a fatura.');
-  for(let i=0;i<5;i++){P.eyesV=!P.eyesV;await wait(6)}P.eyesV=false;P.pose=null;P.lie=true;P.lieR=-Math.PI/2;sfx.scream();shake(4,30,0,1);
-  await narr('A luz nos olhos dele morreu.');sfx.thud();shake(3,14,0,1);await narr('Os joelhos cederam.');sfx.scream();await narr('Um grito que rasgou a garganta.');
-  P.necro=true;G.status='RECIBO DA TENSÃO';P.hpMax=45;P.hp=Math.min(P.hp,45);P.dot=true;P.ten=0;P.risk=70;flash('#7a2f8c',.4);
-  MUS.state('ruin',1);await zoomTo(3,P.x,P.y-8,24,.75,'30,0,40');await narr('Aqueles não eram mais seus braços.');
-  await narr('Roxos. Necrosados até os ombros.');sfx.violet(.6);shake(1.5,10);await narr('Veias de luz pulsando sob a pele.');await zoomReset(14);
+  P.pose=null;setFacing(P,-1,0);sfx.heart();await wait(18);
+  await say('haru','— Shin?','worry');
+  sfx.thud();P.pose='reach';await wait(20);
+  await narr('Shin tentou fechar a mão duas vezes. Os dedos não se mexeram.');
+  P.eyesV=false;P.pose=null;P.lie=true;P.lieR=-Math.PI/2;sfx.scream();shake(4,17,0,1);
+  await wait(21);sfx.thud();shake(2,8,0,1);
+  P.necro=true;G.status='RECIBO DA TENSÃO';P.hpMax=45;P.hp=Math.min(P.hp,45);P.dot=true;P.ten=0;P.risk=70;flash('#7a2f8c',.36);
+  MUS.state('ruin',1);await zoomTo(3,P.x,P.y-8,24,.75,'30,0,40');await narr('Uma linha violeta correu do pulso até o ombro.');
+  sfx.violet(.6);shake(1.5,10);await narr('Os dois braços estavam necrosados.');await zoomReset(14);
   sc.rising=true;hint(TOUCH?'USE O ANALÓGICO PARA LEVANTAR':'MOVA-SE PARA LEVANTAR');let mv=0;await until(()=>{if(inp.h('left')||inp.h('right')||inp.h('up')||inp.h('down'))mv++;return mv>20});sc.rising=false;hint('');P.lie=false;P.lieR=null;P.pose=null;sfx.hurt();shake(2,10);
   }else{
    Object.assign(P,{x:501,y:224,pose:null,eyesV:false,necro:true,dot:true,hpMax:45,hp:sc.returnHP||30});

@@ -399,12 +399,58 @@ async function testAccess(){
  console.log(seen.size+' acessos alcançáveis')
 }
 await testAccess();
+async function executorChecks(){
+ const saved=G.ck,storage=localStorage.getItem(MORNING_SAVE);
+ const fresh=(a)=>{
+  resetTestSeed();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu();
+  G.prog.tut=true;P.weapon=true;go('yard',{retry:true,...a});return G.scene
+ };
+ let sc=fresh({phase:3});await ticks(30);
+ const c=sc.covers[2];c.hp=1;P.x=c.x+25;P.y=c.base+16;
+ const hp=P.hp;
+ sc.atkLane(false);const lane=sc.hz.at(-1);
+ for(let i=0;i<lane.tele+lane.act;i++){lane.t++;sc.updHz(lane)}
+ check(c.dead&&!sc.solids.includes(c.solid)&&P.hp===hp,'última proteção do banco');
+ const embers=sc.hz.at(-1);embers.t=30;sc.updHz(embers);
+ check(embers.k==='gf'&&P.hp===hp,'sem queimadura residual no abrigo');
+ sc.atkLane(false);const next=sc.hz.at(-1);next.t=next.tele;sc.updHz(next);
+ check(!next.shelter.length&&P.hp<hp,'o próximo sopro passa');
+ sc.checkpoint({phase:3});const restart=JSON.parse(JSON.stringify(sc.restart));
+ go('yard',{...restart,retry:true});
+ check(sc.covers[2].dead&&shibuya().scars.length===2,'banco e marcas restaurados');
+ sc=fresh({phase:3,rescue:true});
+ await ticks(126,true);check(sc.protecting&&!hideOverlay(),'controles no resgate');
+ pressed.dash=true;await ticks(5);
+ check(sc.protecting&&!sc.rescue.ok&&dist(P.x,P.y,sc.haru.x,sc.haru.y)>43,'esquiva à distância');
+ await ticks(295);check(P.dead&&sc.restart.rescue,'falha do resgate');
+ sc=fresh({phase:3,vow:true});await ticks(118,true);
+ check(sc.voto&&!sc.voto.done&&!hideOverlay(),'controles no Voto');
+ const beat=sc.voto.t;G.paused=true;await ticks(21);
+ check(sc.voto.t===beat,'pausa do Voto');G.paused=false;
+ await ticks(570);check(P.dead&&!sc.voto.n&&sc.restart.vow,'o Voto sem comandos falha');
+ sc=fresh({phase:4,vn:3});await ticks(32);
+ check(!D.fly&&!D.gone&&!D.still&&D.eyeA===1&&!sc.dome&&!P.weapon&&P.awakeMul===3.2,'duelo limpo');
+ const orb={k:'fb',t:18,init:true,ref:false,x:P.x,y:P.y-13,vx:0,vy:1};
+ P.guard=true;sc.guardTime=4;Executor.orb(sc,orb);
+ check(orb.ref&&P.hp===P.hpMax&&G.stats.deflect===1,'guarda no instante da esfera');
+ const eclipse={k:'eclipse',x:P.x,y:P.y,t:98,tele:98,r:119,inner:37};
+ Executor.hazard(sc,eclipse);check(P.hp===P.hpMax&&sc.opening&&sc.chain===1,'olho do eclipse');
+ P.guard=false;P.iframe=0;P.x+=61;Executor.hazard(sc,eclipse);
+ check(P.hp<P.hpMax,'faixa quente do eclipse');
+ G.hitstop=0;P.stun=0;P.ten=60;pressed.pulse=true;
+ const previous=D.hp;
+ await ticks(1);check(sc.chain===0&&D.hp<previous&&P.ten<31,'carga descarregada no Pulso');
+ G.ck=saved;
+ if(storage==null)localStorage.removeItem(MORNING_SAVE);else localStorage.setItem(MORNING_SAVE,storage);
+ console.log('Cobertura, checkpoint, resgate, Voto, guarda e Eclipse OK')
+}
+await executorChecks();
 async function executorPaths(){
  const saved=G.ck,quality=QL,storage=localStorage.getItem(MORNING_SAVE);
  const search=location.search;
  location.search='?treino=executor';go('title');
- check(G.menu.items.length===4,'menu de treino');
- G.menu.sel=2;menuPick();await ticks(29);
+ check(G.menu.items.length===5,'menu de treino');
+ G.menu.sel=3;menuPick();await ticks(29);
  check(G.practice&&G.scene.phase===4&&P.awakeMul===4,'duelo de treino');
  const hp=P.hp;
  P.guard=true;P.ten=40;
@@ -419,9 +465,12 @@ async function executorPaths(){
  check(P.dead&&!G.scene.inClimax&&!G.scene.scales,'esperar não resolve a barreira');
  go('title');G.menu.sel=0;menuPick();
  check(G.scene.phase===2&&G.practice,'escolta de treino');
- go('title');G.menu.sel=3;menuPick();location.search=search;
+ go('title');G.menu.sel=2;menuPick();await ticks(120,true);
+ check(G.scene.protecting,'resgate de treino');
+ go('title');G.menu.sel=4;menuPick();location.search=search;
  check(!G.practice&&G.ck===saved&&localStorage.getItem(MORNING_SAVE)===storage,'treino isolado');
  // Do início da escolta ao epílogo, só comandos. Não alterar posições ou vida.
+ for(const beats of [9,3]){
  resetTestSeed();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu();G.prog.tut=true;
  G.prog.lv=4;G.prog.xp=XPN[3];G.prog.haruExit=1;P.weapon=true;
  go('yard',{phase:2,retry:true});
@@ -431,8 +480,11 @@ for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
  const v=sc.voto;
  for(const k of ['left','right','up','down','guard','atk'])held[k]=false;
  if(dlg.on&&i%13===0)pressed.atk=true;
- if(sc.protecting)pressed.dash=true;
- if(v&&!v.done&&v.t+1===Math.round(v.per*.8))pressed.atk=true;
+ if(sc.protecting){
+  held.left=P.x>sc.haru.x+4;held.right=P.x<sc.haru.x-4;held.down=P.y<sc.haru.y-4;held.up=P.y>sc.haru.y+4;
+  if(dist(P.x,P.y,sc.haru.x,sc.haru.y)<38)pressed.dash=true
+ }
+ if(v&&!v.done&&v.beat<beats&&v.t+1===Math.round(v.per*.8))pressed.atk=true;
  if(!G.cut&&!G.hitstop){
   timer++;
   if(sc.phase===2){
@@ -442,7 +494,8 @@ for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
    else {held.down=P.y<318;held.left=P.y>=318;if(P.dashCd<=0&&P.y>=318&&P.x>100)pressed.dash=true}
    if(timer%12===0)pressed.atk=true
   }else if(sc.phase===3){
-   held.right=P.x<138;held.left=P.x>148;held.up=P.y>254;held.down=P.y<246;
+   const post=sc.scales===1?68:163;
+   held.right=P.x<post-5;held.left=P.x>post+5;held.up=P.y>249;held.down=P.y<241;
    const ball=sc.hz.find(h=>h.k==='fb'&&h.init&&!h.ref);
    if(ball&&dist(ball.x,ball.y,P.x,P.y-12)<51)held.up=true;
    if(P.atkT<=4)pressed.atk=true
@@ -453,7 +506,12 @@ for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
    if(P.atkT<=4&&Math.hypot(dx,dy)<60)pressed.atk=true;
    if(sc.opening&&P.ten>54&&P.skillCd===0)pressed.pulse=true;
    if(sc.hz.some(h=>h.k==='dive'&&h.tele-h.t===5||h.k==='slam'&&h.tele-h.t===4||h.k==='tail'&&Math.abs(h.sx-P.x)<56))pressed.dash=true;
-   if(sc.hz.some(h=>h.k==='nova'&&h.t>h.tele))held.guard=true
+   const fire=sc.hz.find(h=>h.k==='lane'&&h.t>h.tele-29&&h.t<h.tele+h.act&&Math.abs(h.x+22-P.x)<26);
+   if(fire){
+    held.right=P.x<280;held.left=!held.right;held.up=held.down=false;
+    if(fire.t===fire.tele-9&&P.dashCd<=0)pressed.dash=true
+   }
+   if(sc.hz.some(h=>h.k==='nova'&&h.t>=h.tele-4))held.guard=true
   }
  }
  broken||=sc.scales===3;
@@ -462,9 +520,11 @@ for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
 }
 for(const k of ['left','right','up','down','guard','atk'])held[k]=false;
 check(broken&&G.stats.deflect>0,'contra-ataque na barreira');
-check(rage&&awake>600&&sc.vn===9,'Voto perfeito e reação do Executor');
+check(rage&&awake>600&&sc.vn===beats,'Voto e reação do Executor');
 check(!P.dead&&D.hp===0&&G.name==='epi','duelo até o epílogo');
-console.log('Treino, defesa e duelo OK',awake,'quadros de controle no duelo')
+check(!D.alive&&!D.fly&&G.scene.crater,'fuga e continuidade do ginásio');
+ console.log('Treino, defesa e duelo OK',beats,'batidas,',awake,'quadros de controle no duelo')
+ }
 }
 await executorPaths();
 // A evacuação deve funcionar na campanha, no treino e após recarregar.

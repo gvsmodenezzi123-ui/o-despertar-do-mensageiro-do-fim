@@ -27,7 +27,15 @@ No apagão, observe a janela para antecipar os ataques, ajude Mori a liberar a p
 
 ## Treino e gráficos
 
-Abra `index.html?treino=executor` para entrar na escolta, na defesa da barreira ou no duelo. O treino usa o nível 4, o cano e, no acesso direto ao duelo, cinco acertos no Voto. Ele não grava checkpoints. Ao vencer, você retorna ao menu de treino. A opção **Jogo completo** abre o título da campanha.
+Abra `index.html?treino=executor` para escolher **Escolta de Haru**, **Defesa da barreira**, **Resgate e Voto** ou **Duelo desperto**. O treino começa no nível 4. Shin usa o cano até despertar. O acesso direto ao duelo usa cinco acertos no Voto. O treino preserva o save da campanha e volta ao menu ao terminar. Use **Jogo completo** para jogar com suas escolhas.
+
+### O Executor de Aetheria
+
+- **Escolta**. A porta na parede esquerda é a saída. Fique no trecho azul atrás do banco ou do pilar. A cobertura bloqueia dois sopros, inclusive as brasas do golpe que a derruba. A guarda perto de Haru a protege. Se ela cair, segure Golpe ao lado dela.
+- **Barreira**. Siga o brilho no escudo de Lúcios. Para arrancar uma escama, devolva uma esfera com Golpe, inicie a guarda quando ela chegar ou acerte a garra três vezes antes do impacto. Ao quebrar a terceira, corra até Haru e use Esquiva perto dela.
+- **Voto de Sacrifício**. Aperte Golpe ou Pulso no encontro dos anéis. Três acertos em nove bastam. A partir daí, cada acerto adicional aumenta o multiplicador em 0,4. A campanha registra o resgate, o início do Voto e o duelo separadamente.
+- **Duelo**. O mergulho, as esferas devolvidas e a garra interrompida expõem a cabeça. Acerte golpes para manter a Tensão Vital. O Pulso consome 30. Esquivas perfeitas, rebatidas e interrupções acrescentam até três cargas ao próximo Pulso. A guarda bloqueia a onda solar. Na fúria, saia da altura da cauda e da faixa do sopro. No Eclipse, entre no centro claro ou saia do círculo externo. Se a vida ou a Tensão acabar, tente outra vez.
+- **Teclado**. Use as setas ou WASD, Z para Golpe, X para Esquiva, C para Pulso e Shift para Guarda. No celular, use o analógico e os quatro botões.
 
 Use **Pausa → Gráficos**. A qualidade baixa mantém luz, gradação de cor e vinheta em Canvas. Nas duas seguintes, as fontes mais intensas ganham brilho difuso. Se houver WebGL, o jogo também aplica a atmosfera e as ondas de choque. O HUD permanece numa camada separada. Compare a fonte antes e depois do incêndio, o fogo alternado do ateliê, a válvula e a sombra de Hakkai perto da luz.
 
@@ -42,7 +50,7 @@ Use **Pausa → Gráficos**. A qualidade baixa mantém luz, gradação de cor e 
 7. Pegue o cano perto da entrada. Vá pelo corredor ou atravesse a Ala B para chegar ao extremo leste. Os dois registros desativam os respectivos jatos nos dois corredores. A 2-B contém a lista de chamada e uma bolsa de atletismo. Os tênis reduzem a recarga da esquiva de 24 para 18 quadros. A munhequeira reduz de 35% para 25% a parcela de dano que atravessa a guarda. Volte à bolsa para trocar.
 8. Quebre as portas com o cano. Sem o origami, responda a Ren com duas batidas e fique perto dele para erguer a viga. Em Artes, passe pelo fogo intermitente, abra a válvula vermelha à direita e leve Nao até a saída sul. Para Souta, ligue o painel da 2-B do grave ao agudo. Visitar a manutenção, resolver o rádio ou captar a transmissão no terraço dá acesso à sequência anotada.
 9. Na Ala B, desça à recepção. Chame as crianças à direita e guie as duas até Kuro junto ao portão. O treino rende um curativo nessa hora. Depois de encontrar Haru na 2-A, evite a queda do teto na Ala B andando junto à parede. É possível voltar pelos demais alunos. Encontrar Haru dá 130 XP uma vez. Sem desviar a água para leste, a última onda vale 33 XP e o pátio interno 24 XP, suficientes juntos para superar os 180 XP do nível 4 sem repetir ondas.
-10. Atravesse o ginásio com Haru até a saída inferior esquerda. Use a guarda perto dela ou segure Golpe ao lado dela se cair. Na barreira, cada esfera rebatida que atinge o Executor quebra uma escama. Acerte a garra três vezes antes do impacto para quebrar outra. É preciso quebrar as três antes da queda da barreira. Use Esquiva quando surgir o pedido para proteger Haru. O Voto pede três acertos em nove batidas. No duelo, saia da elipse do mergulho e ataque a cabeça na abertura. Desviar a garra com três golpes também expõe a cabeça. A guarda absorve a onda solar e devolve Tensão Vital. O Pulso custa 30. Abaixo de metade da vida, o Executor combina cauda e sopro. Se a Tensão se esgotar antes de vencer, a tentativa termina.
+10. Atravesse o ginásio e vença o Executor. Repita o Voto com três e nove acertos. Compare o piso antes do combate e no epílogo. Confira se os colegas que você salvou estão lá.
 11. Nas ruínas, use o direcional para levantar. Procure os colegas que saíram ou seus objetos antes de falar com Lúcios. A ausência de alguém não confirma sua morte. O acesso lateral leva à fonte. De lá, procure a tela de Nao, Kuro na recepção, a marmita na cantina e o celular no terraço. A escada do ginásio dá acesso a Lúcios.
 
 ## Validação

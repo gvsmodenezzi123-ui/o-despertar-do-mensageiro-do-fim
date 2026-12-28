@@ -65,7 +65,7 @@ function drawLogo(cx,y,maxW,maxH){if(!LOGO)LOGO=buildLogo();const sc=Math.max(1,
 function trainExecutor(phase){
  G.practice={col:G.col,prog:G.prog,stats:G.stats};
  const prog=newProg();Object.assign(prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
- start({name:'yard',weapon:true,prog,arg:{phase,vn:5}})
+ start({name:'yard',weapon:true,prog,arg:phase===5?{phase:3,rescue:true}:{phase,vn:5}})
 }
 SCN.title={enter(){
  if(G.practice){Object.assign(G,G.practice);G.practice=null}
@@ -82,6 +82,7 @@ SCN.title={enter(){
    openMenu({title:'O EXECUTOR',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
     {t:'ESCOLTA DE HARU',fn:()=>trainExecutor(2)},
     {t:'DEFESA DA BARREIRA',fn:()=>trainExecutor(3)},
+    {t:'RESGATE E VOTO',fn:()=>trainExecutor(5)},
     {t:'DUELO DESPERTO',fn:()=>trainExecutor(4)},
     {t:'JOGO COMPLETO',fn:()=>{G.skipTraining=true;go('title')}}],
     help:TOUCH?'':'Z Golpe · X Esquiva · C Pulso · Shift Guarda'});
