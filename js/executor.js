@@ -73,11 +73,11 @@ const Executor=(()=>{
    if(P.guard&&sc.guardTime<=10){reflect(sc,h,true);return false}
    if(!P.iframe||P.dashCd>10){
     const hit=hurt(10,h.x,h.y);
-    if(hit&&sc.bar.on&&!P.guard)sc.barHit(6,h.x);
+    if(hit&&sc.bar?.on&&!P.guard)sc.barHit(6,h.x);
     if(hit){burst(h.x,h.y,9,['#ffc273','#fffacb'],2);return true}
    }
   }
-  if(sc.bar.on&&h.y>=262&&h.x<204){sc.barHit(14,h.x);return true}
+  if(sc.bar?.on&&h.y>=262&&h.x<204){sc.barHit(14,h.x);return true}
   return h.x<0||h.x>560||h.y>340||h.y<0||h.t>310
  }
  function cue(sc,name,duration,cd){
@@ -85,22 +85,27 @@ const Executor=(()=>{
  }
  // A posição ao escolher importa. Um golpe já anunciado nunca muda para perseguir o jogador.
  function decide(sc,x,y){
-  const i=sc.pattern,far=Math.hypot(x-D.hx,y-D.hy-32)>101;
+  const far=Math.hypot(x-D.hx,y-D.hy-32)>101;
   if(sc.enraged&&!sc.comboTurn)return 'cross';
   if(!sc.special&&D.hp<=D.max*.26)return 'eclipse';
-  if(i===1)return 'dive';
-  const scores={dive:far?6:2,talon:far?2:6,fan:far?5:3,sun:P.guard?6:3,nova:far?1:5};
-  if(sc.enraged)scores.cross=P.moving?4:6;
-  let next='dive',best=-Infinity;
-  for(const [k,n] of Object.entries(scores)){
-   const age=i-(sc.seenMoves[k]??-5);
+  if(sc.pattern===1)return 'dive';
+  // Alternar respostas. Travar a trajetória ao anunciar o ataque.
+  const rooted=sc.stationary>67,block=sc.blockedTime>40;
+  const options=block?['talon','sun','dive']:rooted?['sun','nova','fan']:
+    far?['fan','dive','sun']:['nova','talon','fan'];
+  if(sc.enraged)options.push('cross');
+  const pool=options.concat('dive','talon','sun','fan','nova');
+  let choice='',best=-Infinity;
+  for(const [index,id] of pool.entries()){
+   const age=sc.pattern-(sc.seenMoves[id]??-2);
    if(age<3)continue;
-   const score=n+Math.min(10,age)+(sc.seenMoves[k]?0:7);
-   if(score>best){next=k;best=score}
+   const score=Math.min(age,8)*2-index+(sc.seenMoves[id]?0:3);
+   if(score>best){best=score;choice=id}
   }
-  return next
+  sc.stationary=sc.blockedTime=0;
+  return choice
  }
- function choose(sc){
+  function choose(sc){
   const i=sc.pattern++,x=clamp(P.x,52,508),y=clamp(P.y,180,310);
   if(sc.phase===2){
    if(!i){sc.atkLane(false);D.cd=111}
@@ -121,7 +126,11 @@ const Executor=(()=>{
   const rage=sc.enraged,next=decide(sc,x,y);
   sc.lastMove=next;sc.seenMoves[next]=sc.pattern;
   if(next==='cross'){
-   sc.comboTurn++;cue(sc,'CAUDA + SOPRO',147,181);sc.atkTail();sc.atkLane(false);sc.hz.at(-1).t=-57
+   sc.comboTurn++;
+   const delayed=sc.comboTurn%2===0;
+   cue(sc,delayed?'SOPRO + GARRA':'CAUDA + SOPRO',delayed?164:147,delayed?193:181);
+   if(delayed){sc.atkLane(false);sc.atkSlam(x,y,false);sc.hz.at(-1).t=-82}
+   else{sc.atkTail();sc.atkLane(false);sc.hz.at(-1).t=-57}
   }else if(next==='dive'){
    const tele=rage?54:68;
    cue(sc,'MERGULHO',tele,tele+8);
@@ -149,6 +158,9 @@ const Executor=(()=>{
   D.hx+=(D.tx-D.hx)*.083;D.hy+=(D.ty-D.hy)*.102;
   if(D.eye>0)D.eye--;
   if(G.cut||D.gone||P.dead)return;
+  if(!sc.age){sc.stationary=sc.blockedTime=0;sc.anchor=[P.x,P.y]}
+  if(dist(P.x,P.y,...sc.anchor)>27){sc.anchor=[P.x,P.y];sc.stationary=0}else sc.stationary++;
+  if(P.guard)sc.blockedTime++;
   sc.age++;sc.guardTime=P.guard?sc.guardTime+1:0;
   if(sc.gotPerfect<G.stats.perfect){storeCharge(sc);sc.gotPerfect=G.stats.perfect}
   if(sc.flinch>0)sc.flinch--;

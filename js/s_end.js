@@ -118,6 +118,6 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!a.back;sc.focus=
 async function c1ToC2(){G.prog.c1done=1;G.hud=false;G.cut=true;MUS.stop(1.5);await fadeTo(1,50);await wait(30);sfx.beat&&sfx.beat(4);await banner('CAPÍTULO 2',160,true);await wait(20);startC2()}
 function showEnd(){const s=G.stats,t=Math.round((performance.now()-s.start)/1000);MUS.play('sad');
  const V=progView(),rows=[['TEMPO',Math.floor(t/60)+'M '+String(t%60).padStart(2,'0')+'S'],['NÍVEL',V.lv],['COLEGAS SALVOS',V.saved+'/'+V.savedT],['MEMÓRIAS',V.mem+'/'+V.memT],['CONTOS DE NINAR',V.pages+'/'+V.pagesT],['PULSO EXPONENCIAL','×'+(s.voto||1)],['ESQUIVAS PERFEITAS',s.perfect],['QUEDAS',s.deaths]];
- try{localStorage.removeItem(MORNING_SAVE)}catch(e){}G.ck=null;G.hud=false;
+ G.hud=false;
  openMenu({title:'CAPÍTULO 1 CONCLUÍDO',sub:'A GUERRA COMEÇOU',stats:rows,items:[{t:'CAPÍTULO 2 ▸',fn:()=>startC2()},{t:'REJOGAR',fn:()=>start()},{t:'REJOGAR A LUTA',fn:()=>{newPlayer();G.stats=newStats();go('corridor',{retry:true,noCk:true})}},{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(showEnd)},{t:'TÍTULO',fn:()=>go('title')}]})}
 

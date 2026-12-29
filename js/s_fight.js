@@ -25,7 +25,7 @@ const FIRES=[[40,118],[130,116],[210,120],[360,118],[470,116],[530,120],[90,168]
 const RUBS=[[130,190,3],[150,256,4],[56,250,5],[236,214,2],[330,236,4],[404,196,3],[262,290,1],[452,246,5],[196,300,0]];
 function arenaProps(){return[propObj(PROP.locker,420,232,{base:270}),propObj(PROP.locker,452,234,{base:272}),propObj(PROP.desk[1],360,290),propObj(PROP.desk[0],500,206),propObj(PROP.desk[1],30,180)]}
 function drawArena(sc){Quadra.floor(sc)}
-function deathMenu(sc,retry){const attempt=sc.attempt;G.cut=true;G.stats.deaths++;P.lie=true;sfx.scream();shake(5,20);setTimeout(()=>{if(G.scene===sc&&sc.attempt===attempt&&P.dead)openMenu({title:P.id==='estein'?'ESTEIN CAIU':'HAKKAI CAIU',sub:G.name==='a3dune'?'SORA AINDA PRECISA DE VOCÊ.':G.name==='yard'?'O EXECUTOR NÃO PARA.':'TENTE OUTRA VEZ.',items:[{t:'TENTAR DE NOVO',fn:()=>{resetPlayerFlags();P.hp=Math.max(P.hp,100);P.dead=false;retry()}},{t:'TÍTULO',fn:()=>go('title')}]})},900)}
+function deathMenu(sc,retry){const attempt=sc.attempt;G.cut=true;G.stats.deaths++;P.lie=true;sfx.scream();shake(5,20);setTimeout(()=>{if(G.scene===sc&&sc.attempt===attempt&&P.dead)openMenu({title:P.id==='estein'?'ESTEIN CAIU':'HAKKAI CAIU',sub:G.name==='a3dune'?'SORA AINDA PRECISA DE VOCÊ.':G.name==='yard'?'O EXECUTOR NÃO PARA.':'TENTE OUTRA VEZ.',items:[{t:'TENTAR DE NOVO',fn:()=>{if(Journey.retry())return;resetPlayerFlags();P.hp=Math.max(P.hp,100);P.dead=false;retry()}},{t:'TÍTULO',fn:()=>go('title')}]})},900)}
 function heal(n){P.hp=Math.min(P.hpMax,P.hp+n);addWord('+'+n+' HP',P.x,P.y-50,'#6aff8a');sfx.ok()}
 
 /* ---------------- 6.1 — CORREDOR EM CHAMAS ---------------- */

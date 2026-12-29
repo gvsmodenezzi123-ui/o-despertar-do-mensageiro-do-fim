@@ -38,6 +38,7 @@ for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 
 setTimeout(()=>{
  ready.forEach(f=>f())
+ if(process.env.TEST_JOURNEY)return vm.runInThisContext(fs.readFileSync('tests/jornada.cjs','utf8'),{filename:'tests/jornada.cjs'})
  vm.runInThisContext('('+run.toString()+')()').catch(e=>{console.error(e);process.exit(1)})
 },800)
 

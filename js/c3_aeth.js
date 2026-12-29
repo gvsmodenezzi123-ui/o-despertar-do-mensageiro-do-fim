@@ -62,7 +62,7 @@ function aeHud(sc){const on=!!(sc&&sc.aeRoom&&G.hud&&!G.cut&&!G.menu);
 /* ---------- predadores do deserto ---------- */
 Object.assign(C2E,{escorp:{hp:24,r:13,dmg:11,xp:20},verme:{hp:30,r:11,dmg:15,xp:30}});
 /* o nível não trava mais no 15 */
-while(XPN.length<40){const n=XPN.length;XPN.push(XPN[n-1]+500+(n-15)*90)}
+
 const MAG_LV=25;
 function aeAggro(sc){return(sc.leak?230:140)*(aeNight()>.5?.8:1)}
 function aeStep(sc,e,dx,dy,d,sp){const nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(!blocked(nx,e.y,sc))e.x=nx;if(!blocked(e.x,ny,sc))e.y=ny}
@@ -248,7 +248,11 @@ SCN.a3room={aeRoom:true,
   if(n<.4&&aeState().sede>.6){ctx.globalAlpha=(aeState().sede-.6)*.6;ctx.fillStyle='#ff7a3a';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalAlpha=1}ROTAS.mini(sc)}};
 
 /* ---------- tutorial em caixa (curto, sem rolagem) ---------- */
-function tutBox(title,lines){openMenu({title,sub:'',text:lines.map(l=>({t:l[0],x:l[1]})),items:[{t:'ENTENDI',fn:()=>{closeMenu();G.paused=false}}]})}
+function tutBox(title,lines){
+ releaseControls();G.paused=true;
+ const text=lines.map(l=>Array.isArray(l)?{t:l[0],x:l[1]}:{t:'',x:l.replace(/<\/?b>/g,'')});
+ openMenu({title,text,items:[{t:'ENTENDI',fn:()=>{releaseControls();closeMenu();G.paused=false}}]})
+}
 
 /* ---------- MAGNÓLIA ---------- */
 SCN.a3mag={
@@ -324,7 +328,7 @@ SCN.a3throne={
   await say('hakkai','— Isso é loucura, né? Lúcios?!','fear');MUS.hush(1600,false);await wait(60);
   await zoomTo(1.8,sc.lu.x,sc.lu.y-26,20,.6);await wait(40);await say('lucios','— Aceito.','cold');MUS.sting();await zoomReset(16);
   await narr('A missão está selada no sangue que ainda será derramado: Askaddin, a nação poluída de Malik.');MUS.unhush();
-  G.prog.ae.throne=1;saveCk('a3mag',{at:[1300,415]});await fadeTo(1,30);go('a3map',{})},
+  G.prog.ae.throne=1;saveCk('a3map',{});await fadeTo(1,30);go('a3map',{})},
  /* quebrar as algemas: martele o ataque antes que o guarda aperte o grilhão */
  async cuffs(){const sc=this;let ok=false;while(!ok){let g=0,t=0;G.cut=false;sc.qte=1;G.paused=false;wprompt('atk',P,'MARTELE');
    await until(()=>{t++;if(inp.p('atk')){inp.eat('atk');g+=.11;shake(1,4);sfx.clang();burst(P.x+rnd(-4,4),P.y-24,4,['#cfd6e4','#ffffff'],1.2,10,1)}g=Math.max(0,g-.004);sc.g=g;sc.tq=t;return g>=1||t>240});

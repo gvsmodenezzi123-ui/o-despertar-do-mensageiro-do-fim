@@ -48,7 +48,12 @@ function captureActions(){
 function takeBuffered(a,ready){
  if(ready&&pending.delete(a))pressed[a]=true
 }
-addEventListener('blur',()=>{pending.clear();inp.clear();stickEnd();for(const k in held)held[k]=false});
+function loseFocus(){
+ releaseControls();
+ if(!G.paused&&!G.menu&&G.scene?.combat&&!G.cut&&!dlg.on&&!P?.dead)pause()
+}
+addEventListener('blur',loseFocus);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 const inp={h:a=>!!held[a],p:a=>!!pressed[a],eat:a=>{pending.delete(a);pressed[a]=false},clear(){for(const k in pressed)pressed[k]=false}};
 function press(a){if(!held[a])pressed[a]=true;held[a]=true;A.init()}
 function release(a){held[a]=false}
@@ -202,8 +207,28 @@ function chunks(x,y,n,cols){cols=cols||CHK;for(let i=0;i<n;i++){const a=rnd(-2.9
 function ember(x,y,c){spawnPt(x+rnd(-3,3),y,rnd(-.3,.3),rnd(-1.2,-.35),rnd(18,36),36,c||EMBC[(Math.random()*3)|0],Math.random()<.67?1:2,-.004,1)}
 function ash(){spawnPt(cam.x+rnd(-10,VIEW.w+10),cam.y+VIEW.h+4,rnd(-.2,.25),rnd(-.5,-.15),260,260,ASH[(Math.random()*3)|0],1,0,0)}
 function fxGet(k,s,x,y,c,sc){if(fx.length>=64){FFREE.poolMisses++;return null}const f=FFREE.pop(()=>({}));f.k=k;f.s=s;f.x=x;f.y=y;f.t=0;f.c=c;f.sc=sc;f.big=false;fx.push(f);return f}
-const addNum=(s,x,y,c,sc=1)=>fxGet('n',typeof s==='string'?s:String(s),x,y,c,sc);
-const addWord=(s,x,y,c)=>fxGet('w',s,x,y,c,1);
+function feedback(kind,s,x,y,c,scale){
+ // Evita números sobrepostos e combina golpes simultâneos no mesmo alvo.
+ const value=kind==='n'&&typeof s==='number';
+ for(let i=fx.length-1;i>=0;i--){
+  const other=fx[i];
+  if(!other.s||other.t>=28||Math.abs(other.x-x)>(kind==='n'&&other.k==='n'?14:44))continue;
+  if(Math.abs(other.y-y)>9*US)continue;
+  if(other.k===kind&&other.c===c&&other.t<5){
+   if(value&&other.amount!=null){
+    other.amount+=s;other.s=String(Math.round(other.amount*10)/10);return other
+   }
+   if(!value&&other.s===s)return other
+  }
+  y=other.y-10*US
+ }
+ const text=value?String(Math.round(s*10)/10):String(s);
+ const f=fxGet(kind,text,x,Math.max(cam.y+12,y),c,scale);
+ if(f)f.amount=value?s:null;
+ return f
+}
+const addNum=(s,x,y,c,sc=1)=>feedback('n',s,x,y,c,sc);
+const addWord=(s,x,y,c)=>feedback('w',s,x,y,c,1);
 /* remoção por troca com o último (O(1)) e devolução ao pool: sem splice, sem lixo */
 function updFxPts(){for(let i=pts.length;i--;){const q=pts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;q.vx*=.98;if(q.gy!==null&&q.y>q.gy&&q.vy>0){q.y=q.gy;q.vy*=-(q.b||.35);q.vx*=.6;if(Math.abs(q.vy)<.4){q.vy=0;q.g=0}}if(--q.l<=0){const last=pts.pop();if(last!==q)pts[i]=last;PFREE.push(q)}}
  for(let i=fx.length;i--;){const f=fx[i];f.t++;f.y-=f.k==='w'?.3:.45;if(f.t>(f.big?120:55)){fx.splice(i,1);FFREE.push(f)}}if(typeof POST!=="undefined")POST.tick()}

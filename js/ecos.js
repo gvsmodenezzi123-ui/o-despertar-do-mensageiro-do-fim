@@ -138,8 +138,8 @@ const ECOS=(()=>{
     if(k==='alma'&&sc.guardians[id]&&!sc.guardians[id].dead){toast('Derrote o guardião da ilha');return}
     if(k==='farol'&&count(sc)<3){toast('Liberte as três almas marcadas em violeta');return}
     it.off=true;sc.loot[id]=1;sfx.ok();burst(x,y-12,16,['#88f3fb','#c792ff'],1.7,25,1);
-    if(k==='alma'){gainXP(24);toast('Almas libertas · '+count(sc)+'/3')}
-    else if(k==='farol'){addCoins(75);gainXP(85);toast('Farol dos Ecos · 75 moedas e 85 XP')}
+    if(k==='alma'){gainXP(64);toast('Almas libertas · '+count(sc)+'/3')}
+    else if(k==='farol'){addCoins(75);gainXP(165);toast('Farol dos Ecos · 75 moedas e 165 XP')}
     else giveItem(k)
    }};
    sc.ints.push(it)

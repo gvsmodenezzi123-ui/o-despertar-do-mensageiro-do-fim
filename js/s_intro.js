@@ -4,15 +4,6 @@
    ===================================================================== */
 const SCN={};
 const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
-// A versão de teste pode ler a campanha anterior, mas só grava no próprio espaço.
-const MORNING_SAVE='chumon_ck3_shibuya_amanhecer';
-function readCampaign(){
- for(const slot of [MORNING_SAVE,'chumon_ck3']){
-  try{const data=JSON.parse(localStorage.getItem(slot));if(data?.name&&SCN[data.name])return data}catch(e){}
- }
- return G.hotCk||null
-}
-function saveCk(name,arg){if(G.practice||!P)return;G.ck={name,arg:arg||null,p:{hp:P.hp,ten:P.ten},col:G.col,weapon:!!P.weapon,saved:progView().saved,prog:G.prog};try{localStorage.setItem(MORNING_SAVE,JSON.stringify(G.ck))}catch(e){}}
 function go(name,arg){
  if(G.name==='corridor')A.stop('tinnitus');
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
@@ -23,10 +14,10 @@ function go(name,arg){
  clearTimeout(toastT);
  for(const pool of [ENP,EPP,HZP])pool.reset();
  pending.clear();KP.length=KX.length=0;G.safeUntil=G.t+24;
- if(P){P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
+ if(P){P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg);Incendio.bind(name,arg||{})}
+ G.name=name;G.scene=SCN[name];G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg);Incendio.bind(name,arg||{})}
 /* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
    Assim ninguém atravessa cadeira, bicicleta, poste, armário ou máquina de venda. */
 function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(const p of sc.props){if(!p||!p.img||p.px==null||p.noSolid)continue;if(p._sol&&sc.solids.includes(p._sol))continue;const iw=p.img.width,ih=p.img.height;if(iw<6||ih<6)continue;
@@ -68,8 +59,9 @@ function trainExecutor(phase){
  start({name:'yard',weapon:true,prog,arg:phase===5?{phase:3,rescue:true}:{phase,vn:5}})
 }
 SCN.title={enter(){
- if(G.practice){Object.assign(G,G.practice);G.practice=null}
+ G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
+ if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='jornada'){journeyPractice();return}
  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
   openMenu({title:'MEIRYO EM CHAMAS',sub:'CAPÍTULO 1 · TESTE SEM SALVAR',items:[
    {t:'O APAGÃO NA 2-B',fn:()=>Queda.train(false)},
@@ -88,7 +80,7 @@ SCN.title={enter(){
     help:TOUCH?'':'Z Golpe · X Esquiva · C Pulso · Shift Guarda'});
    return
   }
-  const items=[{t:'COMEÇAR',fn:()=>start()}];if(ck)items.push({t:'CONTINUAR',fn:()=>start(ck)});items.push({t:'MEMÓRIAS E CÓDICE',fn:()=>{if(ck&&ck.prog)G.prog=Object.assign(newProg(),JSON.parse(JSON.stringify(ck.prog)));if(ck&&ck.col)G.col=ck.col;gallery(()=>go('title'))}});
+  const items=[{t:'COMEÇAR',fn:()=>start()}];if(ck){items[0].fn=()=>openMenu({title:'NOVA JORNADA',sub:'O próximo ponto salvo substituirá seu progresso nesta versão.',items:[{t:'VOLTAR',fn:()=>go('title')},{t:'COMEÇAR',fn:()=>start()}]});items.unshift({t:'CONTINUAR · '+Journey.locationOf(ck).toUpperCase(),fn:()=>previewJourney(ck)})};items.push({t:'MEMÓRIAS E CÓDICE',fn:()=>{if(ck&&ck.prog)G.prog=Object.assign(newProg(),JSON.parse(JSON.stringify(ck.prog)));if(ck&&ck.col)G.col=ck.col;gallery(()=>go('title'))}});
   openMenu({titleScreen:true,items,help:TOUCH?'':'Mover: WASD/Setas · Golpe: Z · Esquiva: X · Pulso: C · Guarda: Shift · Pausa: Esc'})},
  update(){if(G.t%3===0)part({x:cam.x+rnd(0,VIEW.w),y:VIEW.h+2,vx:rnd(-.1,.2),vy:rnd(-.5,-.2),l:220,L:220,c:pick(['#6c6873','#8d8a94','#b45cff']),s:1,g:0})},
  draw(){viewBegin();const w=VIEW.w,h=VIEW.h,t=G.t;grad(w,h,'#1a1424','#3a2a2a');ctx.globalAlpha=.35;rift(w/2,h*.14,w*.9,.5+Math.sin(t*.02)*.1,'#ffd23a','#f2c230',false,7);ctx.globalAlpha=1;

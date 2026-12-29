@@ -167,7 +167,10 @@ const ROTAS=(()=>{
   r.nodes.forEach(([x,y],i)=>{
    const d=(P.x-x)**2+(P.y-y)**2;
    if(d<best){best=d;sc.local=i}
-   if(d<110*110)sc.visited.add(i);
+   if(d<110*110&&!sc.visited.has(i)){
+    sc.visited.add(i);
+    if(r===bacia&&i!==0&&i!==r.end)awardVisit('bacia/'+i,r.caches[i]?100:65)
+   }
    if(r.caches[i]&&(P.x-x-23)**2+(P.y-y-43)**2<27*27)take(sc,i);
    if(r!==fuga)return;
    if(i===r.water&&d<64*64&&!sc.refuge){

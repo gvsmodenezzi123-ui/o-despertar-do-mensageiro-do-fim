@@ -22,7 +22,7 @@ const COROA=(()=>{
   const max=[265,440][s.phase];
   s.l=mk('lucios',174,176,{face:'s',power:!!s.phase,hp:165,max:165,ifr:0,stun:0,atk:0,combo:0,dash:0,cd:0,zero:0,guard:false});
   s.k=mk('kaiser',306,176,{face:'s',flip:true,hp:max,max,freeze:0,stored:0,slow:0});
-  s.shards=[];s.turn=0;s.attack=null;s.rest=30;s.tip='';s.tipT=0;s.waves=[];s.rain=[];s.t=0;
+  s.shards=[];s.turn=0;s.lastMove=s.prevMove=null;s.blocking=0;s.attack=null;s.rest=30;s.tip='';s.tipT=0;s.waves=[];s.rain=[];s.t=0;
   s.fx={opacity:0};s.focus=240;s.result='';s.combat=false;G.cut=true;G.hud=false;
   camSnap(s,240,135)
  }
@@ -209,6 +209,7 @@ const COROA=(()=>{
   if(k.slow&&--k.slow%3===0)return;
   if(k.flinch){if(!--k.flinch)k.pose=null;return}
   const range=apart(a,k);
+  s.blocking=a.guard?s.blocking+1:Math.max(0,s.blocking-2);
   if(s.rest>0){
    s.rest--;aim(k,a);k.moving=false;
    if(s.rest<16&&range<62){
@@ -218,14 +219,17 @@ const COROA=(()=>{
    return
   }
   if(!s.attack){
-   const [dx,dy]=aim(k,a),j=s.turn%4;
-   const id=s.phase?['brocas','chuva',range<48?'chutes':'carga','calcanhar'][j]:
-    ['carga',range<55?'chutes':'nevoa','nevoa',range<55?'chutes':'carga'][j];
+   const [dx,dy]=aim(k,a);
+   const plan=s.phase?
+    (range<55?['chutes','calcanhar','chuva','brocas']:['brocas','chuva','carga','calcanhar']):
+    (range<55?['chutes','nevoa','carga']:['carga','nevoa','chutes']);
+   const preferred=s.blocking>22?(s.phase?'chuva':'nevoa'):plan[s.turn%plan.length];
+   const id=[preferred,...plan].find(k=>k!==s.lastMove&&k!==s.prevMove);
    if(range>(id==='chutes'?41:158)){
     k.pose=null;k.moving=true;k.anim+=2;place(k,k.x+dx*2.35,k.y+dy*2.35);return
    }
    const [wind,active,recovery,damage]=moves[id];
-   s.turn++;k.moving=false;sfx.warn();
+   s.turn++;s.prevMove=s.lastMove;s.lastMove=id;k.moving=false;sfx.warn();
    s.attack={id,wind:wind-(s.phase?4:0),active,damage,recovery:s.phase?recovery-6:recovery,
     age:0,x:k.x,y:k.y,dx,dy,r:Math.min(179,range+21),target:{x:a.x,y:a.y}}
   }

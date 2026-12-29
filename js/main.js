@@ -122,7 +122,7 @@ function shibuyaJournal(){
  }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -167,7 +167,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
  if(climate)climate.style.top=showHud&&o?($('obj').offsetTop+$('obj').offsetHeight+3)+'px':'';
  setT('hint',dlg.on||G.menu||CINE||cl?'':HINT);ui.classList.toggle('bossOn',!$('bossbar').hidden);
  if(QTE&&!cl){$('qte').hidden=false;setT('qte-a',QTE.a);setT('qte-b',QTE.b)}else $('qte').hidden=true;
- $('bskip').hidden=G.name!=='prologue';const nm=G.name==='title'||G.name==='prologue'||!!G.menu;$('bmenu').hidden=nm;$('binv').hidden=['a3kaiser','a3estein'].includes(G.name)||nm||INV.on||(!G.hud&&(!Manha.active()||G.cut))}
+ $('bskip').hidden=G.name!=='prologue';const nm=G.name==='title'||G.name==='prologue'||!!G.menu;$('bmenu').hidden=nm;$('binv').hidden=['a3kaiser','a3estein'].includes(G.name)||G.cut||dlg.on||G.paused||nm||INV.on||(!G.hud&&(!Manha.active()||G.cut))}
 
 /* ---------- controles de toque em pixel art ---------- */
 const CTLC={};
@@ -208,13 +208,9 @@ function updCaps(){
  const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}
 
 /* ---------- início ---------- */
-function start(ck){A.init();closeMenu();newPlayer();G.stats=newStats();G.status='';G.prog=newProg();if(ck&&ck.prog)G.prog=Object.assign(newProg(),JSON.parse(JSON.stringify(ck.prog)));P.hpMax=hpBase();
- if(ck){P.hp=ck.p?ck.p.hp:100;P.ten=ck.p?ck.p.ten:0;if(ck.col)G.col=ck.col;if(ck.weapon)P.weapon=ck.weapon;if(ck.saved&&!G.prog.saved)G.prog.saved=ck.saved;go(ck.name,Object.assign({},ck.arg||{},{retry:true}));return}
- G.fade=1;go('prologue')}
-
 /* ---------- laço ---------- */
-function step(){G.t++;captureActions();if(!G.paused)updDlg();updMenu();updInv();if(G.tutDone&&!$('tut').hidden&&G.t-(G.tutT||0)>40&&(inp.p('atk')||inp.p('dash')||inp.p('skip'))){inp.eat('atk');inp.eat('skip');const d=G.tutDone;G.tutDone=null;d()}
- if(inp.p('mute'))A.mute();if(inp.p('skip')&&!G.menu&&!INV.on&&G.name!=='prologue'&&G.name!=='title'){inp.eat('skip');pause()}
+function step(){if(!G.paused)G.t++;captureActions();if(!G.paused)updDlg();updMenu();updInv();if(G.tutDone&&!$('tut').hidden&&++G.tutT>40&&(inp.p('atk')||inp.p('dash')||inp.p('skip'))){inp.eat('atk');inp.eat('skip');const d=G.tutDone;G.tutDone=null;d()}
+ if(inp.p('mute'))A.mute();if(inp.p('skip')&&!G.paused&&!G.menu&&!INV.on&&G.name!=='prologue'&&G.name!=='title'){inp.eat('skip');pause()}
  if(G.paused){inp.clear();return}
  if(G.hitstop>0){G.hitstop=Math.min(6,G.hitstop)-1;updFxPts();inp.clear();return}
  if(G.slow>0){G.slow--;if(G.slow&1){updFxPts();inp.clear();return}}
@@ -230,7 +226,7 @@ function frame(now){
  frameMs=Math.max(0,now-last);last=now;
  acc=Math.min(TICK_MS*4-1e-6,acc+Math.min(50,frameMs));
  while(acc+1e-9>=TICK_MS){step();acc-=TICK_MS}
- render();requestAnimationFrame(frame)
+ if(!INV.on)render();requestAnimationFrame(frame)
 }
 window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;window.__render=render;
 

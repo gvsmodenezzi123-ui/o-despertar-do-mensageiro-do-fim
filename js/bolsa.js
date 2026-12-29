@@ -33,19 +33,19 @@ function invEntries(){
  if(INV.tab===1){
   const l=[];
   for(const [i,s] of KSK.entries())if(kOk(i))l.push({n:s.n,d:s.d,k:s.id,skill:i,c:s.c+' TV'});
-  if(!l.length)l.push({n:'Pulso',k:'pulse',c:'30 TV',d:'A onda afasta os inimigos à sua volta. Guarde Tensão Vital para quando estiver cercado.'});
+  if(!l.length)l.push({n:'Pulso',k:'pulse',c:'30 TV',d:'Após o terceiro golpe, use Pulso para dobrar o dano da onda e reduzir o risco de Ruptura.'});
   if(pr.c2bal&&!pr.kUnlock)l.push({n:'Equilíbrio',k:'lua',d:'Com a Tensão Vital cheia, segure Pulso para dobrar a força e acelerar os movimentos por 15 segundos.'});
   if(progView().awake)l.push({n:'Voto de Sacrifício',k:'passiva',d:'No ginásio, cada batida acertada ampliou a força de Shin Hakkai.'+(pr.vow?' Multiplicador alcançado no despertar ×'+pr.vow.toFixed(1).replace('.',',')+'.':'')});
   l.push({n:'Esquiva',k:'dash',d:'Indique uma direção e use a esquiva. Se passar por um golpe no último instante, você ganha uma abertura para atacar.'});
-  l.push({n:'Guarda',k:'shield',d:'Defenda-se antes do impacto para aparar o golpe. Ataque logo depois para contra-atacar.'});
-  if(P.weapon)l.push({n:'Cano',k:'corte',d:'Aumenta o alcance dos golpes em cinco unidades.'});
+  l.push({n:'Guarda',k:'shield',d:'Apare de frente no instante do impacto e ataque em seguida. Solte a guarda antes de esgotar a barra.'});
+  if(P.weapon)l.push({n:'Cano',k:'corte',d:'Aumenta o alcance dos golpes e o dano contra as brasas.'});
   if(c1Gear())l.push({n:c1Gear()==='guard'?'Proteção':'Tênis',k:c1Gear()==='guard'?'shield':'dash',d:c1Gear()==='guard'?'A guarda reduz o dano recebido em 75%.':'Reduz o intervalo entre esquivas.'});
   return l
  }
  if(INV.tab===2)return Guia.memories().filter(m=>m.got).map(m=>({...m,k:'mem'}))
   .concat(MEMS.flatMap((m,i)=>G.col.mem.includes(i)?[{n:m.t,d:m.x,k:'mem'}]:[]));
- return CODEX.filter(e=>(!e.req||pr[e.req])&&(e.pg==null||G.col.pages.includes(e.pg)))
-  .map(e=>{const v=e.pg==null?e:PAGES[e.pg];return {n:v.t||e.t,d:v.x||e.x,k:'page'}})
+ return CODEX.filter(e=>!e.req||pr[e.req]).map(e=>({n:e.t,d:e.x,k:"page"}))
+  .concat(PAGES.flatMap((e,i)=>G.col.pages.includes(i)?[{n:e.t,d:e.x,k:"mem"}]:[]))
 }
 function releaseControls(){pending.clear();inp.clear();ptrs.clear();stickEnd();for(const k in held)held[k]=false}
 function openInv(){
@@ -70,13 +70,18 @@ function invUse(pin=false){
 }
 function updInv(){
  if(!INV.on)return;
+ if(INV.resume){
+  if(inp.p('atk'))confirmJourney(true);
+  else if(inp.p('skip')||inp.p('dash'))confirmJourney(false);
+  return
+ }
  if(inp.p('skip')||inp.p('dash')){closeInv();return}
  if(inp.p('up')||inp.p('left'))invSelect(INV.sel-1);
  if(inp.p('down')||inp.p('right'))invSelect(INV.sel+1);
  if(inp.p('atk')){inp.eat('atk');invUse()}
 }
 addEventListener('keydown',e=>{
- if(e.repeat)return;
+ if(e.repeat||INV.resume)return;
  const k=e.key.toLowerCase();
  if(k==='i')INV.on?closeInv():openInv();
  if(!INV.on)return;
@@ -122,9 +127,12 @@ function satIcon(c,k,x,y,u){
 function renderInv(){
  if(!INV.on)return;
  const narrow=innerWidth<innerHeight, w=narrow?460:1040,h=narrow?800:600,cv=INV.canvas;
- const scale=Math.min(innerWidth/w,innerHeight/h);
+ const style=getComputedStyle(INV.host),px=v=>parseFloat(v)||0;
+ const scale=Math.min((innerWidth-px(style.paddingLeft)-px(style.paddingRight))/w,
+  (innerHeight-px(style.paddingTop)-px(style.paddingBottom))/h);
  cv.width=w;cv.height=h;cv.style.width=w*scale+'px';cv.style.height=h*scale+'px';
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;INV.actions=[];
+ if(INV.resume)return drawJourney(c,w,h,narrow);
  const p=G.prog,entries=invEntries(),n=entries.length;
  INV.sel=clamp(INV.sel,0,Math.max(0,n-1));
  const entry=entries[INV.sel],pr=progView();
@@ -153,16 +161,23 @@ function renderInv(){
  }
  // Cartão de viagem com horizonte de Shibuya ao entardecer
  rect(0,0,w,h,ink);const skyline=narrow?147:156;
+ const realm=G.name.startsWith('a3')?2:/^(belt|c2)/.test(G.name)?1:0;
  const sky=c.createLinearGradient(0,0,0,skyline);
- sky.addColorStop(0,'#202046');sky.addColorStop(.5,'#604373');sky.addColorStop(.83,'#d97679');sky.addColorStop(1,'#ffb77f');
+ sky.addColorStop(0,'#202046');sky.addColorStop(.5,['#604373','#254f66','#454491'][realm]);sky.addColorStop(.83,['#d97679','#40ac9c','#cf6ce4'][realm]);sky.addColorStop(1,['#ffb77f','#adf4cc','#ffd2ac'][realm]);
  rect(0,0,w,skyline,sky);
  for(let j=0;j<97;j++)rect(j*523%w,3+j*29%78,2,j%4?1:2,'#ffdeb69c');
  const moon=w-110;
  for(let i=-10;i<=10;i++){let l=Math.round(Math.sqrt(109-i*i));rect(moon-l*3,53+i*3,l*6,3,'#ffe4a9')}
- for(let i=0;i<12;i++)rect(w-194+i*67%161,54+i*13%50,18+i*23%79,2,i%3?'#f29b90':'#b27792');
+ for(let i=0;i<12;i++)rect(w-194+i*67%161,54+i*13%50,18+i*23%79,2,realm?'#eddefb77':i%3?'#f29b90':'#b27792');
  for(let j=0;j<2;j++)for(let i=0;i<w;i+=24){
   const v=(i*37%83)/83,y=skyline-8-Math.floor((j?38:70)*v),t=j?'#171a34':'#412d52';
-  rect(i,y,24,skyline-y,t);rect(i+4,y-4,9,5,t);if(v>.84)rect(i+7,y-17,2,14,t);
+  rect(i,y,24,skyline-y,t);
+  if(realm===2&&i%72===0){
+   for(let a=0;a<14;a++)rect(i+a,y-3-a*2,25-a*2,2,t);
+   rect(i+11,y-35,2,9,gold)
+  }
+  if(realm===1&&i%48===0){rect(i+12,y-25,8,29,t);rect(i+10,y-27,12,5,t);rect(i+13,y-22,6,2,'#facc81')}
+  rect(i+4,y-4,9,5,t);if(v>.84)rect(i+7,y-17,2,14,t);
   for(let b=y+4;b<skyline;b+=8)for(let a=i+3;a<i+20;a+=7)if((a+b)%5<2)rect(a,b,3,3,j?'#b9737e':'#ffbf80')
  }
  const dusk=c.createLinearGradient(0,0,w,0);dusk.addColorStop(0,"#0b0e2499");dusk.addColorStop(.65,"#0b0e2499");dusk.addColorStop(1,"#0b0e2411");rect(0,0,w,skyline,dusk);
@@ -179,7 +194,7 @@ function renderInv(){
  };
  if(narrow){bar(x,63,142,'HP',P.hp,P.hpMax,coral);bar(275,63,166,'Tensão',P.ten,100,mint)}
  else{bar(x,95,225,'HP',P.hp,P.hpMax,coral);bar(418,95,227,'Tensão Vital',P.ten,100,mint)}
- const region=G.name.startsWith('a3')?'AETHERIA':G.name.startsWith('c2')?'BELT':'SHIBUYA';
+ const region=['SHIBUYA','BELT','AETHERIA'][realm];
  txt(region,narrow?20:520,narrow?123:46,16,gold,130);
  const xp=pr.next?pr.xp+' / '+pr.next+' XP':'NÍVEL MÁXIMO';
  txt(xp,narrow?147:690,narrow?123:95,16,white,158);
@@ -199,8 +214,8 @@ function renderInv(){
   const idx=page*rows+j,active=idx===INV.sel,y=ly+j*rh;
   box(lx,y,lw,rh-4,active?'#49374c':pane,active?gold:'#343959');
   if(active)rect(lx+2,y+7,4,rh-18,gold);
-  satIcon(c,e.k,lx+34,y+24,2);txt(e.n,lx+64,y+25,18,active?gold:white,lw-150);
-  if(e.k===p.pin||e.skill!=null&&e.skill===(p.kSel||0))sparkle(lx+lw-78,y+25,gold);
+  satIcon(c,e.k,lx+34,y+24,2);txt(e.n,lx+64,y+25,18,active?gold:white,lw-170);
+  if(e.k===p.pin||e.skill!=null&&e.skill===(p.kSel||0))sparkle(lx+lw-91,y+25,gold);
   txt(e.preview?'× '+e.c:e.c||'›',lx+lw-18,y+25,18,active?gold:muted,54,'right');
   hit(lx,y,lw,rh,()=>invSelect(idx))
  });

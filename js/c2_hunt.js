@@ -46,35 +46,53 @@ function stepLeaps(list){for(const a of list){const L=a.leap;if(!L)continue;L.t+
 
 /* ---------- inimigos humanos (capangas e guardas) ---------- */
 const HUMT={capanga:{hp:11,r:8,dmg:9,spd:1.15,xp:12,coin:5,wind:16,knife:1},guarda:{hp:17,r:8,dmg:11,spd:1,xp:16,coin:7,wind:18,block:.45,combo:2}};
-function humSpawn(sc,k,x,y,o={}){const T=HUMT[k],e=mk(k,x,y,Object.assign({k,hum:1,hp:fieldHP(sc,T.hp),max:fieldHP(sc,T.hp),r:T.r,st:'in',t:0,cd:rnd(20,60),vx:0,vy:0,hitT:0,dead:false,speed:T.spd,face:'d',slot:rnd(0,6.28),knCd:rnd(60,160),hits:0},o));(sc.en||(sc.en=[])).push(e);burst(x,y-10,8,['#8a8478','#cfd6e4'],1.2,16,1);return e}
+function humSpawn(sc,k,x,y,o={}){const role=(sc.en?.length||0),T=HUMT[k],e=mk(k,x,y,Object.assign({k,hum:1,hp:fieldHP(sc,T.hp),max:fieldHP(sc,T.hp),r:T.r,st:'in',t:0,cd:22+role%4*10,vx:0,vy:0,hitT:0,dead:false,speed:T.spd,face:'d',role,slot:(role*2.4+.25)%6.28,evade:0,knCd:60+role%5*20,hits:0},o));(sc.en||(sc.en=[])).push(e);burst(x,y-10,8,['#8a8478','#cfd6e4'],1.2,16,1);return e}
 function humTargets(sc){const L=[];for(const e of sc.en||[])if(!e.dead)L.push({owner:e,x:e.x,y:e.y-14,r:e.r+4,hit:(n,h)=>humHit(sc,e,n,h)});for(const k of sc.knives||[])L.push({owner:k,x:k.x,y:k.y,r:5,hit:()=>{k.dead=1;burst(k.x,k.y,6,['#cfd6e4','#ffffff'],1.2,10,1);sfx.clang()}});return L}
 function humHit(sc,e,n,heavy){const T=HUMT[e.k];
  /* o guarda bloqueia golpes leves de frente: quebre com golpe pesado ou pelas costas */
- if(T.block&&!heavy&&(e.st==='move'||e.st==='guard')&&!(e.stun>0)){const fa=Math.atan2(P.y-e.y,P.x-e.x),ea=Math.atan2(e.fy||0,e.fx||1),da=Math.abs(((fa-ea)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.3&&Math.random()<T.block){e.st='guard';e.t=0;sfx.clang();addWord("BLOQUEOU",e.x,e.y-44,"#cfd6e4");burst(e.x+(e.fx||0)*6,e.y-18,6,["#ffffff","#cfd6e4"],1.4,10,1);return}}
+ if(T.block&&!heavy&&(e.st==='move'||e.st==='guard')&&!(e.stun>0)){const fa=Math.atan2(P.y-e.y,P.x-e.x),ea=Math.atan2(e.fy||0,e.fx||1),da=Math.abs(((fa-ea)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1.3&&(e.st==='guard'||e.hits++%3===0)){if(e.st!=='guard'){e.st='guard';e.t=0}sfx.clang();addWord("BLOQUEOU",e.x,e.y-44,"#cfd6e4");burst(e.x+(e.fx||0)*6,e.y-18,6,["#ffffff","#cfd6e4"],1.4,10,1);return}}
  const d=Math.round(n*(e.stun>0?1.4:1)*10)/10;e.hp-=d;e.hitT=10;e.shiver=true;const a=Math.atan2(e.y-P.y,e.x-P.x),k=heavy?4.6:2.2;e.vx+=Math.cos(a)*k;e.vy+=Math.sin(a)*k;
  if(heavy&&e.st==='guard'){e.stun=40;addWord('GUARDA QUEBRADA',e.x,e.y-44,'#ffe08a')}if(e.st==='wind'||e.st==='strike'||heavy){e.st='rec';e.t=0}
  addNum(d,e.x,e.y-34,'#ffe08a');burst(e.x,e.y-14,6,['#ffffff','#ffd0a0'],1.5,12,1);
  if(e.hp<=0){e.dead=true;e.lie=true;e.shiver=false;e.st='dead';e.t=0;sfx.thud(1);gainXP(T.xp*rewardRate(sc),e.x,e.y-40);coinDrop(e.x,e.y,T.coin+(Math.random()*3|0));P.ten=Math.min(100,P.ten+6);G.stats.brasas++}}
-function humUpdate(sc){if(!sc.en)return;const live=sc.en.filter(e=>!e.dead),atk=live.filter(e=>e.st==='wind'||e.st==='strike'||e.st==='throw').length;let n=0;
+function humUpdate(sc){if(!sc.en)return;let atk=sc.en.filter(e=>!e.dead).filter(e=>e.st==='wind'||e.st==='strike'||e.st==='throw').length;
  for(const e of sc.en){e.t++;if(e.hitT>0&&--e.hitT===0)e.shiver=false;if(e.stun>0)e.stun--;
   if(e.dead){e.alpha=Math.max(0,1-(e.t-40)/30);if(e.t>70)e.gone=1;continue}
   e.vx*=.8;e.vy*=.8;move(e,e.vx,e.vy,sc);if(G.cut||e.z>0){e.moving=false;e.pose=null;continue}
-  const T=HUMT[e.k],dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;e.pose=null;e.knCd--;
+  const T=HUMT[e.k],dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;e.pose=null;e.knCd--;if(e.evade>0)e.evade--;
   if(e.st==='in'){if(e.t>20)e.st='move'}
   else if(e.st==='move'){
-   /* cerco: cada um ocupa um ângulo ao redor do Hakkai; só dois atacam de cada vez */
-   const slot=e.slot+n*.9,ring=atk>=2?44:22,tx=P.x+Math.cos(slot)*ring,ty=P.y+Math.sin(slot)*ring*.7,mx=tx-e.x,my=ty-e.y,ml=Math.hypot(mx,my);
-   if(ml>3){move(e,mx/ml*T.spd,my/ml*T.spd,sc);e.moving=true;e.anim++}else e.moving=false;setFacing(e,dx,dy);
-   if(P.atkT>8&&d<28&&Math.random()<.05){e.vx-=dx/d*4.2;e.vy-=dy/d*4.2;ghost(e);addWord('ESQUIVOU',e.x,e.y-44,'#cfd6e4')}
-   if(--e.cd<=0&&d<46&&atk<2){e.st='wind';e.t=0;e.dx=dx/d;e.dy=dy/d;sfx.warn()}
-   else if(T.knife&&e.knCd<=0&&d>60&&d<150&&atk<2){e.st='throw';e.t=0;e.knCd=rnd(140,240);sfx.warn()}}
+   // Frente e flancos têm lugares estáveis. Um novo ataque já ocupa sua vaga.
+   const slot=e.slot,side=e.role%2?1:-1;
+   const ring=atk>=2?60:T.knife&&e.knCd<35?78:21;
+   const tx=P.x+Math.cos(slot)*ring,ty=P.y+Math.sin(slot)*ring*.74;
+   const mx=tx-e.x,my=ty-e.y,ml=Math.hypot(mx,my);
+   const ox=e.x,oy=e.y;
+   if(ml>3){
+    const drift=e.wall>8?side:0;
+    move(e,(mx-drift*my)/ml*T.spd,(my+drift*mx)/ml*T.spd,sc);
+    e.wall=Math.hypot(ox-e.x,oy-e.y)<.1?(e.wall||0)+1:Math.max(0,(e.wall||0)-.4);
+    e.moving=true;e.anim++
+   }else e.moving=false;
+   setFacing(e,dx,dy);
+   if(e.stun>0||e.engaged>0)continue;
+   if(P.atkT>8&&d<28&&T.knife&&e.evade<=0&&P.combo===2){
+    e.evade=140;e.vx=-dy/d*3.4*side;e.vy=dx/d*3.4*side;ghost(e);continue
+   }
+   e.cd--;
+   if(atk>=2||sc.t<sc.nextStrike)continue;
+   if(e.cd<=0&&d<46){
+    e.st='wind';e.t=0;e.dx=dx/d;e.dy=dy/d;atk++;sc.nextStrike=sc.t+12;sfx.warn()
+   }else if(T.knife&&e.knCd<=0&&d>60&&d<150){
+    e.st='throw';e.t=0;e.knCd=150+e.role%4*15;atk++;sc.nextStrike=sc.t+16;sfx.warn()
+   }}
   else if(e.st==='guard'){e.moving=false;e.pose='guard';setFacing(e,dx,dy);if(e.t>26){e.st='move';e.cd=Math.min(e.cd,12)}}
   else if(e.st==='wind'){e.moving=false;e.pose='guard';const w=e.combo1?9:T.wind;if(e.t<w-6){e.dx=dx/d;e.dy=dy/d}if(e.t>w){e.st='strike';e.t=0;sfx.swing()}}
   else if(e.st==='strike'){e.pose='atk1';move(e,e.dx*3.2,e.dy*3.2,sc);if(e.t<7&&!e.hitP&&dist(e.x+e.dx*8,e.y+e.dy*8,P.x,P.y)<15){e.hitP=1;hurt(T.dmg,e.x,e.y)}
    if(e.t>8){e.hitP=0;if(T.combo&&!e.combo1){e.combo1=1;e.st='wind';e.t=0}else{e.combo1=0;e.st='rec';e.t=0}}}
   else if(e.st==='throw'){e.moving=false;e.pose='guard';setFacing(e,dx,dy);if(e.t===8){e.kx=P.x;e.ky=P.y}if(e.t>20){(sc.knives||(sc.knives=[])).push({x:e.x,y:e.y-16,vx:(e.kx-e.x)/Math.hypot(e.kx-e.x,e.ky-e.y)*3.8,vy:(e.ky-e.y)/Math.hypot(e.kx-e.x,e.ky-e.y)*3.8,t:0});sfx.swing();e.st='rec';e.t=0}}
-  else if(e.st==='rec'){e.moving=false;if(e.t>22){e.st='move';e.cd=rnd(26,56)}}
-  n++}
+  else if(e.st==='rec'){e.moving=false;if(e.t>22){e.st='move';e.cd=28+e.role%4*8}}
+  }
  for(let i=0;i<sc.en.length;i++)for(let j=i+1;j<sc.en.length;j++){const a=sc.en[i],c=sc.en[j];if(a.dead||c.dead)continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<16){const p=(16-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;c.x+=dx/d*p;c.y+=dy/d*p}}
  if(sc.knives){for(const k of sc.knives){k.t++;k.x+=k.vx;k.y+=k.vy;if(!k.dead&&!G.cut&&dist(k.x,k.y,P.x,P.y-14)<9){k.dead=1;hurt(6,k.x,k.y)}if(sc.voidAt&&sc.voidAt(k.x,k.y+14))k.dead=1}sc.knives=sc.knives.filter(k=>!k.dead&&k.t<70)}
  sc.en=sc.en.filter(e=>!e.gone)}
@@ -502,19 +520,25 @@ SCN.c2canal={
   resetPlayerFlags();c2Init();c2UseEnv();beltDress();
   const {W,H,inside}=CANAL;
   Object.assign(this,{mapW:W,mapH:H,bounds:{x:12,y:165,w:W-24,h:530},voidAt:(x,y)=>!inside(x,y),
-   combat:true,en:[],knives:[],actors:[P],props:[],solids:[],ints:[],fonts:[],camps:CANAL.sites.map(([x,y])=>({x,y,next:0})),t:0});
+   combat:true,en:[],knives:[],actors:[P],props:[],solids:[],ints:[],fonts:[],nextStrike:0,camps:CANAL.sites.map(([x,y],i)=>({x,y,i,next:0})),t:0});
   [P.x,P.y]=a.at||[66,253];P.face='s';P.flip=!!a.back;P.hpMax=hpBase();if(a.retry)P.hp=P.hpMax;
   for(const [x,y] of [[95,202],[707,570],[1550,209]])mkFont(this,x,y,()=>saveCk('c2canal',{at:[x,y+28]}));
   for(const [x,y] of [[242,675],[1604,642],[1110,197]]){
    const key='canal'+x;
-   this.ints.push({x,y,r:25,label:'Abrir remessa',key,off:!!G.prog.talked[key],
-    fn:async()=>{if(talkOnce(key,320)){this.ints.find(i=>i.key===key).off=true;heal(35);sfx.ok()}}})
+   this.ints.push({x,y,r:25,label:({242:'Recuperar o manifesto',1604:'Cortar o reforço',1110:'Desviar a patrulha'})[x],key,off:!!G.prog.talked[key],
+    fn:async()=>{if(!talkOnce(key,0))return;
+     this.ints.find(i=>i.key===key).off=true;
+     const found=[242,1604,1110].filter(id=>G.prog.talked['canal'+id]).length;
+     const intel=G.prog.c2inv||{},bonus=Number(!!intel.tav)+Number(!!intel.cais);
+     const need=Math.max(0,XPN[19]-G.prog.xp);
+     gainXP(Math.max(275+50*bonus,Math.ceil(need/(4-found))),P.x,P.y-34);
+     heal(35);sfx.ok();toast('Patrulha desviada · '+found+'/3');saveCk('c2canal',{at:[P.x,P.y]})}})
   }
   camSnap(this,P.x,P.y);G.hud=true;G.cut=false;MUS.state('hunt',.4);fadeTo(0,16);
   saveCk('c2canal',{at:[P.x,P.y]})
  },
  targets(){return humTargets(this)},
- onDeath(){deathMenu(this,()=>go('c2canal',{...G.ck.arg,retry:true}))},
+ onDeath(){deathMenu(this,()=>go('c2canal',{...G.ck?.arg,retry:true}))},
  update(){
   this.t++;updPlayer(this);updInts(this);camFollow(this,P.x,P.y-20);
   if(G.cut||P.dead)return;
@@ -522,8 +546,11 @@ SCN.c2canal={
   const route=P.y>=535?(P.x<1320?'Siga a leste':P.x>=1424?'Volte à ponte a oeste':'Suba pela ponte'):
     P.x>=1090?(P.y>=335?'Suba pela ponte':'Galpão a leste'):
     P.x<212?'Ponte a leste':P.x<316||P.x>=600?'Desça até o cais sul':'Desça pelo cais central a leste';
-  obj(route+' · Nv. 20'+(lv<20?' · faltam '+(XPN[19]-G.prog.xp)+' XP':''));
+  const hints=G.prog.talked;
+  const plan=!hints.canal242?'Manifesto no cais sudoeste':!hints.canal1604?'Reforço no cais sudeste':'Patrulha a noroeste do galpão';
+  obj(lv<20?plan+' · '+(XPN[19]-G.prog.xp)+' XP até Nv. 20':route+' · Nv. 20');
   for(const camp of this.camps){
+   if(camp.i<3?hints.canal242:camp.i<6?hints.canal1604:hints.canal1110)continue;
    const d=dist(camp.x,camp.y,P.x,P.y);
    if(d>185||d<58||camp.next>this.t||this.en.filter(e=>!e.dead).length>=4||this.en.some(e=>e.camp===camp&&!e.dead))continue;
    camp.next=this.t+930;

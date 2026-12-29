@@ -3,7 +3,23 @@
    ícones do HUD e tutorial rápido.
    ===================================================================== */
 const ITEMS={onigiri:{n:'Onigiri',d:'Bolinho de arroz da konbini. Recupera 25 de HP.',hp:25},cha:{n:'Chá verde',d:'Lata gelada. Recupera 15 de HP e 10 de Tensão Vital.',hp:15,ten:10},curativo:{n:'Curativo',d:'Kit da enfermaria. Recupera 40 de HP.',hp:40},pao:{n:'Pão de melão',d:'Metade do pão do Kuro. Recupera 30 de HP.',hp:30},erva:{n:'Erva-fantasma',d:'Cresce onde a chuva evapora. Recupera 35 de HP.',hp:35},frag:{n:'Fragmento de Fluxo',d:'Cristal de Tensão Vital. +50 de Tensão.',hp:0,ten:50}};
-const XPN=[0,40,100,180,280,400,550,720,920,1150,1400,1700,2050,2450,2900];
+// A campanha dá mais peso aos primeiros percursos e menos a repetir uma luta.
+// Os limites antigos só são usados durante a importação de progresso.
+const XPN=[0,40,100,180,280,400];
+for(let lv=7;lv<=40;lv++)XPN.push(XPN.at(-1)+(lv<=20?145+19*(lv-7):460+60*(lv-21)));
+function migrateXP(p){
+ const old=[0,40,100,180,280,400,550,720,920,1150,1400,1700,2050,2450,2900];
+ while(old.length<40)old.push(old.at(-1)+500+(old.length-15)*90);
+ const i=p.lv-1;if(i<5||!Number.isFinite(p.xp))return;
+ if(i===39){p.xp=XPN[i]+Math.max(0,p.xp-old[i]);return}
+ const fraction=clamp((p.xp-old[i])/(old[i+1]-old[i]),0,.99999);
+ p.xp=XPN[i]+Math.floor(fraction*(XPN[i+1]-XPN[i]))
+}
+function awardVisit(key,amount){
+ const log=G.prog.explored??={};
+ if(log[key]||P?.id==='estein')return false;
+ log[key]=true;gainXP(amount,P.x,P.y-40);return true
+}
 function newProg(){return{lv:1,xp:0,items:{onigiri:0,cha:0,curativo:0,pao:0,erva:0,frag:0},talked:{},tut:false,seen:{},col:{pages:[],mem:[]},saved:0}}
 /* FONTE ÚNICA de progresso: nível, XP, coleção e colegas salvos moram em G.prog.
    HUD, inventário, pausa e tela final só leem progView(); G.col é um atalho para G.prog.col. */
@@ -49,7 +65,7 @@ function buildIcons(){
 /* ---------- tutorial rápido do HUD ---------- */
 function hudTutorial(){if(G.prog.tut)return Promise.resolve();G.prog.tut=true;const el=$('tut');
  $('tutk').textContent=TOUCH?'Vermelho: golpe · Azul: esquiva · Roxo: pulso · Cinza: guarda':'Z golpe · X esquiva · C pulso · Shift guarda · I menu';
- el.hidden=false;G.paused=true;G.tutT=G.t;sfx.menu();return new Promise(r=>{let ok=false;const done=()=>{if(ok)return;ok=true;el.hidden=true;G.paused=false;G.tutDone=null;r()};el.onclick=done;G.tutDone=done})}
+ el.hidden=false;G.paused=true;G.tutT=0;sfx.menu();return new Promise(r=>{let ok=false;const done=()=>{if(ok)return;ok=true;el.hidden=true;G.paused=false;G.tutDone=null;r()};el.onclick=done;G.tutDone=done})}
 /* cartão de entrada do chefe (estilo Buu's Fury) */
 function bossCard(name,sub){$('bc1').textContent=name;$('bc2').textContent=sub;const el=$('bcard');el.classList.add('on');sfx.boom();setTimeout(()=>el.classList.remove('on'),3200)}
 /* nada rola: o painel encolhe por inteiro até caber na tela */
