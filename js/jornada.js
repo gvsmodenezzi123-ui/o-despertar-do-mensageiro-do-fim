@@ -138,8 +138,18 @@ function drawJourney(c,w,h,narrow){
 }
 
 /* Acesso direto para testes. O estado de cada exercício é descartável. */
-function journeyPractice(){
- const options=[
+function journeyPractice(mode='jornada'){
+ const world=mode==='mundo';
+ const options=world?[
+  ['RUA E RIO',3,'street',{ret:landing(C1WAY.riverSt,46)}],
+  ['FONTE E NAO',3,'campus',{id:'court',at:[155,202,-1,0]}],
+  ['SALA 2-B',3,'classroom',{}],
+  ['BOLSA',4,'corridor',{}],
+  ['EVACUAÇÃO',2,'evacuate',{}],
+  ['ESFERA',4,'yard',{phase:4,vn:5}],
+  ['ARQUIPÉLAGO',9,'c2room',{id:'ecos',at:[60,1060]}],
+  ['TRÊS LUAS',26,'a3room',{id:'bacia',at:[65,940]}]
+ ]:[
   ['ABRIR A BOLSA',4,'corridor',{}],
   ['ESCOLTA DE HARU',4,'yard',{phase:2}],
   ['EXECUTOR',4,'yard',{phase:4,vn:5}],
@@ -151,12 +161,17 @@ function journeyPractice(){
   ['KAISER',28,'a3kaiser',{phase:0}]
  ];
  function play(lv,name,arg){
+  if(name==='evacuate'){Queda.train(true);return}
   G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
   const pr=newProg(),later=lv>10,last=lv>20;
-  Object.assign(pr,{tut:true,lv,xp:XPN[lv-1],coins:48,c1done:lv>=10,c2:lv>=10,
+  Object.assign(pr,{tut:true,lv,xp:XPN[lv-1],coins:48,c1done:lv>=10||name==='c2room',c2:lv>=10||name==='c2room',
    c2boss:later,c2outfit:later,c2bal:later,kUnlock:lv>=20,passiva:last&&name!=='a3zaman',
    c2inv:later?{tav:true,cais:true}:{},haruExit:name==='yard'});
   Object.assign(pr.items,{onigiri:2,cha:1,curativo:2,pao:1,frag:1});
+  if(world&&lv<4){
+   Object.assign(pr.seen,{hunters:1,bread:1,seated:1});
+   if(name!=='street')Object.assign(pr.seen,{friends:1,promise:1,inSchool:1,meiryo:1})
+  }
   if(last)pr.ae={clk:.2,sede:0,estein:name==='a3malik'?1:0};
   if(name==='corridor'){pr.col.mem=[0,1];pr.col.pages=[2];pr.shibuya={saved:[],cleared:[],signal:[],visited:[],radio:true,roof:'photo'}}
   start({name,version:1,prog:pr,weapon:name==='yard',p:{ten:60},arg});
@@ -165,6 +180,7 @@ function journeyPractice(){
    openInv()
   }else if(lv>=10)P.hp=P.hpMax
  }
- openMenu({title:'JOGABILIDADE',sub:'TREINO · NÃO ALTERA A CAMPANHA',
+ if(mode==='bolsa'){G.skipTraining=true;play(4,'corridor',{});return}
+ openMenu({title:world?'ETAPA 2 · EXPLORAÇÃO':'JOGABILIDADE',sub:'TREINO · NÃO ALTERA A CAMPANHA',
   items:[...options.map(([t,...args])=>({t,fn:()=>play(...args)})),{t:'JOGO COMPLETO',fn:()=>{G.skipTraining=true;go('title')}}]})
 }

@@ -268,8 +268,10 @@ const drawAccess=(()=>{
    case 'scramble':
     sidewalk(0,410,false);sidewalk(sc.mapW,120,true);break;
    case 'arcade':
-    sill(407,287);side(sc,208,false,'BAIRRO','arcade');side(sc,208,true,'CAFÉ','arcade');break;
-   case 'school':sill(860,256);text('ALA B',860,243,ivory,1,'c');side(sc,182,false,'TÉRREO','outside');side(sc,181,true,'TERRAÇO','outside');break;
+    for(const [way,name] of [[C1WAY.arcWest,'BAIRRO'],[C1WAY.stair,'SANTUÁRIO'],[C1WAY.arcEast,'CAFÉ']]){
+     sill(way[0],287);text(name,way[0],276,ivory,1,'c')
+    }break;
+   case 'school':sill(860,256);text('ALA B',860,243,ivory,1,'c');sill(65,256);text('TÉRREO',65,243,ivory,1,'c');side(sc,181,true,'TERRAÇO','outside');break;
    case 'room':sill(sc.mapW/2,sc.mapH);break;
    case 'classroom':
     sill(210,300);
@@ -284,7 +286,7 @@ const drawAccess=(()=>{
     north(141,'VIA 2-B');side(sc,180,false,'ALA B');side(sc,180,true,'ALA B');break;
    case 'schoolLoop':
     if(sc.room==='ala_b'){
-     north(561,'TÉRREO');north(921,'TERRAÇO');north(141,'2-B');north(781,'PÁTIO',true);side(sc,180,false,'RETORNO');side(sc,180,true,'2-A');utilities(sc)
+     north(561,'TÉRREO');north(921,'TERRAÇO');north(781,'PÁTIO',true);side(sc,180,false,'2-A');side(sc,180,true,'RETORNO');side(sc,230,false,'2-B');utilities(sc)
     }else if(sc.room==='sala_2b'){
      sill(210,300);side(sc,176,true,'ALA B');
      const list=sc.ints.find(i=>i.item);
@@ -292,7 +294,7 @@ const drawAccess=(()=>{
       r(ink,0,0,14,18);r('#f1dab0',1,1,12,16);r(steel,4,0,6,3);
       for(let i=0;i<4;i++){r('#956f65',3,5+i*3,7,1);r('#bd4b37',10,5+i*3,1,1)}
      })
-    }else{side(sc,227,false,'SAGUÃO');side(sc,225,true,'ALA B');gym(C1WAY.gym[0])}
+    }else{side(sc,227,false,'SAGUÃO');sill(428,330);text('ALA B',428,315,ivory,1,'c');gym(C1WAY.gym[0])}
   }
  }
  return Object.assign(draw,{side,sill,gym,north})

@@ -56,6 +56,18 @@ const LUZ=(()=>{
    const u=j/8;
    px(x+size*(10*sin(j*7+t*.09)-8),y+2+j*size*1.6,(19-u*11)*size,1,j%2?'#ff793140':'#ffcb5e55')
   }
+  if(!RM){
+   // Partículas com aceleração ascendente. A brisa desloca a coluna e
+   // a cor do pavio cai de amarelo a vermelho conforme a brasa esfria.
+   const count=QL===2?7:QL?4:2;
+   for(let i=0;i<count;i++){
+    const u=((t+137*i)%73+73)%73/73,h=52+17*(i%3);
+    const X=x+size*((i*19%29)-13+7*sin(i+u*8)+u*u*15);
+    const Y=y-size*(17+h*(u*.5+.5*u*u));
+    ctx.globalAlpha=opacity*(1-u*u);
+    px(X,Y,1+(i%5===0),1+ro(size*2*u),u<.45?'#ffefa0':u<.8?'#ff983d':'#ed4641')
+   }
+  }
   ctx.restore()
  }
  function jet(x,y,H){
@@ -83,8 +95,24 @@ const LUZ=(()=>{
   }
   ctx.restore()
  }
+ // A água tem 32 poses desenhadas sob demanda e compartilhadas entre
+ // mapas. A cintilação, os respingos e as ondas continuam em tempo real.
+ const jets=[[],[]];
  function fountain(x,y,small=false){
-  const t=G.t,scale=small?.39:1,H=small?28:33;
+  if(x+64<cam.x||x-64>cam.x+VIEW.w||y+30<cam.y||y-76>cam.y+VIEW.h)return;
+  const cache=jets[+small],i=RM?4:(G.t>>1)%32;
+  let cv=cache[i];
+  if(!cv){
+   cv=cache[i]=mkC(120,100)[0];inner(cv,()=>drawWater(60,70,small,i*2),0)
+  }
+  ctx.drawImage(cv,ro(x)-60,ro(y)-70);
+  if(!RM)for(let j=0;j<(small?4:9);j++){
+   const u=(G.t*.038+j*.618)%1,X=x+sin(j*35)*u*(small?17:44);
+   px(X,y-3-u*(1-u)*(26+j*3),1+(j%4===0),1,'#e9ffff')
+  }
+ }
+ function drawWater(x,y,small,tick){
+  const t=tick,scale=small?.39:1,H=small?28:33;
   ctx.save();pool(x,y,small?16:44,small?4:10,small);
   if(!small){
    for(let j=0;j<10;j++)px(x-6+sin(j+t*.13)*2,y+j,13-j*.8,1,'#22334991');
@@ -170,6 +198,15 @@ const LUZ=(()=>{
     X=U;Y=V
    }
    px(x+v+sin(b)*6,y-((G.t+j*7)%52),2,3,core)
+  }
+  if(!RM&&QL!==0){
+   const c=red?'#ff274a':ice?'#abfaff':gold?'#fff1ab':'#ffe6ff';
+   for(let j=0;j<(aw?18:10);j++){
+    const u=(j*.618+G.t*(.014+.002*(j%4)))%1,b=j*2.4+t*.7;
+    const X=x+(r+6)*cos(b)*(1-u*.37),Y=y-2-u*(aw?61:46)+sin(b)*5;
+    ctx.globalAlpha=sin(PI*u)*.94;
+    px(X,Y,1+j%2,1+(j%3),j%3?c:core)
+   }
   }
   for(let j=0;j<3;j++)ring(x,y-1,r+3,.28,j?color:core,.75,t+j*2.1,t+j*2.1+1.45,1.6);
   ctx.restore()

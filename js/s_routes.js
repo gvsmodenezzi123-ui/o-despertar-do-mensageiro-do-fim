@@ -37,16 +37,32 @@ async function schoolDoor(room,from,way){
  }
  go('schoolLoop',{room,from,east})
 }
+// Planta comum ao pátio de manhã, durante a fuga e depois do incêndio.
+// A borda da bacia e o suporte central deixam passagem junto ao gradil.
+function fountainBase(sc){
+ sc.solids.push({x:224,y:179,w:100,h:22},{x:239,y:172,w:70,h:33},{x:251,y:151,w:46,h:57})
+}
 // Cada passagem usa o ponto de interação e a direção em que se cruza a soleira.
 const C1WAY={
  dogen:[502,134,0,-18],street:[386,128,0,-10],bairro:[16,410,-12,0],praca:[16,256,-12,0],
- arcWest:[16,208,-13,0],arcEast:[704,208,13,0],school:[16,182,-13,0],classroom:[210,283,0,12],
+ arcWest:[64,263,0,17],arcEast:[657,263,0,17],school:[65,238,0,15],
+ riverGate:[764,241,16,0],courtGate:[18,285,-14,0],
+ riverSt:[951,261,0,16],riverUp:[710,188,0,-16],riverWest:[16,222,-18,0],
+ stair:[407,263,0,16],laneUp:[454,143,0,-14],laneBack:[122,310,0,16],
+ lobby:[280,310,0,16],maintenance:[465,142,0,-16],annexSide:[18,230,-14,0],classroom:[210,283,0,12],
  annex:[141,110,0,-12],west:[18,180,-14,0],east:[962,180,14,0],
- lateral:[400,176,16,0],patio:[781,110,0,-12],shortcut:[962,180,14,0],gym:[464,171,0,-21]
+ lateral:[400,176,16,0],patio:[781,110,0,-12],shortcut:[18,180,-14,0],gym:[464,171,0,-21]
 };
-function galleryReturn(side){
- const [x,y]=C1WAY[side];return {x,y:y+(side==='street'?10:20)}
+// Retorno compartilhado pelas duas pontas e pelo save de manhã.
+// A margem coloca o jogador fora do raio de ativação da porta.
+function landing([x,y,dx,dy],depth=34){
+ return {x:x-Math.sign(dx)*depth,y:y-Math.sign(dy)*depth,face:dx?'s':dy>0?'u':'d',flip:dx>0,fx:-Math.sign(dx),fy:-Math.sign(dy)}
 }
+function arriveStreet(ret){
+ Object.assign(P,ret.face?ret:{x:ret.x,y:ret.y+8,face:'d',flip:false})
+}
+function galleryReturn(side){return landing(C1WAY[side],side==='street'?24:29)}
+
 function arriveAt([x,y,dx,dy]){
  P.x=x-38*Math.sign(dx);P.y=y-33*Math.sign(dy);setFacing(P,-dx,-dy)
 }
@@ -59,8 +75,8 @@ function corridorDoors(sc){
 }
 const annexDoors={
  sala_2b:{corredor_principal:C1WAY.classroom,ala_b:C1WAY.lateral},
- ala_b:{sala_2b:C1WAY.annex,corredor_principal:C1WAY.west,patio_interno:C1WAY.patio},
- patio_interno:{ala_b:[542,225,14,0],ginasio_selado:C1WAY.gym}
+ ala_b:{sala_2b:C1WAY.annexSide,corredor_principal:C1WAY.east,patio_interno:C1WAY.patio},
+ patio_interno:{ala_b:[428,310,0,15],ginasio_selado:C1WAY.gym}
 };
 SCN.schoolLoop={
  enter({room,from,east,entry}){
@@ -86,15 +102,15 @@ SCN.schoolLoop={
   c1Attach(this);
   if(yard){
    Campus.link(this,[18,227,-14,0],'Ir à recepção',()=>Campus.goTo('lobby',Campus.east,'fire'));
-   this.solids.push({x:227,y:160,w:94,h:27});
+   fountainBase(this);
    const state=G.prog.training??={dead:[],until:0};
    state.until=Math.min(state.until,G.t+600);
    if(state.until&&G.t>=state.until){state.dead=[];state.until=0}
    for(const [i,x] of [170,280,390].entries())if(!state.dead.includes(i)){
-    spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i
+    spawnEnemy(this,i===1?'lasca':'brasa',x,224);this.en.at(-1).slotID=i
    }
   }
-  camSnap(this,P.x,P.y-30);G.hud=true;G.cut=false;fadeTo(0,14);obj(hall?(G.prog.haruExit?'Haru · pátio a leste':c1Unlocked()?'Atalho para a 2-A a leste':'Ala B · 2-A trancada'):roomNames[room])
+  camSnap(this,P.x,P.y-30);G.hud=true;G.cut=false;fadeTo(0,14);obj(hall?(G.prog.haruExit?'Haru · pátio ao norte':c1Unlocked()?'Atalho para a 2-A a oeste':'Ala B · 2-A trancada'):roomNames[room])
  },
  targets(){return Incendio.targets(this)},
  onDeath(){deathMenu(this,Incendio.retry)},
@@ -106,7 +122,7 @@ SCN.schoolLoop={
   if(!this.en.length&&!state.until)state.until=G.t+600;
   if(!this.en.length&&state.until&&G.t>=state.until&&progView().lv<accessLv.gym){
    state.dead=[];state.until=0;
-   for(const [i,x] of [170,280,390].entries()){spawnEnemy(this,i===1?'lasca':'brasa',x,209);this.en.at(-1).slotID=i}
+   for(const [i,x] of [170,280,390].entries()){spawnEnemy(this,i===1?'lasca':'brasa',x,224);this.en.at(-1).slotID=i}
   }
   obj(this.en.length?'Pátio interno · '+this.en.length+' inimigos':progView().lv<accessLv.gym?'Ginásio · Nv. '+accessLv.gym+' · reforços em '+Math.ceil(Math.max(0,state.until-G.t)/60)+'s':G.prog.haruExit?'Ginásio · escada a nordeste':'Volte para procurar Haru')
  },

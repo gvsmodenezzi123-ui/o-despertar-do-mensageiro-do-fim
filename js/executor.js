@@ -7,7 +7,7 @@ const Executor=(()=>{
    guardTime:0,chain:0,seenMoves:{},lastMove:'',special:false,age:0,gotPerfect:G.stats.perfect});
   Object.assign(D,{stag:0,arm:null,armTop:false,mt:0,ty:145,tx:phase===3?155:280,still:false,eyeA:1,
     cd:phase===2?28:phase===3?82:57});
-  sc.noPulse=phase===4;sc.speedMul=phase===4?1.4:1;
+  sc.sphere=null;sc.noPulse=phase===4;sc.speedMul=phase===4?1.4:1;
   if(phase===4){D.hp=D.max=890;D.wingK=1}
   sc.baseHint='';
   G.bossBar=()=>{
@@ -43,7 +43,7 @@ const Executor=(()=>{
  function storeCharge(sc){
   if(sc.phase!==4||sc.chain===3)return;
   sc.chain++;sfx.beat(sc.chain);
-  if(sc.chain===3)addWord('PULSO PLENO',P.x,P.y-47,'#f9d8ff')
+  if(sc.chain===3)addWord('ESFERA PLENA',P.x,P.y-47,'#f9d8ff')
  }
  function reflect(sc,h,parry=false){
   if(h.ref)return;
@@ -229,22 +229,6 @@ const Executor=(()=>{
   if(!sc.hz.some(z=>z!==h&&z.k==='lane'&&z.t>=z.tele))D.mt=0;
   sc.hz.push({...h,k:'gf',t:0,life:94});return true
  }
- function pulse(sc){
-  P.ten=Math.max(0,P.ten-.068);
-  if(P.moving&&G.t%3===0)ghost(P);
-  if(sc.beamT>0&&--sc.beamT===0)sc.beam=null;
-  if(inp.p('pulse')&&skillReady(P)){
-   inp.eat('pulse');
-   if(P.ten>=30){
-    const n=sc.chain;sc.chain=0;
-    P.skillCd=35;P.shockStart=G.t;G.stats.pulses++;P.ten-=30;sfx.violet(1.3);G.hitstop=6;
-    shake(3+n,14,0,-1);POST.wave(P.x,P.y-12,1+n*.24);sc.beam={x:D.hx,y:D.hy+20,n};sc.beamT=16;
-    for(let k=0;k<3;k++)sc.rings.push({x:P.x,y:P.y-10,r:6+k*10,max:90,c:k%2?'#b45cff':'#ffffff'});
-    dmgDragon(round((12+6*n)*P.awakeMul),D.hx,D.hy+10,true)
-   }else{sfx.fizzle();addWord('SEM TENSÃO',P.x,P.y-50,'#bbb')}
-  }
-  if(P.ten<=0&&!P.dead&&D.hp>0&&!sc.finaleOn){addWord('O FLUXO APAGOU',P.x,P.y-56,'#ff8aa0');hurt(9999,P.x,P.y,{force:true})}
- }
  function fire(sc){
   for(const h of sc.hz){
    const {x,y,w,t}=h;
@@ -361,5 +345,5 @@ const Executor=(()=>{
   }
   ring(h.x,h.y,8,1,'#ffdf8f',1,G.t*.18,G.t*.18+4,2);px(h.x-3,h.y-3,6,6,'#fffed2');ctx.restore()
  }
- return {begin,crack,barrier,launch,orb,reflect,tick,hazard,lane,storeCharge,expose,pulse,fire,tele,barrierArt,drawOrb}
+ return {begin,crack,barrier,launch,orb,reflect,tick,hazard,lane,storeCharge,expose,fire,tele,barrierArt,drawOrb}
 })();

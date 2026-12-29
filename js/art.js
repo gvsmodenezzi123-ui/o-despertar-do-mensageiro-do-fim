@@ -325,6 +325,7 @@ const ART = (() => {
     }
   }
   // Atmosfera de baixa intensidade, após o mundo e antes do HUD e dos controles.
+  let softEdge;
   function finish(){
     if(!G.scene)return;
     ctx.save();viewBegin();
@@ -339,9 +340,13 @@ const ART = (() => {
       }
     }
     ctx.globalAlpha=1;
-    const v=ctx.createRadialGradient(w/2,h*.46,Math.min(w,h)*.32,w/2,h*.5,Math.hypot(w,h)*.53);
-    v.addColorStop(0,'#1c0d2700');v.addColorStop(1,G.cut||CINE?'#190b283e':'#190b281d');
-    ctx.fillStyle=v;ctx.fillRect(0,0,w,h);
+    if(!softEdge||softEdge.width!==w||softEdge.height!==h){
+      const [c,g]=mkC(w,h);
+      const v=g.createRadialGradient(w/2,h*.46,Math.min(w,h)*.32,w/2,h*.5,Math.hypot(w,h)*.53);
+      v.addColorStop(0,'#1c0d2700');v.addColorStop(1,'#190b283e');
+      g.fillStyle=v;g.fillRect(0,0,w,h);softEdge=c
+    }
+    ctx.globalAlpha=G.cut||CINE?1:.47;ctx.drawImage(softEdge,0,0);
     ctx.restore();
   }
   // A corrente tem piso próprio, sem mapa de fundo. Bordas orgânicas com

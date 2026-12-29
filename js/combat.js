@@ -11,7 +11,7 @@ function boxHit(x,y,r){return x+5>r.x&&x-5<r.x+r.w&&y>r.y&&y-5<r.y+r.h}
 const solidCells=new WeakMap(),noSolids=[];
 function nearbySolids(sc,x,y){
  const list=sc.solids||noSolids;
- if(!sc.trilha||list.length<32)return list;
+ if(list.length<16)return list;
  let grid=solidCells.get(list);
  if(!grid||grid.count!==list.length){
   grid={count:list.length,cells:new Map()};
@@ -31,18 +31,26 @@ function blocked(x,y,sc){if(sc.voidAt&&sc.voidAt(x,y))return true;for(const s of
 /* poder do golpe: cresce com o nível; Equilíbrio de Tensão e o Despertar multiplicam */
 function pwr(){if(P.id==='estein')return 4.2;
  const lv=G.prog?G.prog.lv:1;return(1+.16*(lv-1))*(P.buffT>0?2:1)*(P.awakeMul||1)}
-function move(a,dx,dy,sc){sc=sc||G.scene;const count=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2));
- for(let i=0;i<count;i++){
-  const nx=a.x+dx/count,ny=a.y+dy/count;
-  const can=(x,y)=>{
-   if(!blocked(x,y,sc))return true;
-   if(sc.voidAt?.(x,y))return false;
-   return nearbySolids(sc,x,y).every(r=>!boxHit(x,y,r)||(boxHit(a.x,a.y,r)&&
-    dist(x,y,r.x+r.w/2,r.y+r.h/2)>dist(a.x,a.y,r.x+r.w/2,r.y+r.h/2)))
-  };
-  if(can(nx,a.y))a.x=nx;if(can(a.x,ny))a.y=ny
+function canStep(sc,a,x,y){
+ if(sc.voidAt?.(x,y))return false;
+ for(const r of nearbySolids(sc,x,y)){
+  if(!boxHit(x,y,r))continue;
+  // Permite sair caso um desabamento crie um sólido sobre o personagem.
+  if(!boxHit(a.x,a.y,r))return false;
+  const cx=r.x+r.w/2,cy=r.y+r.h/2;
+  if((x-cx)**2+(y-cy)**2<=(a.x-cx)**2+(a.y-cy)**2)return false
  }
- const b=sc.bounds;if(b){a.x=clamp(a.x,b.x,b.x+b.w);a.y=clamp(a.y,b.y,b.y+b.h)}}
+ return true
+}
+function move(a,dx,dy,sc=G.scene,border=false){
+ const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2)),b=border?null:sc.bounds;
+ for(let i=0;i<n;i++){
+  const nx=b?clamp(a.x+dx/n,b.x,b.x+b.w):a.x+dx/n;
+  const ny=b?clamp(a.y+dy/n,b.y,b.y+b.h):a.y+dy/n;
+  if(nx!==a.x&&canStep(sc,a,nx,a.y))a.x=nx;
+  if(ny!==a.y&&canStep(sc,a,a.x,ny))a.y=ny
+ }
+}
 function walkTo(a,x,y,sp){return new Promise(r=>{a.goal={x,y,sp:sp||a.speed||1,r}})}
 /* nada de teletransporte na frente da câmera: perto -> caminha; longe -> corte com fade */
 async function placeP(x,y,sp=1.6){const d=Math.hypot(P.x-x,P.y-y);if(d<2){P.x=x;P.y=y;return}if(d<200){await walkTo(P,x,y,sp);return}await fadeTo(1,10);P.x=x;P.y=y;camSnap(G.scene,x,y-30);await fadeTo(0,16)}
@@ -50,7 +58,7 @@ async function placeP(x,y,sp=1.6){const d=Math.hypot(P.x-x,P.y-y);if(d<2){P.x=x;
 function shoveTo(x,y,T=12){P.shv={sx:P.x,sy:P.y,x,y,t:0,T};P.stun=Math.max(P.stun||0,T)}
 /* investida curta com rastro: o corpo atravessa o espaço em vez de sumir e reaparecer */
 async function dashTo(a,x,y,n=8){const sx=a.x,sy=a.y;setFacing(a,x-sx,y-sy);for(let i=1;i<=n;i++){const k=ease(i/n);a.x=sx+(x-sx)*k;a.y=sy+(y-sy)*k;ghost(a);await wait(1)}}
-function stepGoal(a){const g=a.goal,dx=g.x-a.x,dy=g.y-a.y,l=Math.hypot(dx,dy);if(l<=g.sp){a.x=g.x;a.y=g.y;a.goal=null;a.moving=false;g.r();return}a.x+=dx/l*g.sp;a.y+=dy/l*g.sp;setFacing(a,dx,dy);a.moving=true;a.anim++}
+function stepGoal(a){Passos.step(a)}
 function updActors(sc){for(const a of sc.actors)if(a!==P){if(a.goal)stepGoal(a);else if(!a.keepMoving)a.moving=false;if(a.fly){const f=a.fly;f.t++;const k=f.t/f.T;a.x=f.sx+(f.tx-f.sx)*k;a.y=f.sy+(f.ty-f.sy)*k;a.z=Math.sin(k*Math.PI)*f.h;if(f.t>=f.T){a.fly=null;a.z=0;a.lie=true;burst(a.x,a.y,12,['#8d8a94','#6c6873'],1.2)}}}}
 function vOf(a){if(a!==P)return a.v||'';return(P.eyesV?'v':'')+(P.necro?((G.t>>4)&1?'nq':'n'):'')+(P.dirty?'d':'')+(P.cry?'c':'')}
 function handPoint(a){
@@ -304,7 +312,7 @@ function updPlayer(sc){
  const p=P;
  if(p.goal){stepGoal(p);return}
  if(p.shv){
-  const s=p.shv,k=ease(++s.t/s.T);p.x=s.sx+(s.x-s.sx)*k;p.y=s.sy+(s.y-s.sy)*k;
+  const s=p.shv,k=ease(++s.t/s.T);move(p,s.sx+(s.x-s.sx)*k-p.x,s.sy+(s.y-s.sy)*k-p.y,sc);
   p.moving=false;if(s.t>=s.T)p.shv=null;return
  }
  const free=!G.cut&&!dlg.on&&!G.cine&&!p.lie&&!p.crouch&&!G.menu&&!p.dead;

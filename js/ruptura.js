@@ -216,8 +216,7 @@ SCN.studio={
    if(sc.trail.length>12||sc.trail.length&&dist(P.x,P.y,a.x,a.y)>24){
     const [x,y]=sc.trail[0],dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy)||1;
     const n=Math.min(l,sc.trail.length>18?2.7:1.68);
-    setFacing(a,dx,dy);a.x+=dx*n/l;a.y+=dy*n/l;a.moving=true;a.anim++;
-    if(l<=n)sc.trail.shift()
+    if(Passos.toward(sc,a,x,y,n,true))sc.trail.shift()
    }
   }
   sc.time++;

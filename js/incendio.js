@@ -193,7 +193,7 @@ const Incendio=(()=>{
    })
   }
   if(id==='patio_interno'){
-   Campus.link(sc,Campus.south,'Subir pela escada de incêndio',()=>Campus.goTo('roof',Campus.east,'fire'));
+   Campus.link(sc,Campus.south,'Subir pela escada de incêndio',()=>Campus.goTo('roof',[493,145,0,-15],'fire'));
    if(!s.huntersSeen){
     s.huntersSeen=true;
     for(const [i,who] of ['lucios','jinichi'].entries()){
@@ -351,12 +351,14 @@ const Incendio=(()=>{
   }
   if(visible(272)){
    // Na cuba rachada, só resta o retorno lateral sob pressão.
+   ctx.save();ctx.translate(0,18);
    px(271,148,6,12,'#452f32');px(274,149,2,11,'#b09272');
    px(272,151,9,4,'#63464a');px(273,151,8,1,'#fff0c6');
    for(let i=0;i<7;i++){
     const u=(i*15+t)%100/100;
     px(275+u*7,157+u*12,2,2,'#8dbbc5')
    }
+   ctx.restore()
   }
  }
  function doorSigns(sc){

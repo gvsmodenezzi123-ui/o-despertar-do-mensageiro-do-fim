@@ -47,6 +47,7 @@ function whoOf(who){if(!who)return{id:null,name:''};const i=who.indexOf(':');ret
 function say(who0,text,ex){const W=whoOf(who0),who=W.id;return new Promise(r=>{dlg.on=true;dlg.res=r;dlg.ch=null;dlg.shotAt=G.t;dlg.shotEx=ex;dlg.role=W.name;dlg.who=who;const sub=$('sub');sub.hidden=false;sub.classList.toggle('narr',!who);$('schoice').innerHTML='';$('schoice').hidden=true;
  const nm=$('snm');nm.textContent=W.name;nm.style.color=who?NCOL[who]||'#fff':'';
 
+ if(who)FACES.show($('spc'),speakerId(who),ex,portraitV(who));
  dlg.chunks=chunkText(text,who);dlg.ci=0;showChunk()})}
 const narr=t=>say(null,t);
 function choose(opts,prompt){return new Promise(r=>{dlg.on=true;dlg.res=null;dlg.who=null;dlg.ch={opts,sel:0,r};const sub=$('sub');sub.hidden=false;sub.classList.add('narr');$('snm').textContent='';dlg.chunks=[prompt||'Escolha:'];dlg.ci=0;showChunk();
@@ -91,11 +92,11 @@ function shibuyaJournal(){
   street:'O portão fica a leste. A galeria e a praça levam de volta ao bairro.',
   studio:'Válvula vermelha no alto à direita. Alcance Nao e volte pela porta sul.',
   campus:G.name==='campus'?Campus.direction(G.scene):'',
-  school:'Entre na 2-B. Escada oeste para a recepção. A leste, o terraço.',
+  school:'Entre na 2-B. Escada sudoeste para a recepção. A leste, o terraço.',
   classroom:G.scene.blackout?'Ajude Mori à direita ou observe a janela no alto à esquerda.':'Sente-se para começar a aula ou saia ao sul.',
   corridor:p.haruExit?'Volte pelos colegas ou entre na Ala B no fim do corredor, após a 2-A.':'Cano a oeste. Haru na 2-A a leste. Escute Ren, entre em Artes e ligue a 2-B.'+(c1Unlocked()?' Atalho pela Ala B a oeste.':''),
-  schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':c1Unlocked()?'Na Ala B, use a passagem leste para a 2-A. Leve o cano.':'Pegue o cano no corredor e procure Haru na 2-A.',
-  yard:G.scene.phase===4?'Golpes recuperam Tensão. Acerte a garra 3 vezes ou devolva uma esfera. Na abertura, ataque a cabeça. Esquivas perfeitas e rebatidas reforçam o Pulso. No Eclipse, entre no olho claro.':G.scene.phase===3?'Quebre três escamas antes que a barreira caia. Rebata com Golpe ou inicie a guarda no impacto. Acerte a garra três vezes antes da queda.':'Leve Haru à saída iluminada no canto inferior esquerdo. Segure o golpe perto dela se cair.',
+  schoolLoop:p.haruExit?'Chegue ao ginásio pelo pátio. Nível 4.':c1Unlocked()?'Na Ala B, use a passagem oeste para a 2-A. Leve o cano.':'Pegue o cano no corredor e procure Haru na 2-A.',
+  yard:G.scene.phase===4?'Golpes recuperam Tensão. Acerte a garra 3 vezes ou devolva uma esfera. Na abertura, ataque a cabeça. Esquivas perfeitas e rebatidas reforçam a Esfera. Custa 50 de Tensão Vital e atinge a cabeça após o lançamento. No Eclipse, entre no olho claro.':G.scene.phase===3?'Quebre três escamas antes que a barreira caia. Rebata com Golpe ou inicie a guarda no impacto. Acerte a garra três vezes antes da queda.':'Leve Haru à saída iluminada no canto inferior esquerdo. Segure o golpe perto dela se cair.',
   epi:'Explore as ruínas e procure Lúcios.'
  };
  const key=G.name==='room'?G.scene.R.from:G.name==='campus'&&G.scene.ruin?(G.scene.period==='ash'?'epi':'schoolLoop'):G.name;
@@ -122,7 +123,7 @@ function shibuyaJournal(){
  }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)},{t:'MISSÕES',fn:()=>ROTAS.journal(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -148,7 +149,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
  if(showHud&&P)$('hud').style.opacity=P.x-cam.x<113&&P.y-cam.y<72&&!P.hidden?'.28':'';ui.classList.toggle('climax',cl);
  if(SHOP.on)FACES.show($('spf'),SHOPS[SHOP.id].who,'smile');
  if(showHud){if(!cl){
-  FACES.show($('pf'),P.id==='estein'?'estein':'hakkai','n');
+  FACES.show($('pf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
   const nb=document.querySelector('#hud .hnm b'),nm=P.id==='estein'?'ESTEIN':'SHIN HAKKAI';
   if(nb&&nb.textContent!==nm)nb.textContent=nm;
   setT('hlv',P.id==='estein'?'ZEUS':'NV '+progView().lv)
@@ -156,15 +157,17 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
   /* só o que importa agora: fora de combate, só a vida; em combate, vida + Tensão + Risco; no Modo Clímax, vida + um estado */
   const combat=!!(G.scene&&G.scene.combat),showTen=cl?G.climaxBar!=='risk':(combat||P.ten>0),showRisk=cl?G.climaxBar==='risk':combat&&(P.risk>1||P.ten>=30);
   $('rten').hidden=!showTen;$('rrk').hidden=!showRisk;
-  const hp=$('bhp');hp.style.width=Math.min(100,60+P.hpMax*.4)+'%';setT('hhpn',Math.ceil(P.hp)+'/'+P.hpMax);{const k=P.hp/P.hpMax;UIc.gh=UIc.gh==null||k>UIc.gh?k:(UIc.ghD>0?(UIc.ghD--,UIc.gh):Math.max(k,UIc.gh-.012));if(k<UIc.ghK)UIc.ghD=18;UIc.ghK=k;$('bhpg').style.width=(UIc.gh*100).toFixed(1)+'%'}$('bxp').style.width=Math.round(progView().xpK*100)+'%';hp.classList.toggle('low',P.hp<30);setW(hp.querySelector('i'),P.hp/P.hpMax);setW($('bten').firstChild,P.ten/100);$('bten').classList.toggle('v',!!(P.necro||P.eyesV||cl));setT('lten',G.tenLabel||'');
+  const hp=$('bhp');hp.style.width=Math.min(100,60+P.hpMax*.4)+'%';setT('hhpn',Math.ceil(P.hp)+'/'+P.hpMax);{const k=P.hp/P.hpMax;UIc.gh=UIc.gh==null||k>UIc.gh?k:(UIc.ghD>0?(UIc.ghD--,UIc.gh):Math.max(k,UIc.gh-.012));if(k<UIc.ghK)UIc.ghD=18;UIc.ghK=k;$('bhpg').style.width=(UIc.gh*100).toFixed(1)+'%'}$('bxp').style.width=Math.round(progView().xpK*100)+'%';hp.classList.toggle('low',P.hp<30);setW(hp.querySelector('i'),P.hp/P.hpMax);setW($('bten').firstChild,P.ten/100);$('bten').classList.toggle('v',!!(P.necro||P.eyesV||cl));setT('lten',G.name==='yard'&&G.scene.phase===4?Math.floor(P.ten)+' / 100':G.tenLabel||'');
   setW($('brk').firstChild,P.risk/100);{const can=P.ten>=30&&combat&&!G.cut,nx=Math.min(100,P.risk+24),danger=can&&P.risk+24>=100||P.risk>=76,b=$('brk').querySelector('b');$('brk').classList.toggle('cost',can);$('brk').classList.toggle('danger',danger);if(can){b.style.left=P.risk+'%';b.style.width=(nx-P.risk)+'%'}else{b.style.width='0'}}}
  {const bb=!side&&G.bossBar&&!CINE&&G.fade<.5?G.bossBar():null;$('bossbar').hidden=!bb;if(bb){setT('bbn',bb.n);setW($('bbb').querySelector('i'),Math.max(0,bb.hp/bb.max));{const k=Math.max(0,bb.hp/bb.max);UIc.bg=UIc.bg==null||k>UIc.bg?k:(UIc.bgD>0?(UIc.bgD--,UIc.bg):Math.max(k,UIc.bg-.008));if(k<UIc.bgK)UIc.bgD=20;UIc.bgK=k;$('bbg').style.width=(UIc.bg*100).toFixed(1)+'%'}$('bbb').classList.toggle('low',bb.hp/bb.max<.3)}}
  const nb=G.npcBar&&!CINE&&!cl?G.npcBar():null;$('npc').hidden=nb==null;if(nb!=null){$('npc').style.top=($('hud').offsetHeight+($('hud').offsetTop||0)+8)+'px';setW($('npc').querySelector('i'),nb/100)}
  const o=CINE||G.menu||cl?'':Manha.active()&&!G.cut?Guia.hud():G.scene?.crise?Guia.fireHud():OBJ;setT('obj',o);const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
- const hudEnd=$('hud').offsetTop+$('hud').offsetHeight+6;
- const extra=Math.max($('npc').hidden?0:$('npc').offsetHeight+6,skill?.offsetHeight?skill.offsetHeight+4:0);
- $('obj').style.top=narrow&&showHud?(hudEnd+extra)+'px':'';
- if(climate)climate.style.top=showHud&&o?($('obj').offsetTop+$('obj').offsetHeight+3)+'px':'';
+ if(narrow&&showHud){
+  const hudEnd=$('hud').offsetTop+$('hud').offsetHeight+6;
+  const extra=Math.max($('npc').hidden?0:$('npc').offsetHeight+6,skill?.offsetHeight?skill.offsetHeight+4:0);
+  $('obj').style.top=(hudEnd+extra)+'px'
+ }else $('obj').style.top='';
+ if(climate)climate.style.top=showHud&&o&&!climate.hidden?($('obj').offsetTop+$('obj').offsetHeight+3)+'px':'';
  setT('hint',dlg.on||G.menu||CINE||cl?'':HINT);ui.classList.toggle('bossOn',!$('bossbar').hidden);
  if(QTE&&!cl){$('qte').hidden=false;setT('qte-a',QTE.a);setT('qte-b',QTE.b)}else $('qte').hidden=true;
  $('bskip').hidden=G.name!=='prologue';const nm=G.name==='title'||G.name==='prologue'||!!G.menu;$('bmenu').hidden=nm;$('binv').hidden=['a3kaiser','a3estein'].includes(G.name)||G.cut||dlg.on||G.paused||nm||INV.on||(!G.hud&&(!Manha.active()||G.cut))}
@@ -202,7 +205,7 @@ function onLayout(){const caps=$('caps');caps.innerHTML='';for(const bt of CTRL.
 function updCaps(){
  const skill=$('caps').querySelector('[data-a=pulse]');
  if(skill){
-  const label=G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
+  const label=G.name==='yard'&&G.scene.phase===4?'ESFERA · '+Esfera.cost:G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
   if(skill.textContent!==label)skill.textContent=label
  }
  const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}
@@ -225,8 +228,9 @@ let frameMs=TICK_MS;
 function frame(now){
  frameMs=Math.max(0,now-last);last=now;
  acc=Math.min(TICK_MS*4-1e-6,acc+Math.min(50,frameMs));
+ const draw=acc+1e-9>=TICK_MS||!G.t;
  while(acc+1e-9>=TICK_MS){step();acc-=TICK_MS}
- if(!INV.on)render();requestAnimationFrame(frame)
+ if(draw&&!INV.on)render();requestAnimationFrame(frame)
 }
 window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;window.__render=render;
 
@@ -268,5 +272,10 @@ drawControls=function(){screenBegin();if(hideOverlay())return;
   for(const sx of[6,W-7]){ctx.fillStyle='#f3c96b';ctx.fillRect(sx-1,y+6,3,1);ctx.fillRect(sx,y+5,1,3);ctx.fillStyle='#5a3a10';ctx.fillRect(sx,y+9,1,1)}
   ctx.globalAlpha=.06;ctx.fillStyle='#b77cff';for(let i=0;i<W;i+=6)for(let j=y+8;j<y+h;j+=6)if(((i+j)/6|0)%4===0)ctx.fillRect(i,j,1,1);ctx.globalAlpha=1}
  const show=PANEL&&(PANEL.mode==='panel'||!G.menu);if(show&&CTRL.stick){const st=CTRL.stick,a=PANEL.mode==='overlay'?overlayAlpha(.62):1;ctx.globalAlpha=a;const b=ctlBase(st.r);ctx.drawImage(b,Math.round(st.cx-b.width/2),Math.round(st.cy-b.height/2));const kr=Math.round(st.r*.44),k=ctlKnob(kr);ctx.drawImage(k,Math.round(st.cx+stickV.x*st.r*.55-k.width/2),Math.round(st.cy+stickV.y*st.r*.55-k.height/2));
-  for(const bt of CTRL.btns){const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2)+(on?1:0))}ctx.globalAlpha=1}};
+  for(const bt of CTRL.btns){const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2)+(on?1:0));
+   if(bt.a==='pulse'&&P&&G.name==='yard'&&G.scene.phase===4){
+    const color=P.ten>=Esfera.cost&&!P.skillCd?'#b8ffff':'#efa1b7',X=Math.round(bt.x),Y=Math.round(bt.y+bt.r*.58);
+    ctx.fillStyle='#25102f';ctx.fillRect(X-8,Y-1,17,10);text(''+Esfera.cost,X,Y,color,1,'c')
+   }
+  }ctx.globalAlpha=1}};
 

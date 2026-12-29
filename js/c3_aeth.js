@@ -230,7 +230,7 @@ SCN.a3room={aeRoom:true,
     if(!hit)continue;
     if(sc.id==='bacia'&&ex.to==='d3'&&!S.camp&&levelBarrier(sc,'Vila',accessLv.village))break;
     if(sc.id==='d3'&&ex.to==='d5'&&!S.camp){move(P,-10,0,sc);bark('lucios','— A noite aqui mata. Acampamos primeiro.',120);break}
-    sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('a3room',{id:ex.to,at:ex.at})})();break}}
+    sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('a3room',{id:ex.to,at:ex.at,side:ex.side})})();break}}
   ROTAS.tick(sc);aeHud(sc)},
  talisOn(k){if(k==='t4'||k==='t5')return this.id!=='d4'||!this.en.some(e=>!e.dead&&e.k==='verme');return true},
  lights(sc){const n=aeNight(),R=sc.R,L=[{x:P.x,y:P.y-20,r:60+(1-n)*40,a:.5}];if(R.fire)L.push({x:R.fire[0],y:R.fire[1]-6,r:110,a:.95,c:'#ff9a3a',ca:.2*n});if(R.well)L.push({x:R.well[0],y:R.well[1]-10,r:46,a:.5,c:'#7ad0ff',ca:.1});

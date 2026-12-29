@@ -181,9 +181,10 @@ const MeiryoArt=(()=>{
    }
    for(const y of [0,53,112])panel(0,y,W,7,'#765361','#ecc99e');
    rail(0,W,91);tree(37,126,false);tree(226,128,true);tree(321,127,true);
+   g.save();g.translate(0,18);
    for(let j=0;j<3;j++){disk(274,175-j*3,51,15,'#57495c');disk(274,173-j*3,50,14,'#c3aa90')}
    disk(274,166,45,11,'#668f98');disk(274,162,16,6,'#45536b');panel(269,135,11,30,'#bfa493','#e2d0b6');
-   disk(274,136,24,6,'#514358');disk(274,134,23,5,'#a5c1ba');
+   disk(274,136,24,6,'#514358');disk(274,134,23,5,'#a5c1ba');g.restore();
    for(let i=0;i<260;i++)b(rand(W),136+rand(190),rand(3)+1,2,'#fac5b995')
   }
   if(gym){
@@ -314,7 +315,6 @@ const MeiryoArt=(()=>{
     ctx.fillStyle='#f0e4df9c';ctx.fillRect(Math.floor((t*.16+i*53)%560),Math.floor((t*.3+i*78)%330),2,1)
    }
   }
-  if(id==='court'&&!ruin)LUZ.fountain(274,166);
   if(ruin&&!after){
    if(id==='lobby')for(const x of [234,262,313])LUZ.flame(x,138,x===262?1.1:.7);
    else for(const x of [105,364])LUZ.flame(x,128,.65)

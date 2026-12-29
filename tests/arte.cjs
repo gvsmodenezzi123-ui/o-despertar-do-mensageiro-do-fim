@@ -38,6 +38,7 @@ for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 
 setTimeout(()=>{
  ready.forEach(f=>f())
+ if(process.env.TEST_MUNDO)return vm.runInThisContext(fs.readFileSync('tests/mundo.cjs','utf8'),{filename:'tests/mundo.cjs'})
  if(process.env.TEST_JOURNEY)return vm.runInThisContext(fs.readFileSync('tests/jornada.cjs','utf8'),{filename:'tests/jornada.cjs'})
  vm.runInThisContext('('+run.toString()+')()').catch(e=>{console.error(e);process.exit(1)})
 },800)
@@ -170,7 +171,9 @@ async function shibuyaPaths(){
  D.hp=200;D.cd=1;sc.dragonAI();check(sc.hz.slice(-2).map(h=>h.k).join()==='tail,lane','combinação');
  P.ten=.01;await ticks(2);check(P.dead,'dreno real');
  reset();go('yard',{phase:4,vn:4,retry:true});await ticks(30);
- D.hp=1;P.ten=30.08;pressed.pulse=true;await ticks(2);
+ D.hp=1;P.ten=50;pressed.pulse=true;await ticks(2);
+ check(!P.dead&&!sc.finaleOn&&D.hp===1&&sc.sphere,'última esfera ainda em voo');
+ await ticks(54);
  check(sc.finaleOn&&!P.dead,'golpe final antes do esgotamento');
  reset();console.log('Rotas de Shibuya, resgates e Voto OK')
 }
@@ -274,7 +277,7 @@ async function meiryoPaths(){
  await visit('Pedir o lanche','campus',180);await visit('Dividir o café com Kuro','campus',230);
  check(s.lunch&&s.breakfast,'cantina');
  await visit('Voltar à recepção','campus');await visit('Ir ao pátio','campus');
- await visit('Ver o esboço de Nao','campus',220);
+ await visit('Ver o esboço de Nao','campus',370);
  await visit('Entrar no ginásio','campus');
  P.x=350;P.y=211;pressed.atk=true;
  for(let i=0;i<570;i++){
@@ -440,7 +443,10 @@ async function executorChecks(){
  check(P.hp<P.hpMax,'faixa quente do eclipse');
  G.hitstop=0;P.stun=0;P.ten=60;pressed.pulse=true;
  const previous=D.hp;
- await ticks(1);check(sc.chain===0&&D.hp<previous&&P.ten<31,'carga descarregada no Pulso');
+ await ticks(1);check(sc.chain===0&&D.hp===previous&&P.ten===10&&sc.sphere,'esfera consome 50 antes de viajar');
+ await ticks(11);check(sc.sphere&&sc.sphere.flight===1&&D.hp===previous,'trajetória da esfera');
+ render();saveFrame('esfera',cv);await ticks(40);
+ check(D.hp<previous&&P.ten<10,'dano da esfera ao tocar o Executor');
  G.ck=saved;
  if(storage==null)localStorage.removeItem(MORNING_SAVE);else localStorage.setItem(MORNING_SAVE,storage);
  console.log('Cobertura, checkpoint, resgate, Voto, guarda e Eclipse OK')
@@ -623,10 +629,10 @@ const toward=(x,y,d=2)=>dir(Math.abs(P.x-x)>d?x-P.x:0,Math.abs(P.y-y)>d?y-P.y:0)
 const walk=async(x,y,n=650)=>{await play(n,i=>toward(x,y),()=>dist(P.x,P.y,x,y)<4);clear();if(dist(P.x,P.y,x,y)>9){throw Error('stuck '+x+','+y)}};
 const use=async(n=46)=>{pressed.atk=true;await play(n)};
 await play(159);await walk(120,206);await use(100);await walk(20,183);await use();
-await walk(200,188);await walk(204,119);await use();
+await walk(918,225);await walk(200,225);await walk(204,119);await use();
 await walk(202,161);await walk(478,161);await walk(481,112);
 pressed.atk=true;await play(117,i=>{if(dlg.ch&&dlg.ch.sel===0)pressed.down=true});
-await walk(475,225);await walk(933,225);await walk(961,180);await use(32);
+await walk(475,225);await walk(44,225);await walk(18,180);await use(32);
 for(let i=0;i<1100;i++){
  const sc=G.scene;if(P.dead||!sc.en?.length)break;
  const e=sc.en.filter(e=>!e.dead).sort((a,b)=>dist(P.x,P.y,a.x,a.y)-dist(P.x,P.y,b.x,b.y))[0];if(!e){await ticks(1);continue}
@@ -639,7 +645,7 @@ clear();if(P.dead||!G.scene.waves[4].done)throw Error('fight');
 await walk(921,117);
 await play(440,i=>{if(!G.cut&&!G.prog.haruExit){held.up=true;if(P.atkT<=4)pressed.atk=true}});
 clear();if(!G.prog.haruExit)throw Error('Haru');
-await walk(960,180);await use();await walk(922,232);await walk(780,232);await walk(781,110);await use();
+await walk(960,180);await use();await walk(62,225);await walk(780,225);await walk(781,110);await use();
 await walk(476,225);await walk(464,171);await use(260);if(G.name!=='yard')throw Error('gym');
 check(s.tank===1&&G.stats.hits>0&&G.stats.brasas>=2&&G.prog.haruExit,'percurso a leste');
  console.log('Do corredor à escada por comandos OK',G.stats.brasas,'inimigos,',G.stats.taken,'de dano recebido');

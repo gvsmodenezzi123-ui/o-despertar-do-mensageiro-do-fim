@@ -174,7 +174,7 @@ const Queda=(()=>{
   await walkTo(P,P.x,276,2.5);await walkTo(P,210,292,2.5);sfx.door();await fadeTo(1,9);go('corridor',{})
  }
  function train(skip){
-  G.practice={col:G.col,prog:G.prog,stats:G.stats};
+  G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
   const prog=newProg();Object.assign(prog,{lv:2,xp:95,tut:true});
   start({name:skip?'corridor':'classroom',prog,arg:{ruptura:true}})
  }

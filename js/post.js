@@ -57,8 +57,17 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
    const tex=u=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
    this.ts=tex(0);this.tm=tex(1);TELE.up=0;
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-   for(const n of['S','M','R','VW','T','CAM','ATM','TN','WV','CH','VG','FC','DS','GT','BL','ZC','MK','PU','QF','RK'])this.u[n]=gl.getUniformLocation(p,n);
+   for(const n of['S','M','R','VW','T','CAM','ATM','TN','WV','CH','VG','FC','DS','GT','BL','ZC','MK','PU','QF','RK','ENV','ORB'])this.u[n]=gl.getUniformLocation(p,n);
    gl.uniform1i(this.u.S,0);gl.uniform1i(this.u.M,1);
+   // Uma textura periódica de 4 KiB substitui quatro hashes por amostra
+   // de fumaça. Semente local para manter o sorteio do combate intacto.
+   this.noise=tex(2);
+   const bytes=new Uint8Array(64*64);let seed=71231;
+   for(let i=0;i<bytes.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;bytes[i]=seed>>>24}
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,bytes);
+   for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);
+   gl.uniform1i(gl.getUniformLocation(p,'NS'),2);this.W=0;
    c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ok=false;this.on=false;this.fall('contexto WebGL perdido')});
    c.addEventListener('webglcontextrestored',()=>{this.ok=false;this.cv&&this.cv.remove();this.cv=null;this.setQ(QL,true)});
    cv.parentNode.insertBefore(c,cv);this.cv=c;this.gl=gl;this.pr=p;this.ok=true;return true}
@@ -107,6 +116,12 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
   gl.uniform1f(u.DS,this.ds);const g=this.gate;gl.uniform4f(u.GT,this.sx(g.x),this.sy(g.y),g.s,g.p);
   const b=this.blade;gl.uniform4f(u.BL,this.sx(b.x),this.sy(b.y),17*z,b.s);
   gl.uniform4f(u.ZC,ZM.on?ZM.cs[0]:0,ZM.on?ZM.cs[1]:0,z,ZM.on?1:0);gl.uniform1f(u.MK,mk);gl.uniform1f(u.PU,RM?0:this.punch);gl.uniform1f(u.QF,QUAL[QL].fbm);gl.uniform1f(u.RK,QUAL[QL].taps);
+  const sc=G.scene,o=sc?.sphere;
+  const water=G.name==='river',hot=!!sc?.crise||G.name==='yard'&&!sc?.crater;
+  const sun=G.name==='a3room'||G.name==='a3mag'?1:water||G.name==='street'||sc?.period==='day'?.62:0;
+  gl.uniform4f(u.ENV,water?1:0,hot?1:0,sun,RM?0:1);
+  if(o)gl.uniform4f(u.ORB,this.sx(o.x),this.sy(o.y),o.r*z,o.final?Math.max(0,1-(G.t-o.start)/65):o.impact?Math.max(0,1-o.impact/15):1);
+  else gl.uniform4f(u.ORB,0,0,1,0);
   gl.drawArrays(gl.TRIANGLES,0,3);
   /* cv vira só a camada dos controles de toque */
   screenBegin();ctx.clearRect(0,0,W,H);return true}};
@@ -123,9 +138,9 @@ const TELE={cv:null,cx:null,used:false,on:false,up:0,
 const POST_VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const POST_FS=`
 varying vec2 v;
-uniform sampler2D S,M;uniform vec2 R,CAM;uniform vec4 VW,ATM,VG,FC,GT,BL,ZC,WV[4];uniform vec3 TN;uniform float T,CH,DS,MK,PU,QF,RK;
+uniform sampler2D S,M,NS;uniform vec2 R,CAM;uniform vec4 VW,ATM,VG,FC,GT,BL,ZC,WV[4],ENV,ORB;uniform vec3 TN;uniform float T,CH,DS,MK,PU,QF,RK;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}
+float nz(vec2 p){return texture2D(NS,(p+.5)/64.).r;}
 float fb(vec2 p){float n=nz(p);if(QF>1.5)n=n*.65+nz(p*2.03+7.1)*.35;return n;}
 float mask(vec2 p){if(MK<.5)return 0.;vec2 m=ZC.w>.5?VW.xy+ZC.xy+(p-VW.xy)/ZC.z:p;float a=texture2D(M,m/R).a;
  if(RK>.5){a=max(a,texture2D(M,(m+vec2(2.,0.))/R).a);a=max(a,texture2D(M,(m-vec2(2.,0.))/R).a);a=max(a,texture2D(M,(m+vec2(0.,2.))/R).a);a=max(a,texture2D(M,(m-vec2(0.,2.))/R).a);}
@@ -134,21 +149,61 @@ void main(){
  vec2 p=v*R;
  if(p.x<VW.x||p.y<VW.y||p.x>VW.x+VW.z||p.y>VW.y+VW.w){gl_FragColor=texture2D(S,v);return;}
  float pr=mask(p);
+ if(pr>.99){gl_FragColor=texture2D(S,v);return;}
+ vec2 world=(p-VW.xy)/ZC.z+CAM+ZC.xy;
+ float time=T*ENV.w;
+ float water=0.;
+ if(ENV.x>.5)water=smoothstep(128.,134.,world.y)*(1.-smoothstep(151.,158.,world.y));
+ float crest=0.;
+ float field=0.;
+
  /* deslocamentos: ondas de choque radiais e o campo da barreira */
  vec2 off=vec2(0.);
  for(int i=0;i<4;i++){vec4 w=WV[i];if(w.w>.01){vec2 d=p-w.xy;float r=length(d)+.001;float b=exp(-(r-w.z)*(r-w.z)/28.);off+=d/r*b*w.w;}}
  if(GT.z>.01){float dx=p.x-GT.x;float b=exp(-dx*dx/180.)*(1.-smoothstep(40.,110.,abs(p.y-GT.y)));off.x+=sin(p.y*.23+T*7.)*b*GT.z*(1.4+GT.w*2.4);}
- off*=1.-pr;
+ // Deslocamentos curtos, ancorados no chão. A máscara de golpes e
+ // o modo de movimento reduzido têm prioridade sobre a refração.
+ if(water>.001){
+  crest=sin(world.x*.081+world.y*.76+time*2.7)+sin(world.y*1.47-time*2.);
+  off.x+=water*crest*.98;
+ }
+ if(ENV.y>.5&&world.y<195.&&ENV.w>.5){
+  float hot=1.-smoothstep(96.,195.,world.y);
+  off.x+=hot*1.1*sin(world.y*.29+time*5.3+world.x*.016);
+ }
+ if(ORB.w>.001&&abs(p.x-ORB.x)<ORB.z*4.&&abs(p.y-ORB.y)<ORB.z*4.){
+  vec2 delta=p-ORB.xy;float r=length(delta)/max(ORB.z,1.);
+  field=ORB.w*(1.-smoothstep(.65,3.75,r));
+  off+=delta/(length(delta)+.5)*sin(r*6.-time*9.)*field*1.8;
+ }
+ off*=(1.-pr)*ENV.w;
  vec2 q=clamp(p+off,VW.xy+.5,VW.xy+VW.zw-.5);
  vec2 c0=(q-VW.xy)/VW.zw-.5;float e=dot(c0,c0);
  vec3 col;
  if(CH>.01&&pr<.5){vec2 dc=normalize(c0+.0001)*CH*smoothstep(.04,.3,e);col=vec3(texture2D(S,(q+dc)/R).r,texture2D(S,q/R).g,texture2D(S,(q-dc)/R).b);}
  else col=texture2D(S,q/R).rgb;
  vec3 base=col;
- vec2 wp=q+CAM;float ny=(q.y-VW.y)/VW.w;
+ vec2 wp=world;float ny=(q.y-VW.y)/VW.w;
  if(QF>.5&&pr<.5){
+  // Luz oblíqua entre árvores e telhados. A posição não desliza
+  // quando a câmera acompanha o personagem ou aproxima o cenário.
+  if(ENV.z>.01){
+   float lane=wp.x*.042+wp.y*.022+time*.12;
+   float sun=smoothstep(.22,1.7,sin(lane)+.73*sin(lane*2.27+1.3));
+   col+=vec3(.109,.078,.035)*sun*ENV.z*(1.-ny)*(.42+col);
+  }
+  if(ENV.y>.01){
+   float smoke=fb(wp*vec2(.012,.021)+vec2(-time*.16,time*.38));
+   col=mix(col,vec3(.23,.105,.18),smoothstep(.48,.98,smoke)*.29*(1.-ny));
+   col+=vec3(.115,.044,.009)*smoothstep(.19,.59,col.r-col.b)*(.36+.73*smoke);
+  }
+  if(water>.01){
+   col+=water*smoothstep(1.25,1.96,crest)*vec3(.48,.35,.16);
+   col+=vec3(.018,.067,.086)*water;
+  }
+  if(field>.01)col+=field*vec3(.17,.085,.32);
   /* Shibuya: poeira e fumaça em camadas, ancoradas no mundo */
-  if(ATM.x>.01){float n=fb(wp*vec2(.011,.022)+vec2(T*.12,-T*.03));col=mix(col,vec3(.56,.49,.41),ATM.x*.17*smoothstep(.42,.9,n));col+=vec3(.05,.035,.02)*ATM.x*(1.-ny)*.6;}
+  if(ATM.x>.01&&ENV.y<.5){float n=fb(wp*vec2(.011,.022)+vec2(T*.12,-T*.03));col=mix(col,vec3(.56,.49,.41),ATM.x*.17*smoothstep(.42,.9,n));col+=vec3(.05,.035,.02)*ATM.x*(1.-ny)*.6;}
   /* Psicopomba: céu esmeralda que pulsa e tinge as sombras */
   if(ATM.y>.01){float pu=.5+.5*sin(T*1.5);col+=vec3(.03,.2,.13)*ATM.y*pow(1.-ny,2.2)*(.45+.55*pu)*.7;float l=dot(col,vec3(.3,.59,.11));col=mix(col,col*vec3(.86,1.07,.98),ATM.y*.35*(1.-l));}
   /* névoa violeta rente ao chão + véu de chuva fantasma */
@@ -265,43 +320,59 @@ const ATLAS={list:[],pack(name,imgs){const L=imgs.filter(i=>i&&i.width&&!i.__a).
 function blit(im,x,y){const a=im.__a;if(a)ctx.drawImage(a.cv,a.sx,a.sy,im.width,im.height,x,y,im.width,im.height);else ctx.drawImage(im,x,y)}
 function packCh1(){if(ATLAS.list.some(a=>a.name==='cap1'))return;const L=[];for(const k in ESPR){const v=ESPR[k];if(Array.isArray(v))L.push(...v);else L.push(v)}ATLAS.pack('cap1',L)}
 function packCh2(){if(ATLAS.list.some(a=>a.name==='cap2'))return true;if(Object.keys(C2I).length<Object.keys(C2ART).length)return false;ATLAS.pack('cap2',Object.values(C2I).map(ART.relief));return true}
-/* pré-aquecimento: texturas de todas as salas e os dois atlas ficam prontos antes de precisar.
-   Roda em fatias ociosas, uma sala por vez, para não travar nada. */
-function prewarm(){const p2=()=>{if(!packCh2())jobs.push(p2)},jobs=[packCh1,p2,()=>c2Init()].concat(Object.keys(C2R).map(id=>()=>c2RoomArt(C2R[id])));
+/* Aquecimento com orçamento por intervalo ocioso. */
+function prewarm(){const jobs=[packCh1];
+ // Mapas grandes e máscaras ficam para a primeira visita. Os dados de
+ // colisão e os atlas só são preparados quando os sprites estão prontos.
+ if(!TOUCH)jobs.push(()=>{if(C2ENVN===C2ENVT)c2Init()});
  const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),50));
- const run=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){console.warn(e)}}if(jobs.length)ric(run)};ric(run)}
+ const run=d=>{
+  const until=performance.now()+4;
+  let count=Math.min(2,jobs.length);
+  while(count-->0&&d.timeRemaining()>3&&performance.now()<until){
+   try{jobs.shift()()}catch(e){console.warn(e)}
+  }
+  if(jobs.length)ric(run)
+ };ric(run)}
 
 /* Bloom no buffer de jogo, sem ler pixels na CPU. A base nítida fica em resolução nativa.
    Na ausência de GL, mantém contraste, cor e luz de impacto com composição 2D. */
 const Lente=(()=>{
- let near,far,rim,top,last='';
+ let near,far,veil,last='',bloomTime=-10,bloomScene,oldX,oldY;
  function finish(){
   if(!G.scene||G.fade>=.985||G.name==='title'||G.name==='prologue')return;
   const {x,y,w,h}=VIEW,hot=G.name==='yard'||G.name==='studio'||G.name==='corridor'||G.name==='schoolLoop'||G.scene.period==='fire',
-   ash=G.name==='epi'||G.scene.period==='ash',key=[x,y,w,h,hot,ash,QL].join();
+   ash=G.name==='epi'||G.scene.period==='ash',key=w+'x'+h+':'+(hot?2:ash?1:0)+QL+Number(POST.on);
   if(key!==last){
-   last=key;
+   last=key;bloomTime=-10;
+   const [mask,g]=mkC(w,h);veil=mask;
    near=mkC(Math.ceil(w/3),Math.ceil(h/3));far=mkC(Math.ceil(w/10),Math.ceil(h/10));
-   rim=ctx.createRadialGradient(x+w*.51,y+h*.46,Math.min(w,h)*.29,x+w*.5,y+h*.5,Math.hypot(w,h)*.53);
+   const rim=g.createRadialGradient(w*.51,h*.46,Math.min(w,h)*.29,w*.5,h*.5,Math.hypot(w,h)*.53);
    rim.addColorStop(0,'#14122e00');rim.addColorStop(1,hot?'#1d0a286e':'#19102e68');
-   top=ctx.createLinearGradient(x,y,x,y+h);
-   top.addColorStop(0,hot?'#e843201b':ash?'#a69ffa24':'#ffbc631a');top.addColorStop(.6,'#8f719400');top.addColorStop(1,'#27225028')
+   const top=g.createLinearGradient(0,0,0,h);
+   top.addColorStop(0,hot?'#e843201b':ash?'#a69ffa24':'#ffbc631a');top.addColorStop(.6,'#8f719400');top.addColorStop(1,'#27225028');
+   g.fillStyle=top;g.fillRect(0,0,w,h);
+   if(!POST.on){g.fillStyle=rim;g.fillRect(0,0,w,h)}
   }
   ctx.save();screenBegin();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   const k=1-(G.fade||0);
   if(QL>0){
    const [c,g]=near,[d,e]=far;
+   // Só o halo difuso pode sobreviver a um quadro em cena parada.
+   // Base, interface, ameaças e luz de impacto continuam a 60 Hz.
+   if(G.t-bloomTime>=2||bloomScene!==G.scene||oldX!==cam.x||oldY!==cam.y||G.cut||G.scene.combat||G.flash){
+   bloomTime=G.t;bloomScene=G.scene;oldX=cam.x;oldY=cam.y;
    g.imageSmoothingEnabled=true;g.globalCompositeOperation='copy';g.drawImage(cv,x,y,w,h,0,0,c.width,c.height);
    g.globalCompositeOperation='color-burn';g.fillStyle='#434343';g.fillRect(0,0,c.width,c.height);
    e.imageSmoothingEnabled=true;e.drawImage(c,0,0,d.width,d.height);
+   }
    ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='screen';
    ctx.globalAlpha=(POST.on?.24:.32)*k;ctx.drawImage(c,x,y,w,h);
    ctx.globalAlpha=(hot?.56:.37)*k;ctx.drawImage(d,x,y,w,h)
   }
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;
-  ctx.fillStyle=top;ctx.fillRect(x,y,w,h);
+  ctx.drawImage(veil,x,y);
   if(!POST.on){
-   ctx.fillStyle=rim;ctx.fillRect(x,y,w,h);
    if(!RM&&POST.punch>.05){
     ctx.globalCompositeOperation='screen';ctx.fillStyle='#ffbf8f';ctx.globalAlpha=k*POST.punch*.14;ctx.fillRect(x,y,w,h)
    }

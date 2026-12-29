@@ -210,6 +210,69 @@ const ROTAS=(()=>{
   }
   ctx.restore()
  }
+ // O mapa pequeno e o grande usam a mesma rota por trechos de trilha.
+ // O cálculo só é refeito ao mudar de clareira ou de destino.
+ const itineraries=new WeakMap();
+ function target(sc){
+  const r=sc.trilha;
+  if(G.prog.sideGoal===(r.labels?'ecos':r.key)){
+   if(r===fuga)return sc.loot[22]?r.end:22;
+   const steps=r===bacia?[22,14,19,23]:[12,21,17,10];
+   return steps.find(i=>!sc.loot[i])??r.end
+  }
+  return r.end
+ }
+ function route(sc){
+  const r=sc.trilha,to=target(sc);
+  let from=0,nearest=Infinity;
+  for(let i=0;i<r.nodes.length;i++){
+   const n=r.nodes[i],d=(n[0]-P.x)**2+(n[1]-P.y)**2;
+   if(d<nearest){nearest=d;from=i}
+  }
+  const keep=itineraries.get(r);
+  if(keep&&keep.from===from&&keep.to===to)return keep;
+  const cost=r.nodes.map(()=>Infinity),prev=[],done=new Set();cost[from]=0;
+  while(done.size<r.nodes.length){
+   let u=-1,best=Infinity;
+   for(let i=0;i<cost.length;i++)if(!done.has(i)&&cost[i]<best){u=i;best=cost[i]}
+   if(u<0||u===to)break;
+   done.add(u);
+   for(const seq of r.routes)for(let k=1;k<seq.length;k++){
+    const a=seq[k-1],b=seq[k],v=u===a?b:u===b?a:-1;
+    if(v<0||done.has(v))continue;
+    const U=r.nodes[u],V=r.nodes[v],d=cost[u]+Math.hypot(V[0]-U[0],V[1]-U[1]);
+    if(d<cost[v]){cost[v]=d;prev[v]=u}
+   }
+  }
+  const points=[];for(let i=to;i!=null;i=prev[i])points.unshift(i);
+  const plan={from,to,points};itineraries.set(r,plan);return plan
+ }
+ function drawRoute(sc,g,sx,sy,width){
+  const r=sc.trilha,{points,to}=route(sc);
+  g.save();g.lineWidth=width;g.strokeStyle=to===r.end?'#ffcc76':'#85ffdd';
+  g.beginPath();
+  for(const i of points){const n=r.nodes[i];g.lineTo(sx(n[0]),sy(n[1]))}
+  g.stroke();
+  const [x,y]=r.nodes[to],radius=width===1?3:6;
+  g.lineWidth=width===1?1:2;g.strokeRect(sx(x)-radius,sy(y)-radius,2*radius+1,2*radius+1);
+  g.restore()
+ }
+ function journal(sc){
+  const r=sc.trilha,island=!!r.labels,basin=r===bacia,id=island?'ecos':r.key;
+  const goal=island?'Cruze a Ponte de Corda · Nv. '+accessLv.bridge:basin?'Chegue à vila a leste · Nv. '+accessLv.village:'Atravesse as dunas até a fronteira.';
+  const quest=island?'Farol das Almas':basin?'Tesouro do Farol':'Soldos da guarda';
+  const done=sc.loot[island?10:basin?23:22];
+  const note=done?'Concluída.':island?'Almas '+ECOS.count(sc)+'/3 · Derrote os guardiões, liberte as almas e acenda o farol.':basin?'Selos '+seals(sc)+'/3 · Reúna os selos e abra o cofre no Farol Extinto.':'Procure a bolsa da guarda na Fenda de Âmbar.';
+  const mark=side=>{
+   if(side)G.prog.sideGoal=id;else delete G.prog.sideGoal;
+   open(sc)
+  };
+  openMenu({title:'MISSÕES',text:[
+   {t:'Capítulo '+(island?2:3)+' · '+r.nodes[r.end][2],x:goal},
+   {t:quest+' · Opcional',x:note},
+   {t:'Rota marcada',x:r.nodes[target(sc)][2]}
+  ],items:[{t:'MARCAR PRINCIPAL',fn:()=>mark(false)},...(!done?[{t:'MARCAR OPCIONAL',fn:()=>mark(true)}]:[]),{t:'VOLTAR',fn:pause}],back:true})
+ }
  function mini(sc){
   const r=sc.trilha;
   if(!r||!G.hud||G.cut||G.menu||dlg.on||sc.near||P.dead)return;
@@ -218,6 +281,7 @@ const ROTAS=(()=>{
   ctx.fillStyle='#291c34';ctx.fillRect(-2,-2,108,62);
   ctx.fillStyle='#bd9355';ctx.fillRect(-1,-1,106,60);
   ctx.drawImage(r.mini,0,0);
+  drawRoute(sc,ctx,x=>Math.round(x*104/W),y=>Math.round(y*58/H),1);
   const dot=(x,y,c,n)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*104/W)-n,Math.round(y*58/H)-n,2*n+1,2*n+1)};
   r.nodes.forEach(([x,y],i)=>{
    const k=r.caches[i];
@@ -229,14 +293,19 @@ const ROTAS=(()=>{
   dot(P.x,P.y,'#150e27',2);dot(P.x,P.y,'#fff',1);
   ctx.restore()
  }
+ const terrain=new WeakMap();
  function atlas(sc){
   const r=sc.trilha,[c,g]=mkC(480,300),sx=x=>Math.round(x*.14)+16,sy=y=>Math.round(y*.14)+10;
+  if(terrain.has(r))g.drawImage(terrain.get(r),0,0);
+  else{
   g.fillStyle='#161227';g.fillRect(0,0,480,300);
   const inside=(x,y)=>!r.blocked((x-16)/.14,(y-10)/.14);
   for(let y=2;y<263;y++)for(let x=1;x<479;x++){
    if(!inside(x,y))continue;
    g.fillStyle=!inside(x,y-1)||!inside(x-1,y)?'#e5b67e':!inside(x,y+2)||!inside(x+1,y)?'#413857':'#62516c';
    g.fillRect(x,y,1,1)
+  }
+  const [tile,painter]=mkC(480,300);painter.drawImage(c,0,0);terrain.set(r,tile)
   }
   function mark(x,y,c){
    g.fillStyle='#22132e';g.fillRect(x-4,y-4,9,9);
@@ -250,6 +319,7 @@ const ROTAS=(()=>{
    g.fillStyle='#151127ed';g.fillRect(x-Math.ceil(t.length*3.5)-2,y-10,Math.ceil(t.length*7)+4,13);
    g.fillStyle='#ffe6bc';g.fillText(t,x,y)
   }
+  drawRoute(sc,g,sx,sy,2);
   for(const [x,y] of r.steps){g.fillStyle='#edc184';g.fillRect(sx(x),sy(y),2,2)}
   r.nodes.forEach(([x,y],i)=>{
    const k=r.caches[i],a=sx(x),b=sy(y);
@@ -273,10 +343,10 @@ const ROTAS=(()=>{
   return c
  }
  function open(sc){
-  openMenu({title:sc.trilha.title||(sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA'),text:[],items:[{t:'VOLTAR',fn:pause}],back:true});
+  openMenu({title:sc.trilha.title||(sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA'),sub:'Destino · '+sc.trilha.nodes[target(sc)][2],text:[],items:[{t:'RETOMAR',fn:()=>{G.paused=false}},{t:'MISSÕES',fn:()=>journal(sc)},{t:'VOLTAR',fn:pause}],back:true});
   const c=atlas(sc);
   c.style.width='min(78vw, 88vh, 580px)';c.style.display='block';c.style.imageRendering='pixelated';
   $('mtext').appendChild(c);fitMenu()
  }
- return {bacia,fuga,build,enter,tick,floor,mini,atlas,open}
+ return {bacia,fuga,build,enter,tick,floor,mini,atlas,open,route,journal}
 })();

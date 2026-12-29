@@ -14,19 +14,40 @@ function go(name,arg){
  clearTimeout(toastT);
  for(const pool of [ENP,EPP,HZP])pool.reset();
  pending.clear();KP.length=KX.length=0;G.safeUntil=G.t+24;
- if(P){P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
+ if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);Manha.enter(name,arg);Incendio.bind(name,arg||{})}
-/* todo objeto do cenário tem pé físico: um retângulo na base da imagem (largura ~70%, poucos px de altura).
-   Assim ninguém atravessa cadeira, bicicleta, poste, armário ou máquina de venda. */
-function autoSolids(sc){if(!sc||!sc.props)return;if(!sc.solids)sc.solids=[];for(const p of sc.props){if(!p||!p.img||p.px==null||p.noSolid)continue;if(p._sol&&sc.solids.includes(p._sol))continue;const iw=p.img.width,ih=p.img.height;if(iw<6||ih<6)continue;
- const fw=Math.max(6,Math.round(iw*(iw>40?.78:.7))),fh=Math.max(3,Math.min(9,Math.round(ih*.16)));const s={x:Math.round(p.px+(iw-fw)/2),y:Math.round(p.y-fh),w:fw,h:fh,auto:1};p._sol=s;sc.solids.push(s)}}
+ G.name=name;G.scene=SCN[name];G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);
+ if(P&&Manha.active()&&arg?.ret?.face){
+  const d=arg.ret;setFacing(P,d.face==='s'?(d.flip?-1:1):0,d.face==='u'?-1:d.face==='d'?1:0)
+ }
+ if(P&&arg?.side){
+  const s=arg.side;setFacing(P,s==='w'?-1:s==='e'?1:0,s==='n'?-1:s==='s'?1:0)
+ }
+ Manha.enter(name,arg);Incendio.bind(name,arg||{});
+ if(Manha.active()||G.scene.crise||name==='belt'||name==='yard')Passos.settle(G.scene)
+}
+// A base ocupa a projeção do móvel no chão. A copa de uma árvore, a
+// luminária e o tampo de uma carteira têm larguras bem diferentes.
+function autoSolids(sc){
+ if(!sc?.props)return;
+ sc.solids??=[];
+ for(const p of sc.props){
+  if(!p?.img||p.px==null||p.noSolid||p.hidden||p._sol&&sc.solids.includes(p._sol))continue;
+  const {width:w,height:h}=p.img;if(w<6||h<6)continue;
+  const desk=PROP.desk?.includes(p.img),post=p.img===PROP.lamp||p.img===PROP.pole;
+  const table=p.img===SR.p?.table||p.img===SR.p?.tdesk;
+  const width=post?6:desk?w-2:table?w-4:Math.max(6,Math.round(w*(w>40?.78:.7)));
+  const depth=post?8:desk?14:table?16:Math.max(4,Math.min(10,Math.round(h*.2)));
+  const s={x:Math.round(p.px+(w-width)/2),y:Math.round(p.y-depth),w:width,h:depth,auto:1};
+  p._sol=s;sc.solids.push(s)
+ }
+}
 /* Y-sorting: tudo que tem pé no chão entra na lista ordenada pela base. behind(): o jogador está atrás e encoberto -> fica translúcido. */
 /* qualquer personagem visível atrás do objeto o deixa translúcido (não só o Hakkai) */
 function behind1(a,x,y,w,h,base){return a&&!a.hidden&&a.y<base-1&&a.x+9>x&&a.x-9<x+w&&a.y>y+4&&a.y-44<y+h}
 function behind(x,y,w,h,base){if(behind1(P,x,y,w,h,base))return true;const L=G.scene&&G.scene.actors;if(L)for(let i=0;i<L.length;i++){const a=L[i];if(a!==P&&!a.exitJump&&behind1(a,x,y,w,h,base))return true}return false}
-function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.height,flip:o.flip,hidden:false,noSolid:!!o.noSolid,draw(){if(this.hidden)return;const fa=o.noFade?1:behind(this.px,this.py,img.width,img.height,this.y)?.45:1;ctx.globalAlpha=fa;SCENERY.shade(this);this._d();ctx.globalAlpha=1},_d(){const image=SCENERY.object(this.img);if(this.flip){ctx.save();ctx.translate(Math.round(this.px+img.width),Math.round(this.py));ctx.scale(-1,1);ctx.drawImage(image,0,0);ctx.restore()}else ctx.drawImage(image,Math.round(this.px),Math.round(this.py))}}}
+function propObj(img,x,y,o={}){return{img,px:x,py:y,y:o.base!=null?o.base:y+img.height,flip:o.flip,hidden:false,noSolid:!!o.noSolid,draw(){if(this.hidden)return;const fa=o.noFade?1:behind1(P,this.px,this.py,img.width,img.height,this.y)?.21:behind(this.px,this.py,img.width,img.height,this.y)?.48:1;ctx.globalAlpha=fa;SCENERY.shade(this);this._d();ctx.globalAlpha=1},_d(){const image=SCENERY.object(this.img);if(this.flip){ctx.save();ctx.translate(Math.round(this.px+img.width),Math.round(this.py));ctx.scale(-1,1);ctx.drawImage(image,0,0);ctx.restore()}else ctx.drawImage(image,Math.round(this.px),Math.round(this.py))}}}
 function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(sc.baseHint||'');return}let best=null,bd=1e9;for(const it of sc.ints){if(it.off)continue;const ix=it.a?it.a.x:it.x,iy=it.a?it.a.y:it.y,d=dist(P.x,P.y,ix,iy);if(d<it.r&&d<bd){bd=d;best=it}}
  // Não cancele um golpe para tentar uma interação que exige a sala livre.
  if(best&&sc.crise&&sc.combat&&!best.exit&&Incendio.near(sc)){sc.near=null;hint('Afaste as criaturas para interagir');return}
@@ -54,14 +75,15 @@ function buildLogo(){const a=bigText('O DESPERTAR DO',2,RMP('#f4ecff','#c8b4f0',
 function drawLogo(cx,y,maxW,maxH){if(!LOGO)LOGO=buildLogo();const sc=Math.max(1,Math.floor(Math.min(maxW/LOGO.width,maxH/LOGO.height)));ctx.drawImage(LOGO,Math.round(cx-LOGO.width*sc/2),Math.round(y),LOGO.width*sc,LOGO.height*sc);return LOGO.height*sc}
 // A arena usa inventário e progresso próprios. Não envia checkpoints para a campanha.
 function trainExecutor(phase){
- G.practice={col:G.col,prog:G.prog,stats:G.stats};
+ G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
  const prog=newProg();Object.assign(prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
  start({name:'yard',weapon:true,prog,arg:phase===5?{phase:3,rescue:true}:{phase,vn:5}})
 }
 SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
- if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='jornada'){journeyPractice();return}
+ const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
+ if(['jornada','mundo','bolsa'].includes(training)){journeyPractice(training);return}
  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
   openMenu({title:'MEIRYO EM CHAMAS',sub:'CAPÍTULO 1 · TESTE SEM SALVAR',items:[
    {t:'O APAGÃO NA 2-B',fn:()=>Queda.train(false)},

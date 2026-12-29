@@ -1,7 +1,7 @@
 /* Rotas de uso cotidiano e de evacuação. Dados persistentes ficam em shibuya(). */
 const Campus=(()=>{
  const names={lane:'Escadaria do santuário',lobby:'Recepção',canteen:'Cantina',roof:'Terraço',court:'Pátio interno',gym:'Ginásio',studio:'Clube de artes',service:'Ala B'};
- const west=[18,219,-14,0],east=[542,219,14,0],south=[280,310,0,15],up=[277,147,0,-22],gate=[464,171,0,-21];
+ const west=[18,219,-14,0],east=[542,219,14,0],south=[280,310,0,15],up=[277,147,0,-22],gate=[464,154,0,-21];
  function link(sc,way,label,fn){
   const [x,y,dx,dy]=way;
   const it={x,y,r:22,exit:label,way,label,fn:async()=>{
@@ -27,7 +27,7 @@ const Campus=(()=>{
   if(!v||G.cut||!a)return;
   const x=v[0]-a.x,y=v[1]-a.y,l=Math.hypot(x,y);
   a.moving=l>2;
-  if(a.moving){setFacing(a,x,y);a.x+=x/l*Math.min(l,1.85);a.y+=y/l*Math.min(l,1.85);a.anim++}
+  if(a.moving){Passos.toward(sc,a,v[0],v[1],1.85)}
  }
  function commuter(sc,id,x,y,X,Y,pause=90){
   const a=npcObj(sc,id,x,y,{face:'s'});
@@ -40,6 +40,10 @@ const Campus=(()=>{
    walkTo(p.a,p.back?p.x:p.X,p.back?p.y:p.Y,.69);p.back=!p.back;p.delay=97
   }
  }
+ // Passagem de serviço descoberta com Nao. Não existe na evacuação.
+ function riverside(sc){
+  link(sc,C1WAY.courtGate,'Descer ao rio pelo portão lateral',()=>go('river',{ret:landing(C1WAY.riverGate)})).sign='RIO'
+ }
  function doors(sc){
   const a=sc.period==='ash',morning=!sc.ruin;
   function join(way,label,id,at,sign){
@@ -48,22 +52,22 @@ const Campus=(()=>{
   function exit(way,label,sign,fn){link(sc,way,label,fn).sign=sign}
   switch(sc.id){
    case 'lane':
-    exit(west,'Voltar a Dōgenzaka','BAIRRO',()=>go('dogen',{ret:{x:661,y:154}}));
-    exit(east,'Descer para a galeria','LOJAS',()=>go('arcade',{ret:{x:405,y:238}}));break;
+    exit(C1WAY.laneBack,'Voltar a Dōgenzaka','BAIRRO',()=>go('dogen',{ret:landing([666,134,0,-18])}));
+    exit(C1WAY.laneUp,'Descer para a galeria','LOJAS',()=>go('arcade',{ret:landing(C1WAY.stair)}));break;
    case 'lobby':
     if(morning){
-     exit(west,'Voltar à rua do café','PORTÃO',()=>go('street',{ret:{x:1385,y:137}}));
-     exit(up,'Subir para o segundo andar','2º ANDAR',()=>go('school',G.prog.seen.upper?{ret:{x:56,y:182}}:{}))
-    }else if(!a)exit(west,'Subir pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[561,110,0,-12]}));
-    join([451,138,0,-12],'Visitar a cantina','canteen',west);
+     exit(south,'Voltar à rua do café','PORTÃO',()=>go('street',{ret:{x:1385,y:137}}));
+     exit(up,'Subir para o segundo andar','2º ANDAR',()=>go('school',G.prog.seen.upper?{ret:landing(C1WAY.school)}:{}))
+    }else if(!a)exit([87,310,0,16],'Subir pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[561,110,0,-12]}));
+    join([451,138,0,-12],'Visitar a cantina','canteen',south);
     if(sc.period==='fire')exit(east,'Ir ao pátio','PÁTIO',()=>go('schoolLoop',{room:'patio_interno',entry:[18,227,-14,0]}));
     else join(east,'Ir ao pátio','court',west,'PÁTIO');break;
-   case 'canteen':join(west,'Voltar à recepção','lobby',[451,138,0,-12],'SAGUÃO');break;
+   case 'canteen':join(south,'Voltar à recepção','lobby',[451,138,0,-12],'SAGUÃO');break;
    case 'roof':
-    if(morning)exit(west,'Descer para o segundo andar','SALAS',()=>go('school',{ret:{x:918,y:184}}));
+    if(morning)exit(west,'Descer para o segundo andar','SALAS',()=>go('school',{ret:landing([962,181,14,0],44)}));
     else if(!a){
-     exit(west,'Descer pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[921,110,0,-12]}));
-     exit(east,'Descer a escada de incêndio','PÁTIO',()=>go('schoolLoop',{room:'patio_interno',entry:south}))
+     exit([109,310,0,16],'Descer pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[921,110,0,-12]}));
+     exit([493,145,0,-15],'Descer a escada de incêndio','PÁTIO',()=>go('schoolLoop',{room:'patio_interno',entry:south}))
     }
     if(a)join(west,'Voltar à escada','court',east,'PÁTIO');break;
    case 'court':
@@ -72,14 +76,15 @@ const Campus=(()=>{
      exit(gate,'Voltar a Lúcios','GINÁSIO',()=>go('epi',{back:true,noCk:true}));
      join(east,'Subir ao terraço','roof',west,'TERRAÇO')
     }else{
-     join(gate,'Entrar no ginásio','gym',east);
+     if(morning&&shibuya().sketch)riverside(sc);
+     join(gate,'Entrar no ginásio','gym',south);
      join(east,'Conhecer a Ala B','service',west,'ALA B')
     }
     break;
    case 'service':
     join(west,'Voltar ao pátio','court',east,'PÁTIO');
-    exit(east,'Subir para a 2-A','2-A',()=>go('school',{ret:{x:860,y:196}}));break;
-   case 'gym':join(east,'Voltar ao pátio','court',gate,'PÁTIO');break
+    exit(C1WAY.maintenance,'Subir para a 2-A','2-A',()=>go('school',{ret:landing([860,233,0,16])}));break;
+   case 'gym':join(south,'Voltar ao pátio','court',gate,'PÁTIO');break
   }
  }
  function lane(sc,s){
@@ -174,8 +179,16 @@ const Campus=(()=>{
       await say('st2:NAO','— Preciso pintar a escola do jeito que vou lembrar dela. Se você só pudesse guardar uma coisa daqui, qual seria?');
       s.sketch=await choose(['A fonte','As cerejeiras'],'Nao vira a folha.')?'trees':'water';
       await say('st2:NAO',s.sketch==='water'?'— Então segura o papel. Quero pegar a água no ar.':'— Ainda bem que trouxe o vermelho. Me avisa quando bater o vento.');
-      talkOnce('paint',10)
-     }else await say('st2:NAO','— Vou terminar no clube de artes. Tá faltando alguém na pintura.')
+      talkOnce('paint',10);riverside(sc);
+      await say('st2:NAO','— Ouviu o trem? Sempre desenho a ponte vazia. Queria pegar o vagão da frente bem no meio dela. O portão ali embaixo, à esquerda, dá no rio.')
+     }
+     if(s.trainPhoto&&!s.trainPrint){
+      await say('hakkai','— Olha. A janela da frente até pegou a luz.');
+      await say('st2:NAO',s.sketch==='water'?'— E o reflexo parece a água da fonte. Me empresta o celular um minuto?':'— A faixa vermelha... é a cor que faltava nas cerejeiras.');
+      await narr('Nao assina o verso do esboço e destaca a folha para Shin.');
+      s.trainPrint=true;talkOnce('trainPrint',15);toast('Memória · A ponte de Nao')
+     }else if(s.trainPrint)await say('st2:NAO','— A segunda cópia fica comigo. Ainda falta desenhar alguém nela.')
+     else {obj('Foto para Nao · portão do rio a sudoeste');if(!s.track)toast('Na margem, procure a câmera à direita do pescador.')}
     });
     commuter(sc,'ped2',107,254,434,254);commuter(sc,'ped3',437,213,334,211);break;
    case 'gym':
@@ -276,6 +289,7 @@ const Campus=(()=>{
    prop(sc,SR.p.easel,215,191);
    task(sc,215,200,'Examinar a tela rasgada',async()=>{
     await narr(s.sketch==='trees'?'As cerejeiras de Nao ainda estão inteiras na tela. As da escola perderam todas as flores.':s.sketch?'A água que Nao desenhou ainda brilha. Na fonte só resta cinza.':'Um cavalete tombado. O papel está manchado de água e fuligem.');
+    if(s.trainPrint)await narr('No fundo da tela, o trem vermelho atravessa a ponte. Shin ainda tem a primeira versão na bolsa.');
     if(s.sketch)await narr('No canto que faltava terminar, Shin segura a folha para o vento não levar.');
     s.canvasBack=true
    });
@@ -296,13 +310,20 @@ const Campus=(()=>{
   worldBegin();ctx.drawImage(sc.art,0,0);Incendio.draw(sc);
   for(const d of sc.ints)if(d.way){
    if(d.x===451){ctx.save();ctx.translate(0,28);drawAccess.north(451,'CANTINA',true);ctx.restore();continue}
-   if(d.way===south){drawAccess.sill(280,330);continue}
+   if(d.way[3]>0){drawAccess.sill(d.x,330);text(d.sign||'SAÍDA',d.x,316,'#fff0ca',1,'c');continue}
+   if(d.y<=145&&d.way[3]<0){
+    ctx.save();ctx.translate(0,d.y-110);drawAccess.north(d.x,d.sign||'ESCADA',true);ctx.restore();continue
+   }
    if(d.way===up){text('2 ANDAR',277,29,'#ffedb1',1,'c');continue}
+   if(d.way===C1WAY.courtGate){Passeio.waymark(19,d.y,false,'RIO');continue}
    if(d.way===gate){drawAccess.gym(464,true);continue}
    drawAccess.side(sc,d.y,d.x>280,d.sign,sc.ruin?'hall':'outside')
   }
 
   
+  // A água pertence ao plano da bacia. A silhueta de quem passa por
+  // trás continua visível e os jatos nunca apagam a cabeça de Shin.
+  if(sc.id==='court'&&!sc.ruin)LUZ.fountain(274,184);
   sortDraw(sc.actors,sc.props);
   if(sc.cat)drawCat(Math.round(sc.cat.x),Math.round(sc.cat.y),sc.cat.flee?'run':'sit',G.t);
   if(sc.game){
@@ -323,7 +344,9 @@ const Campus=(()=>{
    Object.assign(sc,{id,period,ruin:period!=='day',mapW:560,mapH:330,actors:[P],props:[],solids:[],ints:[],trace:[],evacuating:false,commuters:[],game:null,cat:null,calm:0,
     bounds:{x:12,y:136,w:536,h:182},baseHint:'',near:null,speedMul:period==='ash'?.78:1});
    sc.art=MeiryoArt.bg(id,sc.ruin);P.dirty=sc.ruin;if(period==='ash'){P.necro=true;G.status='RECIBO DA TENSÃO'}arriveAt(at||west);
-   if(id==='court'){sc.bounds.y=168;sc.bounds.h=150;sc.solids.push({x:223,y:157,w:101,h:27})}
+   if(id==='court'){sc.bounds.y=134;sc.bounds.h=184;
+    fountainBase(sc);
+    sc.solids.push({x:23,y:143,w:48,h:12},{x:336,y:143,w:48,h:12})}
    if(id==='lobby'&&!sc.ruin)Object.assign(G.prog.seen,{inSchool:1,friends:1,promise:1,hunters:1,meiryo:1});
    doors(sc);
    if(sc.ruin){

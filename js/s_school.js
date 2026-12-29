@@ -93,9 +93,10 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
   sc.commuters=[];Campus.commuter(sc,'ped1',124,220,419,220,40);
   Campus.link(sc,C1WAY.school,'Descer à recepção',()=>Campus.goTo('lobby',Campus.up));
   Campus.link(sc,[962,181,14,0],'Subir ao terraço',()=>Campus.goTo('roof',Campus.west));
-  Campus.link(sc,[860,233,0,16],'Descer à manutenção',()=>Campus.goTo('service',Campus.east));
+  Campus.link(sc,[860,233,0,16],'Descer à manutenção',()=>Campus.goTo('service',C1WAY.maintenance));
   G.prog.seen.upper=1;sc.bread=null;
-  P.x=a.ret?a.ret.x:44;P.y=a.ret?a.ret.y:192;P.face=a.ret?'d':'s';camSnap(sc,P.x,P.y);MUS.state('warm');A.stop('city');G.hud=false;G.fade=1;
+  if(a.ret)Object.assign(P,{x:a.ret.x,y:a.ret.y,face:a.ret.face||'d',flip:!!a.ret.flip});
+  else arriveAt(C1WAY.school);camSnap(sc,P.x,P.y);MUS.state('warm');A.stop('city');G.hud=false;G.fade=1;
   (async()=>{G.cut=true;await fadeTo(0,30);if(!a.ret&&!a.retry){await banner('COLÉGIO MEIRYO — '+Manha.time()+'',90);await narr('Cera de chão e pão de melão.');await narr('Lá dentro, nada de névoa.');}
    G.cut=false;obj('2-B a leste · explore as salas');if(!G.prog.seen.bread)sc.talk()})()},
  async talk(){await wait(60);await chat([['kuro','— Shin, me empresta a lição de matemática?'],['hakkai','— Você nunca devolve.'],['haru','— Ele nunca devolve mesmo.'],['kuro','— Isso é calúnia. Eu devolvo... emocionalmente.']]);await wait(120);await this.breadToss();await wait(160);
@@ -113,7 +114,7 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
   giveItem('pao');shibuya().caughtBread=ok;G.cut=false;Manha.save()},
  async toClass(){G.cut=true;await walkTo(P,781,102,1.7);sfx.door();await fadeTo(1,16);go('classroom',{})},
  update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
-  Campus.routines(sc);const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){a.x+=dx/l*Math.min(l,P.speed*.95);a.y+=dy/l*Math.min(l,P.speed*.95);setFacing(a,dx,dy);a.moving=true;a.anim++}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
+  Campus.routines(sc);const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>4&&!G.cut){Passos.toward(sc,a,tx,ty,P.speed*.98)}else{a.moving=false}};fl(sc.haru,-22,6);fl(sc.kuro,-38,-4);
   for(const b of sc.bg)if(G.t%90===0)b.anim+=4},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(ENV.corClean,'corClean');
   for(const d of DOORS){ctx.drawImage(SCENERY.prop(P2.door,'door'),d.x,COR.top-74+4);ctx.fillStyle='#f4f0e4';ctx.fillRect(d.x+4,7,34,7);text(d.n,d.x+21,8,'#3a3a46',1,'c')}
@@ -122,8 +123,8 @@ SCN.school={enter(a){resetPlayerFlags();const sc=this;if(!ENV.corClean)buildCorr
 /* ---------- SALA 2-B: conversas, presságios e o céu ---------- */
 SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)SR.cls=C1ENV.classroom||buildRoomBG(420,300,{floor:'wood',wallC:'#d8d0be',windows:[20,74,300,354],board:[140,140],base:'#5a6a4a',sky:'#c8c8a8'});
   sc.mapW=420;sc.mapH=300;sc.bounds={x:12,y:70,w:396,h:220};sc.actors=[P];sc.props=[propObj(SR.p.tdesk,182,62)];sc.solids=[{x:182,y:80,w:56,h:10}];sc.seats=[];
-  for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=46+c*72,y=130+r*42;sc.props.push(propObj(PROP.desk[(r+c)&1],x,y-18));sc.solids.push({x:x+2,y:y-6,w:20,h:6});sc.seats.push({x:x+12,y:y+8})}
-  const S=sc.seats;sc.hseat=S[15];sc.haru=npcObj(sc,'haru',S[10].x,S[10].y,{face:'u'});sc.kuro=npcObj(sc,'kuro',S[16].x+4,S[16].y-14,{face:'s',flip:true});
+  for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=46+c*72,y=130+r*42;sc.props.push(propObj(PROP.desk[(r+c)&1],x,y-18));sc.seats.push({x:x+12,y:y+12})}
+  const S=sc.seats;sc.hseat=S[15];sc.haru=npcObj(sc,'haru',S[10].x,S[10].y,{face:'u'});sc.kuro=npcObj(sc,'kuro',S[16].x+21,S[16].y,{face:'s',flip:true});
   sc.cls=[npcObj(sc,'st1',S[2].x,S[2].y,{face:'u'}),npcObj(sc,'st2',S[7].x,S[7].y,{face:'u'}),npcObj(sc,'st3',S[13].x,S[13].y,{face:'u'}),npcObj(sc,'npc2',S[4].x,S[4].y,{face:'u'}),npcObj(sc,'npc3',S[18].x,S[18].y,{face:'u'})];
   sc.chuva=0;sc.flight=0;sc.tint=0;sc.flick=0;sc.flyover=0;sc.blackout=false;sc.talks=0;
   sc.ints=[{a:sc.haru,r:28,label:'Falar com Haru',fn:async()=>{await say('haru','— Senta logo, Shin. A professora Mori tá de mau humor hoje.','smile');await say('hakkai','— Ela tá sempre de mau humor.','half');await say('haru','— Por sua causa.','smile');await narr('Ela riu baixinho. O peso no peito sumiu.');if(talkOnce('cl_haru',8))sc.talks++}},
@@ -137,10 +138,10 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
     await sc.lesson()
    }}];
   sc.ints.push(cityLink(C1WAY.classroom,'Voltar ao corredor','school',{x:781,y:141}));
-  P.x=221;P.y=249;P.face='u';camSnap(sc,P.x,P.y-60);MUS.state('warm');G.fade=1;
-  (async()=>{G.cut=true;await fadeTo(0,20);if(a.ruptura){sc.ints=[];P.x=sc.hseat.x;P.y=sc.hseat.y;sc.teacher=npcObj(sc,'teacher',196,80,{face:'d'});sfx.bell();c1Blackout(sc);return}if(!G.prog.seen.seated){G.prog.seen.seated=1;await narr('Sala 2-B. O barulho de sempre antes do sinal.')}G.cut=false;obj('Sente na sua carteira — janela')})()},
+  P.x=210;P.y=249;P.face='u';camSnap(sc,P.x,P.y-60);MUS.state('warm');G.fade=1;
+  (async()=>{G.cut=true;await fadeTo(0,20);if(a.ruptura){sc.ints=[];P.x=sc.hseat.x;P.y=sc.hseat.y;sc.teacher=npcObj(sc,'teacher',196,101,{face:'d'});sfx.bell();c1Blackout(sc);return}if(!G.prog.seen.seated){G.prog.seen.seated=1;await narr('Sala 2-B. O barulho de sempre antes do sinal.')}G.cut=false;obj('Sente na sua carteira — janela')})()},
  async lesson(){const sc=this;G.cut=true;obj('');hint('');sc.ints=[];await Promise.all([walkTo(P,sc.hseat.x,sc.hseat.y,1),walkTo(sc.kuro,sc.seats[16].x,sc.seats[16].y,1.3)]);P.face='u';sc.kuro.face='u';
-  const t=npcObj(sc,'teacher',196,80,{face:'d'});sc.teacher=t;sfx.bell();await banner('PRIMEIRA AULA — 08:30',90);
+  const t=npcObj(sc,'teacher',196,101,{face:'d'});sc.teacher=t;sfx.bell();await banner('PRIMEIRA AULA — 08:30',90);
   await say('teacher:PROF. MORI','— Bom dia. Página quarenta e dois. Kuro, acorda.');await say('kuro','— Tô acordado! Tô... sempre acordado.','grin');
   await MeiryoDay.warning(sc);
   await walkTo(P,sc.hseat.x,sc.hseat.y+5,.75);P.face='u';c1Blackout(sc)},

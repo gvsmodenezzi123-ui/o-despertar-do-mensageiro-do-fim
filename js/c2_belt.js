@@ -118,9 +118,9 @@ SCN.belt={enter(a){resetPlayerFlags();c2Init();c2UseEnv();const sc=this;;sc.mapW
  shotF(x,y){this.focus={x,y:y+40};return zoomTo(2,x,y,20,.55)},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.1);
   /* Jinichi acompanha */
-  const j=sc.ji;if(!G.cut&&!j.goal){leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>44){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy);j.x+=dx/l*Math.min(l-40,P.speed*1.05||1.3);j.y+=dy/l*Math.min(l-40,P.speed*1.05||1.3);setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
+  const j=sc.ji;if(!G.cut&&!j.goal){leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>44){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy);Passos.toward(sc,j,P.x,P.y,P.speed*1.05||1.3)}else j.moving=false}
   /* cidadãos passeiam */
-  for(const c of sc.cit){if(G.cut){c.moving=false;continue}c.x+=c.dir*c.speed;c.moving=true;c.anim++;c.face=c.dir>0?'r':'l';c.flip=c.dir<0;if(Math.abs(c.x-c.home)>90)c.dir*=-1}
+  for(const c of sc.cit){if(G.cut){c.moving=false;continue}c.homeY??=c.y;if(Passos.toward(sc,c,c.home+c.dir*90,c.homeY,c.speed))c.dir*=-1}
   /* vapor das grelhas e fumaça das chaminés */
   if(sc.t%6===0)for(const[gx,gy]of BELT.grates){if(((sc.t/6)|0)%16<6)part({x:gx+rnd(-8,8),y:gy,vx:rnd(-.15,.15),vy:-rnd(.3,.7),l:70,L:70,c:pick(['#d8dcd8','#b8bcb8','#e8ece8']),s:2,g:-.003})}
   if(sc.t%10===0)for(const[cx,cy]of BELT.chim)part({x:cx+rnd(-2,2),y:cy,vx:rnd(.05,.3),vy:-rnd(.2,.45),l:90,L:90,c:pick(['#4a4a52','#3a3a40','#5a5a62']),s:2,g:-.002});

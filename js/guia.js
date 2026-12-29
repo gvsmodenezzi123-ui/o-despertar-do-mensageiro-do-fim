@@ -2,8 +2,8 @@
 const Guia=(()=>{
  const city={
   apt:[34,38,'Casa'],konbini:[35,96,'Konbini'],dogen:[116,96,'Dogenzaka'],lane:[136,38,'Santuário'],
-  arcade:[217,68,'Galeria'],scramble:[121,149,'Cruzamento'],river:[216,149,'Rio'],
-  street:[302,99,'Rua do café'],cafe:[304,149,'Café'],lobby:[302,38,'Meiryo']
+  arcade:[217,68,'Galeria'],scramble:[121,149,'Cruzamento'],river:[302,149,'Rio'],
+  street:[302,99,'Rua do café'],cafe:[234,104,'Café'],lobby:[302,38,'Meiryo'],court:[217,131,'Pátio']
  };
  const school={
   street:[35,147,'Portão'],lobby:[111,147,'Recepção'],canteen:[36,91,'Cantina'],
@@ -14,22 +14,23 @@ const Guia=(()=>{
  const edges=[
   ['apt','dogen','Porta de entrada, no canto inferior direito.'],
   ['dogen','konbini','Porta de vidro antes da galeria.','Porta ao sul.'],
-  ['dogen','lane','Suba pelo portão vermelho.','Desça a escada a oeste.'],
-  ['dogen','arcade','Entre na passagem coberta depois do konbini.','Saída oeste.'],
-  ['lane','arcade','Escadaria a leste.','Escada ao sul.'],
+  ['dogen','lane','Suba pelo portão vermelho.','Desça os degraus a sudoeste.'],
+  ['dogen','arcade','Entre na passagem coberta depois do konbini.','Saída ao sul, à esquerda.'],
+  ['lane','arcade','Passagem a nordeste.','Escada ao sul.'],
   ['dogen','scramble','Siga pela calçada de baixo até a direita.','Calçada a sudoeste.'],
   ['scramble','street','Atravesse no verde e siga para nordeste.','Calçada inferior a oeste.'],
   ['scramble','river','Pegue os degraus a sudeste.','Pelo caminho a oeste.'],
-  ['river','street','Caminhe até a escada a leste.','Degraus na calçada sul, a leste da faixa.'],
-  ['arcade','street','Saída leste.','Galeria à esquerda do café.'],
+  ['river','court','Portão lateral no fim da margem a leste.','Passe pelo portão a sudoeste, abaixo da recepção.'],
+  ['river','street','Suba ao norte, depois da cerejeira.','Degraus na calçada sul, a leste da faixa.'],
+  ['arcade','street','Escada ao sul, à direita.','Galeria à esquerda do café.'],
   ['street','cafe','Porta do café, à direita da galeria.','Porta ao sul.'],
-  ['street','lobby','Portão a leste, na calçada de cima.','Saída oeste.'],
-  ['lobby','canteen','Porta de vidro no canto superior direito.','Saída oeste.'],
+  ['street','lobby','Portão a leste, na calçada de cima.','Porta sul do saguão.'],
+  ['lobby','canteen','Porta de vidro no canto superior direito.','Volte pela porta sul.'],
   ['lobby','court','Portão a leste.','Portão a oeste.'],
-  ['court','gym','Portão no canto superior direito.','Saída leste.'],
-  ['court','service','Saída leste.','Saída oeste.'],
-  ['lobby','school','Escada central para o segundo andar.','Escada a oeste.'],
-  ['service','school','Escada a leste.','Desça pela escada ao sul da 2-A.'],
+  ['court','gym','Portão no canto superior direito.','Volte pela porta sul.'],
+  ['court','service','Passagem leste.','Passagem oeste.'],
+  ['lobby','school','Escada central para o segundo andar.','Escada no canto inferior esquerdo.'],
+  ['service','school','Escada no alto à direita.','Desça pela escada ao sul da 2-A.'],
   ['school','roof','Escada no fim do corredor, a leste.','Escada a oeste.'],
   ['school','library','Primeira porta à esquerda.','Porta ao sul.'],
   ['school','nurse','Segunda porta a partir da esquerda.','Porta ao sul.'],
@@ -48,19 +49,19 @@ const Guia=(()=>{
   ['corridor','haru','Vá à última porta a leste com o cano.'],
   ['corridor','studio','Use o cano na porta de Artes e entre.','Saia pela porta ao sul.'],
   ['corridor','sala_2b','Pela porta VIA 2-B, junto ao cano.','Saia pela porta sul.'],
-  ['corridor','ala_b','Saia por uma das pontas do corredor.','Volte pela extremidade oeste.'],
-  ['sala_2b','ala_b','Saída a leste.','Porta da 2-B, a oeste do primeiro registro.'],
-  ['ala_b','lobby','Desça pela escada TÉRREO.','Escada a oeste.'],
-  ['ala_b','roof','Escada do terraço, no alto à direita.','Desça pela escada a oeste.'],
-  ['ala_b','patio_interno','Saia pela porta PÁTIO, antes do terraço.','Saída leste para a Ala B.'],
-  ['lobby','canteen','Porta no alto à direita.','Volte pela porta oeste.'],
+  ['corridor','ala_b','Saia por uma das pontas do corredor.','Volte pela extremidade leste.'],
+  ['sala_2b','ala_b','Saída a leste.','Saída da 2-B no canto sudoeste.'],
+  ['ala_b','lobby','Desça pela escada TÉRREO.','Escada no canto inferior esquerdo.'],
+  ['ala_b','roof','Escada do terraço, no alto à direita.','Desça pela escada a sudoeste.'],
+  ['ala_b','patio_interno','Saia pela porta PÁTIO, antes do terraço.','Escada a sudeste para a Ala B.'],
+  ['lobby','canteen','Porta no alto à direita.','Volte ao sul.'],
   ['lobby','patio_interno','Vá pelo portão à direita.','Volte pela passagem oeste.'],
   ['roof','patio_interno','Escada de incêndio, a leste.','Escada de incêndio, ao sul.'],
   ['patio_interno','yard','Leve Haru até a escada a nordeste. Nível 4.']
  ];
  function fireHint(here,to){
   const p=path(here,to,fireEdges);
-  if(here==='ala_b'&&to==='haru'&&c1Unlocked()&&P.weapon)return 'Passagem para a 2-A no extremo leste.';
+  if(here==='ala_b'&&to==='haru'&&c1Unlocked()&&P.weapon)return 'Passagem para a 2-A no extremo oeste.';
   return heading(p,fireEdges)
  }
  function fireHud(){
@@ -69,14 +70,19 @@ const Guia=(()=>{
   if(id===dest||dest==='haru'&&G.prog.haruExit||dest==='ren'&&s.saved.includes('st1')||dest==='souta'&&s.saved.includes('st3')){
    delete s.escape;return OBJ
   }
-  return G.cut?OBJ:fireHint(id,dest)
+  if(G.cut)return OBJ;
+  const key='fire'+id+dest+!!P.weapon+c1Unlocked();
+  if(G.routeId!==key){G.routeId=key;G.routeText=fireHint(id,dest)}
+  return G.routeText
  }
  function locationId(){return G.name==='room'||G.name==='campus'?G.scene.id:G.name}
+ function hidden(x,y){return x==='river'&&y==='court'&&!shibuya().sketch}
  function path(a,b,graph=edges){
   const queue=[[a]],seen=new Set([a]);
   for(const p of queue){
    const u=p[p.length-1];if(u===b)return p;
    for(const [x,y] of graph){
+    if(hidden(x,y))continue;
     const v=x===u?y:y===u&&x!=='apt'?x:null;
     if(v&&!seen.has(v)){seen.add(v);queue.push([...p,v])}
    }
@@ -102,12 +108,13 @@ const Guia=(()=>{
     }
    }
    for(const hot of [false,true])for(const [a,b] of graph){
-    if(!nodes[a]||!nodes[b])continue;
+    if(!nodes[a]||!nodes[b]||hidden(a,b))continue;
     const i=route.indexOf(a);if((i>=0&&(route[i+1]===b||route[i-1]===b))!==hot)continue;
     const [x,y]=nodes[a],[u,v]=nodes[b];line(x,y,u,v,hot?4:3,hot?'#ffb564':'#717891');line(x,y,u,v,1,hot?'#fff5c3':'#a1a2b9')
    }
    const s=nodes===evacuation?shibuya():null;
    for(const [id,[x,y,label]] of Object.entries(nodes)){
+    if(nodes===city&&id==='court'&&!shibuya().sketch)continue;
     if(s&&(id==='haru'&&G.prog.haruExit||id==='lobby'&&s.children||s.saved.includes(({ren:'st1',studio:'st2',souta:'st3'})[id]))){
      line(x+7,y-2,x+10,y+2,2,'#a4f5bb');line(x+10,y+2,x+15,y-5,2,'#a4f5bb')
     }
@@ -122,7 +129,7 @@ const Guia=(()=>{
  function open(view,target){
   G.paused=true;
   const fire=G.scene?.crise,here=fire?fire.id:locationId(),s=shibuya(),nodes=fire?evacuation:view||(here==='lobby'||here!=='street'&&school[here]?school:city);
-  const valid=Object.keys(nodes).filter(k=>k!=='apt'||here==='apt');
+  const valid=Object.keys(nodes).filter(k=>(k!=='apt'||here==='apt')&&(nodes!==city||k!=='court'||shibuya().sketch));
   const dest=target||(fire?s.escape||(G.prog.haruExit?'yard':'haru'):s.track||'classroom'),p=path(here,dest,fire?fireEdges:edges),instruction=fire?fireHint(here,dest):heading(p);
   const name=(nodes[dest]||school[dest]||city[dest])[2];
   const show=nodes===city?'SHIBUYA':'MEIRYO';
@@ -154,6 +161,7 @@ const Guia=(()=>{
    ['O pequeno fugitivo',s.catHome?s.extraBread?'Mugi em casa. Lanche recebido.':'Dona Fumiko agradeceu. Fale com o cantineiro.':'Na escadaria do santuário, pare perto de Mugi e espere.',s.catHome],
    ['Só mais um passe',s.volley?'Kuro sabe que pode contar com seu passe.':'Acerte três passes com Kuro no ginásio.',s.volley],
    ['Antes do sinal',s.roof==='photo'?'Uma foto no celular.':s.roof?'Duas vezes na mão.':'Encontre Haru no terraço do colégio.',s.roof],
+   ['A ponte de Nao',s.trainPrint?'Nao deixou uma cópia do esboço na sua bolsa.':s.trainPhoto?'Volte a leste pelo portão e entregue a foto a Nao.':s.sketch?'Portão a sudoeste do pátio. Na margem, fotografe o trem.':'Fale com Nao perto da fonte no pátio.',s.trainPrint],
    ['Páginas esquecidas',p.col.pages.length+'/5 · '+(!p.col.pages.includes(0)?'Estante de casa.':!p.col.pages.includes(1)?'Procure nas oferendas do santuário.':!p.col.pages.includes(2)?'Banco no cruzamento ou biblioteca.':'As últimas duas ficam para depois da aula.'),p.col.pages.length>=5]
   ];
   const notes=entries.slice(page*3,page*3+3).map(([t,x,done])=>({t:t+(done?' · OK':''),x}));
@@ -171,6 +179,7 @@ const Guia=(()=>{
   if(s.bird)add('Asas de papel',s.given?'O pássaro ficou com Ren.':'Uma dobradura para Ren.');
   if(s.radio)add('Gravação · 08:30',MeiryoDay.message);
   if(s.roof)add('Terraço',s.roof==='photo'?'A foto tremida que Haru pediu.':'Dois apertos na mão.');
+  if(s.trainPrint)add('A ponte de Nao',s.sketch==='trees'?'Um trem vermelho da cor das cerejeiras. Nao assinou atrás.':'A luz do trem refletida na água da fonte. Nao assinou atrás.');
   if(s.catHome)add('Mugi','O gato voltou para dona Fumiko.');
   return l
  }
@@ -178,7 +187,7 @@ const Guia=(()=>{
   const s=shibuya(),k=locationId();
   if(s.track&&!G.scene.blackout){
    if(k===s.track){delete s.track;toast('Você chegou.')}
-   else{if(G.routeId!==k+s.track){G.routeId=k+s.track;G.routeText=heading(path(k,s.track))}return G.routeText}
+   else{const key=k+s.track+!!s.sketch;if(G.routeId!==key){G.routeId=key;G.routeText=heading(path(k,s.track))}return G.routeText}
   }
   return OBJ
  }

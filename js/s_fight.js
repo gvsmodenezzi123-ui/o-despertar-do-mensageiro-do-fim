@@ -129,7 +129,7 @@ SCN.corridor={enter(a){
 const COVERS=[[96,130,'p'],[448,128,'p'],[250,196,'c'],[372,250,'c']];
 SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};
   resetDragon();sc.noPulse=false;sc.speedMul=1;sc.ints=null;sc.baseHint='';sc.enraged=false;sc.jaw=0;sc.dome=0;sc.domeHit=0;sc.flinch=0;
-  if(!a.retry||a.phase===2)shibuya().scars=[];sc.opening=0;sc.focus=null;sc.beam=null;sc.beamT=0;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.vn=0;sc.callT=null;sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.imp=0;
+  if(!a.retry||a.phase===2)shibuya().scars=[];sc.opening=0;sc.focus=null;sc.sphere=null;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.vn=0;sc.callT=null;sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.imp=0;
   sc.haru=mk('haru',P.x,P.y,{v:'f'});sc.lu=mk('lucios',-30,290);sc.ji=mk('jinichi',-30,300);sc.lu.hidden=sc.ji.hidden=true;sc.actors=[P,sc.haru,sc.lu,sc.ji];
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:Rupture.bench();return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
   sc.solids=RUBS.map(([x,y,i])=>{const im=PROP.chunk[i];return{x:x+2,y:y+im.height-10,w:im.width-4,h:8,rub:true,hp:3,img:im,ix:x,iy:y}}).concat(sc.covers.map(c=>{const s={x:c.x+3,y:c.base-10,w:c.w-6,h:8,cover:c};c.solid=s;return s}));
@@ -245,11 +245,9 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
     const [x,y]=sc.trail[0],dx=x-h.x,dy=y-h.y,l=Math.hypot(dx,dy);
     if(sc.trail.length<15&&dist(P.x,P.y,h.x,h.y)<17)break;
     if(l<.1){sc.trail.shift();continue}
-    const step=Math.min(budget,l);h.x+=dx/l*step;h.y+=dy/l*step;
-    budget-=step;setFacing(h,dx,dy);h.moving=true;
-    if(step===l)sc.trail.shift()
+    const step=Math.min(budget,l);if(Passos.toward(sc,h,x,y,step,true))sc.trail.shift();budget-=step
    }
-   if(h.moving)h.anim++
+   if(sc.trail.length>100)sc.trail.splice(0,sc.trail.length-60)
   }
   if(h.down&&!G.cut){h.moving=false;const near=dist(P.x,P.y,h.x,h.y)<24;if(!WP||WP.o!==h)wprompt('atk',h,'SEGURE');if(near&&inp.h('atk')){h.lift+=1/50;if(h.lift>=1){h.down=false;h.safeUntil=G.t+145;P.chg=0;h.pose=null;WP=null;sc.trail=[];sfx.ok();bark('haru','— T-tô bem... vai!',90)}}}else if(WP&&WP.o===h)WP=null;
   if(!G.cut&&sc.phase===2&&P.x<70&&P.y>264){if(h.down||dist(P.x,P.y,h.x,h.y)>60){if(!sc.callT||G.t-sc.callT>200){sc.callT=G.t;bark('hakkai','— Haru! Comigo!',100)}}else sc.cut3()}
@@ -258,12 +256,12 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   for(let i=sc.hz.length;i--&&!G.cut;){const z=sc.hz[i];z.t++;if(z.t<0)continue;if(sc.updHz(z))sc.hz.splice(i,1)}
   for(let i=sc.rings.length;i--;){const r=sc.rings[i];r.r+=3;if(r.r>r.max)sc.rings.splice(i,1)}
   if(sc.phase===3&&sc.bar.on&&!G.cut)Executor.barrier(sc);
-  if(sc.phase===4&&!G.cut&&!P.dead)Executor.pulse(sc);
+  if(sc.phase===4&&!G.cut&&!P.dead)Esfera.update(sc);
   if(G.t%3===0)ash();if(!sc.crater&&G.t%4===0)for(const fp of FIRES)ember(fp[0],fp[1]);
  },
- jiAI(){const ji=this.ji;if(ji.hidden)return;let best=null,bd=90;for(const e of this.en){const d=dist(ji.x,ji.y,e.x,e.y);if(d<bd){bd=d;best=e}}
-  if(best){if(bd>16){const dx=best.x-ji.x,dy=best.y-ji.y;ji.x+=dx/bd*1.3;ji.y+=dy/bd*1.3;setFacing(ji,dx,dy);ji.moving=true;ji.anim++;ji.pose=null}else{ji.moving=false;ji.pose=(G.t>>3)&1?'atk1':'atk2';if(G.t%20===0){dmgEnemy(this,best,.5,false);burst(best.x,best.y-12,6,['#ffe070','#ffffff'],1.4,8,1);sfx.hit()}}}
-  else{ji.pose=null;const dx=118-ji.x,dy=300-ji.y,l=Math.hypot(dx,dy);if(l>2){ji.x+=dx/l;ji.y+=dy/l;setFacing(ji,dx,dy);ji.moving=true;ji.anim++}else{ji.moving=false;ji.face='u'}}},
+ jiAI(){const sc=this,ji=this.ji;if(ji.hidden)return;let best=null,bd=90;for(const e of this.en){const d=dist(ji.x,ji.y,e.x,e.y);if(d<bd){bd=d;best=e}}
+  if(best){if(bd>16){const dx=best.x-ji.x,dy=best.y-ji.y;Passos.toward(sc,ji,best.x,best.y,1.3);ji.pose=null}else{ji.moving=false;ji.pose=(G.t>>3)&1?'atk1':'atk2';if(G.t%20===0){dmgEnemy(this,best,.5,false);burst(best.x,best.y-12,6,['#ffe070','#ffffff'],1.4,8,1);sfx.hit()}}}
+  else{ji.pose=null;const dx=118-ji.x,dy=300-ji.y,l=Math.hypot(dx,dy);if(l>2){Passos.toward(sc,ji,118,300,1)}else{ji.moving=false;ji.face='u'}}},
  updHz(h){const sc=this,pin=(x,y,w,hh)=>P.x>x&&P.x<x+w&&P.y>y&&P.y<y+hh;if(h.t===1&&(h.k==='lane'||h.k==='slam'||h.k==='tail'||h.k==='wing'))sfx.danger();
   if(h.k==='nova'||h.k==='dive'||h.k==='eclipse')return Executor.hazard(sc,h);
   if(h.k==='fb')return Executor.orb(sc,h);
@@ -433,7 +431,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   Object.assign(sc.haru,{lie:false,pose:'crouch',shiver:true,hidden:false});
   sc.col=0;sc.focus=null;shoveTo(174,287,19);await zoomReset(19);
   await say('lucios','— Esse brilho... Ele está gastando a própria Tensão Vital!','shock');
-  await narr('Golpeie para manter a Tensão. Rebata as esferas ou golpeie a garra três vezes. Quando a cabeça baixar, use o Pulso.');
+  await narr('Golpeie para manter a Tensão. Rebata as esferas ou golpeie a garra três vezes. Quando a cabeça baixar, lance a Esfera com '+(TOUCH?'o botão de poder':'C')+'. Custa 50 de Tensão Vital.');
   sc.start4(n)
  },
  start4(n){
@@ -450,13 +448,13 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   G.slow=Math.max(G.slow,20);P.guard=false;P.atkT=0;P.dashT=0;P.moving=false;
   const side=P.x<D.x?-1:1,cx=D.hx+side*23,cy=D.hy+24;
   sc.lostSide=side;D.armTop=true;D.arm={tx:cx,ty:cy+32,lift:32,side,big:2};
-  sc.beam={x:cx,y:cy,n:3};sc.imp=6;sfx.violet(1.6);sfx.explode();MUS.sting();A.tone(68,.68,'sine',.25,32);
+  Esfera.finish(sc,cx,cy);sc.imp=6;sfx.violet(1.6);sfx.explode();MUS.sting();A.tone(68,.68,'sine',.25,32);
   D.tx=D.hx;D.ty=D.hy;D.mt=1;sc.opening=0;sc.jaw=0;
   await wait(8);POST.wave(cx,cy,2);shake(5,24,0,-1);
   for(let k=0;k<5;k++)sc.rings.push({x:cx,y:cy,r:4+k*8,max:240,c:k%2?'#b45cff':'#ffffff'});
   sc.erase={x:cx,y:cy,t:0};await sc.shot(cx,cy,2,13,.5,'30,0,50');
   for(let k=0;k<7;k++){burst(cx,cy,7,['#ffffff','#d690ff','#7d22c0'],2.4,26,1);await wait(6)}
-  sc.erase=null;D.arm=null;D.armTop=false;D.gone=true;D.hp=0;sc.beam=null;
+  sc.erase=null;D.arm=null;D.armTop=false;D.gone=true;D.hp=0;sc.sphere=null;
   sfx.roar();D.wingK=1.9;D.tx=280;D.ty=103;sc.enraged=false;
   const sx=D.x,sy=D.y;
   await sc.shot(280,144,1,16,.3);
@@ -521,14 +519,17 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
    }
    ctx.restore()
   }
-  if(sc.beam)LUZ.ray(P.x,P.y-20,sc.beam.x,sc.beam.y,false,sc.finaleOn?1.8:1+(sc.beam.n||0)*.19);
+  Esfera.draw(sc);
   drawPts();
-  const lights=[{x:P.x,y:P.y-20,r:70,a:.6}];if(!sc.crater)for(const[x,y]of FIRES)lights.push({x,y:y-8,r:69,a:.96,c:'#ff721d',ca:.32+.06*Math.sin(x+G.t*.16)});if(D.alive)lights.push({x:D.hx,y:D.hy,r:110,a:.8,c:'#ffd23a',ca:.18},{x:D.x,y:D.y,r:130,a:.6});if(sc.crack)lights.push({x:280,y:10,r:180,a:.7,c:'#ffd23a',ca:.15});if(sc.bar.on)lights.push({x:110,y:250,r:90,a:.6,c:'#7fe0ff',ca:.15});if(P.eyesV)lights.push({x:P.x,y:P.y-30,r:80,a:.8,c:'#9d4eff',ca:.16});if(P.risk>40&&!P.necro)lights.push({x:P.x,y:P.y-18,r:30+P.risk*.4,a:.8,c:P.risk>=76?'#ff4a8a':'#b45cff',ca:.08+P.risk/500});if(v&&!v.done)lights.push({x:P.x,y:P.y-10,r:40+v.n*8,a:1,c:'#b45cff',ca:.2+v.n*.04});for(const e of sc.en)lights.push({x:e.x,y:e.y-12,r:28,a:.6,c:'#ffb02a',ca:.1});
+  const lights=[{x:P.x,y:P.y-20,r:70,a:.6}];
+  if(sc.sphere){const o=sc.sphere;lights.push({x:o.x,y:o.y,r:54+o.r*3,a:.92,c:'#bc81ff',ca:.38})}
+  if(!sc.crater)for(const[x,y]of FIRES)lights.push({x,y:y-8,r:69,a:.96,c:'#ff721d',ca:.32+.06*Math.sin(x+G.t*.16)});if(D.alive)lights.push({x:D.hx,y:D.hy,r:110,a:.8,c:'#ffd23a',ca:.18},{x:D.x,y:D.y,r:130,a:.6});if(sc.crack)lights.push({x:280,y:10,r:180,a:.7,c:'#ffd23a',ca:.15});if(sc.bar.on)lights.push({x:110,y:250,r:90,a:.6,c:'#7fe0ff',ca:.15});if(P.eyesV)lights.push({x:P.x,y:P.y-30,r:80,a:.8,c:'#9d4eff',ca:.16});if(P.risk>40&&!P.necro)lights.push({x:P.x,y:P.y-18,r:30+P.risk*.4,a:.8,c:P.risk>=76?'#ff4a8a':'#b45cff',ca:.08+P.risk/500});if(v&&!v.done)lights.push({x:P.x,y:P.y-10,r:40+v.n*8,a:1,c:'#b45cff',ca:.2+v.n*.04});for(const e of sc.en)lights.push({x:e.x,y:e.y-12,r:28,a:.6,c:'#ffb02a',ca:.1});
   lighting(sc.crater?'rgba(16,8,30,.5)':'rgba(24,8,10,.42)',lights);viewBegin();fogLayer(G.t*.2,VIEW.h*.55,.16,96);
   if(sc.gray>0){ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${sc.gray})`;ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(0,0,0,${sc.gray*.25})`;ctx.fillRect(0,0,VIEW.w,VIEW.h)}
   /* o eco da lembrança fica em cor sobre o mundo cinza */
   if(sc.echo){worldBegin();const e=sc.echo;const fr=charFrame(e.id,'d','idle',(G.t>>5)&1,''),a=Math.min(1,e.t/16)*(.55+.1*Math.sin(G.t*.2));ctx.globalAlpha=a*1.3;ctx.drawImage(fr,Math.round(e.x-fr.width/2),Math.round(e.y-FY));ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.22;ctx.drawImage(silhouette(fr,'#ffffff'),Math.round(e.x-fr.width/2),Math.round(e.y-FY));glow(e.x,e.y-22,22,'#fff6e8',.35*a);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;viewBegin()}
-  if(sc.imp>0&&sc.beam&&!RM){ctx.fillStyle='#2509319e';ctx.fillRect(0,0,VIEW.w,VIEW.h);worldBegin();
-   LUZ.line(P.x,P.y-20,sc.beam.x,sc.beam.y,9,'#fff6ff');glow(sc.beam.x,sc.beam.y,104,'#bc70ff',.84)}
+  if(sc.imp>0&&sc.sphere&&!RM){
+   worldBegin();glow(sc.sphere.x,sc.sphere.y,88,'#c579ff',sc.imp*.072)
+  }
  }};
 

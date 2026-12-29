@@ -39,7 +39,7 @@ function bgExtend(bg){}
 function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(G.name.startsWith('a3'))STAGE.aether(sc);if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
-function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));const nx=j.x+dx/l*s,ny=j.y+dy/l*s;if(!blocked(nx,ny,sc)){j.x=nx;j.y=ny}else if(d>120){j.x=P.x-P.fx*14;j.y=P.y-4}setFacing(j,dx,dy);j.moving=true;j.anim++}else j.moving=false}
+function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));Passos.toward(sc,j,P.x,P.y,s)}else j.moving=false}
 /* salto em arco controlado pela cena (telhados, descida para a rua) */
 function leapTo(a,x,y,T=24,h=22){return new Promise(r=>{a.leap={sx:a.x,sy:a.y,tx:x,ty:y,t:0,T,h,r};a.goal=null})}
 function stepLeaps(list){for(const a of list){const L=a.leap;if(!L)continue;L.t++;const k=Math.min(1,L.t/L.T);a.x=L.sx+(L.tx-L.sx)*k;a.y=L.sy+(L.ty-L.sy)*k;a.z=Math.sin(k*Math.PI)*L.h;a.moving=true;a.anim+=.5;if(Math.abs(L.tx-L.sx)>1){a.face='s';a.flip=L.tx<L.sx}if(L.t>=L.T){a.z=0;a.leap=null;a.moving=false;burst(a.x,a.y,6,['#8a8478','#5a554c'],1,14,1);sfx.step();L.r()}}}
@@ -313,7 +313,7 @@ SCN.c2docks={enter(a){const sc=this,L=C2LAY.docks;hBase(sc,L,'h_docks');sc.bound
     if(w.pause>0){w.pause--;c.moving=false;if(w.sus&&w.pause%30===0)c.lookA+=rnd(-.4,.4)}
     else{const t=w.path[w.wp],dx=t[0]-c.x,dy=t[1]-c.y,l=Math.hypot(dx,dy);
      if(l<2){w.wp=(w.wp+1)%w.path.length;w.pause=40;c.lookA+=Math.PI*.5}
-     else{c.x+=dx/l*w.sp;c.y+=dy/l*w.sp;setFacing(c,dx,dy);c.moving=true;c.anim++;c.lookA=Math.atan2(dy,dx);w.sus=0;
+     else{Passos.toward(sc,c,c.x+dx,c.y+dy,w.sp);c.lookA=Math.atan2(dy,dx);w.sus=0;
       if(--w.back<=0){w.back=170+Math.random()*120;w.pause=55;c.lookA+=Math.PI;c.face='s';c.flip=!c.flip;addWord('?',c.x,c.y-48,'#ffe08a')}}}
     const pdx=P.x-c.x,pdy=P.y-c.y,pd=Math.hypot(pdx,pdy);
     if(noisy&&pd<74&&!w.sus){w.sus=1;w.pause=70;c.lookA=Math.atan2(pdy,pdx);addWord('?',c.x,c.y-48,'#ffe08a');sfx.warn()}

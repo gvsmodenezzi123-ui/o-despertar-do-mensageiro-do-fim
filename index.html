@@ -116,10 +116,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #sub:not(.narr) #stx{grid-area:2/2;align-self:start;max-width:none;overflow-wrap:anywhere;line-height:1.08;color:#fff6f0}
 #sub:not(.narr) #smore{position:absolute;bottom:6px;right:7px}
 #sub.narr{width:min(780px,94%);justify-content:center;text-align:center;background:linear-gradient(90deg,transparent,#0d0a1dee 9% 91%,transparent);padding-inline:6%}
-#ui #pf,#ui #spc,#shop #spf{image-rendering:auto;background:radial-gradient(ellipse at 45% 65%,#755497,#32325c 58%,#131126)}
-#ui #sub:not(.narr){grid-template-columns:minmax(0,1fr)!important}
-#ui #sub :is(#snm,#stx){grid-column:1!important}
-#ui #speaker,#ui #sub #spc{display:none!important}
+#ui #pf,#ui #spc,#shop #spf{image-rendering:pixelated;background:radial-gradient(ellipse at 45% 65%,#755497,#32325c 58%,#131126)}
+#ui #speaker,#ui #sub.narr #spc,#ui.hasSpeaker #sub #spc{display:none!important}
+#ui:not(.hasSpeaker) #sub:not(.narr){grid-template-columns:clamp(38px,calc(var(--s)*22),72px) minmax(0,1fr)}
+#ui #sub #spc{width:clamp(38px,calc(var(--s)*22),72px);height:auto;aspect-ratio:1}
+#ui #sub #schoice{grid-column:1/-1}
 #ui.watching ~ #sbtn,#ui.watching ~ #caps{display:none!important}
 #ui.dueling ~ #sbtn{top:calc(var(--s)*2);right:calc(var(--s)*3)}
 #ui.dueling ~ #sbtn span,#ui.dueling ~ #sbtn #bdev{display:none!important}
@@ -267,7 +268,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui.hasSpeaker #sub :is(#snm,#stx){grid-column:1}
 #satchel{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#090b19ef;pointer-events:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #satchel[hidden]{display:none}
-#satchel canvas{touch-action:none;cursor:pointer;max-width:100%;max-height:100%;display:block}
+#satchel canvas{image-rendering:pixelated;touch-action:none;cursor:pointer;max-width:100%;max-height:100%;display:block}
 </style>
 </head>
 <body>
@@ -290,8 +291,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="caps"></div>
 <div id="sbtn"><button type="button" id="bmenu" hidden title="Menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><span>MENU</span></button><button type="button" id="binv" hidden title="Inventário (I)"><svg viewBox="0 0 16 16"><path d="M6 1h4v2h3l1 2v9H2V5l1-2h3zm1 2h2V2H7zM4 7v2h8V7z"/></svg><span>INVENTÁRIO</span></button><button type="button" id="bfull" hidden title="Tela cheia"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button><button type="button" id="bdev" hidden title="Modo dev"><svg viewBox="0 0 16 16"><path d="M5 3 0 8l5 5 1.4-1.4L2.8 8l3.6-3.6zm6 0-1.4 1.4L13.2 8l-3.6 3.6L11 13l5-5z"/></svg><span>DEV</span></button><button type="button" id="bskip" hidden>PULAR ▸</button></div>
 <div id="sa"></div>
-<script src="js/core.js?v=jornada2"></script>
-<script src="js/art.js?v=brasa17"></script>
+<script src="js/core.js?v=mundo2"></script>
+<script src="js/art.js?v=mundo2"></script>
 <script src="js/relics.js?v=brasa17"></script>
 <script src="js/scenery.js?v=brasa17"></script>
 <script src="js/stage.js?v=amanhecer1"></script>
@@ -299,53 +300,56 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/sprites.js?v=brasa17"></script>
 <script src="js/world.js?v=fcd08dd"></script>
 <script src="js/world2.js?v=fcd08dd"></script>
-<script src="js/combat.js?v=jornada2"></script>
+<script src="js/passos.js?v=mundo2"></script>
+<script src="js/combat.js?v=mundo2"></script>
 <script src="js/cinema.js?v=sala18"></script>
 <script src="js/enemies.js?v=brasas2"></script>
 <script src="js/album.js?v=campanha9a55d7d"></script>
 <script src="js/lore.js?v=amanhecer1"></script>
 <script src="js/prog.js?v=jornada2"></script>
-<script src="js/s_intro.js?v=jornada2"></script>
-<script src="js/s_city.js?v=amanhecer1"></script>
-<script src="js/s_fight.js?v=jornada2"></script>
+<script src="js/s_intro.js?v=mundo2"></script>
+<script src="js/s_city.js?v=mundo2"></script>
+<script src="js/s_fight.js?v=mundo2"></script>
 <script src="js/s_end.js?v=jornada2"></script>
-<script src="js/s_school.js?v=brasas2"></script>
+<script src="js/s_school.js?v=mundo2"></script>
 <script src="js/c1_env.js?v=fcd08dd"></script>
 <script src="js/c2_art.js?v=fcd08dd"></script>
 <script src="js/c2_env.js?v=fcd08dd"></script>
-<script src="js/c2_psico.js?v=jornada2"></script>
-<script src="js/c2_belt.js?v=campanha9a55d7d"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=jornada2"></script><script src="js/c2_julios.js?v=jornada2"></script>
+<script src="js/c2_psico.js?v=mundo2"></script>
+<script src="js/c2_belt.js?v=mundo2"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=mundo2"></script><script src="js/c2_julios.js?v=jornada2"></script>
 <script src="js/c3_env.js?v=fcd08dd"></script>
 <script src="js/ecos.js?v=jornada2"></script>
-<script src="js/rotas.js?v=jornada2"></script>
-<script src="js/c3_aeth.js?v=jornada2"></script>
+<script src="js/rotas.js?v=mundo2"></script>
+<script src="js/c3_aeth.js?v=mundo2"></script>
 <script src="js/epitafio.js?v=sala18"></script>
 <script src="js/goldweek.js?v=sala18"></script>
 <script src="js/duelo.js?v=sala18"></script>
 <script src="js/kaiser.js?v=jornada2"></script>
 <script src="js/c3_askad.js?v=jornada2"></script>
 <script src="js/edges.js?v=fcd08dd"></script>
-<script src="js/post.js?v=brasas2"></script>
+<script src="js/post.js?v=mundo2"></script>
 <script src="js/dev.js?v=fulgor1"></script>
-<script src="js/portraits.js?v=faces1"></script>
-<script src="js/s_routes.js?v=brasas2"></script>
-<script src="js/shibuya.js?v=brasas2"></script>
-<script src="js/s_access.js?v=brasas2"></script>
-<script src="js/meiryo_art.js?v=fulgor1"></script>
-<script src="js/meiryo.js?v=brasas2"></script>
-<script src="js/ruptura.js?v=brasas2"></script>
-<script src="js/efeitos.js?v=brasas2"></script>
-<script src="js/executor.js?v=jornada2"></script>
+<script src="js/bolsa_art.js?v=mundo2"></script>
+<script src="js/portraits.js?v=mundo2"></script>
+<script src="js/s_routes.js?v=mundo2"></script>
+<script src="js/shibuya.js?v=mundo2"></script>
+<script src="js/s_access.js?v=mundo2"></script>
+<script src="js/meiryo_art.js?v=mundo2"></script>
+<script src="js/meiryo.js?v=mundo2"></script>
+<script src="js/ruptura.js?v=mundo2"></script>
+<script src="js/efeitos.js?v=mundo2"></script>
+<script src="js/esfera.js?v=mundo2"></script>
+<script src="js/executor.js?v=mundo2"></script>
 <script src="js/manha.js?v=amanhecer1"></script>
-<script src="js/passeio.js?v=amanhecer1"></script>
-<script src="js/guia.js?v=brasas3"></script>
-<script src="js/queda.js?v=brasas2"></script>
-<script src="js/incendio.js?v=brasas2"></script>
+<script src="js/passeio.js?v=mundo2"></script>
+<script src="js/guia.js?v=mundo2"></script>
+<script src="js/queda.js?v=mundo2"></script>
+<script src="js/incendio.js?v=mundo2"></script>
 <script src="js/cerco.js?v=brasas2"></script>
 <script src="js/regalia.js?v=voto3"></script>
 <script src="js/quadra.js?v=voto3"></script>
-<script src="js/jornada.js?v=jornada2"></script>
-<script src="js/bolsa.js?v=jornada2"></script>
-<script src="js/main.js?v=jornada2"></script>
+<script src="js/jornada.js?v=mundo2"></script>
+<script src="js/bolsa.js?v=mundo2"></script>
+<script src="js/main.js?v=mundo2"></script>
 </body>
 </html>

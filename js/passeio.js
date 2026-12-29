@@ -129,9 +129,51 @@ const Passeio=(()=>{
    }
   },0)
  }
+ function waymark(x,y,right,sign){
+  const k=right?-1:1;
+  for(let i=0;i<4;i++){
+   const X=x+k*11*i;
+   px(X-5,y-12,11,25,'#40364b');px(X-5,y-12,10,24,i%2?'#997979':'#876b6d');
+   px(X-5,y-12,10,1,'#f9daa2')
+  }
+  px(x-2,y-37,4,25,'#332937');px(x,y-34,1,19,'#bd8262');
+  const X=x+k*8;px(X-22,y-45,44,16,'#211e31');px(X-21,y-44,42,13,'#256063');
+  text(sign,X,y-41,'#fff5d0',1,'c');
+  for(let i=0;i<6;i++)px(x+i*k-1,y-i,3,2*i+1,'#ffe3a2')
+ }
+ // Temporização em passos da simulação. Em movimento reduzido, o
+ // enquadramento fica pronto e só o disparo depende do jogador.
+ function shutter(sc){
+  const shot=sc.photo;
+  shot.age++;
+  if(!RM)shot.x=Math.round(-155+shot.age*2.35);
+  const aligned=Math.abs(shot.x+381-480)<=61;
+  if(shot.age>8&&inp.p('atk')){
+   inp.eat('atk');sc.photo=null;P.pose=null;hint('');
+   if(!aligned){sfx.thud();toast('Fora do quadro · tente outra foto');return}
+   shibuya().trainPhoto=true;sc.camera.off=true;sfx.ok();
+   obj('Mostre a foto a Nao · pátio de Meiryo');
+   toast('Foto salva · volte pelo portão a leste');Manha.save();return
+  }
+  if(shot.age>175||inp.p('down')||inp.p('left')||inp.p('right')){
+   sc.photo=null;P.pose=null;hint('');return
+  }
+  hint(aligned?(TOUCH?'AÇÃO':'Z')+' ▸ Fotografar agora':'Enquadre o primeiro vagão no centro')
+ }
+ function camera(sc){
+  if(!sc.camera||sc.camera.off)return;
+  if(!sc.photo){c1Cue(480,159,'#91ffdc');return}
+  const col=Math.abs(sc.photo.x+381-480)<=61?'#95ffbd':'#fff5d7';
+  for(const a of [-1,1])for(const b of [-1,1]){
+   const x=480+a*67,y=77+b*24;
+   px(x-(a>0?13:0),y,14,2,col);px(x,y-(b>0?9:0),2,11,col)
+  }
+  px(477,77,7,1,col);px(480,74,1,7,col);
+  px(sc.photo.x+377,54,8,3,'#ffcf74');px(sc.photo.x+379,57,4,3,'#ffcf74')
+ }
  function water(sc){
   make();ctx.drawImage(sky,0,0);
-  const t=G.t,q=RM?129:R((t*1.56+691)%1570-460);
+  const t=G.t,q=sc.photo?sc.photo.x:RM?129:R((t*1.56+691)%1570-460);
   
   ctx.drawImage(train,q,65);
   px(0,128,780,51,'#456079');
@@ -144,7 +186,21 @@ const Passeio=(()=>{
   for(const x of [15,757]){
    px(x,150,3,36,'#312c40');px(x-6,145,16,9,'#312c40');px(x-5,146,14,6,'#f7ce94');glow(x,149,18,'#ffb45c',.38)
   }
-  text('CRUZAMENTO',10,169,'#fff1c7');text('RUA DO CAFÉ',770,169,'#fff1c7',1,'r')
+  // A escadaria cruza a grade e termina no passeio de cima.
+  const x=C1WAY.riverUp[0];
+  for(let i=0;i<12;i++){
+   const w=17+Math.floor(i*.53),y=140+i*4;
+   px(x-w,y,w*2,4,'#3e3b52');px(x-w,y,w*2,2,i%2?'#a19aaa':'#888498');px(x-w,y,w*2,1,'#ead5bb')
+  }
+  for(const s of [-1,1]){
+   line(x+17*s,130,x+25*s,193,4,'#27263c');line(x+16*s,130,x+24*s,193,1,'#ffe8c8');
+   px(x+25*s-2,172,4,22,'#333047');px(x+25*s-3,168,6,6,'#fed787')
+  }
+  px(x-30,123,60,15,'#302b40');px(x-29,124,58,12,'#27606a');
+  text('RUA DO CAFÉ',x,128,'#fff1c7',1,'c');
+  px(0,205,29,34,'#453845');
+  for(let i=0;i<7;i++)px(i*4,205,2,34,'#948593');
+  px(3,168,54,13,'#194657');text('CRUZAMENTO',30,172,'#fff1c7',1,'c')
  }
  function petals(){
   if(RM)return;
@@ -153,13 +209,20 @@ const Passeio=(()=>{
    px(x,49+218*u,2+sin(i+u*12),1+i%2,i%3?'#ffcbcb':'#f996ad')
   }
  }
- return {vending,bank,freeze,omen,haze,water,petals}
+ return {vending,bank,freeze,omen,haze,water,petals,shutter,camera,waymark}
 })();
 SCN.river={
  enter(a){
-  resetPlayerFlags();this.mapW=780;this.mapH=284;this.bounds={x:7,y:186,w:766,h:85};this.solids=[];
-  this.actors=[P];this.ints=[cityLink([16,222,-18,0],'Voltar ao cruzamento','scramble',{x:SCR.W-58,y:410}),cityLink([764,222,18,0],'Subir à rua do café','street',{x:994,y:248})];
-  this.props=[];this.commuters=[];this.reflection=false;
+  resetPlayerFlags();this.mapW=780;this.mapH=284;this.bounds={x:7,y:186,w:766,h:85};
+  this.solids=[{x:683,y:173,w:4,h:21},{x:733,y:173,w:4,h:21},{x:754,y:184,w:6,h:11}];
+  this.actors=[P];this.ints=[cityLink(C1WAY.riverWest,'Voltar ao cruzamento','scramble',landing([SCR.W-15,409,15,0],43)),cityLink(C1WAY.riverUp,'Subir à rua do café','street',landing(C1WAY.riverSt))];
+  this.props=[];this.commuters=[];this.reflection=false;this.photo=null;this.camera=null;
+  if(shibuya().sketch){
+   Campus.link(this,C1WAY.riverGate,'Voltar ao pátio de Meiryo',()=>Campus.goTo('court',C1WAY.courtGate));
+   if(!shibuya().trainPhoto)this.camera=Campus.task(this,480,191,'Enquadrar o trem',async()=>{
+    P.face='u';P.pose='reach';this.photo={age:0,x:RM?99:-155}
+   },28)
+  }
   Campus.commuter(this,'ped2',123,248,666,248,30);Campus.commuter(this,'ped1',541,212,71,212,24);
   Campus.person(this,'npc3',368,188,'Olhar o rio',async()=>{
    const s=shibuya();if(s.river)return say('npc3:PESCADOR','— Nem uma mordida. Até as carpas se esconderam.');
@@ -169,9 +232,11 @@ SCN.river={
    await say('hakkai',s.freeze?'— Passou no cruzamento também. Não era um trem.':'— O que foi aquilo?');
    await say('npc3:PESCADOR','— Pois é. Agora olha pra cima.');await zoomReset(14);s.river=true
   },{face:'u'});
-  P.x=a.ret?.x||52;P.y=222;P.face='s';P.flip=P.x>390;camSnap(this,P.x,149);
-  G.fade=1;fadeTo(0,14);A.loop('city');MUS.play('city');obj('Siga a margem até a rua do café')
+  Object.assign(P,a.ret?.face?a.ret:landing((a.ret?.x||52)>390?C1WAY.riverUp:C1WAY.riverWest));camSnap(this,P.x,149);
+  G.fade=1;fadeTo(0,14);A.loop('city');MUS.play('city');obj(shibuya().sketch&&!shibuya().trainPhoto?'Foto para Nao · à direita do pescador':P.face==='d'?'Cruzamento a oeste · escada do café ao norte':'Rua do café · suba a escada depois da cerejeira')
  },
- update(){if(G.t%1006===425)A.noise(.92,.023,503);updPlayer(this);updActors(this);updInts(this);Campus.routines(this);camFollow(this,P.x,P.y-71,.1)},
- draw(){worldBegin();Passeio.water(this);sortDraw(this.actors);Passeio.petals();viewBegin();fogLayer(cam.x*.5-G.t*.16,56,.27,95);vign(VIEW.w,VIEW.h,.23)}
+ update(){if(this.photo){Passeio.shutter(this);camFollow(this,480,120,.16);return}if(G.t%1006===425)A.noise(.92,.023,503);updPlayer(this);updActors(this);updInts(this);Campus.routines(this);camFollow(this,P.x,P.y-71,.1)},
+ draw(){worldBegin();Passeio.water(this);
+  if(shibuya().sketch)Passeio.waymark(761,241,true,'PÁTIO');
+  Passeio.camera(this);sortDraw(this.actors);Passeio.petals();viewBegin();fogLayer(cam.x*.5-G.t*.16,56,.27,95);vign(VIEW.w,VIEW.h,.23)}
 };
