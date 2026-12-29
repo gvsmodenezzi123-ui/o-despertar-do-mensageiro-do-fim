@@ -146,7 +146,6 @@ function syncSpeaker(){
 }
 function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G.hud&&!CINE&&G.fade<.5,cl=!!G.climax,ui=$('ui');$('hud').hidden=!showHud;
  if(showHud&&P)$('hud').style.opacity=P.x-cam.x<113&&P.y-cam.y<72&&!P.hidden?'.28':'';ui.classList.toggle('climax',cl);
- if(INV.on)FACES.show($('ipf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
  if(SHOP.on)FACES.show($('spf'),SHOPS[SHOP.id].who,'smile');
  if(showHud){if(!cl){
   FACES.show($('pf'),P.id==='estein'?'estein':'hakkai','n');
@@ -240,7 +239,7 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  const f=frameCanvas('ui').toDataURL(),fd=frameCanvas('dark').toDataURL(),fg=frameCanvas('gold').toDataURL();document.documentElement.style.setProperty('--frame',`url(${f})`);document.documentElement.style.setProperty('--frameD',`url(${fd})`);document.documentElement.style.setProperty('--frameG',`url(${fg})`);
  $('bdev').addEventListener('click',e=>{e.currentTarget.blur();if(G.menu)closeMenu();devMenu()});$('binv').addEventListener('click',e=>{A.init();if(INV.on)closeInv();else openInv();e.currentTarget.blur()});$('bskip').addEventListener('click',e=>{tapKey('skip');e.currentTarget.blur()});$('bmenu').addEventListener('click',e=>{A.init();pause();e.currentTarget.blur()});
  const de=document.documentElement,canFS=!!(de.requestFullscreen||de.webkitRequestFullscreen);$('bfull').hidden=!canFS;$('bfull').addEventListener('click',e=>{e.currentTarget.blur();try{const p=document.fullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}setTimeout(layout,200)}).catch(()=>{})}catch(_){}});
- buildIcons();$('pf').addEventListener('click',()=>openInv());$('iclose').addEventListener('click',()=>closeInv());$('iuse').addEventListener('click',()=>invUse());
+ buildIcons();$('pf').addEventListener('click',()=>openInv());
  POST.setQ(QL,true);texInit();propsInit();buildRoom();buildStreet();buildAlley();buildArena();buildWorld2();dragonInit();carsInit();enemySprites();for(const v of Object.values(ESPR))if(Array.isArray(v))v.forEach(ART.relief);newPlayer();G.stats=newStats();c1UseEnv();prewarm();
  const hot=window.claude&&window.claude.hot;if(hot){try{hot.snapshot(()=>({ck:G.ck}))}catch(e){}}
  const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();

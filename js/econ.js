@@ -20,10 +20,6 @@ G.buff={ten:0,atk:0,def:0};
 const BUFFC={ten:'#ffc43a',atk:'#ff6a4a',def:'#8ad8ff'},BUFFN={ten:'TENSÃO',atk:'FORÇA',def:'DEFESA'};
 {const _pwr=pwr;pwr=function(){return _pwr()*(P?.id!=='estein'&&G.buff.atk>0?1.35:1)}}
 {const _hurt=hurt;hurt=function(d,...r){if(P?.id!=='estein'&&G.buff.def>0)d*=.6;return _hurt(d,...r)}}
-useItem=function(k){const it=ITEMS[k],pr=G.prog;if(!pr.items[k])return false;
- if(it.buff){pr.items[k]--;G.buff[it.buff]=it.bt;if(it.buff==='ten')P.ten=Math.min(100,P.ten+30);sfx.ok();A.tone(520,.12,'square',.05,240);
-  addWord(BUFFN[it.buff]+' +',P.x,P.y-50,BUFFC[it.buff]);burst(P.x,P.y-20,16,[BUFFC[it.buff],'#ffffff'],1.8,22,1);econHud(true);return true}
- if(P.hp>=P.hpMax&&!(it.ten&&P.ten<100)){toast('HP já está cheio.');return false}pr.items[k]--;P.hp=Math.min(P.hpMax,P.hp+it.hp);if(it.ten)P.ten=Math.min(100,P.ten+it.ten);sfx.ok();addWord('+'+it.hp+' HP',P.x,P.y-50,'#6aff8a');return true};
 
 /* ---------- moedas no chão ---------- */
 const CD=[];

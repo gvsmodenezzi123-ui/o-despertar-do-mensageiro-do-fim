@@ -437,7 +437,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.start4(n)
  },
  start4(n){
-  const sc=this;sc.phase=4;sc.comboTurn=0;sc.vn=n;P.eyesV=true;P.awakeMul=2+n*.4;P.ten=100;
+  const sc=this;sc.phase=4;sc.comboTurn=0;sc.vn=n;P.eyesV=true;G.prog.vow=P.awakeMul=2+n*.4;P.ten=100;
   Object.assign(P,{lie:false,lieR:null,pose:null,dead:false,weapon:false,atkT:0,dashT:0,guard:false,chg:0,risk:0});
   sc.covers.filter(c=>c.k==='c').forEach(c=>{c.dead=true;c.hp=0});sc.solids=sc.solids.filter(s=>!s.cover?.dead);
   G.climax=true;G.climaxBar='ten';G.tenLabel='×'+P.awakeMul.toFixed(1);sc.hz=[];sc.finaleOn=0;

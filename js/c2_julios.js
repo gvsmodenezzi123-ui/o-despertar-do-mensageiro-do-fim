@@ -310,10 +310,3 @@ function kDrawAny(){if(!P)return;if(G.name!=='c2reactor'&&P.katana){drawKatana(P
 {const _up=updPlayer;updPlayer=function(sc){_up(sc);if(sc&&sc.noPulse&&P.katana&&G.prog.kUnlock&&!G.cut&&inp.p('pulse')){inp.eat('pulse');const id=KSK[G.prog.kSel||0].id;sc.kUse?sc.kUse(id):kUseAny(sc,id)}if(!G.cut)kTick(sc);if(sc&&sc.combat&&G.prog&&G.prog.c2bal&&sc!==SCN.c2room&&!(sc===SCN.c2reactor&&P.katanaLock)&&!G.cut)c2Balance(sc)}}
 {const _go=go;go=function(n,a){if(P){P.katana=false;P.katanaLock=false;P.kForm=0}KP.length=0;KX.length=0;return _go(n,a)}}
 
-/* árvore de poderes vira uma trilha de um caminho só */
-SKILLS.length=0;[[10,78],[27,52],[44,74],[61,46],[76,70],[90,40]].forEach(([x,y],i)=>SKILLS.push({x,y,core:i===0?1:0}));SKL.length=0;for(let i=0;i<5;i++)SKL.push([i,i+1]);
-{const _ie=invEntries;invEntries=function(){if(INV.tab!==3)return _ie();const pr=G.prog||{},aw=progView().awake;return[
- aw?{n:'Pulso Exponencial',d:'Desperto no Voto de Sacrifício. A Tensão dobra a cada batida e explode num único golpe.',core:1,open:1}:{n:'???',d:'Um poder dorme no peito de Hakkai.',core:1,lock:1},
- pr.c2bal?{n:'Equilíbrio de Tensão',d:'Com a Tensão cheia, segure PULSO até assentar: 15 s de despertar — mais rápido e com o dobro de dano.'+(pr.kUnlock?' A Lâmina do Julgamento surge junto.':''),open:1}:{n:'???',d:'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1},
- pr.kUnlock?{n:'Lâmina do Julgamento (uma versão feia e incompleta)',d:'Katana bruta de chamas negras, nascida no estrangulamento de Julios. Surge com o despertar e libera Corte Sombrio e Lua Negra.',open:1}:{n:'???',d:'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1},
- {n:'???',d:'O caminho continua. Ainda fora do seu alcance.',lock:1},{n:'???',d:'O caminho continua. Ainda fora do seu alcance.',lock:1},{n:'???',d:'O fim da trilha.',lock:1}]}}

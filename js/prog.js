@@ -1,5 +1,5 @@
 /* =====================================================================
-   prog.js — nível/XP, status, itens de vida, inventário estilo Buu's Fury,
+   prog.js — nível/XP, status, itens de vida,
    ícones do HUD e tutorial rápido.
    ===================================================================== */
 const ITEMS={onigiri:{n:'Onigiri',d:'Bolinho de arroz da konbini. Recupera 25 de HP.',hp:25},cha:{n:'Chá verde',d:'Lata gelada. Recupera 15 de HP e 10 de Tensão Vital.',hp:15,ten:10},curativo:{n:'Curativo',d:'Kit da enfermaria. Recupera 40 de HP.',hp:40},pao:{n:'Pão de melão',d:'Metade do pão do Kuro. Recupera 30 de HP.',hp:30},erva:{n:'Erva-fantasma',d:'Cresce onde a chuva evapora. Recupera 35 de HP.',hp:35},frag:{n:'Fragmento de Fluxo',d:'Cristal de Tensão Vital. +50 de Tensão.',hp:0,ten:50}};
@@ -10,7 +10,7 @@ function newProg(){return{lv:1,xp:0,items:{onigiri:0,cha:0,curativo:0,pao:0,erva
 Object.defineProperty(G,'col',{configurable:true,get(){if(!G.prog)G.prog=newProg();if(!G.prog.col)G.prog.col={pages:[],mem:[]};return G.prog.col},set(v){if(!G.prog)G.prog=newProg();G.prog.col=v}});
 const SAVED_T=3;
 function progView(){const pr=G.prog||newProg(),col=pr.col||{pages:[],mem:[]},max=pr.lv>=XPN.length,nx=XPN[pr.lv]||pr.xp,pv=XPN[pr.lv-1]||0;
- return{lv:pr.lv,xp:pr.xp,next:max?null:nx,xpK:max?1:(pr.xp-pv)/Math.max(1,nx-pv),pages:col.pages.length,pagesT:PAGES.length,mem:col.mem.length,memT:MEMS.length,saved:pr.saved||0,savedT:SAVED_T,awake:!!(P&&(P.eyesV||P.necro))||!!(G.stats&&G.stats.voto)}}
+ return{lv:pr.lv,xp:pr.xp,next:max?null:nx,xpK:max?1:(pr.xp-pv)/Math.max(1,nx-pv),pages:col.pages.length,pagesT:PAGES.length,mem:col.mem.length,memT:MEMS.length,saved:pr.saved||0,savedT:SAVED_T,awake:!!(pr.vow||pr.c1done)||!!(P&&(P.eyesV||P.necro))||!!(G.stats&&G.stats.voto)}}
 function hpBase(){return 100+((G.prog&&G.prog.lv)||1)*9-9}
 function areaLevel(sc){
  if(G.name==='a3malik'||G.name==='a3dune'||G.name==='a3zaman')return 28;
@@ -25,9 +25,7 @@ function fieldHP(sc,base){return Math.ceil(base*(1+.079*areaLevel(sc)))}
 function gainXP(n,x,y){if(P?.id==='estein'||n<=0)return;const pr=G.prog;if(!pr)return;pr.xp+=n;if(P&&x!=null)addWord('+'+n+' XP',x,y,'#9fe8ff');
  while(pr.lv<XPN.length&&pr.xp>=XPN[pr.lv]){pr.lv++;if(P&&!P.necro){P.hpMax=hpBase();P.hp=Math.min(P.hpMax,P.hp+20)}toast('NÍVEL '+pr.lv+' · HP máximo +9');sfx.ok();A.tone(660,.1,'square',.06);A.tone(990,.16,'square',.06,0,.1);if(P)burst(P.x,P.y-20,18,['#9fe8ff','#ffffff','#ffe08a'],2,24,1)}}
 function giveItem(k,n=1){G.prog.items[k]=(G.prog.items[k]||0)+n;toast('Obteve: '+ITEMS[k].n+(n>1?' ×'+n:''));sfx.ok();gainXP(5)}
-function useItem(k){const it=ITEMS[k],pr=G.prog;if(!pr.items[k])return false;if(P.hp>=P.hpMax&&!(it.ten&&P.ten<100)){toast('HP já está cheio.');return false}pr.items[k]--;P.hp=Math.min(P.hpMax,P.hp+it.hp);if(it.ten)P.ten=Math.min(100,P.ten+it.ten);sfx.ok();addWord('+'+it.hp+' HP',P.x,P.y-50,'#6aff8a');return true}
 function talkOnce(key,xp=5){const pr=G.prog;if(pr.talked[key])return false;pr.talked[key]=1;gainXP(xp);return true}
-function stats(){const lv=G.prog.lv,w=P&&P.weapon?6:0;return[['HP',Math.round(P.hp)+' / '+P.hpMax],['TENSÃO VITAL',Math.round(P.ten)+' / 100'],['FORÇA',(10+lv*2+w)+(w?'  (cano +6)':'')],['DEFESA',8+lv],['AGILIDADE',12+lv],['NÚCLEO',progView().awake?'DESPERTO':'???']].concat(G.prog.hand?[['MÃO DIREITA','SOBRECARGA']]:[])}
 
 /* ---------- ícones em pixel (gerados uma vez) ---------- */
 const ICO={},ICV={};const ICOC=n=>ICV[n];
@@ -52,44 +50,8 @@ function buildIcons(){
 function hudTutorial(){if(G.prog.tut)return Promise.resolve();G.prog.tut=true;const el=$('tut');
  $('tutk').textContent=TOUCH?'Vermelho: golpe · Azul: esquiva · Roxo: pulso · Cinza: guarda':'Z golpe · X esquiva · C pulso · Shift guarda · I menu';
  el.hidden=false;G.paused=true;G.tutT=G.t;sfx.menu();return new Promise(r=>{let ok=false;const done=()=>{if(ok)return;ok=true;el.hidden=true;G.paused=false;G.tutDone=null;r()};el.onclick=done;G.tutDone=done})}
-
-/* ---------- inventário ---------- */
-const INV={on:false,tab:0,sel:0};const TABS=['ITENS','MEMÓRIAS','CÓDICE','PODERES'];
-const SKILLS=[{x:50,y:12,core:1},{x:22,y:36},{x:50,y:40},{x:78,y:36},{x:12,y:64},{x:34,y:66},{x:50,y:70},{x:66,y:66},{x:88,y:64},{x:30,y:90},{x:50,y:94},{x:70,y:90}],SKL=[[0,1],[0,2],[0,3],[1,4],[1,5],[2,6],[3,7],[3,8],[5,9],[6,10],[7,11]];
-function openInv(){if(['a3estein','a3kaiser'].includes(G.name)||INV.on||G.menu||!P||G.name==='title'||G.name==='prologue')return;INV.on=true;G.paused=true;INV.sel=0;$('inv').hidden=false;sfx.menu();renderInv()}
-function closeInv(){INV.on=false;$('inv').hidden=true;G.paused=false;sfx.menu()}
-function invEntries(){const pr=G.prog;if(INV.tab===0)return Object.keys(ITEMS).filter(k=>(typeof ITEM_BASE==='undefined'||ITEM_BASE.includes(k))||pr.items[k]>0||(pr.got&&pr.got[k])).map(k=>({k,ico:k,n:ITEMS[k].n,c:pr.items[k]||0,d:ITEMS[k].d,use:true}));
- if(INV.tab===1)return Guia.memories().concat(MEMS.map((m,i)=>{const g=G.col.mem.includes(i);return{ico:'mem',n:g?m.t:'Memória ???',d:g?m.x:'Ainda não encontrada.',got:g}}));
- if(INV.tab===2)return CODEX.filter(c=>!c.req||G.prog[c.req]).map(c=>{if(c.pg==null)return{ico:'page',n:c.t,d:c.x,got:true};const g=G.col.pages.includes(c.pg),p=PAGES[c.pg];return{ico:'page',n:c.t,d:c.x+(g?'  ·  Conto de Ninar: '+p.x:'  ·  (Conto de Ninar desta entrada ainda perdido.)'),got:true,pg:g}});
- const aw=progView().awake;return SKILLS.map((s,i)=>i===0&&aw?{n:'Pulso Exponencial',d:'Desperto no Voto de Sacrifício. A Tensão dobra a cada batida e explode num único golpe.',core:1,open:1}:i===1&&G.prog.c2bal?{n:'Equilíbrio de Tensão',d:'Com a Tensão cheia, segure PULSO até assentar: 10 s mais rápido e com o dobro de dano.',open:1}:i===2&&G.prog.c2boss?{n:'Tensão Passiva (instável)',d:'Jinichi mostrou o caminho: manter o Fluxo constante sem queimar os dedos. Ainda fora do seu alcance.',open:1}:{n:'???',d:i===0?'Um poder dorme no peito de Hakkai.':'Poder bloqueado. O Núcleo ainda não revelou este caminho.',lock:1})}
-function invList(){return INV.tab===1||INV.tab===2}
-function renderInv(){const pr=G.prog,el=$('inv'),V=progView(),aw=V.awake;
- $('itab').innerHTML=TABS.map((t,i)=>`<button type="button" data-t="${i}" class="${i===INV.tab?'on':''}">${t}</button>`).join('');
- FACES.show($('ipf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
- $('ilv').textContent='NV '+V.lv;$('ittl').textContent=aw?'Mensageiro do Fim':'2º ano · Colégio Meiryo';$('ixp').style.width=Math.round(V.xpK*100)+'%';$('ixpt').textContent=V.next==null?'XP MÁXIMO':'XP '+V.xp+' / '+V.next;
- $('ist').innerHTML=stats().map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- $('icol').innerHTML=`<div>Memórias<b>${V.mem}/${V.memT}</b></div><div>Contos<b>${V.pages}/${V.pagesT}</b></div><div>Salvos<b>${V.saved}/${V.savedT}</b></div><div class="coin">Moedas<b>${(G.prog&&G.prog.coins)||0}</b></div>`;
- const E=invEntries();INV.sel=Math.min(INV.sel,E.length-1);const body=$('ibody');
- if(INV.tab===0){body.className='grid';body.innerHTML=E.map((e,i)=>`<button type="button" data-i="${i}" class="slot ${i===INV.sel?'on':''} ${e.c===0?'dim':''}" title="${e.n}"><img src="${ICO[e.ico]}" alt=""><span>${e.c?'×'+e.c:''}</span></button>`).join('')}
- else if(invList()){body.className='list';const pg=Math.floor(INV.sel/INV_PG),np=Math.ceil(E.length/INV_PG);body.innerHTML=E.slice(pg*INV_PG,pg*INV_PG+INV_PG).map((e,j)=>{const i=pg*INV_PG+j;return`<button type="button" data-i="${i}" class="ent ${i===INV.sel?'on':''} ${e.got===false?'dim':''}"><img src="${ICO[e.ico]}" alt="">${e.n}${e.pg?'<em>✦ conto</em>':''}</button>`}).join('')+(np>1?`<div class="ipg"><button type="button" data-pg="-1">◂</button><span>${pg+1} / ${np}</span><button type="button" data-pg="1">▸</button></div>`:'')}
- else{body.className='tree';let svg='<svg viewBox="0 0 100 104" preserveAspectRatio="none">'+SKL.map(([a,b])=>`<line x1="${SKILLS[a].x}" y1="${SKILLS[a].y}" x2="${SKILLS[b].x}" y2="${SKILLS[b].y}"/>`).join('')+'</svg>';
-  body.innerHTML=svg+E.map((e,i)=>`<button type="button" data-i="${i}" class="node ${e.open?'open':''} ${e.core?'core':''} ${i===INV.sel?'on':''}" style="left:${SKILLS[i].x}%;top:${SKILLS[i].y}%"><img src="${ICO[e.open||e.core?'core':'lock']}" alt=""></button>`).join('')}
- const e=E[INV.sel];$('iname').textContent=e?e.n+(e.c!=null?'  ×'+e.c:''):'';$('idesc').textContent=e?e.d:'';const ic=e?ICO[e.ico||(e.open||e.core?'core':'lock')]:'';const di=$('idico');if(ic)di.src=ic;di.style.visibility=ic?'visible':'hidden';
- const ub=$('iuse');ub.hidden=!(e&&e.use);ub.disabled=!(e&&e.c>0);
- $('ihelp').textContent=TOUCH?'Toque para escolher · USAR para consumir':'Setas: escolher · Z: usar · Q/E: abas · I ou Esc: fechar';
- el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{INV.tab=+b.dataset.t;INV.sel=0;sfx.menu();renderInv()});el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(INV.sel===+b.dataset.i&&INV.tab===0){invUse();return}INV.sel=+b.dataset.i;sfx.menu();renderInv()})
- el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const n=E.length;INV.sel=clamp((Math.floor(INV.sel/INV_PG)+(+b.dataset.pg))*INV_PG,0,n-1);sfx.menu();renderInv()});
- fitBox(el.querySelector('.iv'))}
-const INV_PG=7;
+/* cartão de entrada do chefe (estilo Buu's Fury) */
+function bossCard(name,sub){$('bc1').textContent=name;$('bc2').textContent=sub;const el=$('bcard');el.classList.add('on');sfx.boom();setTimeout(()=>el.classList.remove('on'),3200)}
 /* nada rola: o painel encolhe por inteiro até caber na tela */
 function fitBox(el,mw,mh,box){if(!el)return;el.style.transform='';el.style.transformOrigin='center center';const W0=mw||innerWidth*.96,H0=mh||innerHeight*.94,w=el.scrollWidth,h=el.scrollHeight;const k=Math.min(1,W0/Math.max(1,w),H0/Math.max(1,h));if(k>=.999)return;
  const r=el.getBoundingClientRect(),B=box||{left:0,top:0,width:innerWidth,height:innerHeight},dx=B.left+B.width/2-(r.left+r.width/2),dy=B.top+B.height/2-(r.top+Math.max(r.height,h)/2)+(Math.max(r.height,h)-r.height)/2;el.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`}
-function invUse(){const e=invEntries()[INV.sel];if(e&&e.use&&useItem(e.k))renderInv()}
-function updInv(){if(!INV.on)return;const n=invEntries().length,body=$('ibody'),cols=INV.tab===0?Math.max(1,Math.floor((body.clientWidth-20)/76)):1;let ch=false;
- if(inp.p('right')){INV.sel=(INV.sel+1)%n;ch=true}if(inp.p('left')){INV.sel=(INV.sel+n-1)%n;ch=true}if(inp.p('down')){INV.sel=Math.min(n-1,INV.sel+cols);ch=true}if(inp.p('up')){INV.sel=Math.max(0,INV.sel-cols);ch=true}
- if(inp.p('tabR')){INV.tab=(INV.tab+1)%4;INV.sel=0;ch=true}if(inp.p('tabL')){INV.tab=(INV.tab+3)%4;INV.sel=0;ch=true}
- if(inp.p('atk')){inp.eat('atk');invUse()}if(inp.p('inv')||inp.p('skip')||inp.p('dash')){inp.eat('skip');closeInv();return}if(ch){sfx.menu();renderInv()}}
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='i'){if(INV.on)closeInv();else openInv()}if(INV.on&&(k==='q'||k==='e')){INV.tab=(INV.tab+(k==='e'?1:3))%4;INV.sel=0;sfx.menu();renderInv()}});
-
-/* cartão de entrada do chefe (estilo Buu's Fury) */
-function bossCard(name,sub){$('bc1').textContent=name;$('bc2').textContent=sub;const el=$('bcard');el.classList.add('on');sfx.boom();setTimeout(()=>el.classList.remove('on'),3200)}

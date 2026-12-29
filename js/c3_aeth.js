@@ -38,13 +38,11 @@ SHOPS.bazar={name:'BAZAR DE MAGNÓLIA',who:'magc2',greet:'Bem-vindos, bem-vindos
  mkIco('incenso',10,14,(pb,M)=>{const m=M();m.rect(4,6,2,8);fill(pb,m,PK('#8a5a2a'));const s=M();s.ell(5,4,3,3);paint(pb,s,RMP('#fff0d0','#ffc870','#e8803a','#8a3a10'))});
  mkIco('oleo',10,14,(pb,M)=>{const m=M();m.ell(5,9,4,4.4);paint(pb,m,RMP('#bff4ff','#5ac8d8','#2a8098','#0e3a48'));const n=M();n.rect(4,2,2,4);fill(pb,n,PK('#e8b84a'))});
  mkIco('talis',12,14,(pb,M)=>{const m=M();m.ell(6,8,5,5.6);paint(pb,m,RMP('#fff6c0','#e8b84a','#a8761a','#5a3a06'));const g=M();g.ell(6,3,2,1.6);fill(pb,g,PK('#3aa8c8'));lineP(pb,6,4,6,13,PK('#7a5010'))})}}
-{const _ue=useItem;useItem=function(k){const ok=_ue(k);if(ok&&ITEMS[k]&&ITEMS[k].agua&&G.prog.ae){G.prog.ae.sede=0;addWord('SEDE −',P.x,P.y-62,'#7ad0ff')}return ok}}
 
 /* ---------- talismãs de escaravelho: +10 de HP máximo cada ---------- */
 const TALIS=['t1','t2','t3','t4','t5','t6'];
 function talisN(){const t=G.prog&&G.prog.talis;return t?TALIS.filter(k=>t[k]).length:0}
 {const _hb=hpBase;hpBase=function(){return _hb()+10*talisN()+(G.prog&&G.prog.talisDone?20:0)}}
-{const _st=stats;stats=function(){const s=_st();if(G.prog&&G.prog.ae)s.push(['ESCARAVELHOS',talisN()+' / 6']);return s}}
 
 /* ---------- estado do clima e do dia ---------- */
 const AE_DAY=7*3600;                                   // um dia inteiro de Aetheria = 7 min
