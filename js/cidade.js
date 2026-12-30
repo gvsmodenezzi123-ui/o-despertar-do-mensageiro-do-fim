@@ -33,7 +33,7 @@ const Cidade=(()=>{
   try{await prepare()}catch{await narr('Mapa indisponível. Tente abrir o celular outra vez.');return}
   chosen=4;await new Promise(resolve=>map(resolve))
  }
- async function start(){
+ async function start(tutorial=false){
   G.skipTraining=true;
   openMenu({title:'SHIBUYA',sub:'Abrindo a cidade…',items:[{t:'VOLTAR',fn:leave}]});
   const loading=G.menu;
@@ -43,7 +43,8 @@ const Cidade=(()=>{
    Journey.init();G.prog.tut=true;G.col=G.prog.col;
    const params=new URLSearchParams(location.search);
    CidadeLuz.set(params.get('luz')==='noite',true);
-   go('cidade',{first:true,spot:params.get('inicio')})
+   go('cidade',{first:true,spot:params.get('inicio')});
+   if(tutorial===true)map(null,true)
   }catch(e){
    console.error(e);
    if(G.menu===loading)openMenu({title:'SHIBUYA',sub:'Falha ao abrir os cenários.',items:[{t:'TENTAR DE NOVO',fn:start},{t:'VOLTAR',fn:leave}]})
@@ -244,60 +245,18 @@ const Cidade=(()=>{
    trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs())
   }
  }
- // Mapa de bolso. Toque num ponto ou escolha seu nome na lista numerada.
- function map(done){
-  const lesson=typeof done==="function",pins=Missoes.pins();
-  if(G.menu||G.cut&&!lesson||INV.on)return;
+ // A ligação abre o mesmo mapa usado na rua e nos interiores.
+ function map(done,practiceGuide=false){
+  const inRoom=typeof done==='function';
+  if(G.menu||G.cut&&!inRoom||INV.on)return;
   releaseControls();G.paused=true;
-  const sc=lesson?{...city,cityProps:city.props}:SCN.cidade,inside=G.name==='visita',player=lesson?sc.points[0]:inside?G.scene.door:P;
-  const escort=!lesson&&Casos.busy(),delivery=!lesson&&Missoes.state().ticks>0;
-  const resume=()=>{G.paused=false;releaseControls();if(lesson)done()};
-  const [c,g]=mkC(475,550);
-  const list=document.createElement('select');
-  list.setAttribute('aria-label','Destino');
-  Object.assign(list.style,{display:'block',width:'100%',fontSize:'16px',background:'#171d34',color:'#ffe7ad',border:'1px solid #838bbe',padding:'6px'});
-  let group,z=1,ox=0,oy=0,only=false;
-  sc.points.forEach((d,i)=>{
-   if(!group||group.label!==groups[d.group]){
-    group=document.createElement('optgroup');group.label=groups[d.group];list.appendChild(group)
-   }
-   const opt=document.createElement('option');opt.textContent=pins[d.id]?pins[d.id][0]+' '+d.name+' · '+pins[d.id][1]:d.name;opt.value=i;group.appendChild(opt)
-  });
-  // Apenas o recorte visível. Evita uma cópia de 16 MB toda vez que o guia abre.
-  function spot(p,r,color){
-   g.beginPath();g.arc(p.x/4,p.y/4,r,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172037';g.lineWidth=2;g.stroke()
-  }
-  function show(i){
-   chosen=(i+sc.points.length)%sc.points.length;list.value=String(chosen);
-   const dest=sc.points[chosen];
-   ox=clamp(dest.x-width/(2*z),0,width-width/z);oy=clamp(dest.y-height/(2*z),0,height-height/z);
-   g.setTransform(z,0,0,z,-ox*z/4,-oy*z/4);g.drawImage(sc.bg,0,0,475,550);
-   for(const p of sc.cityProps)if(p.px+p.sw>=ox&&p.px<=ox+width/z&&p.py+p.sh>=oy&&p.py<=oy+height/z)
-    g.drawImage(p.img,p.px/4,p.py/4,p.sw/4,p.sh/4);
-   g.fillStyle='#15173465';g.fillRect(0,0,475,550);
-   const path=sc.grid.route(player,dest);
-   g.beginPath();g.moveTo(player.x/4,player.y/4);
-   for(const v of path)g.lineTo(v.x/4,v.y/4);
-   g.lineWidth=8/z;g.strokeStyle='#15162a';g.stroke();g.lineWidth=4/z;g.strokeStyle='#ffde80';g.stroke();
-   if(!only)for(const p of sc.points)spot(p,5/z,'#fff7ea');
-   spot(dest,21/z,'#ffcb51');
-   for(const p of sc.points)if(pins[p.id]){
-    spot(p,15/z,p.id==='school'?'#ffd260':'#86ffda');
-    g.fillStyle='#161932';g.textAlign='center';g.font='bold '+(24/z)+'px sans-serif';g.fillText(pins[p.id][0],p.x/4,p.y/4+8/z)
-   }
-   spot(player,9/z,'#49bbff');g.resetTransform()
-  }
-  c.style.cssText='height:min(47dvh,72vw,490px);width:auto;display:block;margin:0 auto 7px;cursor:crosshair;touch-action:manipulation';
-  c.addEventListener('pointerdown',e=>{
-   e.stopPropagation();const r=c.getBoundingClientRect(),x=ox+(e.clientX-r.left)/r.width*width/z,y=oy+(e.clientY-r.top)/r.height*height/z;
-   let d=Infinity;sc.points.forEach((p,i)=>{if(only&&!pins[p.id])return;const k=hypot(p.x-x,p.y-y);if(k<d){d=k;chosen=i}});show(chosen)
-  });
-  list.addEventListener('pointerdown',e=>e.stopPropagation());
-  list.addEventListener('keydown',e=>e.stopPropagation());list.addEventListener('change',()=>show(+list.value));
-  if(!lesson&&sc.target)chosen=sc.points.indexOf(sc.target);
-  function follow(){
-   const d=sc.points[chosen];
-   if(lesson){shibuya().destination=d.id;shibuya().learned=true}
+  const sc=SCN.cidade,inside=G.name==='visita',s=shibuya();
+  const origin=inRoom?city.points[0]:inside?G.scene.door:P;
+  const escort=!inRoom&&Casos.busy(),delivery=!inRoom&&Missoes.state().ticks>0;
+  const target=inRoom?s.destination:sc.target?.id;
+  const resume=()=>{G.paused=false;releaseControls();if(inRoom)done()};
+  function follow(d){
+   if(inRoom){s.destination=d.id;s.learned=true}
    else{
     if(escort&&d.id!==Casos.data().shelter)Casos.release(sc);
     if(delivery&&d.id!==Missoes.entries()[0].place)Missoes.postpone(sc);
@@ -305,34 +264,20 @@ const Cidade=(()=>{
    }
    resume();if(inside)toast('Saia para seguir a rota')
   }
-  function journal(){
-   Celular.journal(Casos.page,id=>{
-    chosen=sc.points.findIndex(d=>d.id===id);follow()
-   },()=>display(0))
+  const extras=[];
+  if(!inRoom){
+   if(!inside)extras.push(['light',CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',()=>{
+    CidadeLuz.set(!CidadeLuz.target);Missoes.save();resume()
+   },CidadeLuz.target?'sun':'moon',CidadeLuz.target?'Fim de tarde':'Anoitecer']);
+   if(escort)extras.push(['clear','ADIAR ESCOLTA',()=>{Casos.release(sc);resume()},'close','Adiar escolta']);
+   else if(delivery)extras.push(['clear','ADIAR ENTREGA',()=>{Missoes.postpone(sc);resume()},'close','Adiar entrega']);
+   else if(sc.target)extras.push(['clear','LIMPAR ROTA',()=>{Missoes.target(sc,null);Missoes.save();resume()},'close','Limpar rota']);
+   extras.push(['title','VOLTAR AO TÍTULO',()=>{Missoes.save();leave()},null,'Título'])
   }
-  function display(n){
-   const steps=[
-    {t:'!   LOCALIZAR O COLÉGIO',fn:()=>{chosen=4;z=2;display(1)}},
-    {t:'?   VER UMA SECUNDÁRIA',fn:()=>{chosen=10;z=2;display(2)}},
-    {t:'ESCOLHER MINHA ROTA',fn:()=>{chosen=4;z=1;display(3)}},
-    {t:'MARCAR E VOLTAR AO QUARTO',fn:follow}];
-   const items=[lesson?steps[n]:{t:'GUIAR ATÉ LÁ',fn:follow},
-    ...(!lesson?[{t:'DIÁRIO',fn:journal},{t:only?'TODOS OS LOCAIS':'SÓ MISSÕES',fn:()=>{
-     only=!only;for(const option of list.options||[])option.hidden=only&&!pins[sc.points[option.value].id];
-     if(only&&!pins[sc.points[chosen].id])chosen=4;display(n)
-    }}]:[]),
-    {t:'AMPLIAR / REDUZIR',fn:()=>{z=z===4?1:z*2;display(n)}},
-    ...(!lesson&&!inside?[{t:CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',fn:()=>{CidadeLuz.set(!CidadeLuz.target);resume()}}]:[]),
-    ...(escort?[{t:'ADIAR ESCOLTA',fn:()=>{Casos.release(sc);resume()}}]:
-     delivery?[{t:'ADIAR ENTREGA',fn:()=>{Missoes.postpone(sc);resume()}}]:
-     sc.target?[{t:'LIMPAR ROTA',fn:()=>{Missoes.target(sc,null);Missoes.save();resume()}}]:[]),
-    ...(!lesson?[{t:'VOLTAR AO TÍTULO',fn:()=>{Missoes.save();leave()}},{t:'CONTINUAR',fn:resume}]:[])];
-   const titles=['Mapa de Shibuya','!   Missão principal','?   Missão secundária','Escolha o destino'];
-   const tips=['Você é o ponto azul. Encontre a escola.','Haru espera no colégio. A linha mostra o caminho.','A clínica precisa de ajuda. Você decide quando ir.','Toque no mapa ou use a lista. Depois, vista o uniforme.'];
-   openMenu({title:lesson?titles[n]:'SHIBUYA',sub:lesson?tips[n]:escort||delivery?'Outra rota adia a '+(escort?'escolta':'entrega')+'.':'! Principal   ·   ? Secundária   ·   Azul é você',text:[],items,cityGuide:true,guide:true,back:!lesson,shift:v=>{let i=chosen;do{i=(i+v+sc.points.length)%sc.points.length}while(only&&!pins[sc.points[i].id]);show(i)}});
-   $('mtext').append(c,list);show(chosen);fitMenu()
-  }
-  display(0)
+  const idx=city.points.findIndex(p=>p.id===target);
+  Mapa.open({city,origin,groups,inRoom,teaching:practiceGuide||inRoom&&!s.learned,
+   initial:idx<0?chosen:idx,remember:i=>chosen=i,close:resume,follow,extras,
+   diary:(route,back)=>Celular.journal(Casos.page,route,back)})
  }
  const oldRooms={konbini:'konbini',cafe:'cafe',clinic:'nurse',book:'library'};
  function shop(sc,id){
@@ -452,5 +397,5 @@ const Cidade=(()=>{
    sortDraw(this.actors,this.props);drawPts();Vida.bubble(this);Casos.draw(this,Missoes.jobs())
   }
  };
- return {start,lesson,campaign,map,groups,atDoor,onStairs,district}
+ return {start,lesson,campaign,map,groups,get points(){return city?.points||[]},atDoor,onStairs,district}
 })();

@@ -30,7 +30,7 @@ const Missoes=(()=>{
     clue:q.live&&!r?'O primeiro relé só inverte a própria luz. Os demais invertem a sua e as vizinhas. Escolha um dos cinco ? na margem.':''},
    ...jobs()
   ];
-  for(const item of rows)item.location=item.investigate?'Vãos sob os trilhos':SCN.cidade.points.find(p=>p.id===item.place)?.name||'';
+  for(const item of rows)item.location=item.investigate?'Vãos sob os trilhos':Cidade.points.find(p=>p.id===item.place)?.name||'';
   return rows
  }
  function pins(){

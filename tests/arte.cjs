@@ -16,7 +16,7 @@ Object.assign(global,{location:{search:""},window:global,innerWidth:1280,innerHe
 const {createCanvas,Image,ImageData}=require('@napi-rs/canvas')
 const raw=document.createElement,byId=document.getElementById
 function surface(w=300,h=150){
- const c=createCanvas(w,h);c.style=el().style;c.addEventListener=noop;c.classList=el().classList;c.getBoundingClientRect=el().getBoundingClientRect
+ const c=createCanvas(w,h);c.style=el().style;c.addEventListener=noop;c.setAttribute=noop;c.classList=el().classList;c.getBoundingClientRect=el().getBoundingClientRect
  const get=c.getContext.bind(c); c.getContext=(s,...a)=>s==='2d'?get(s,...a):null
  return c
 }
@@ -38,6 +38,7 @@ for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 
 setTimeout(()=>{
  ready.forEach(f=>f())
+ if(process.env.TEST_MAPA)return vm.runInThisContext(fs.readFileSync('tests/mapa.cjs','utf8'),{filename:'tests/mapa.cjs'})
  if(process.env.TEST_VIDA)return vm.runInThisContext(fs.readFileSync('tests/vida.cjs','utf8'),{filename:'tests/vida.cjs'})
  if(process.env.TEST_CIDADE){global.Path2D=require('@napi-rs/canvas').Path2D;return vm.runInThisContext(fs.readFileSync('tests/cidade.cjs','utf8'),{filename:'tests/cidade.cjs'})}
  if(process.env.TEST_MUNDO)return vm.runInThisContext(fs.readFileSync('tests/mundo.cjs','utf8'),{filename:'tests/mundo.cjs'})

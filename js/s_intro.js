@@ -89,7 +89,7 @@ SCN.title={enter(){
   G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
   Journey.init();go('apt',{retry:true});return
  }
- if(training==='cidade'){Cidade.start();return}
+ if(training==='cidade'||training==='mapa'){Cidade.start(training==='mapa');return}
  if(['jornada','mundo','bolsa'].includes(training)){journeyPractice(training);return}
  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
   openMenu({title:'MEIRYO EM CHAMAS',sub:'CAPÍTULO 1 · TESTE SEM SALVAR',items:[
