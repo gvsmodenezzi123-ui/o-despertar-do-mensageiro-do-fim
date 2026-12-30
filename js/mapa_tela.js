@@ -224,7 +224,7 @@ const MapaTela=(()=>{
   if(v.stage>=0){
    if(w>277)label(g,'GUIA DO MAPA',w-114,10,dim,'r');
    for(let i=0;i<4;i++){
-    const x=w-(w<218?72:89)+i*(w<218?10:12),d=i===v.stage;
+    const x=w-(w<218?77:92)+i*(w<218?10:12),d=i===v.stage;
     for(let j=-4;j<=4;j++)fill(g,x-4+abs(j),14+j,9-abs(j)*2,1,i<=v.stage?cream:'#474564');
     if(d)star(g,x,14,white,2)
    }
@@ -246,7 +246,7 @@ const MapaTela=(()=>{
   }
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(v.preview,x,y,w,h);
   if(v.stage>=0&&v.stage<3){
-   const char=v.stage===0?'hakkai':v.stage===1?'haru':d.id==='clinic'?Moradores.key(56):null;
+   const char=v.stage===0?'hakkai':v.stage===1?'haru':v.resident;
    if(char){
     const py=y+h-3,px=x+F(w*.68),z=min(1.25,(h-5)/FY);
     fill(g,px-10,py-2,20,3,'#24162aa6');fill(g,px-7,py-3,14,5,'#24162a64');
@@ -283,13 +283,15 @@ const MapaTela=(()=>{
   if(previewH>=12)fill(g,x+3,hy-5,w-6,1,'#796075');
   g.drawImage(icon(p.id),x+5,hy-5);
   label(g,p.name,x+23,hy-2,white);
-  if(!hint){
+  if(!hint||v.stage===3&&pin){
    const tag=pin==='?'?mint:pin==='!'?cream:dim;
    if(pin)badge(g,x+12,y+13,pin);
    if(previewH>=20){
     const tw=width(v.status);
     fill(g,x+w-tw-14,y+6,tw+8,14,'#11142aeb');label(g,v.status,x+w-10,y+9,tag,'r')
    }
+  }
+  if(!hint){
    const pos=top-explain+6,cx=x+F(w/2);
    diamond(g,cx-80,pos+2,blue);label(g,'Você',cx-72,pos-1,white);
    label(g,'!',cx-37,pos-1,cream);label(g,'Principal',cx-32,pos-1,white);

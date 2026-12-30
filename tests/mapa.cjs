@@ -9,6 +9,15 @@ if(typeof G==='undefined'){
   ok(m.sel>=0,'falta '+t);menuPick()
  }
  function key(k){pressed[k]=true;step()}
+ function tapPin(place){
+  const v=view(),c=v.canvas,r=c.getBoundingClientRect();
+  MapaTela.paint(v,v.mark+850);
+  const hit=v.hit.find(h=>v.points[h.i].id===place);
+  ok(hit,'marcador ausente em '+place);
+  const e={pointerId:7,button:0,preventDefault(){},stopPropagation(){},
+   clientX:r.left+hit.x*r.width/v.layout.w,clientY:r.top+hit.y*r.height/v.layout.h};
+  c.onpointerdown(e);c.onpointerup(e)
+ }
  function checkBounds(){
   const v=view(),{w,h}=v.layout;
   for(const b of v.buttons){
@@ -22,7 +31,18 @@ if(typeof G==='undefined'){
   }
  }
  devBoot();const saved=localStorage.getItem(MORNING_SAVE);
+ const create=document.createElement;
+ document.createElement=k=>{
+  const c=create(k);
+  if(k==='canvas'){
+   c.addEventListener=(name,fn)=>c['on'+name]=fn;
+   c.setPointerCapture=()=>{};
+   c.getBoundingClientRect=()=>({left:11,top:7,width:790,height:460})
+  }
+  return c
+ };
  await Cidade.start(true);
+ document.createElement=create;
  ok(view().stage===0&&G.paused,'atalho do guia');
  const time=G.t;
  checkBounds();key('atk');
@@ -32,7 +52,17 @@ if(typeof G==='undefined'){
  key('atk');checkBounds();
  ok(view().stage===2&&view().points[view().selected].id==='clinic','secundária');
  key('dash');ok(view().stage===1,'retorno');
+ const leads=Missoes.entries();
+ ok(leads.length===7,'secundárias da manhã');
+ for(const e of leads){
+  pick('AMPLIAR');pick('AMPLIAR');tapPin(e.place);
+  ok(view().stage===2&&view().resident===Moradores.key(e.who),'personagem em '+e.place);
+  ok(!view().hint.includes('undefined'),'pista em '+e.place);checkBounds();
+  pick('ESCOLHER');ok(view().stage===3&&view().points[view().selected].id===e.place,'destino escolhido');
+  key('dash');key('dash')
+ }
  key('atk');key('atk');checkBounds();ok(view().stage===3,'rota livre');
+ ok(view().points[view().selected].id==='school','rota inicial sem selecionar uma secundária');
  pick('LOCAIS');checkBounds();
  const found=new Set();
  for(let n=0;n<8;n++){

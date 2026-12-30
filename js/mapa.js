@@ -1,13 +1,23 @@
 // O relógio do menu é independente da simulação. Nenhuma animação bloqueia a entrada.
 const Mapa=(()=>{
+ const clues={
+  trip:'O trem vai partir e Mio ainda está com o estojo da irmã.',
+  siren:'Rei perdeu contato com a equipe do viaduto.',
+  film:'Fumiko achou um envelope com o nome de Shin.',
+  bus:'O último ônibus passou. O irmão de Akari sumiu.',
+  radio:'Chie captou um pedido de socorro datado de amanhã.',
+  pond:'As carpas de Suzu lutam contra a água parada.',
+  boat:'Daigo tem três viagens para tirar 18 pessoas do cais.'
+ };
  function open({city,origin,groups,inRoom,teaching,initial,remember,close,follow,diary,extras}){
   const points=city.points,pins=Missoes.pins(),[canvas,g]=mkC(1,1);
+  const leads=Missoes.entries().filter(e=>!e.started&&!e.done);
   const index=id=>points.findIndex(p=>p.id===id);
   const school=index('school'),clinic=index('clinic');
   const home=inRoom?index('apt'):points.reduce((i,p,j)=>dist(p.x,p.y,origin.x,origin.y)<dist(points[i].x,points[i].y,origin.x,origin.y)?j:i,0);
   const v={canvas,g,city,origin,groups,points,pins,inRoom,selected:initial,level:1,only:false,stage:teaching?0:-1,
    page:-1,path:[],buttons:[],hit:[],born:performance.now(),mark:0,warning:extras.find(b=>b[0]==='clear'&&b[1].startsWith('ADIAR'))?.[1]};
-  let drag=null,returnTo=null;
+  let drag=null,returnTo=null,pickedQuest=null;
   const guide=()=>v.stage>=0;
   const pickable=()=>!guide()||v.stage===3;
   const active=()=>G.menu?.atlas===api;
@@ -35,11 +45,13 @@ const Mapa=(()=>{
   }
   function describe(){
    const d=point();
+   const lead=v.stage===2&&leads.find(e=>e.place===d.id);
+   v.resident=lead?Moradores.key(lead.who):null;
    const title=[inRoom?'Em casa':'Sua posição','Missão principal','Missão secundária','Escolha sua rota'];
    const hints=[
     'O losango azul é você. '+(TOUCH?'Toque':'Clique')+' no ! dourado para achar o colégio.',
     'O ! é a missão principal. '+(pins.school[1]==='Encontrar Haru'?'Haru está no Meiryo. ':'Volte ao Meiryo. ')+(points.some(p=>pins[p.id]?.[0]==='?')?'Escolha um ? verde.':'Veja as secundárias.'),
-    !pins[d.id]?'O ? marca uma missão opcional. Você já concluiu todas elas.':'O ? marca uma missão opcional. '+(d.id==='clinic'?'Mio precisa de ajuda antes da partida do trem.':'Você decide se vai passar aqui antes da aula.'),
+    'O ? marca uma missão opcional. '+(lead?clues[lead.id]:pins[d.id]?'Veja a próxima pista no diário.':'Você já concluiu todas elas.'),
     inRoom?'Marque um lugar. Vista o uniforme para seguir a rota ao sair.':'Escolha um ponto no mapa ou na lista. A trilha mostra o caminho a pé.'
    ];
    v.head=title[v.stage]||'Shibuya';v.hint=hints[v.stage]||'';
@@ -78,13 +90,18 @@ const Mapa=(()=>{
    if(v.page>=0){v.page=-1;select(i);display();return}
    if(!pickable()){
     if(v.stage===0&&i===school)return stage(1);
-    if(v.stage>0&&pins[points[i].id]?.[0]==='?')return stage(v.stage+1,i);
+    if(v.stage>0&&pins[points[i].id]?.[0]==='?'){
+     pickedQuest=i;
+     return stage(v.stage===2&&i===v.selected?3:2,i)
+    }
     v.nudge=performance.now();frame(true);return
    }
    select(i);sfx.blip()
   }
   function stage(n,i){
    if(n===0&&!guide())returnTo={index:v.selected,level:v.level,only:v.only};
+   if(n<2)pickedQuest=null;
+   if(n>=2&&i==null&&pickedQuest!=null)i=pickedQuest;
    if(n===2&&i==null&&!pins.clinic){
     const other=points.findIndex(p=>pins[p.id]?.[0]==='?');
     if(other>=0)i=other
@@ -160,7 +177,7 @@ const Mapa=(()=>{
    const p=coords(e),dx=p.x-drag.x,dy=p.y-drag.y;
    if(Math.abs(dx)+Math.abs(dy)<4&&!drag.moved)return;
    drag.moved=true;
-   if(drag.camera.z<=1||!pickable())return;
+   if(drag.camera.z<=1)return;
    v.flight=null;
    const {x,y,z}=drag.camera,{width:w,height:h}=CidadeArte,k=w/(z*v.layout.map.w);
    v.camera={x:clamp(x-dx*k,w/(2*z),w-w/(2*z)),y:clamp(y-dy*k,h/(2*z),h-h/(2*z)),z};frame(true)
