@@ -248,11 +248,14 @@ const Incendio=(()=>{
   return list
  }
  function near(sc){return sc.en?.some(e=>!e.dead&&dist(e.x,e.y,P.x,P.y)<118)}
- function cooled(i){return !!shibuya()['valve'+i]}
+ function cooled(i,c){
+  const s=shibuya();
+  return !!s['valve'+i]||c.id==='corridor'&&s.casos?.pond===4
+ }
  function spread(c,draw){
   const t=c.m.t;
   for(const [x,y,dir,i] of c.d.fronts||[]){
-   const wet=cooled(i);
+   const wet=cooled(i,c);
    if(draw&&wet){spray(x,56,x+dir*20,y+25,t);continue}
    if(wet)continue;
    for(let j=0;j<=5;j++){
@@ -296,7 +299,8 @@ const Incendio=(()=>{
    // O ponto é fixo desde o primeiro clarão. Dá para atrair o golpe até uma caixa ou Brasa.
    const x=R(P.x),y=R(P.y);
    if(sc.ints.some(i=>!i.off&&dist(x,y,i.x,i.y)<34)||c.m.hits.some(([a,b])=>dist(x,y,a,b)<64))return;
-   const extra=(s.side==='light'?25:0)+(s.saved.includes('st3')?30:0);
+   const extra=(s.side==='light'?25:0)+(s.saved.includes('st3')?30:0)
+     +(s.casos?.channel==='school'?24:0)+(s.casos?.bus===4&&s.casos.shelter==='station'?12:0);
    c.warn={x,y,t:0,T:(outside?115:94)+extra,r:outside?49:37};sfx.rubble();A.tone(96,1.15,'triangle',.08,33);
    if(s.saved.includes('st3'))bark('st3:SOUTA','— Shin, tá vibrando de novo! Sai da luz!',90);
    else if(sc.partner)bark('haru',outside?'— Olha a brasa caindo!':'— A viga, Shin!',85);
@@ -434,7 +438,7 @@ const Incendio=(()=>{
   const c=sc.crise;if(!c)return L;
   for(const [x,y,r] of c.d.lights)if(visible(x,100))L.push({x,y:y-10,r:85*r,a:.85,c:'#ff7a29',ca:.28+.06*sin(c.m.t*.19+x)});
   for(const [x,y,dir,i] of c.d.fronts||[])if(visible(x,120)){
-   const wet=cooled(i);
+   const wet=cooled(i,c);
    L.push({x:x+dir*10,y:y+15,r:85,a:.77,c:wet?'#69c9ec':'#ff8d29',ca:wet?.19:.33})
   }
   if(c.warn)L.push({x:c.warn.x,y:c.warn.y,r:106,a:.8,c:'#ff8231',ca:.21+.31*c.warn.t/c.warn.T});

@@ -57,7 +57,7 @@ const Campus=(()=>{
    case 'lobby':
     if(morning){
      exit(south,shibuya().openCity?'Voltar a Shibuya':'Voltar à rua do café','PORTÃO',()=>{
-      if(shibuya().openCity)return Cidade.campaign({school:true,target:'school'});
+      if(shibuya().openCity)return Cidade.campaign({school:true,target:null,night:shibuya().evening});
       go('street',{ret:{x:1385,y:137}})
      });
      exit(up,'Subir para o segundo andar','2º ANDAR',()=>go('school',G.prog.seen.upper?{ret:landing(C1WAY.school)}:{}))
@@ -140,8 +140,17 @@ const Campus=(()=>{
      await say('npc1:ZELADOR','— A escada no centro sobe pras salas. A cantina fica aqui embaixo, pela porta de vidro.');
      await say('npc1:ZELADOR','— A quadra fica depois da fonte. O Kuro anda treinando lá antes da aula.')
     });
-    commuter(sc,'ped2',35,245,285,170,3);commuter(sc,'ped4',515,193,390,152,21);
-    commuter(sc,'ped1',100,263,475,263,52);break;
+    if(s.openCity){
+     for(const [i,...walk] of [[36,35,245,285,170,3],[37,515,193,390,152,21],[38,100,263,475,263,52]]){
+      commuter(sc,Moradores.key(i),...walk);
+      const a=sc.commuters.at(-1).a;a.resident=i;
+      sc.ints.push({a,r:20,label:Vida.name(i),fn:()=>Vida.talk(sc,a)})
+     }
+    }else{
+     commuter(sc,'ped2',35,245,285,170,3);commuter(sc,'ped4',515,193,390,152,21);
+     commuter(sc,'ped1',100,263,475,263,52)
+    }
+    break;
    case 'canteen':
     for(const x of [112,255,395])for(const y of [207,275])prop(sc,SR.p.table,x,y);
     prop(sc,SR.p.cooler,495,156);
@@ -243,6 +252,13 @@ const Campus=(()=>{
    sc.solids.push({x:195,y:133,w:164,h:31});
    for(const x of [199,223,247,287,317,345])prop(sc,PROP.chunk[x%5],x,159);
    if(!after){
+    if(s.casos?.cargo==='clinic'&&!s.casos.unpacked){
+     const supplies=task(sc,166,214,'Abrir caixa da barca',async()=>{
+      supplies.off=s.casos.unpacked=true;giveItem('curativo',2);
+      await narr('Sob a lona da barca, dois curativos secos. Daigo escreveu o nome da escola na tampa.')
+     });
+     prop(sc,PROP.crate,167,205)
+    }
     if(s.bairro?.leg===4&&!s.bairro.aid){
      task(sc,106,211,'Usar kit da clínica',async()=>{
       if(s.bairro.aid)return;
@@ -381,6 +397,8 @@ const Campus=(()=>{
       await say('jinichi','— Jinichi. Se a luz cair, siga a faixa junto à parede. Vou conferir as escadas da Ala B.');
       if(s.bairro?.leg===4)await say('lucios','— A Mio avisou que a irmã dela embarcou. Deixou um kit de emergência na recepção.');
       if(s.bairro?.power===31)await say('jinichi','— As sirenes que você religou cobrem até o colégio. Pedi pra turma descer ao primeiro sinal.');
+      if(s.casos?.channel==='school')await say('kuro','— A Chie avisou pelo rádio. Se o piso acender, sai de baixo da viga!');
+      if(s.casos?.pond===4)await say('haru','— A Suzu ligou. O corredor já tem água de novo.');
       await say('hakkai','— Shin Hakkai. Minha turma fica no segundo andar. Eu aviso o pessoal.');
       await say('haru','— Eu vou com você. A escada é aquela ali no meio.');
       gotMem(2);s.metPair=true;s.arrived=true;G.cut=false;Manha.save()
@@ -398,7 +416,7 @@ const Campus=(()=>{
    if(sc.cat)cat(sc,shibuya());
    if(!G.cut&&sc.id==='roof'&&G.t%220===0)A.noise(.92,.022,360);
    if(sc.period==='fire'&&G.t%6===0)ash();
-   if(!G.cut&&sc.id==='lobby'&&!sc.ruin&&G.t%470===20)bark('ped2:ALUNO','— Corre, a Mori já pegou o diário!',104);
+   if(!G.cut&&sc.id==='lobby'&&!sc.ruin&&G.t%470===20)bark(shibuya().openCity?Moradores.key(37)+':FUMI':'ped2:ALUNO','— Corre, a Mori já pegou o diário!',104);
    camFollow(sc,P.x,P.y-36,.1)
   },
   draw(){render(this)}

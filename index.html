@@ -121,7 +121,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui:not(.hasSpeaker) #sub:not(.narr){grid-template-columns:clamp(38px,calc(var(--s)*22),72px) minmax(0,1fr)}
 #ui #sub #spc{width:clamp(38px,calc(var(--s)*22),72px);height:auto;aspect-ratio:1}
 #ui #sub #schoice{grid-column:1/-1}
-#ui.watching ~ #sbtn,#ui.watching ~ #caps{display:none!important}
+#ui.measuring ~ #sbtn,#ui.watching ~ #sbtn,#ui.watching ~ #caps{display:none!important}
 #ui.dueling ~ #sbtn{top:calc(var(--s)*2);right:calc(var(--s)*3)}
 #ui.dueling ~ #sbtn span,#ui.dueling ~ #sbtn #bdev{display:none!important}
 #ui.tour #obj::before{content:"SHIBUYA"}
@@ -137,6 +137,15 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  #menu.city-guide #mitems{width:100%;gap:6px}
  #menu.city-guide #mitems button{min-height:35px}
 }
+#menu.city-guide #mitems.c2{width:min(94%,680px);grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu.city-guide #mitems.c2 button{font:700 clamp(10px,1.75vw,14px)/1.18 monospace;white-space:normal;min-height:39px}
+#menu.city-guide.phone #mtext{width:min(94%,465px);max-width:100%;box-sizing:border-box;padding:6px 8px 10px;border:none;background:#11182c;box-shadow:0 0 0 2px #5d637e}
+#menu.city-guide.phone #mtext canvas{width:100%;height:auto!important;image-rendering:pixelated;display:block}
+#menu.city-guide.phone #mtext p{font:500 clamp(15px,2.4vw,18px)/1.35 system-ui;color:#fff5e4;margin:6px 5px}
+#menu.city-guide.phone #mtext p+p{color:#99dfd2;font-size:clamp(14px,2.2vw,16px)}
+#menu.city-guide.phone #ms{font:600 clamp(15px,2.45vw,19px)/1.2 system-ui;color:#e3d3ff}
+#menu.city-guide.phone #mitems{width:min(94%,420px)}
+#menu.city-guide.phone #mitems button{font:700 clamp(13px,2vw,17px)/1.1 monospace;min-height:38px}
 #menu.city-guide select{pointer-events:auto;touch-action:manipulation}
 </style>
 
@@ -290,6 +299,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  color:#fff6e3;border:0;border-left:2px solid #ffce7a;background:linear-gradient(90deg,#10172de8,#10172d96);
  padding:clamp(4px,var(--s),8px) clamp(7px,calc(var(--s)*2.4),15px)}
 #ui.tour #obj::before{display:none}
+#ui.tour #sub.narr #stx{width:100%;min-width:0}
+#ui.tour.reading :is(#toast,#obj,#hint){visibility:hidden}
 #ui.tour #hint{bottom:calc(4% + var(--sbt));font:600 clamp(12px,calc(var(--s)*5),19px)/1.15 system-ui,sans-serif}
 #ui.tour #toast{bottom:15%;font-size:clamp(12px,calc(var(--s)*5),19px)}
 #ui.tour~#caps span{font:600 clamp(10px,calc(var(--s)*4),15px)/1.1 system-ui;letter-spacing:.04em;color:#ffdda7}
@@ -342,7 +353,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/c2_art.js?v=fcd08dd"></script>
 <script src="js/c2_env.js?v=fcd08dd"></script>
 <script src="js/c2_psico.js?v=mundo2"></script>
-<script src="js/c2_belt.js?v=mundo2"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=mundo2"></script><script src="js/c2_julios.js?v=jornada2"></script>
+<script src="js/c2_belt.js?v=mundo2"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=bairro1"></script><script src="js/c2_julios.js?v=jornada2"></script>
 <script src="js/c3_env.js?v=fcd08dd"></script>
 <script src="js/ecos.js?v=jornada2"></script>
 <script src="js/rotas.js?v=mundo2"></script>
@@ -361,16 +372,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/shibuya.js?v=mundo2"></script>
 <script src="js/s_access.js?v=mundo2"></script>
 <script src="js/meiryo_art.js?v=mundo2"></script>
-<script src="js/meiryo.js?v=rotas3"></script>
+<script src="js/meiryo.js?v=bairro1"></script>
 <script src="js/ruptura.js?v=mundo2"></script>
 <script src="js/efeitos.js?v=shibuya4"></script>
 <script src="js/esfera.js?v=mundo2"></script>
 <script src="js/executor.js?v=mundo2"></script>
 <script src="js/manha.js?v=rotas3"></script>
 <script src="js/passeio.js?v=mundo2"></script>
-<script src="js/guia.js?v=mundo2"></script>
+<script src="js/guia.js?v=bairro1"></script>
 <script src="js/queda.js?v=mundo2"></script>
-<script src="js/incendio.js?v=mundo2"></script>
+<script src="js/incendio.js?v=bairro1"></script>
 <script src="js/cerco.js?v=brasas2"></script>
 <script src="js/regalia.js?v=voto3"></script>
 <script src="js/quadra.js?v=voto3"></script>
@@ -378,10 +389,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/bolsa.js?v=mundo2"></script>
 <script src="js/cidade_arte.js?v=shibuya4"></script>
 <script src="js/cidade_luz.js?v=luz"></script>
-<script src="js/cidade_agua.js?v=luz"></script>
+<script src="js/cidade_agua.js?v=bairro1"></script>
 <script src="js/moradores.js"></script>
-<script src="js/missoes.js"></script>
-<script src="js/cidade.js?v=rotas3"></script>
-<script src="js/main.js?v=shibuya4"></script>
+<script src="js/vida.js?v=bairro1"></script>
+<script src="js/celular.js?v=bairro1"></script>
+<script src="js/casos.js?v=bairro1"></script>
+<script src="js/missoes.js?v=bairro1"></script>
+<script src="js/cidade.js?v=bairro1"></script>
+<script src="js/main.js?v=bairro1"></script>
 </body>
 </html>

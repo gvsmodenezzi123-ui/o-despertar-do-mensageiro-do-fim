@@ -66,7 +66,7 @@ let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');if(el.t
 let OBJ='',HINT='',QTE=null;const obj=t=>OBJ=t||'',hint=t=>HINT=t||'',qte=(a,b)=>QTE=a==null?null:{a,b:b||''};
 
 /* ---------- menus ---------- */
-function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
+function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);el.classList.toggle('phone',!!m.phone);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
  const dl=$('mstats');dl.innerHTML='';if(m.stats)for(const[k,v]of m.stats){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
  const tx=$('mtext');tx.innerHTML='';if(m.text)for(const blk of m.text){const h=document.createElement('h3');h.textContent=blk.t;const p=document.createElement('p');p.textContent=blk.x;tx.append(h,p)}tx.hidden=!m.text;
  const it=$('mitems');it.innerHTML='';m.items.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(!G.menu)return;G.menu.sel=i;menuPick()});it.appendChild(b)});
@@ -130,6 +130,7 @@ const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}}
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
 function hideOverlay(){
  const sc=G.scene;
+ if(Casos.measuring)return false;
  if(G.name==='campus'&&sc.game||G.name==='school'&&sc.bread)return false;
  if(G.name==='yard'&&(sc.protecting||sc.voto&&!sc.voto.done)||G.name==='epi'&&sc.rising)return false;
  return PANEL?.mode==='overlay'&&((G.cut&&!QTE&&!G.menu)||CINE&&!QTE||G.name==='a3epitafio'||G.name==='a3goldweek'||(G.name==='a3kaiser'&&G.cut)||inBedroomIntro()||!!STAGE.sideSpeaker())}
@@ -139,7 +140,8 @@ function syncSpeaker(){
  ui.classList.toggle('reading',!!dlg.on);
  ui.classList.toggle('dueling',G.name==='a3kaiser'&&PANEL?.mode!=='panel');
  const rescue=G.name==='yard'&&(G.scene.protecting||G.scene.voto&&!G.scene.voto.done);
- ui.classList.toggle('watching',!!(G.cut&&!rescue&&!QTE&&!WP&&!G.scene?.game&&!G.menu&&G.name!=='prologue'&&G.name!=='title'));
+ ui.classList.toggle('watching',!!(G.cut&&!Casos.measuring&&!rescue&&!QTE&&!WP&&!G.scene?.game&&!G.menu&&G.name!=='prologue'&&G.name!=='title'));
+ ui.classList.toggle('measuring',Casos.measuring);
  ui.classList.toggle('inspecting',!!(G.menu||INV.on||SHOP.on));
  ui.classList.toggle('waking',!!inBedroomIntro());
  face.hidden=true;
@@ -191,7 +193,7 @@ function drawControls(){screenBegin();if(hideOverlay())return;
   for(let i=0;i<W;i+=4)for(let j=y+6;j<y+h;j+=4)if(((i+j)>>2)%5===0){ctx.fillStyle='rgba(255,255,255,.025)';ctx.fillRect(i,j,1,1)}
   for(const[sx,sy]of[[5,y+7],[W-7,y+7]]){ctx.fillStyle='#0c0a14';ctx.fillRect(sx-1,sy-1,3,3);ctx.fillStyle='#4a4064';ctx.fillRect(sx,sy,1,1)}}
  const show=PANEL&&(PANEL.mode==='panel'||!G.menu);if(show&&CTRL.stick){const st=CTRL.stick,a=PANEL.mode==='overlay'?overlayAlpha(.55):1;ctx.globalAlpha=a;const b=ctlBase(st.r);ctx.drawImage(b,Math.round(st.cx-b.width/2),Math.round(st.cy-b.height/2));const kr=Math.round(st.r*.46),k=ctlKnob(kr);ctx.drawImage(k,Math.round(st.cx+stickV.x*st.r*.55-k.width/2),Math.round(st.cy+stickV.y*st.r*.55-k.height/2));
-  for(const bt of CTRL.btns){const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2))}ctx.globalAlpha=1}}
+  for(const bt of CTRL.btns){if(Casos.measuring&&bt.a==='pulse')continue;const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2))}ctx.globalAlpha=1}}
 function overlayAlpha(base){
  if(!P||P.hidden||!G.scene?.mapW)return base;
  const a=G.name==='a3kaiser'?G.scene.l:P;if(!a)return base;const x=a.x-cam.x,y=a.y-cam.y-13;
@@ -206,10 +208,11 @@ function onLayout(){const caps=$('caps');caps.innerHTML='';for(const bt of CTRL.
 function updCaps(){
  const tour=G.name==='cidade'||G.name==='visita';
  const dash=$('caps').querySelector('[data-a=dash]');
- if(dash&&dash.textContent!==(tour?'CORRER':CAP.dash))dash.textContent=tour?'CORRER':CAP.dash;
+ const labelDash=Casos.measuring?'SAIR':tour?'CORRER':CAP.dash;
+ if(dash&&dash.textContent!==labelDash)dash.textContent=labelDash;
  const skill=$('caps').querySelector('[data-a=pulse]');
  if(skill){
-  const label=tour?'MAPA':G.name==='yard'&&G.scene.phase===4?'ESFERA · '+Esfera.cost:G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
+  const label=Casos.measuring?'':tour?'MAPA':G.name==='yard'&&G.scene.phase===4?'ESFERA · '+Esfera.cost:G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
   if(skill.textContent!==label)skill.textContent=label
  }
  const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}
@@ -284,7 +287,7 @@ drawControls=function(){screenBegin();if(hideOverlay())return;
   for(const sx of[6,W-7]){ctx.fillStyle='#f3c96b';ctx.fillRect(sx-1,y+6,3,1);ctx.fillRect(sx,y+5,1,3);ctx.fillStyle='#5a3a10';ctx.fillRect(sx,y+9,1,1)}
   ctx.globalAlpha=.06;ctx.fillStyle='#b77cff';for(let i=0;i<W;i+=6)for(let j=y+8;j<y+h;j+=6)if(((i+j)/6|0)%4===0)ctx.fillRect(i,j,1,1);ctx.globalAlpha=1}
  const show=PANEL&&(PANEL.mode==='panel'||!G.menu);if(show&&CTRL.stick){const st=CTRL.stick,a=PANEL.mode==='overlay'?overlayAlpha(.62):1;ctx.globalAlpha=a;const b=ctlBase(st.r);ctx.drawImage(b,Math.round(st.cx-b.width/2),Math.round(st.cy-b.height/2));const kr=Math.round(st.r*.44),k=ctlKnob(kr);ctx.drawImage(k,Math.round(st.cx+stickV.x*st.r*.55-k.width/2),Math.round(st.cy+stickV.y*st.r*.55-k.height/2));
-  for(const bt of CTRL.btns){const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2)+(on?1:0));
+  for(const bt of CTRL.btns){if(Casos.measuring&&bt.a==='pulse')continue;const on=inp.h(bt.a),im=ctlBtn(bt.a,bt.r,on);ctx.drawImage(im,Math.round(bt.x-im.width/2),Math.round(bt.y-im.height/2)+(on?1:0));
    if(bt.a==='pulse'&&P&&G.name==='yard'&&G.scene.phase===4){
     const color=P.ten>=Esfera.cost&&!P.skillCd?'#b8ffff':'#efa1b7',X=Math.round(bt.x),Y=Math.round(bt.y+bt.r*.58);
     ctx.fillStyle='#25102f';ctx.fillRect(X-8,Y-1,17,10);text(''+Esfera.cost,X,Y,color,1,'c')

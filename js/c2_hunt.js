@@ -118,6 +118,16 @@ SCN.beltTailor={enter(a){const sc=this,L=C2LAY.tailor;hBase(sc,L,'int_tailor');s
   await narr('Entre rolos de seda e couros exóticos, Hakkai escolheu o que seria sua nova pele.');
   P.id='hakkai_belt';G.prog.c2outfit=1;P.x=212;P.y=sc.L.WALL+14;P.face='u';sc.ji.x=250;sc.ji.y=P.y+16;sc.ji.face='s';sc.ji.flip=true;camSnap(sc,P.x,P.y-30);
   await fadeTo(0,24);await frameOn(sc,[P,sc.ji],2,18);await narr('Camisa de linho branco. Sobretudo preto com metal na gola. Botas de couro.');
+  const traces=G.prog.shibuya?.casos;
+  if(traces?.film===4){
+   await say('alfaiate',traces.print==='album'?'— A tira do seu álbum tem um ponto que resiste ao fogo. Posso usar na bainha?':'— Viu o fio dourado nesta foto? Posso copiar o ponto da manga no seu casaco.');
+   await say('hakkai','— Era do meu tio. Costure por dentro, onde eu consiga sentir.');
+   traces.seam=true;G.prog.items.frag++;toast('Costura de domingo · +1 Fragmento de Fluxo')
+  }
+  if(traces?.cargo==='tools'){
+   await say('alfaiate','— Ainda tem sal da sua cidade neste mosquetão. Vou prender uma bolsa de viagem nele.');
+   traces.pouch=true;G.prog.items.erva+=2;toast('Bolsa do cais · +2 Ervas-fantasma')
+  }
   P.face='d';await say('jinichi','— Agora sim. Pelo menos não vão te confundir com o lixo da rua.','grin');
   await say('jinichi','— Toma o troco. Não gasta tudo em cerveja.','n');addCoins(25);toast('+25 moedas');sc.focus=null;await zoomReset(12);gainXP(20);
   G.cut=false;obj('Explore Belt com Jinichi')},

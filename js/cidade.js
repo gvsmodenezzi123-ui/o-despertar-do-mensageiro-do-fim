@@ -24,7 +24,10 @@ const Cidade=(()=>{
   if(scene!==G.scene)return;
   shibuya().openCity=true;P.id='hakkai';G.prog.seen.hunters=1;
   const door=args.school?city.doors.find(d=>d.id==='school'):null;
-  go('cidade',{...args,door,first:true})
+  CidadeLuz.set(args.night??false,true);
+  go('cidade',{...args,door,first:true});
+  const room=city.doors.find(d=>d.id===args.room);
+  if(room&&room.id!=='school')go('visita',{door:room})
  }
  async function lesson(){
   try{await prepare()}catch{await narr('Mapa indisponível. Tente abrir o celular outra vez.');return}
@@ -122,28 +125,16 @@ const Cidade=(()=>{
    [200,2115,448,2115],[773,2116,1041,2116],[863,2097,863,2097],[1603,2116,1419,2116],
    [1725,2171,1553,2171]
   ];
-  sc.peds=[];sc.actors=[P];
-  for(const [i,id] of ['clinic','orla'].entries()){
-   const d=sc.points.find(a=>a.id===id);sc.actors.push(mk(Moradores.key(56+i),d.x,d.y))
-  }
-  paths.forEach(([x,y,X,Y],i)=>{
-   const a=Passos.near(sc,x,y),b=Passos.near(sc,X,Y);if(!a||!b)return;
-   const actor=mk(Moradores.key(i),a.x,a.y,{face:i%3?'s':'u',flip:!!(i%2),anim:i*6});
-   sc.actors.push(actor);
-   if(hypot(a.x-b.x,a.y-b.y)>5)sc.peds.push({actor,a,b,to:b,sp:.4+i%5*.076,wait:i*23%84})
-  })
+  Vida.setup(sc,paths)
  }
- function commuters(sc){
-  for(const a of sc.actors)if(a!==P){
-   const k=abs(a.x-P.x),dy=a.y-P.y;
-   a.alpha=dy>=0&&dy<34&&k<17?clamp(Math.max(k*.075,dy*.033),.24,1):null
-  }
-  for(const p of sc.peds){
-   if(p.wait>0){p.wait--;continue}
-   if(Passos.toward(sc,p.actor,p.to.x,p.to.y,p.sp)){
-    p.to=p.to===p.a?p.b:p.a;p.actor.moving=false;p.wait=42+(G.t%93)
-   }
-  }
+ function talk(sc,label,action){
+  hint((TOUCH?'Ação':'Z')+' · '+label);
+  if(inp.p('atk')){inp.eat('atk');action()}
+ }
+ function civilian(sc){
+  if(Casos.busy()||Missoes.state().ticks){hint('');return}
+  const a=Vida.nearest(sc);
+  if(a)talk(sc,Vida.name(a.resident),()=>Vida.talk(sc,a));else hint('')
  }
  function air(sc){
   const x=cam.x,y=cam.y,X=x+VIEW.w,Y=y+VIEW.h,t=G.t;
@@ -211,45 +202,46 @@ const Cidade=(()=>{
   return sc.doors.find(d=>abs(P.x-d.x)<=22&&P.y>=d.y-8&&P.y<d.y+25&&Passos.clear(sc,P.x,P.y,d.x,d.y))
  }
  SCN.cidade={
-  enter({first,spot,door,x,y,target}){
+  enter({first,spot,door,x,y,target,room}){
    if(first||!this.bg){
     Object.assign(this,{bg:city.bg,cityProps:city.props,solids:city.solids,doors:city.doors,points:city.points,grid:city.grid,
      flowers:city.flowers,stairs:city.stairs,lights:city.lights,buildings:city.buildings,mapW:width,mapH:height,bounds:{x:10,y:80,w:1880,h:2104},ints:[],target:null,route:null});
-    people(this);chosen=spot==='rio'?23:4
+    Casos.reset();Missoes.refresh();people(this);chosen=spot==='rio'?23:4
    }
    const at=door?[door.x,door.land]:spot==='rio'?[1224,1394]:spot==='fonte'?[1401,427]:spot==='lago'?[1690,993]:spot==='ponte'?[470,1620]:[231,290];
    place(this,x??at[0],y??at[1],1);
-   if(first&&shibuya().openCity)this.target=this.points.find(p=>p.id===(target||shibuya().destination||'school'))||null;
-   Missoes.save();
+   if(first&&target!==null&&shibuya().openCity)this.target=this.points.find(p=>p.id===(target||shibuya().destination||'school'))||null;
+   if(!room)Missoes.save();
    if(door){sfx.door();this.route=null}
    if(first&&!TOUCH)toast('C abre o mapa · Segure X para correr')
   },
   update(){
+   if(Casos.pulse()||G.cut)return;
    if(inp.p('pulse'))return map();
-   if(G.cut)return;
    Missoes.tick(this);CidadeLuz.tick();
    this.speedMul=(inp.h('dash')?1.92:1.21)*(onStairs(this)?.72:1);
-   updPlayer(this);commuters(this);guide(this);camFollow(this,P.x,P.y-17,.22);
-   const d=atDoor(this),mission=Missoes.near(this);
-   if(mission){
-    hint((TOUCH?'Ação':'Z')+' · '+Missoes.pins()[mission.id][1]);
-    if(inp.p('atk')){inp.eat('atk');Missoes.act(this,mission.id)}
-    return
-   }
-   obj(this.target?'› '+this.target.name:district(P.x,P.y));
-   hint(d?(TOUCH?'Ação':'Z')+' · '+d.name:'');
-   if(d&&inp.p('atk')){inp.eat('atk');
+   updPlayer(this);Vida.tick(this);Casos.follow(this);guide(this);camFollow(this,P.x,P.y-17,.22);
+   const d=atDoor(this),mission=Missoes.near(this),job=Casos.near(this,Missoes.jobs());
+   obj(Casos.busy()||Missoes.state().ticks?'':this.target?'› '+this.target.name:district(P.x,P.y));
+   if(mission)return talk(this,Missoes.pins()[mission.id][1],()=>Missoes.act(this,mission.id));
+   if(job)return talk(this,job.title,()=>Casos.act(this,job));
+   if(!d)return civilian(this);
+   talk(this,d.name,()=>{
     if(shibuya().openCity&&d.id==='school'){
-     if(Missoes.state().ticks)Object.assign(Missoes.state(),{ticks:0,leg:0});
+     if(Casos.busy())Casos.release(this);
+     if(Missoes.state().ticks)Missoes.postpone(this);
+     Vida.remember(this);shibuya().evening=!!CidadeLuz.target;
      Manha.advance(3);Campus.goTo('lobby',Campus.south);return
     }
-    if(Missoes.state().ticks){toast('Termine a entrega antes de entrar');return}
-    go('visita',{door:d})}
+    if(Casos.busy()){toast('Vá até o abrigo ou adie a escolta no mapa.');return}
+    if(Missoes.state().ticks){toast('Entregue o estojo ou adie a entrega no mapa.');return}
+    go('visita',{door:d})
+   })
   },
   draw(){
    worldBegin();ctx.drawImage(this.bg,0,0);CidadeLuz.ground(this);
    CidadeAgua.surface(this,false);CidadeAgua.surface(this,true);
-   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Missoes.draw(this)
+   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs())
   }
  }
  // Mapa de bolso. Toque num ponto ou escolha seu nome na lista numerada.
@@ -258,22 +250,20 @@ const Cidade=(()=>{
   if(G.menu||G.cut&&!lesson||INV.on)return;
   releaseControls();G.paused=true;
   const sc=lesson?{...city,cityProps:city.props}:SCN.cidade,inside=G.name==='visita',player=lesson?sc.points[0]:inside?G.scene.door:P;
+  const escort=!lesson&&Casos.busy(),delivery=!lesson&&Missoes.state().ticks>0;
   const resume=()=>{G.paused=false;releaseControls();if(lesson)done()};
   const [c,g]=mkC(475,550);
   const list=document.createElement('select');
   list.setAttribute('aria-label','Destino');
   Object.assign(list.style,{display:'block',width:'100%',fontSize:'16px',background:'#171d34',color:'#ffe7ad',border:'1px solid #838bbe',padding:'6px'});
-  let group,z=1,ox=0,oy=0;
+  let group,z=1,ox=0,oy=0,only=false;
   sc.points.forEach((d,i)=>{
    if(!group||group.label!==groups[d.group]){
     group=document.createElement('optgroup');group.label=groups[d.group];list.appendChild(group)
    }
    const opt=document.createElement('option');opt.textContent=pins[d.id]?pins[d.id][0]+' '+d.name+' · '+pins[d.id][1]:d.name;opt.value=i;group.appendChild(opt)
   });
-  const [flat,f]=mkC(1900,2200);
-  f.imageSmoothingEnabled=true;f.drawImage(sc.bg,0,0);
-  for(const p of sc.cityProps)f.drawImage(p.img,p.px,p.py,p.sw,p.sh);
-  f.fillStyle='#15173465';f.fillRect(0,0,width,height);
+  // Apenas o recorte visível. Evita uma cópia de 16 MB toda vez que o guia abre.
   function spot(p,r,color){
    g.beginPath();g.arc(p.x/4,p.y/4,r,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172037';g.lineWidth=2;g.stroke()
   }
@@ -281,12 +271,15 @@ const Cidade=(()=>{
    chosen=(i+sc.points.length)%sc.points.length;list.value=String(chosen);
    const dest=sc.points[chosen];
    ox=clamp(dest.x-width/(2*z),0,width-width/z);oy=clamp(dest.y-height/(2*z),0,height-height/z);
-   g.setTransform(z,0,0,z,-ox*z/4,-oy*z/4);g.drawImage(flat,0,0,475,550);
+   g.setTransform(z,0,0,z,-ox*z/4,-oy*z/4);g.drawImage(sc.bg,0,0,475,550);
+   for(const p of sc.cityProps)if(p.px+p.sw>=ox&&p.px<=ox+width/z&&p.py+p.sh>=oy&&p.py<=oy+height/z)
+    g.drawImage(p.img,p.px/4,p.py/4,p.sw/4,p.sh/4);
+   g.fillStyle='#15173465';g.fillRect(0,0,475,550);
    const path=sc.grid.route(player,dest);
    g.beginPath();g.moveTo(player.x/4,player.y/4);
    for(const v of path)g.lineTo(v.x/4,v.y/4);
    g.lineWidth=8/z;g.strokeStyle='#15162a';g.stroke();g.lineWidth=4/z;g.strokeStyle='#ffde80';g.stroke();
-   for(const p of sc.points)spot(p,5/z,'#fff7ea');
+   if(!only)for(const p of sc.points)spot(p,5/z,'#fff7ea');
    spot(dest,21/z,'#ffcb51');
    for(const p of sc.points)if(pins[p.id]){
     spot(p,15/z,p.id==='school'?'#ffd260':'#86ffda');
@@ -297,7 +290,7 @@ const Cidade=(()=>{
   c.style.cssText='height:min(47dvh,72vw,490px);width:auto;display:block;margin:0 auto 7px;cursor:crosshair;touch-action:manipulation';
   c.addEventListener('pointerdown',e=>{
    e.stopPropagation();const r=c.getBoundingClientRect(),x=ox+(e.clientX-r.left)/r.width*width/z,y=oy+(e.clientY-r.top)/r.height*height/z;
-   let d=Infinity;sc.points.forEach((p,i)=>{const k=hypot(p.x-x,p.y-y);if(k<d){d=k;chosen=i}});show(chosen)
+   let d=Infinity;sc.points.forEach((p,i)=>{if(only&&!pins[p.id])return;const k=hypot(p.x-x,p.y-y);if(k<d){d=k;chosen=i}});show(chosen)
   });
   list.addEventListener('pointerdown',e=>e.stopPropagation());
   list.addEventListener('keydown',e=>e.stopPropagation());list.addEventListener('change',()=>show(+list.value));
@@ -305,8 +298,17 @@ const Cidade=(()=>{
   function follow(){
    const d=sc.points[chosen];
    if(lesson){shibuya().destination=d.id;shibuya().learned=true}
-   else{sc.target=d;sc.route=null;if(!inside)Missoes.save()}
+   else{
+    if(escort&&d.id!==Casos.data().shelter)Casos.release(sc);
+    if(delivery&&d.id!==Missoes.entries()[0].place)Missoes.postpone(sc);
+    Missoes.target(sc,d.id);Missoes.save()
+   }
    resume();if(inside)toast('Saia para seguir a rota')
+  }
+  function journal(){
+   Celular.journal(Casos.page,id=>{
+    chosen=sc.points.findIndex(d=>d.id===id);follow()
+   },()=>display(0))
   }
   function display(n){
    const steps=[
@@ -315,13 +317,19 @@ const Cidade=(()=>{
     {t:'ESCOLHER MINHA ROTA',fn:()=>{chosen=4;z=1;display(3)}},
     {t:'MARCAR E VOLTAR AO QUARTO',fn:follow}];
    const items=[lesson?steps[n]:{t:'GUIAR ATÉ LÁ',fn:follow},
+    ...(!lesson?[{t:'DIÁRIO',fn:journal},{t:only?'TODOS OS LOCAIS':'SÓ MISSÕES',fn:()=>{
+     only=!only;for(const option of list.options||[])option.hidden=only&&!pins[sc.points[option.value].id];
+     if(only&&!pins[sc.points[chosen].id])chosen=4;display(n)
+    }}]:[]),
     {t:'AMPLIAR / REDUZIR',fn:()=>{z=z===4?1:z*2;display(n)}},
     ...(!lesson&&!inside?[{t:CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',fn:()=>{CidadeLuz.set(!CidadeLuz.target);resume()}}]:[]),
-    ...(sc.target?[{t:'LIMPAR ROTA',fn:()=>{sc.target=null;resume()}}]:[]),
-    ...(!lesson?[{t:'VOLTAR AO TÍTULO',fn:()=>{if(!inside)Missoes.save();leave()}},{t:'CONTINUAR',fn:resume}]:[])];
+    ...(escort?[{t:'ADIAR ESCOLTA',fn:()=>{Casos.release(sc);resume()}}]:
+     delivery?[{t:'ADIAR ENTREGA',fn:()=>{Missoes.postpone(sc);resume()}}]:
+     sc.target?[{t:'LIMPAR ROTA',fn:()=>{Missoes.target(sc,null);Missoes.save();resume()}}]:[]),
+    ...(!lesson?[{t:'VOLTAR AO TÍTULO',fn:()=>{Missoes.save();leave()}},{t:'CONTINUAR',fn:resume}]:[])];
    const titles=['Mapa de Shibuya','!   Missão principal','?   Missão secundária','Escolha o destino'];
    const tips=['Você é o ponto azul. Encontre a escola.','Haru espera no colégio. A linha mostra o caminho.','A clínica precisa de ajuda. Você decide quando ir.','Toque no mapa ou use a lista. Depois, vista o uniforme.'];
-   openMenu({title:lesson?titles[n]:'SHIBUYA',sub:lesson?tips[n]:'! Principal   ·   ? Secundária   ·   Azul é você',text:[],items,cityGuide:true,guide:true,back:!lesson,shift:v=>show(chosen+v)});
+   openMenu({title:lesson?titles[n]:'SHIBUYA',sub:lesson?tips[n]:escort||delivery?'Outra rota adia a '+(escort?'escolta':'entrega')+'.':'! Principal   ·   ? Secundária   ·   Azul é você',text:[],items,cityGuide:true,guide:true,back:!lesson,shift:v=>{let i=chosen;do{i=(i+v+sc.points.length)%sc.points.length}while(only&&!pins[sc.points[i].id]);show(i)}});
    $('mtext').append(c,list);show(chosen);fitMenu()
   }
   display(0)
@@ -423,14 +431,17 @@ const Cidade=(()=>{
    }
    autoSolids(this);Passos.settle({actors:this.actors.slice(1),solids:this.solids,bounds:this.bounds});
    const dir=id==='apt'?1:-1;place(this,this.exit.x,this.exit.y+dir*17,dir);
-   obj(door.name);sfx.door()
+   Vida.room(this);obj(door.name);sfx.door()
   },
   update(){
    if(inp.p('pulse'))return map();
-   this.speedMul=inp.h('dash')?1.55:1;updPlayer(this);camFollow(this,P.x,P.y-17,.22);
+   if(G.cut)return;
+   this.speedMul=inp.h('dash')?1.55:1;updPlayer(this);Vida.tick(this);camFollow(this,P.x,P.y-17,.22);
    const near=hypot(P.x-this.exit.x,P.y-this.exit.y)<31;
-   hint(near?(TOUCH?'Ação':'Z')+' · Voltar à rua':'');
-   if(near&&inp.p('atk')){inp.eat('atk');go('cidade',{door:this.door})}
+   if(near)return talk(this,'Voltar à rua',()=>go('cidade',{door:this.door}));
+   const job=Casos.near(this,Missoes.jobs());
+   if(job)return talk(this,job.title,()=>Casos.act(this,job));
+   civilian(this)
   },
   draw(){
    worldBegin();ctx.drawImage(this.bg,0,0);
@@ -438,7 +449,7 @@ const Cidade=(()=>{
    if(home){ctx.drawImage(ENV.bed,8,74);ctx.drawImage(ENV.blanket[1],10,118)}
    const {x,y}=this.exit;ctx.fillStyle='#2e2338';ctx.fillRect(x-18,y-5,36,12);
    text('SAÍDA',x,y-2,'#ffdf88',1,'c');
-   sortDraw(this.actors,this.props);drawPts()
+   sortDraw(this.actors,this.props);drawPts();Vida.bubble(this);Casos.draw(this,Missoes.jobs())
   }
  };
  return {start,lesson,campaign,map,groups,atDoor,onStairs,district}

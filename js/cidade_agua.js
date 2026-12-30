@@ -76,7 +76,7 @@ const CidadeAgua=(()=>{
  }
  function reflectedActors(sc,t){
   for(const a of sc.actors){
-   if(a.y<1495||a.y>1568||a.x<cam.x-21||a.x>cam.x+VIEW.w+21)continue;
+   if(a.hidden||a.y<1495||a.y>1568||a.x<cam.x-21||a.x>cam.x+VIEW.w+21)continue;
    const im=frameOf(a),k=R(1591+(1564-a.y)*.5);
    ctx.save();ctx.translate(R(a.x),k);ctx.scale(a.flip?-1:1,-1);
    ctx.globalAlpha=.43;

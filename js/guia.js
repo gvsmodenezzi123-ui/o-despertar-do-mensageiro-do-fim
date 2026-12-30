@@ -174,7 +174,12 @@ const Guia=(()=>{
  function memories(){
   const p=G.prog,s=p.shibuya;if(!s)return [];
   const l=[],add=(n,d)=>l.push({n,d,ico:'mem',got:true});
-  if(s.home?.phone)add('Três chamadas',s.home.reply==='dream'?'Contei a Haru que sonhei com meus tios.':s.home.reply==='silent'?'Fiquei sem responder a Haru.':'Mandei um bom dia para Haru.');
+  if(s.home?.phone)add('Ligação da Haru',s.home.reply==='dream'?'Contei a Haru que sonhei com meus tios.':s.home.reply==='silent'?'Fiquei sem responder a Haru.':'Mandei um bom dia para Haru.');
+  if(s.casos){
+   for(const e of Casos.entries())if(e.done)add(e.title,e.note);
+   if(s.casos.seam)add('Costura de domingo','O alfaiate de Belt repetiu o ponto do casaco do meu tio.');
+   if(s.casos.pouch)add('Bolsa do cais','Ainda tem sal de Shibuya no mosquetão.')
+  }
   if(p.gift)add('Pêssego',p.gift===2?'Haru guardou a lata.':'O preferido de Haru.');
   if(s.bird)add('Asas de papel',s.given?'O pássaro ficou com Ren.':'Uma dobradura para Ren.');
   if(s.radio)add('Gravação · 08:30',MeiryoDay.message);
