@@ -224,7 +224,7 @@ const CidadeArte=(()=>{
     bed(x-19,145,38,117);tree(x,217,x===362?'green':'pink',.83);bush(x,263,.92)
    }
    for(const x of [38,396,551])tree(x,325,x===396?'pink':'green',.83);
-   rail(0,163,322);rail(298,426,322);rail(524,576,322);
+   b(171,303,121,22,stone);b(432,303,87,22,stone);rail(0,163,322);rail(298,426,322);rail(524,576,322);
    obj('bike',133,286);obj('vending',328,278);obj('lamp',172,322);
    obj('bench',461,411);post(286,306,'DOGENZAKA');b(0,359,622,43,slate);
    for(let x=0;x<618;x+=30)b(x,378,15,2,'#e4c8a997');
@@ -271,7 +271,7 @@ const CidadeArte=(()=>{
    for(const x of [1349,1566])obj('lamp',x,483,.88);
    rail(1158,1412,542,35);rail(1510,1847,542,35);
    for(const x of [1400,1520]){
-    b(x-12,479,24,67,'#513748');b(x-11,480,19,62,blocks);b(x-16,475,32,6,'#34263a');b(x-14,476,27,3,'#efd098');solid(x-11,527,22,19)
+    b(x-12,479,24,67,'#513748');b(x-11,480,19,62,blocks);b(x-16,475,32,6,'#34263a');b(x-14,476,27,3,'#efd098');solid(x-11,528,22,18)
    }
    plaque(1341,519,'MEIRYO',76);point('portao','Portão de Meiryo',1460,565,1);
    point('lateral','Entrada do jardim',1165,419,1);
@@ -295,23 +295,29 @@ const CidadeArte=(()=>{
    house('cinema','cinema',174,1092,'Cinema',2,'cinema',5);
    house('gallery','gallery',439,1088,'Galeria coberta',2,'gallery');
    house('music','music',701,1090,'Loja de discos',2,'music');
-   obj('vending',304,1091);obj('vending',584,1093);
+   obj('vending',289,1133);obj('vending',591,1133);
    for(const x of [38,795])tree(x,1110,'green',.9);
    for(let k=0;k<15;k++){
     const x=94+k*46;b(x,1104,46,63,'#32203b17');line(x,1108,x+12,1167,'#3b2e4952',2);
     for(let j=0;j<3;j++)b(x+5,1118+j*21,37,2,'#fff2bc32')
    }
+   // A marquise projeta sombra sobre as vitrines. Só a sapata de cada pilar ocupa o chão.
+   const [col,cg]=mkC(15,125);
+   for(const [l,t,w,h,c] of [[3,0,9,124,ink],[5,0,4,124,'#336565'],[6,0,1,121,'#89b5a4'],[0,117,15,8,ink],[1,118,12,3,'#d29868']]){
+    cg.fillStyle=c;cg.fillRect(l,t,w,h)
+   }
    for(const x of [90,247,325,554,637,773]){
-    b(x-4,1076,9,84,ink);b(x-2,1076,4,84,'#336565');b(x-1,1077,1,80,'#89b5a4');
-    b(x-7,1154,15,8,ink);b(x-6,1155,12,3,'#d29868');solid(x-6,1076,13,85)
+    shadow(x,1162,9,4);solid(x-6,1153,13,10);
+    props.push({key:'pillar',img:col,x,y:1162,px:x-7,py:1037,sw:15,sh:125})
    }
+   fade(84,1056,721,31,'#2518349e','#25183400');
    for(let i=0;i<30;i++){
-    const x=84+i*24;b(x,1061,24,28,'#263545c9');b(x+1,1063,21,22,'#71a4a7cc');b(x+2,1063,18,3,'#c3cbbb');
-    line(x+9,1067,x+3,1081,'#edf1cc91',3);b(x+1,1084,21,3,'#366569')
+    const x=84+i*24;b(x,1027,24,28,'#263545ed');b(x+1,1029,21,22,'#71a4a7cc');b(x+2,1029,18,3,'#c3cbbb');
+    line(x+9,1033,x+3,1047,'#edf1cc91',3);b(x+1,1050,21,3,'#366569')
    }
-   b(84,1088,721,3,'#79514b');plaque(439,1082,'GALERIA',84);
+   b(84,1054,721,3,'#79514b');plaque(439,1048,'GALERIA',84);
    for(const x of [140,221,342,538,665,727]){
-    b(x-2,1091,4,7,ink);oval(x,1101,5,7,'#b84042');b(x-2,1095,4,12,'#ff9975');lights.push([x,1101,19])
+    b(x-2,1057,4,7,ink);oval(x,1067,5,7,'#b84042');b(x-2,1061,4,12,'#ff9975');lights.push([x,1067,19])
    }
    obj('taxi',344,1246);obj('bike',62,1188);point('crossing','Cruzamento de Shibuya',920,1279,2);
    house('cafe','cafe',1167,1056,'Café da esquina',2,'cafe',5);

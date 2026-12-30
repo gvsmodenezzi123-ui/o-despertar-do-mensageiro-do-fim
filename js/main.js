@@ -66,7 +66,7 @@ let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');if(el.t
 let OBJ='',HINT='',QTE=null;const obj=t=>OBJ=t||'',hint=t=>HINT=t||'',qte=(a,b)=>QTE=a==null?null:{a,b:b||''};
 
 /* ---------- menus ---------- */
-function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('title',!!m.titleScreen);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
+function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
  const dl=$('mstats');dl.innerHTML='';if(m.stats)for(const[k,v]of m.stats){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
  const tx=$('mtext');tx.innerHTML='';if(m.text)for(const blk of m.text){const h=document.createElement('h3');h.textContent=blk.t;const p=document.createElement('p');p.textContent=blk.x;tx.append(h,p)}tx.hidden=!m.text;
  const it=$('mitems');it.innerHTML='';m.items.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(!G.menu)return;G.menu.sel=i;menuPick()});it.appendChild(b)});
@@ -123,7 +123,7 @@ function shibuyaJournal(){
  }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)},{t:'MISSÕES',fn:()=>ROTAS.journal(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
+function pause(){if(G.name==='cidade'||G.name==='visita')return Cidade.map();if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)},{t:'MISSÕES',fn:()=>ROTAS.journal(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
@@ -203,9 +203,13 @@ function onLayout(){const caps=$('caps');caps.innerHTML='';for(const bt of CTRL.
  const sb=$('sbtn');if(PANEL&&PANEL.mode==='panel'){sb.style.left='50%';sb.style.transform='translateX(-50%)';sb.style.top=(PANEL.y*S+7)+'px';sb.style.right='';sb.style.bottom=''}else{sb.style.left='';sb.style.transform='';sb.style.bottom='';sb.style.top=(4*S+SA.t)+'px';sb.style.right=(4*S+SA.r+parseFloat(cv.style.left))+'px'}
  document.documentElement.style.setProperty('--obt',PANEL&&PANEL.mode==='panel'?'0px':(sb.offsetHeight+6)+'px')}
 function updCaps(){
+ const tour=G.name==='cidade'||G.name==='visita';
+ $('ui').classList.toggle('tour',tour);
+ const dash=$('caps').querySelector('[data-a=dash]');
+ if(dash&&dash.textContent!==(tour?'CORRER':CAP.dash))dash.textContent=tour?'CORRER':CAP.dash;
  const skill=$('caps').querySelector('[data-a=pulse]');
  if(skill){
-  const label=G.name==='yard'&&G.scene.phase===4?'ESFERA · '+Esfera.cost:G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
+  const label=tour?'MAPA':G.name==='yard'&&G.scene.phase===4?'ESFERA · '+Esfera.cost:G.name==='a3kaiser'?(G.scene.l?.power?'GELO':'ZERO'):CAP.pulse;
   if(skill.textContent!==label)skill.textContent=label
  }
  const sp=$('caps').querySelector('[data-a=atk]');if(sp){const t=G.scene&&G.scene.combat?'GOLPE':'AÇÃO';if(sp.textContent!==t)sp.textContent=t}}

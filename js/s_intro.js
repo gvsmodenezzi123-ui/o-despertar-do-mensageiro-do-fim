@@ -83,6 +83,7 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
+ if(training==='cidade'){Cidade.start();return}
  if(['jornada','mundo','bolsa'].includes(training)){journeyPractice(training);return}
  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
   openMenu({title:'MEIRYO EM CHAMAS',sub:'CAPÍTULO 1 · TESTE SEM SALVAR',items:[
@@ -103,6 +104,7 @@ SCN.title={enter(){
    return
   }
   const items=[{t:'COMEÇAR',fn:()=>start()}];if(ck){items[0].fn=()=>openMenu({title:'NOVA JORNADA',sub:'O próximo ponto salvo substituirá seu progresso nesta versão.',items:[{t:'VOLTAR',fn:()=>go('title')},{t:'COMEÇAR',fn:()=>start()}]});items.unshift({t:'CONTINUAR · '+Journey.locationOf(ck).toUpperCase(),fn:()=>previewJourney(ck)})};items.push({t:'MEMÓRIAS E CÓDICE',fn:()=>{if(ck&&ck.prog)G.prog=Object.assign(newProg(),JSON.parse(JSON.stringify(ck.prog)));if(ck&&ck.col)G.col=ck.col;gallery(()=>go('title'))}});
+  items.push({t:'EXPLORAR SHIBUYA',fn:Cidade.start});
   openMenu({titleScreen:true,items,help:TOUCH?'':'Mover: WASD/Setas · Golpe: Z · Esquiva: X · Pulso: C · Guarda: Shift · Pausa: Esc'})},
  update(){if(G.t%3===0)part({x:cam.x+rnd(0,VIEW.w),y:VIEW.h+2,vx:rnd(-.1,.2),vy:rnd(-.5,-.2),l:220,L:220,c:pick(['#6c6873','#8d8a94','#b45cff']),s:1,g:0})},
  draw(){viewBegin();const w=VIEW.w,h=VIEW.h,t=G.t;grad(w,h,'#1a1424','#3a2a2a');ctx.globalAlpha=.35;rift(w/2,h*.14,w*.9,.5+Math.sin(t*.02)*.1,'#ffd23a','#f2c230',false,7);ctx.globalAlpha=1;
@@ -163,14 +165,16 @@ SCN.prologue={enter(){this.ending=0;G.cut=true;MUS.play('sad');this.actors=[];th
   ctx.globalAlpha=Math.min(1,this.card/40);drawLogo(w/2,y0,w*.94,h*.6);text('CAPÍTULO 1',w/2,y0+lh+4,'#e5b8ff',1,'c');ctx.globalAlpha=1;vign(w,h,.5)}};
 
 /* ---------------- APARTAMENTO, 06:20 ---------------- */
-SCN.apt={enter(a){resetPlayerFlags();this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
+function apartmentLayout(){this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72,w:404,h:236};
   this.solids=[{x:6,y:0,w:224,h:72},{x:246,y:0,w:168,h:72},{x:230,y:0,w:16,h:122},{x:6,y:166,w:144,h:62},{x:186,y:166,w:228,h:62},{x:300,y:166,w:16,h:82},{x:300,y:290,w:16,h:30},
    {x:8,y:74,w:50,h:76},{x:60,y:84,w:22,h:12},{x:116,y:72,w:66,h:16},{x:142,y:96,w:16,h:8},{x:188,y:72,w:38,h:10},{x:266,y:72,w:28,h:14},{x:306,y:74,w:20,h:12},{x:352,y:72,w:60,h:40},{x:84,y:226,w:26,h:8},{x:140,y:266,w:48,h:16},{x:380,y:264,w:32,h:12},{x:238,y:220,w:36,h:12}];
+  this.props=[propObj(ENV.nstand,60,72),propObj(P2.shelf,88,40),propObj(ENV.desk,116,58),propObj(ENV.dlamp,166,44,{base:89}),propObj(ENV.chair,140,82),propObj(ENV.wardrobe,188,14),propObj(ENV.bag,214,98),
+   propObj(P2.sink,266,52),propObj(P2.toilet,306,58),propObj(P2.tub,352,66),propObj(P2.counter,8,188),propObj(P2.fridge,84,180),propObj(P2.altar,238,184),propObj(P2.ktable,140,256),propObj(ENV.cushion,124,272,{base:276}),propObj(ENV.cushion,190,272,{base:276}),propObj(P2.shoes,380,250),propObj(ENV.basket,268,92)];
+}
+SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   const s=shibuya();this.st=s.home||(s.home={});if(a.uni)this.st.uni=this.st.phone=true;
   this.inBed=!a.retry;this.wakeT=0;this.tie=null;this.tieBad=!!this.st.tieBad;this.fridgeOpen=0;
   P.id=this.st.uni?'hakkai':'hakkai_pj';
-  this.props=[propObj(ENV.nstand,60,72),propObj(P2.shelf,88,40),propObj(ENV.desk,116,58),propObj(ENV.dlamp,166,44,{base:89}),propObj(ENV.chair,140,82),propObj(ENV.wardrobe,188,14),propObj(ENV.bag,214,98),
-   propObj(P2.sink,266,52),propObj(P2.toilet,306,58),propObj(P2.tub,352,66),propObj(P2.counter,8,188),propObj(P2.fridge,84,180),propObj(P2.altar,238,184),propObj(P2.ktable,140,256),propObj(ENV.cushion,124,272,{base:276}),propObj(ENV.cushion,190,272,{base:276}),propObj(P2.shoes,380,250),propObj(ENV.basket,268,92)];
   this.actors=[P];P.x=a.retry?70:64;P.y=a.retry?160:160;P.face='d';
   const S=this.st;
   this.ints=[{x:71,y:100,r:18,label:S.phone?'Mensagens':'Pegar o celular',fn:()=>this.usePhone()},{x:207,y:88,r:22,label:'Guarda-roupa',fn:()=>this.dress()},
