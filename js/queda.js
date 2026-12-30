@@ -100,6 +100,16 @@ const Queda=(()=>{
   const s=.42+.28*down;
   ctx.scale(s,s);drawDragon({x:0,y:0,hx:0,hy:42,mouth:k(d,26,27),wing:t*.15});ctx.restore();
   if(d>=0){
+   // A frente de pressão corre do telhado para as janelas de cada ala.
+   if(d<48&&!RM)for(let side of [-1,1]){
+    const X=x+side*(d*4+9);
+    for(let j=0;j<12;j++){
+     const u=X+side*(j*4-21),v=sy+46+j*4;
+     px(u,v,7,2,j%3?'#fdb56c':'#fffde5');px(u-side*9,v-2,4,1,'#ffe4a5');
+     px(u+R(sin(j)*6),v+d%7,2,2,'#ffd488')
+    }
+    glow(X,sy+47,38,'#ff9955',(48-d)/80)
+   }
    ctx.drawImage(roof,0,56,520,54,x-260,sy+56,520,54);
    const u=k(d,0,50);
    ring(x,y-3,2+u*w,.16,'#ffe7a2',1-u,0,6.29,2);
@@ -165,6 +175,7 @@ const Queda=(()=>{
   for(const a of sc.cls)if(!a.hidden)a.pose='crouch';
   await wait(21);await say('teacher:PROF. MORI','— Pro corredor, junto à parede! Ren, pega a caixa da enfermaria!');
   P.pose=null;
+  if(shibuya().openCity)return Retirada.begin(sc);
   for(const [i,a] of sc.cls.slice(0,3).entries()){
    a.pose=null;
    if(i===2){walkTo(a,311,235,2.2);continue}

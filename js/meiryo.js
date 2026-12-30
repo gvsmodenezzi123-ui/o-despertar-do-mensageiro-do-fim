@@ -42,6 +42,9 @@ const Campus=(()=>{
  }
  // Passagem de serviço descoberta com Nao. Não existe na evacuação.
  function riverside(sc){
+  if(shibuya().openCity){
+   link(sc,C1WAY.courtGate,'Sair pelo jardim de Meiryo',()=>Passagens.exit('lateral')).sign='JARDIM';return
+  }
   link(sc,C1WAY.courtGate,'Descer ao rio pelo portão lateral',()=>go('river',{ret:landing(C1WAY.riverGate)})).sign='RIO'
  }
  function doors(sc){
@@ -52,12 +55,16 @@ const Campus=(()=>{
   function exit(way,label,sign,fn){link(sc,way,label,fn).sign=sign}
   switch(sc.id){
    case 'lane':
+    if(shibuya().openCity){
+     exit(C1WAY.laneBack,'Descer para o torii','SHIBUYA',()=>Passagens.exit('torii'));
+     exit(C1WAY.laneUp,'Subir ao santuário','TEMPLO',()=>Passagens.exit('shrine'));break
+    }
     exit(C1WAY.laneBack,'Voltar a Dōgenzaka','BAIRRO',()=>go('dogen',{ret:landing([666,134,0,-18])}));
     exit(C1WAY.laneUp,'Descer para a galeria','LOJAS',()=>go('arcade',{ret:landing(C1WAY.stair)}));break;
    case 'lobby':
     if(morning){
      exit(south,shibuya().openCity?'Voltar a Shibuya':'Voltar à rua do café','PORTÃO',()=>{
-      if(shibuya().openCity)return Cidade.campaign({school:true,target:null,night:shibuya().evening});
+      if(shibuya().openCity)return Passagens.exit('school');
       go('street',{ret:{x:1385,y:137}})
      });
      exit(up,'Subir para o segundo andar','2º ANDAR',()=>go('school',G.prog.seen.upper?{ret:landing(C1WAY.school)}:{}))
@@ -192,14 +199,19 @@ const Campus=(()=>{
       s.sketch=await choose(['A fonte','As cerejeiras'],'Nao vira a folha.')?'trees':'water';
       await say('st2:NAO',s.sketch==='water'?'— Então segura o papel. Quero pegar a água no ar.':'— Ainda bem que trouxe o vermelho. Me avisa quando bater o vento.');
       talkOnce('paint',10);riverside(sc);
-      await say('st2:NAO','— Ouviu o trem? Sempre desenho a ponte vazia. Queria pegar o vagão da frente bem no meio dela. O portão ali embaixo, à esquerda, dá no rio.')
+      if(s.openCity){
+       Missoes.refresh();s.outside='vao1264';
+       await say('st2:NAO','— Quero pintar o primeiro vagão no vão leste. Pelo portão do jardim dá pra ir a pé. Marquei o viaduto no seu mapa.')
+      }else await say('st2:NAO','— Ouviu o trem? Sempre desenho a ponte vazia. Queria pegar o vagão da frente bem no meio dela. O portão ali embaixo, à esquerda, dá no rio.')
      }
+     if(s.openCity&&s.trainPhoto&&s.outside==='lateral')delete s.outside;
      if(s.trainPhoto&&!s.trainPrint){
       await say('hakkai','— Olha. A janela da frente até pegou a luz.');
       await say('st2:NAO',s.sketch==='water'?'— E o reflexo parece a água da fonte. Me empresta o celular um minuto?':'— A faixa vermelha... é a cor que faltava nas cerejeiras.');
       await narr('Nao assina o verso do esboço e destaca a folha para Shin.');
-      s.trainPrint=true;talkOnce('trainPrint',15);toast('Memória · A ponte de Nao')
+      s.trainPrint=true;Missoes.refresh();talkOnce('trainPrint',15);toast('Memória · A ponte de Nao')
      }else if(s.trainPrint)await say('st2:NAO','— A segunda cópia fica comigo. Ainda falta desenhar alguém nela.')
+     else if(s.openCity){s.outside='vao1264';s.track='garden';toast('Vão leste · passe pelo jardim e siga para o sul.')}
      else {obj('Foto para Nao · portão do rio a sudoeste');if(!s.track)toast('Na margem, procure a câmera à direita do pescador.')}
     });
     commuter(sc,'ped2',107,254,434,254);commuter(sc,'ped3',437,213,334,211);break;
@@ -268,12 +280,12 @@ const Campus=(()=>{
     }
     sc.kuro=person(sc,'kuro',79,222,'Ajudar Kuro',async()=>{
      if(s.children)return say('kuro','— A Mori levou os dois. Destravei a grade da 2-A por aqui. Vai pela Ala B!');
-     await say('kuro',s.bairro?.power===31?'— O alarme do rio avisou a turma! Dois alunos pararam perto da escada. Traz eles até mim!':'— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
+     await say('kuro',s.drill?'— Os dois repetiram o sinal que vocês ensaiaram. Estão na faixa! Traz eles até mim!':s.bairro?.power===31?'— O alarme do rio avisou a turma! Dois alunos pararam perto da escada. Traz eles até mim!':'— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
      await say('hakkai',s.breakfast?'— Igual ao seu irmão, lembra? Vou pedir pra eles me guiarem.':'— Segura aí. Vou trazer os dois.');
      s.search=true;obj('Procure os dois alunos à direita')
     },{pose:'reach',dirty:true});
     if(!s.children){
-     const early=s.bairro?.power===31;
+     const early=s.bairro?.power===31||s.drill;
      sc.kids=[npcObj(sc,'ped0',early?335:471,early?215:166,{pose:'crouch'}),npcObj(sc,'ped4',early?355:492,early?215:162,{pose:'crouch'})];
      const it=task(sc,early?345:475,early?219:174,'Chamar os dois alunos',async()=>{
       await say('hakkai',s.breakfast?'— Preciso de dois guias. Vocês me levam até aquele grandão?':'— O Kuro está segurando o portão. Fiquem atrás de mim.');
@@ -296,7 +308,7 @@ const Campus=(()=>{
    prop(sc,SR.p.cooler,495,156);
    task(sc,181,148,after?'Abrir a última marmita':'Procurar suprimentos',async()=>{
     if(after)return narr(s.lunch&&s.catHome?'O bilhete diz “Pro menino que achou o Mugi”. A tinta borrou no vapor.':'Três fatias de pão num saquinho. Kuro tinha separado a maior pra Haru.');
-    if(!s.meds){s.meds=true;giveItem('curativo');sfx.ok();c1Save();toast('Curativo encontrado')}
+    if(!s.meds){s.meds=true;giveItem('curativo',s.sharedLunch?2:1);sfx.ok();c1Save();toast(s.sharedLunch?'Taki indicou a caixa · 2 curativos':'Curativo encontrado')}
     else await narr('O armário de primeiros socorros está vazio.')
    });
    prop(sc,SR.p.cab,181,133)
@@ -342,7 +354,7 @@ const Campus=(()=>{
     ctx.save();ctx.translate(0,d.y-110);drawAccess.north(d.x,d.sign||'ESCADA',true);ctx.restore();continue
    }
    if(d.way===up){text('2 ANDAR',277,29,'#ffedb1',1,'c');continue}
-   if(d.way===C1WAY.courtGate){Passeio.waymark(19,d.y,false,'RIO');continue}
+   if(d.way===C1WAY.courtGate){Passeio.waymark(19,d.y,false,d.sign);continue}
    if(d.way===gate){drawAccess.gym(464,true);continue}
    drawAccess.side(sc,d.y,d.x>280,d.sign,sc.ruin?'hall':'outside')
   }
@@ -385,9 +397,9 @@ const Campus=(()=>{
 
    obj(direction(sc));
    if(!sc.ruin&&id==='lobby'&&s.openCity){
-    sc.actors.push(mk('lucios',223,251,{face:'s'}),mk('jinichi',338,253,{face:'s',flip:true}));
+    MeiryoVida.welcome(sc);
     if(!s.metPair){
-     sc.actors.push(mk('haru',257,280,{face:'s'}),mk('kuro',310,274,{face:'s',flip:true}));
+     sc.haruMorning=npcObj(sc,'haru',257,280,{face:'s'});sc.kuroMorning=npcObj(sc,'kuro',310,274,{face:'s',flip:true});
      G.cut=true;
      (async()=>{
       await wait(18);
@@ -401,7 +413,7 @@ const Campus=(()=>{
       if(s.casos?.pond===4)await say('haru','— A Suzu ligou. O corredor já tem água de novo.');
       await say('hakkai','— Shin Hakkai. Minha turma fica no segundo andar. Eu aviso o pessoal.');
       await say('haru','— Eu vou com você. A escada é aquela ali no meio.');
-      gotMem(2);s.metPair=true;s.arrived=true;G.cut=false;Manha.save()
+      gotMem(2);s.metPair=true;s.arrived=true;G.cut=false;MeiryoVida.depart(sc);Manha.save()
      })()
     }
    }else if(!sc.ruin&&id==='lobby'&&!s.arrived){s.arrived=true;bark('haru','— A escada do meio dá na nossa sala. Se quiser um pouco de ar, vou estar lá em cima.',217)}

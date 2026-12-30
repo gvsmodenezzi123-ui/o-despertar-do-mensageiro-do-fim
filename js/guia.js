@@ -65,6 +65,7 @@ const Guia=(()=>{
   return heading(p,fireEdges)
  }
  function fireHud(){
+  if(Planta.active())return Planta.hud();
   const s=shibuya(),id=G.scene.crise.id,dest=s.escape;
   if(!dest)return OBJ;
   if(id===dest||dest==='haru'&&G.prog.haruExit||dest==='ren'&&s.saved.includes('st1')||dest==='souta'&&s.saved.includes('st3')){
@@ -127,6 +128,7 @@ const Guia=(()=>{
   },0);return c
  }
  function open(view,target){
+  if(Planta.active())return Planta.open(target);
   G.paused=true;
   const fire=G.scene?.crise,here=fire?fire.id:locationId(),s=shibuya(),nodes=fire?evacuation:view||(here==='lobby'||here!=='street'&&school[here]?school:city);
   const valid=Object.keys(nodes).filter(k=>(k!=='apt'||here==='apt')&&(nodes!==city||k!=='court'||shibuya().sketch));
@@ -161,15 +163,16 @@ const Guia=(()=>{
    ['O pequeno fugitivo',s.catHome?s.extraBread?'Mugi em casa. Lanche recebido.':'Dona Fumiko agradeceu. Fale com o cantineiro.':'Na escadaria do santuário, pare perto de Mugi e espere.',s.catHome],
    ['Só mais um passe',s.volley?'Kuro sabe que pode contar com seu passe.':'Acerte três passes com Kuro no ginásio.',s.volley],
    ['Antes do sinal',s.roof==='photo'?'Uma foto no celular.':s.roof?'Duas vezes na mão.':'Encontre Haru no terraço do colégio.',s.roof],
-   ['A ponte de Nao',s.trainPrint?'Nao deixou uma cópia do esboço na sua bolsa.':s.trainPhoto?'Volte a leste pelo portão e entregue a foto a Nao.':s.sketch?'Portão a sudoeste do pátio. Na margem, fotografe o trem.':'Fale com Nao perto da fonte no pátio.',s.trainPrint],
+   ['A ponte de Nao',s.trainPrint?'Nao deixou uma cópia do esboço na sua bolsa.':s.trainPhoto?'Volte ao pátio e entregue a foto a Nao.':s.sketch?s.openCity?'Saia pelo jardim e fotografe o trem na passagem leste.':'Portão a sudoeste do pátio. Na margem, fotografe o trem.':'Fale com Nao perto da fonte no pátio.',s.trainPrint],
    ['Páginas esquecidas',p.col.pages.length+'/5 · '+(!p.col.pages.includes(0)?'Estante de casa.':!p.col.pages.includes(1)?'Procure nas oferendas do santuário.':!p.col.pages.includes(2)?'Banco no cruzamento ou biblioteca.':'As últimas duas ficam para depois da aula.'),p.col.pages.length>=5]
   ];
   const notes=entries.slice(page*3,page*3+3).map(([t,x,done])=>({t:t+(done?' · OK':''),x}));
-  const goal=G.scene.blackout?'Ajude Mori, proteja seus colegas ou observe a luz na janela.':G.name==='apt'?OBJ:hereGoal();
+  const goal=G.scene.escape2B?'Encontre a saída da 2-B. A colega junto à última janela ainda precisa de ajuda.':G.scene.blackout?'Ajude Mori, proteja seus colegas ou observe a luz na janela.':G.name==='apt'?OBJ:hereGoal();
   function hereGoal(){return locationId()==='classroom'?'Sente na carteira junto da janela para começar.':heading(path(locationId(),'classroom'))}
   notes.unshift({t:'A vida antes do fim · '+Manha.time(),x:goal});
+  if(s.openCity&&page===0&&s.metPair)notes.push({t:'Preparação para o alarme',x:(s.drill?'Ensaio concluído. ':'Lúcios espera no saguão. ')+(s.circuit?'Bateria ligada à '+(s.circuit==='lamp'?'iluminação.':'rádio escolar.'):'Visite Jinichi na manutenção.')});
   if(page===2)notes.push({t:'Horário das aulas',x:'A manhã avança com as visitas. Só sentar e confirmar a aula encerra a exploração.'});
-  openMenu({title:'MISSÕES · '+(page+1)+'/3',text:notes,items:[{t:page===2?'INÍCIO':'MAIS MISSÕES',fn:()=>missions((page+1)%3)},...(!G.scene.blackout?[{t:'MAPA',fn:()=>open()}]:[]),{t:'VOLTAR',fn:pause}],back:true})
+  openMenu({title:'MISSÕES · '+(page+1)+'/3',text:notes,items:[{t:page===2?'INÍCIO':'MAIS MISSÕES',fn:()=>missions((page+1)%3)},...(!G.scene.blackout&&!G.scene.escape2B?[{t:'MAPA',fn:()=>open()}]:[]),{t:'VOLTAR',fn:pause}],back:true})
  }
  function memories(){
   const p=G.prog,s=p.shibuya;if(!s)return [];
@@ -180,6 +183,9 @@ const Guia=(()=>{
    if(s.casos.seam)add('Costura de domingo','O alfaiate de Belt repetiu o ponto do casaco do meu tio.');
    if(s.casos.pouch)add('Bolsa do cais','Ainda tem sal de Shibuya no mosquetão.')
   }
+  if(s.drill)add('O sinal da turma','O primeiro ano ensaiou a saída com Lúcios e Shin.');
+  if(s.circuit)add('Bateria de emergência',s.circuit==='lamp'?'Jinichi ligou a faixa de luz da Ala B.':'Jinichi alimentou os alto-falantes.');
+  if(s.helped2B)add('A última carteira','Shin tirou uma colega dos escombros da 2-B.');
   if(p.gift)add('Pêssego',p.gift===2?'Haru guardou a lata.':'O preferido de Haru.');
   if(s.bird)add('Asas de papel',s.given?'O pássaro ficou com Ren.':'Uma dobradura para Ren.');
   if(s.radio)add('Gravação · 08:30',MeiryoDay.message);
@@ -189,6 +195,7 @@ const Guia=(()=>{
   return l
  }
  function hud(){
+  if(Planta.active())return Planta.hud();
   const s=shibuya(),k=locationId();
   if(s.track&&!G.scene.blackout){
    if(k===s.track){delete s.track;toast('Você chegou.')}
@@ -196,5 +203,5 @@ const Guia=(()=>{
   }
   return OBJ
  }
- return {fireHud,fireHint,evacuation,open,missions,path,locationId,atlas,city,school,memories,hud}
+ return {edges,fireEdges,heading,fireHud,fireHint,evacuation,open,missions,path,locationId,atlas,city,school,memories,hud}
 })();

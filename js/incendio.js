@@ -299,10 +299,11 @@ const Incendio=(()=>{
    // O ponto é fixo desde o primeiro clarão. Dá para atrair o golpe até uma caixa ou Brasa.
    const x=R(P.x),y=R(P.y);
    if(sc.ints.some(i=>!i.off&&dist(x,y,i.x,i.y)<34)||c.m.hits.some(([a,b])=>dist(x,y,a,b)<64))return;
-   const extra=(s.side==='light'?25:0)+(s.saved.includes('st3')?30:0)
+   const extra=(s.circuit==='voice'?42:0)+(s.side==='light'?25:0)+(s.saved.includes('st3')?30:0)
      +(s.casos?.channel==='school'?24:0)+(s.casos?.bus===4&&s.casos.shelter==='station'?12:0);
    c.warn={x,y,t:0,T:(outside?115:94)+extra,r:outside?49:37};sfx.rubble();A.tone(96,1.15,'triangle',.08,33);
-   if(s.saved.includes('st3'))bark('st3:SOUTA','— Shin, tá vibrando de novo! Sai da luz!',90);
+   if(s.circuit==='voice')bark('jinichi',outside?'— Pátio! Saiam da marca no chão!':'— O forro vai ceder! Saia da luz!',103);
+   else if(s.saved.includes('st3'))bark('st3:SOUTA','— Shin, tá vibrando de novo! Sai da luz!',90);
    else if(sc.partner)bark('haru',outside?'— Olha a brasa caindo!':'— A viga, Shin!',85);
    return
   }
@@ -398,10 +399,15 @@ const Incendio=(()=>{
    return
   }
  }
+ function classFloor(t){
+  ctx.drawImage(ruins({id:'sala_2b',d:areas.sala_2b},420,300),0,0);
+  spray(...areas.sala_2b.leak,t,false);
+  for(const [x,y,r] of areas.sala_2b.lights){heat(x,y,t);plume(x,y,r,t)}
+ }
  function draw(sc){
   const c=sc.crise;if(!c)return;
   const t=c.m.t,s=shibuya(),d=c.d;
-  ctx.drawImage(ruins(c,sc.mapW,sc.mapH),0,0);
+  ctx.drawImage(ruins(c,sc.mapW,sc.mapH),0,0);Retirada.lights(c.id,t);
   if(c.id==='ala_b'){
    px(466,51,30,43,'#231827');px(468,53,26,38,'#97423b');px(470,56,22,14,'#352434');
    for(let j=0;j<2;j++){
@@ -445,5 +451,5 @@ const Incendio=(()=>{
   if(c.d.leak)L.push({x:c.d.leak[2],y:c.d.leak[3]-12,r:79,a:.64,c:'#72cdee',ca:.16});
   return L
  }
- return {doorSigns,breakBox,bind,save,retry,draw,tick,targets,light,near}
+ return {classFloor,doorSigns,breakBox,bind,save,retry,draw,tick,targets,light,near}
 })();

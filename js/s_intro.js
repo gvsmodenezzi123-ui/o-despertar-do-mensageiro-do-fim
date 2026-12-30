@@ -17,7 +17,9 @@ function go(name,arg){
  if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
- const changeView=cityView(G.name)!==cityView(name);
+ const close=cityView(name)||!!G.prog?.shibuya?.openCity&&(
+  (name==='campus'&&(!arg?.period||arg.period==='day'))||name==='school'||name==='classroom'||name==='room'&&ROOMS[arg?.id]?.from==='school');
+ const changeView=!!G.closeView!==close;G.closeView=close;
  G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout()}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);
  if(P&&Manha.active()&&arg?.ret?.face){
   const d=arg.ret;setFacing(P,d.face==='s'?(d.flip?-1:1):0,d.face==='u'?-1:d.face==='d'?1:0)
@@ -27,6 +29,7 @@ function go(name,arg){
  }
  if(['school','campus','classroom'].includes(name)&&G.prog?.shibuya?.openCity)Moradores.school(G.scene,name);
  Manha.enter(name,arg);Incendio.bind(name,arg||{});
+ MeiryoVida.enter(name,G.scene,arg||{});
  if(Manha.active()||G.scene.crise||name==='belt'||name==='yard')Passos.settle(G.scene)
 }
 // A base ocupa a projeção do móvel no chão. A copa de uma árvore, a
@@ -85,7 +88,15 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
- if(training==='manha'){
+ if(training==='meiryo'||training==='impacto'){
+   G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
+   Journey.init();G.prog.tut=true;
+   const s=shibuya();Object.assign(s,{openCity:true,learned:true,home:{uni:true,phone:true},hour:3});
+   if(training==='meiryo')Campus.goTo('lobby',Campus.south);
+   else{G.prog.lv=2;G.prog.xp=95;s.metPair=true;go('classroom',{ruptura:true})}
+   return
+  }
+  if(training==='manha'){
   G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
   Journey.init();go('apt',{retry:true});return
  }

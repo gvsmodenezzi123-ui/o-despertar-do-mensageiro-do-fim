@@ -59,6 +59,9 @@ const MapaArte=(()=>{
   if(line)lines.push(line);return lines
  }
  const icons={
+  desk:'..kkkkkkk../.vwwwwwwwv./.vwwbbbwwv./.vwwwwwwwv./.vwwrrrwwv./voeeeeeeeov/oyyyyyyyyyo/.eeoooooee./.vk.....kv./.vk.....kv./uu.......uu',
+  art:'.....e...../....eee..w./...eeee.ww./.wwwwwwwv../.wbbwwywv../.wwpggrwv../.wggvvwwv../.yyyyyyyy../..e..e..e../.e...e...e./ee...e...ee',
+  relay:'.uuuuuuuuu./uvvvvvvvvvu/uvwwyywwwvu/uvvyywwvvvu/uvyyrrryyvu/uvvvryyvvvu/uvvvryvvvvu/uvvvyvvwvvu/uvvvvvvvvvu/.uuuuuuuuu./..v.....v..',
   apt:'..bbbbbbb../..wwwwwww../..wasaasw../..wwwwwww../..hassash../..wwwwwww../..waswasw../..wwnnwww../..whnnwhw../..eeeeeee..',
   vizinha:'..u......u./..vvpu..uv./...uvvppv../....vvvvu../..ppvupvv../.uvv.vvvuv./.vu..uv..v./.v...v..uv./.....u...u.',
   home:'.....r...../....ryr..h./...ryoyr.h./..ryoooyrh./.ryrhhhryr./rdrwwwwwrdr/..wawhhww../..wbwnewh../..hwwnewh../..eeennhe..',

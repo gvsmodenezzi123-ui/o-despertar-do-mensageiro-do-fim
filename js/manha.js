@@ -13,12 +13,14 @@ const Manha=(()=>{
   if(name==='street')advance(2);
   if(name==='school'||name==='campus'&&G.scene.id!=='lane')advance(3);
   if(name==='classroom')advance(6);
+  if(a.broken)return;
   save()
  }
  function advance(n){const s=shibuya();s.hour=Math.max(s.hour||0,n)}
  function time(){const s=shibuya();return G.name==='apt'?(s.home?.uni?'06:32':s.home?.phone?'06:24':'06:20'):['06:52','07:14','07:38','07:52','08:00','08:10','08:25','08:30'][s.hour||0]}
  function save(){
   if(!active()||G.name!==G.morningEntry?.name||G.scene.blackout||G.scene.evacuating)return;
+  if(G.scene.escape2B)return Retirada.save(G.scene);
   saveCk(G.name,G.morningEntry.arg)
  }
  function actor(id,x,y,dir='d',pose='idle',flip=false,scale=1,v=''){

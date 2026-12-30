@@ -38,7 +38,7 @@ const Missoes=(()=>{
   if(marks)return marks;
   const a={...original()};
   for(const e of jobsNow)if(!e.done&&!a[e.place])a[e.place]=['?',e.title];
-  Casos.extraPins(a);
+  Casos.extraPins(a);Passagens.pins(a);
   return marks=a
  }
  function original(){

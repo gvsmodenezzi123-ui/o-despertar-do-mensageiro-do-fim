@@ -33,7 +33,7 @@ function cityLayout(vw,vh){
  Object.assign(VIEW,{x:(W-w)/2,y:0,w,h})
 }
 function layout(){readSafe();const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1.05;
- const close=cityView(G.name);
+ const close=G.closeView??cityView(G.name);
  if(close)cityLayout(vw,vh);
  else if(TOUCH&&portrait){S=vw/208;W=Math.round(vw/S);H=Math.round(vh/S);const ph=Math.round(clamp(H*.34,116,156)+SA.b/S);Object.assign(VIEW,{x:0,y:0,w:W,h:H-ph});PANEL={x:0,y:H-ph,w:W,h:ph,mode:'panel'}}
  else{W=480;H=270;S=Math.min(vw/W,vh/H);Object.assign(VIEW,{x:0,y:0,w:W,h:H});PANEL=TOUCH?{x:0,y:0,w:W,h:H,mode:'overlay'}:null}

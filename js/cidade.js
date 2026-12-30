@@ -141,7 +141,7 @@ const Cidade=(()=>{
   const x=cam.x,y=cam.y,X=x+VIEW.w,Y=y+VIEW.h,t=G.t;
   if(Y>1738&&y<1847){
    // A viga fica acima da calçada e perde opacidade durante a passagem.
-   const rail=1806,lead=R((t*1.67+1370)%3830)-530;
+   const rail=1806,lead=sc.shot?sc.shot.lead:R((t*1.67+1370)%3830)-530;
    const a=clamp((abs(P.y-1804)-42)*.039,.22,1);
    for(let i=0;i<3;i++){
     const u=lead-i*165;if(u>X||u+164<x)continue;
@@ -207,7 +207,7 @@ const Cidade=(()=>{
    if(first||!this.bg){
     Object.assign(this,{bg:city.bg,cityProps:city.props,solids:city.solids,doors:city.doors,points:city.points,grid:city.grid,
      flowers:city.flowers,stairs:city.stairs,lights:city.lights,buildings:city.buildings,mapW:width,mapH:height,bounds:{x:10,y:80,w:1880,h:2104},ints:[],target:null,route:null});
-    Casos.reset();Missoes.refresh();people(this);chosen=spot==='rio'?23:4
+    this.shot=null;Casos.reset();Missoes.refresh();people(this);chosen=spot==='rio'?23:4
    }
    const at=door?[door.x,door.land]:spot==='rio'?[1224,1394]:spot==='fonte'?[1401,427]:spot==='lago'?[1690,993]:spot==='ponte'?[470,1620]:[231,290];
    place(this,x??at[0],y??at[1],1);
@@ -217,6 +217,7 @@ const Cidade=(()=>{
    if(first&&!TOUCH)toast('C abre o mapa · Segure X para correr')
   },
   update(){
+   if(this.shot){Passagens.shoot(this);return}
    if(Casos.pulse()||G.cut)return;
    if(inp.p('pulse'))return map();
    Missoes.tick(this);CidadeLuz.tick();
@@ -226,6 +227,7 @@ const Cidade=(()=>{
    obj(Casos.busy()||Missoes.state().ticks?'':this.target?'› '+this.target.name:district(P.x,P.y));
    if(mission)return talk(this,Missoes.pins()[mission.id][1],()=>Missoes.act(this,mission.id));
    if(job)return talk(this,job.title,()=>Casos.act(this,job));
+   if(Passagens.near(this,talk))return;
    if(!d)return civilian(this);
    talk(this,d.name,()=>{
     if(shibuya().openCity&&d.id==='school'){
@@ -242,11 +244,12 @@ const Cidade=(()=>{
   draw(){
    worldBegin();ctx.drawImage(this.bg,0,0);CidadeLuz.ground(this);
    CidadeAgua.surface(this,false);CidadeAgua.surface(this,true);
-   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs())
+   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs());Passagens.draw(this)
   }
  }
  // A ligação abre o mesmo mapa usado na rua e nos interiores.
  function map(done,practiceGuide=false){
+  if(G.scene?.shot)return;
   const inRoom=typeof done==='function';
   if(G.menu||G.cut&&!inRoom||INV.on)return;
   releaseControls();G.paused=true;
@@ -386,6 +389,7 @@ const Cidade=(()=>{
    if(near)return talk(this,'Voltar à rua',()=>go('cidade',{door:this.door}));
    const job=Casos.near(this,Missoes.jobs());
    if(job)return talk(this,job.title,()=>Casos.act(this,job));
+   if(Passagens.inside(this,talk))return;
    civilian(this)
   },
   draw(){
@@ -394,8 +398,20 @@ const Cidade=(()=>{
    if(home){ctx.drawImage(ENV.bed,8,74);ctx.drawImage(ENV.blanket[1],10,118)}
    const {x,y}=this.exit;ctx.fillStyle='#2e2338';ctx.fillRect(x-18,y-5,36,12);
    text('SAÍDA',x,y-2,'#ffdf88',1,'c');
-   sortDraw(this.actors,this.props);drawPts();Vida.bubble(this);Casos.draw(this,Missoes.jobs())
+   Passagens.interior(this);sortDraw(this.actors,this.props);drawPts();Vida.bubble(this);Casos.draw(this,Missoes.jobs())
   }
  };
- return {start,lesson,campaign,map,groups,get points(){return city?.points||[]},atDoor,onStairs,district}
+ // É possível retomar o jogo no colégio antes de carregar as folhas da cidade.
+ async function plan(back){
+  const sc=G.scene;
+  try{await prepare()}catch{if(sc===G.scene){back();toast('Cidade indisponível. Tente novamente.')}return}
+  if(sc!==G.scene||!G.paused||G.menu)return;
+  const s=shibuya(),i=id=>city.points.findIndex(p=>p.id===id);
+  const gate=Guia.locationId()==='court'&&s.sketch?'lateral':'school';
+  Mapa.open({city,origin:city.points[i(gate)],groups,inRoom:false,teaching:false,
+   initial:Math.max(0,i(s.outside||gate)),remember:()=>{},extras:[],
+   close:back,diary:(route,returnMap)=>Celular.journal(Casos.page,route,returnMap),
+   follow:d=>Passagens.route(d.id)})
+ }
+ return {start,lesson,campaign,map,plan,groups,get points(){return city?.points||[]},atDoor,onStairs,district}
 })();

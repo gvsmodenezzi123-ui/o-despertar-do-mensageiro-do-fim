@@ -28,6 +28,9 @@ const MapaTela=(()=>{
    const row=F((room.h-24)/6);
    for(let i=0;i<v.subset.length;i++)place(bs[i],rx,ry+19+i*row,room.w,row-1);
    rows.push(['prev','next','back'])
+   }else if(v.campus){
+   place(key('help'),w-76,4,70,21);
+   rows.push(['primary','goal'],['prev','next','back']);
   }else if(v.stage<0){
    place(key('help'),w-62,4,56,21);
    rows.push(['primary','diary'],['list','zoom']);
@@ -218,6 +221,7 @@ const MapaTela=(()=>{
    if(y>h*.75||y<30)continue;
    star(g,u,y,'#e0a7ac',i%8===0&&(i+F(tick/13))%3===0?2:0)
   }
+  if(v.campus)return;
   compass(g,16,14);label(g,'SHIBUYA',32,9,'#723b56','l',2);label(g,'SHIBUYA',32,7,cream,'l',2);
   const a=32+width('SHIBUYA')*2;
   if(w>238||v.stage<0)for(let j=0;j<3;j++)star(g,a+9+j*6,14+[-3,3,-1][j],['#ffafb4','#ffdf94','#aa85af'][j],j===0?2:1);
@@ -356,5 +360,5 @@ const MapaTela=(()=>{
   panel(v,g,tick,age);
   for(let i=0;i<v.buttons.length;i++)button(g,v.buttons[i],v.sel===i,v,tick)
  }
- return {measure,paint,move}
+ return {measure,paint,move,sky,button,brackets,diamond}
 })();
