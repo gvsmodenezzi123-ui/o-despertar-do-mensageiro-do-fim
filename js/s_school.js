@@ -155,25 +155,6 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   /* presságio 4: o tremor */
   sfx.rubble();shake(3,40,0,1);for(const a of sc.actors)a.shiver=true;await wait(37);for(const a of sc.actors)a.shiver=false;
   await MeiryoDay.split(sc);
-  /* lá fora: os caçadores percebem */
-  MUS.stop();
-  cine((t,w,h)=>{
-   const x=Math.floor(w/2),y=Math.floor(h*.65);
-   ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),-210,-42);
-   fogLayer(t*.11,y*.63,.43,53);LUZ.px(0,y,w,h,'#343042');LUZ.px(0,y,w,3,'#78768d');
-   for(const [id,sg] of [['lucios',-1],['jinichi',1]]){
-    const speaking=dlg.who===id;
-    const pose=t<22?'walk':speaking?(t%36<16?'reach':'lean'):'idle';
-    const im=charFrame(id,'s',pose,pose==='walk'?(t>>2)&3:(t>>4)&1,'');
-    const foot=x+sg*(21+Math.max(0,22-t));
-    ctx.fillStyle='#100c2077';ctx.beginPath();ctx.ellipse(foot,y,10,3,0,0,7);ctx.fill();
-    ctx.save();ctx.translate(foot,y);ctx.scale(-sg,1);
-    ctx.drawImage(im,-Math.round(im.width/2),-FY);ctx.restore()
-   }
-  },{fade:8});
-  await wait(22);
-  await say('lucios','— Tarde demais.','shock');await say('jinichi','— Coletores?','angry');
-  await say('lucios','— Não... Aetheria mandou um executor.','cold');await cineEnd(8);
   /* o silêncio e a janela */
   A.stop('drone');sc.flyover=1;sfx.rubble();await wait(90);sc.flyover=0;await narr('Então, silêncio. Nem os carros.');
   for(const s of sc.cls)if(!s.hidden)s.face='u';await say('st2:NAO','— Gente... olha o céu.','shock');

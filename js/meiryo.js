@@ -56,7 +56,10 @@ const Campus=(()=>{
     exit(C1WAY.laneUp,'Descer para a galeria','LOJAS',()=>go('arcade',{ret:landing(C1WAY.stair)}));break;
    case 'lobby':
     if(morning){
-     exit(south,'Voltar à rua do café','PORTÃO',()=>go('street',{ret:{x:1385,y:137}}));
+     exit(south,shibuya().openCity?'Voltar a Shibuya':'Voltar à rua do café','PORTÃO',()=>{
+      if(shibuya().openCity)return Cidade.campaign({school:true,target:'school'});
+      go('street',{ret:{x:1385,y:137}})
+     });
      exit(up,'Subir para o segundo andar','2º ANDAR',()=>go('school',G.prog.seen.upper?{ret:landing(C1WAY.school)}:{}))
     }else if(!a)exit([87,310,0,16],'Subir pela Ala B','ALA B',()=>go('schoolLoop',{room:'ala_b',entry:[561,110,0,-12]}));
     join([451,138,0,-12],'Visitar a cantina','canteen',south);
@@ -160,7 +163,7 @@ const Campus=(()=>{
     person(sc,'haru',277,164,'Ficar com Haru',async()=>{
      if(s.roof)return say('haru',s.roof==='dream'?'— Duas vezes na minha mão se ficar com medo. Eu aperto de volta.':'— Guarda esse pedacinho de céu só pra gente, tá?','smile');
      await walkTo(P,250,165,1.7);P.face='u';sc.friend.face='u';
-     await say('haru',s.home?.reply==='dream'?'— Pensei no que você escreveu. Quer me contar o resto?':s.home?.reply==='silent'?'— Aqui dá pra conversar sem o Kuro ouvindo. Por que você ligou às quatro?':'— Eu conheço seu “bom dia”. Tem um pedacinho faltando nessa história.');
+     await say('haru',s.home?.reply==='dream'?'— Pensei no que você falou. Quer me contar o resto?':s.home?.reply==='silent'?'— Aqui dá pra conversar sem o Kuro ouvindo. Por que você ligou às quatro?':'— Eu conheço seu “bom dia”. Tem um pedacinho faltando nessa história.');
      const k=await choose(['Contar o sonho','Fotografar a manhã'],'O vento quase leva a gravata de Shin.');
      s.roof=k?'photo':'dream';
      if(k){
@@ -240,15 +243,23 @@ const Campus=(()=>{
    sc.solids.push({x:195,y:133,w:164,h:31});
    for(const x of [199,223,247,287,317,345])prop(sc,PROP.chunk[x%5],x,159);
    if(!after){
+    if(s.bairro?.leg===4&&!s.bairro.aid){
+     task(sc,106,211,'Usar kit da clínica',async()=>{
+      if(s.bairro.aid)return;
+      if(P.hp===P.hpMax)return narr('Mio deixou um kit aqui. Guarde para quando se machucar.');
+      s.bairro.aid=true;P.hp=Math.min(P.hpMax,P.hp+45);sfx.ok();await narr('Você usou o kit que Mio deixou na recepção.')
+     })
+    }
     sc.kuro=person(sc,'kuro',79,222,'Ajudar Kuro',async()=>{
      if(s.children)return say('kuro','— A Mori levou os dois. Destravei a grade da 2-A por aqui. Vai pela Ala B!');
-     await say('kuro','— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
+     await say('kuro',s.bairro?.power===31?'— O alarme do rio avisou a turma! Dois alunos pararam perto da escada. Traz eles até mim!':'— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
      await say('hakkai',s.breakfast?'— Igual ao seu irmão, lembra? Vou pedir pra eles me guiarem.':'— Segura aí. Vou trazer os dois.');
      s.search=true;obj('Procure os dois alunos à direita')
     },{pose:'reach',dirty:true});
     if(!s.children){
-     sc.kids=[npcObj(sc,'ped0',471,166,{pose:'crouch'}),npcObj(sc,'ped4',492,162,{pose:'crouch'})];
-     const it=task(sc,475,174,'Chamar os dois alunos',async()=>{
+     const early=s.bairro?.power===31;
+     sc.kids=[npcObj(sc,'ped0',early?335:471,early?215:166,{pose:'crouch'}),npcObj(sc,'ped4',early?355:492,early?215:162,{pose:'crouch'})];
+     const it=task(sc,early?345:475,early?219:174,'Chamar os dois alunos',async()=>{
       await say('hakkai',s.breakfast?'— Preciso de dois guias. Vocês me levam até aquele grandão?':'— O Kuro está segurando o portão. Fiquem atrás de mim.');
       it.off=true;sc.evacuating=true;sc.trace=[];for(const k of sc.kids)k.pose=null;
       obj('Leve as crianças pela parte de baixo até Kuro')
@@ -357,7 +368,25 @@ const Campus=(()=>{
    if(period==='day'&&id!=='lane'){A.stop('city');MUS.state('warm')}
 
    obj(direction(sc));
-   if(!sc.ruin&&id==='lobby'&&!s.arrived){s.arrived=true;bark('haru','— A escada do meio dá na nossa sala. Se quiser um pouco de ar, vou estar lá em cima.',217)}
+   if(!sc.ruin&&id==='lobby'&&s.openCity){
+    sc.actors.push(mk('lucios',223,251,{face:'s'}),mk('jinichi',338,253,{face:'s',flip:true}));
+    if(!s.metPair){
+     sc.actors.push(mk('haru',257,280,{face:'s'}),mk('kuro',310,274,{face:'s',flip:true}));
+     G.cut=true;
+     (async()=>{
+      await wait(18);
+      await say('haru','— Shin! Sua mão tá gelada. Segura na minha manga.');
+      await say('kuro','— A gente ouviu um estrondo na quadra. Esses dois vieram ver se alguém se machucou.');
+      await say('lucios','— Sou Lúcios. Sente o piso vibrar? Fique longe das janelas. Vou manter livre a saída do pátio.');
+      await say('jinichi','— Jinichi. Se a luz cair, siga a faixa junto à parede. Vou conferir as escadas da Ala B.');
+      if(s.bairro?.leg===4)await say('lucios','— A Mio avisou que a irmã dela embarcou. Deixou um kit de emergência na recepção.');
+      if(s.bairro?.power===31)await say('jinichi','— As sirenes que você religou cobrem até o colégio. Pedi pra turma descer ao primeiro sinal.');
+      await say('hakkai','— Shin Hakkai. Minha turma fica no segundo andar. Eu aviso o pessoal.');
+      await say('haru','— Eu vou com você. A escada é aquela ali no meio.');
+      gotMem(2);s.metPair=true;s.arrived=true;G.cut=false;Manha.save()
+     })()
+    }
+   }else if(!sc.ruin&&id==='lobby'&&!s.arrived){s.arrived=true;bark('haru','— A escada do meio dá na nossa sala. Se quiser um pouco de ar, vou estar lá em cima.',217)}
    if(id==='lane')sfx.cat()
   },
   update(){

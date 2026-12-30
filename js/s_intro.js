@@ -25,6 +25,7 @@ function go(name,arg){
  if(P&&arg?.side){
   const s=arg.side;setFacing(P,s==='w'?-1:s==='e'?1:0,s==='n'?-1:s==='s'?1:0)
  }
+ if(['school','campus','classroom'].includes(name)&&G.prog?.shibuya?.openCity)Moradores.school(G.scene,name);
  Manha.enter(name,arg);Incendio.bind(name,arg||{});
  if(Manha.active()||G.scene.crise||name==='belt'||name==='yard')Passos.settle(G.scene)
 }
@@ -84,6 +85,10 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
+ if(training==='manha'){
+  G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
+  Journey.init();go('apt',{retry:true});return
+ }
  if(training==='cidade'){Cidade.start();return}
  if(['jornada','mundo','bolsa'].includes(training)){journeyPractice(training);return}
  if(!G.skipTraining&&new URLSearchParams(location.search).get('treino')==='ruptura'){
@@ -178,7 +183,7 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   P.id=this.st.uni?'hakkai':'hakkai_pj';
   this.actors=[P];P.x=a.retry?70:64;P.y=a.retry?160:160;P.face='d';
   const S=this.st;
-  this.ints=[{x:71,y:100,r:18,label:S.phone?'Mensagens':'Pegar o celular',fn:()=>this.usePhone()},{x:207,y:88,r:22,label:'Guarda-roupa',fn:()=>this.dress()},
+  this.ints=[{x:71,y:100,r:18,label:S.phone?'Abrir o mapa':'Pegar o celular',fn:()=>this.usePhone()},{x:207,y:88,r:22,label:'Guarda-roupa',fn:()=>this.dress()},
    {x:100,y:88,r:16,label:'Estante',fn:()=>this.shelf()},{x:149,y:108,r:18,label:'Janela',fn:()=>narr('Neblina lá fora. O prédio em frente sumiu. Só dá pra ver o letreiro da estação.')},
    {x:280,y:92,r:18,label:'Espelho',fn:()=>this.mirror()},{x:382,y:118,r:22,label:'Banheira',fn:()=>narr('A água de ontem, fria. Esqueceu de novo.')},
    {x:97,y:240,r:18,label:'Geladeira',fn:()=>this.fridge()},{x:44,y:240,r:22,label:'Pia',fn:()=>narr('Uma tigela, um copo, um par de hashis. Louça para uma pessoa só.')},
@@ -242,7 +247,7 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   this.tie=st;qte((TOUCH?'AÇÃO':'Z')+' ▸ NO VERDE');for(let i=0;i<3;i++){let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));P.pose=hit?'raise':'lean';st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
   qte(null);this.tie=null;P.pose=null;await zoomReset(12);const good=st.res.filter(Boolean).length;this.tieBad=good<2;S.tieBad=G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');S.uni=true;this.setObj()},
  async door(){const S=this.st;if(!S.phone||!S.uni){await narr(!S.phone?'Ele tateou o bolso vazio. O celular ficou no quarto.':'De pijama? Nem pensar.');G.cut=false;return}
-  sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await banner('VINTE MINUTOS DEPOIS...',100);go('dogen',{})},
+  sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await Cidade.campaign()},
  update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-20,.1)},
  draw(){worldBegin();SCENERY.draw(ENV.apt,'apt');const S=this.st;
   ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(180,200,255,.07)';ctx.beginPath();ctx.moveTo(121,50);ctx.lineTo(175,50);ctx.lineTo(214,160);ctx.lineTo(132,164);ctx.fill();ctx.globalCompositeOperation='source-over';

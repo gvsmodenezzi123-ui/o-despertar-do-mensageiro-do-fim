@@ -96,21 +96,18 @@ const Manha=(()=>{
   await cineEnd(10)
  }
  async function phone(s){
-  P.face='u';P.pose='reach';
   if(!s.phone){
-   const st={buzz:10};cine(PN.phone(st),{fade:6});sfx.phone();await wait(16);st.buzz=0;await wait(52);
-   await wait(40);await narr('06:23  /  Haru  ·  3 chamadas perdidas');await cineEnd(9)
+   P.face='u';P.pose='reach';
+   const st={buzz:10};cine(PN.phone(st),{fade:6});sfx.phone();await wait(104);
+   await narr('06:23  /  Haru está ligando');st.buzz=0;await cineEnd(9);
+   await say('haru','— Shin? Finalmente. Você me ligou às quatro. Só dava pra ouvir sua respiração.');
+   const k=await choose(['Contar do sonho','Dizer que está bem','Ficar em silêncio'],'O que responder?');
+   s.reply=['dream','ok','silent'][k];
+   if(k!==2)await say('hakkai',k?'— Tô bem. Só dormi mal.':'— Sonhei com meus tios de novo. Achei que liguei pra eles.');
+   await say('haru',k===2?'— Tudo bem. A gente conversa no colégio. Te espero na entrada, tá?':'— Ainda bem que atendeu. Te espero na entrada do Meiryo.');
+   sfx.blip();P.pose=null;s.phone=true;G.scene.ints[0].label='Abrir o mapa'
   }
-  await say('haru:HARU  ·  06:12','Você me ligou às quatro e ficou sem falar. Só dava pra ouvir sua respiração.');
-  await say('haru:HARU  ·  06:19','Me dá um sinal quando acordar? Tô indo pro portão.');
-  if(!s.phone){
-   const k=await choose(['Contar do sonho','Mandar um bom dia','Guardar o celular'],'Responder a Haru?');
-   s.reply=['dream','ok','silent'][k];s.phone=true;
-   scLabel();
-   if(k!==2){sfx.blip();await say('hakkai',k?'Bom dia. Já tô de pé.':'De novo aquele sonho. Achei que tinha chamado meus tios.');await wait(12);sfx.phone();await say('haru:HARU  ·  06:24',k?'Tá. Agora levanta de verdade.':'Ainda bem que me ligou. Te espero lá.')}
-  }else if(s.reply!=='silent')await say('hakkai',s.reply==='dream'?'De novo aquele sonho. Achei que tinha chamado meus tios.':'Bom dia. Já tô de pé.');
-  P.pose=null;
-  function scLabel(){G.scene.ints[0].label='Mensagens'}
+  await Cidade.lesson()
  }
  async function uniform(){
   cine((t,w,h)=>{

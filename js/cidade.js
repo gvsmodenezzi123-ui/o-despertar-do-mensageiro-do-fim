@@ -1,23 +1,41 @@
 // Shibuya. Os exteriores compartilham uma única origem, câmera e malha de colisão.
-// Esta visita não avança o relógio da história nem escreve no arquivo da campanha.
+// Na exploração avulsa, Journey impede alterações no save da campanha.
 const Cidade=(()=>{
  const {width,height,bridges}=CidadeArte;
  const groups=['Colina de Dogenzaka','Colégio Meiryo','Centro de Shibuya','Jardim e beira-rio','Bairro da estação'];
  const {round:R,sin,cos,abs,hypot}=Math;
  let city,chosen=0;
  function leave(){G.skipTraining=true;G.paused=false;go('title')}
+ async function prepare(){
+   await CidadeArte.load();
+   if(!city){
+    const build=CidadeArte.build();
+    CidadeLuz.prepare(build);CidadeAgua.prepare(build);city=build;
+    for(const p of city.props)p.draw=drawObject;
+    city.grid=grid(city);
+    city.points=city.points.map(d=>d.id==='clinic'?{...d,x:d.x+48,y:d.y+33}:d)
+   }
+ }
+ async function campaign(args={}){
+  const scene=G.scene;
+  try{await prepare()}catch{
+   openMenu({title:'Sem conexão com Shibuya',items:[{t:'TENTAR NOVAMENTE',fn:()=>campaign(args)},{t:'TÍTULO',fn:leave}]});return
+  }
+  if(scene!==G.scene)return;
+  shibuya().openCity=true;P.id='hakkai';G.prog.seen.hunters=1;
+  const door=args.school?city.doors.find(d=>d.id==='school'):null;
+  go('cidade',{...args,door,first:true})
+ }
+ async function lesson(){
+  try{await prepare()}catch{await narr('Mapa indisponível. Tente abrir o celular outra vez.');return}
+  chosen=4;await new Promise(resolve=>map(resolve))
+ }
  async function start(){
   G.skipTraining=true;
   openMenu({title:'SHIBUYA',sub:'Abrindo a cidade…',items:[{t:'VOLTAR',fn:leave}]});
   const loading=G.menu;
   try{
-   await CidadeArte.load();if(loading!==G.menu)return;
-   if(!city){
-    const build=CidadeArte.build();
-    CidadeLuz.prepare(build);CidadeAgua.prepare(build);city=build;
-    for(const p of city.props)p.draw=drawObject;
-    city.grid=grid(city)
-   }
+   await prepare();if(loading!==G.menu)return;
    G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
    Journey.init();G.prog.tut=true;G.col=G.prog.col;
    const params=new URLSearchParams(location.search);
@@ -105,10 +123,12 @@ const Cidade=(()=>{
    [1725,2171,1553,2171]
   ];
   sc.peds=[];sc.actors=[P];
+  for(const [i,id] of ['clinic','orla'].entries()){
+   const d=sc.points.find(a=>a.id===id);sc.actors.push(mk(Moradores.key(56+i),d.x,d.y))
+  }
   paths.forEach(([x,y,X,Y],i)=>{
    const a=Passos.near(sc,x,y),b=Passos.near(sc,X,Y);if(!a||!b)return;
-   const id=(i>=6&&i<=10)?'st'+(1+i%3):['npc1','ped2','npc3','st2','ped0','npc2','st1','ped4','st3','ped1','npc3'][i%11];
-   const actor=mk(id,a.x,a.y,{face:i%3?'s':'u',flip:!!(i%2),anim:i*6});
+   const actor=mk(Moradores.key(i),a.x,a.y,{face:i%3?'s':'u',flip:!!(i%2),anim:i*6});
    sc.actors.push(actor);
    if(hypot(a.x-b.x,a.y-b.y)>5)sc.peds.push({actor,a,b,to:b,sp:.4+i%5*.076,wait:i*23%84})
   })
@@ -191,52 +211,67 @@ const Cidade=(()=>{
   return sc.doors.find(d=>abs(P.x-d.x)<=22&&P.y>=d.y-8&&P.y<d.y+25&&Passos.clear(sc,P.x,P.y,d.x,d.y))
  }
  SCN.cidade={
-  enter({first,spot,door}){
+  enter({first,spot,door,x,y,target}){
    if(first||!this.bg){
     Object.assign(this,{bg:city.bg,cityProps:city.props,solids:city.solids,doors:city.doors,points:city.points,grid:city.grid,
      flowers:city.flowers,stairs:city.stairs,lights:city.lights,buildings:city.buildings,mapW:width,mapH:height,bounds:{x:10,y:80,w:1880,h:2104},ints:[],target:null,route:null});
     people(this);chosen=spot==='rio'?23:4
    }
    const at=door?[door.x,door.land]:spot==='rio'?[1224,1394]:spot==='fonte'?[1401,427]:spot==='lago'?[1690,993]:spot==='ponte'?[470,1620]:[231,290];
-   place(this,at[0],at[1],1);
+   place(this,x??at[0],y??at[1],1);
+   if(first&&shibuya().openCity)this.target=this.points.find(p=>p.id===(target||shibuya().destination||'school'))||null;
+   Missoes.save();
    if(door){sfx.door();this.route=null}
    if(first&&!TOUCH)toast('C abre o mapa · Segure X para correr')
   },
   update(){
    if(inp.p('pulse'))return map();
-   CidadeLuz.tick();
+   if(G.cut)return;
+   Missoes.tick(this);CidadeLuz.tick();
    this.speedMul=(inp.h('dash')?1.92:1.21)*(onStairs(this)?.72:1);
    updPlayer(this);commuters(this);guide(this);camFollow(this,P.x,P.y-17,.22);
-   const d=atDoor(this);
+   const d=atDoor(this),mission=Missoes.near(this);
+   if(mission){
+    hint((TOUCH?'Ação':'Z')+' · '+Missoes.pins()[mission.id][1]);
+    if(inp.p('atk')){inp.eat('atk');Missoes.act(this,mission.id)}
+    return
+   }
    obj(this.target?'› '+this.target.name:district(P.x,P.y));
    hint(d?(TOUCH?'Ação':'Z')+' · '+d.name:'');
-   if(d&&inp.p('atk')){inp.eat('atk');go('visita',{door:d})}
+   if(d&&inp.p('atk')){inp.eat('atk');
+    if(shibuya().openCity&&d.id==='school'){
+     if(Missoes.state().ticks)Object.assign(Missoes.state(),{ticks:0,leg:0});
+     Manha.advance(3);Campus.goTo('lobby',Campus.south);return
+    }
+    if(Missoes.state().ticks){toast('Termine a entrega antes de entrar');return}
+    go('visita',{door:d})}
   },
   draw(){
    worldBegin();ctx.drawImage(this.bg,0,0);CidadeLuz.ground(this);
    CidadeAgua.surface(this,false);CidadeAgua.surface(this,true);
-   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this)
+   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Missoes.draw(this)
   }
  }
  // Mapa de bolso. Toque num ponto ou escolha seu nome na lista numerada.
- function map(){
-  if(G.menu||G.cut||INV.on)return;
+ function map(done){
+  const lesson=typeof done==="function",pins=Missoes.pins();
+  if(G.menu||G.cut&&!lesson||INV.on)return;
   releaseControls();G.paused=true;
-  const sc=SCN.cidade,inside=G.name==='visita',player=inside?G.scene.door:P;
-  const resume=()=>{G.paused=false;releaseControls()};
+  const sc=lesson?{...city,cityProps:city.props}:SCN.cidade,inside=G.name==='visita',player=lesson?sc.points[0]:inside?G.scene.door:P;
+  const resume=()=>{G.paused=false;releaseControls();if(lesson)done()};
   const [c,g]=mkC(475,550);
   const list=document.createElement('select');
   list.setAttribute('aria-label','Destino');
   Object.assign(list.style,{display:'block',width:'100%',fontSize:'16px',background:'#171d34',color:'#ffe7ad',border:'1px solid #838bbe',padding:'6px'});
-  let group;
+  let group,z=1,ox=0,oy=0;
   sc.points.forEach((d,i)=>{
    if(!group||group.label!==groups[d.group]){
     group=document.createElement('optgroup');group.label=groups[d.group];list.appendChild(group)
    }
-   const opt=document.createElement('option');opt.textContent=String(i+1).padStart(2,'0')+'  '+d.name;opt.value=i;group.appendChild(opt)
+   const opt=document.createElement('option');opt.textContent=pins[d.id]?pins[d.id][0]+' '+d.name+' · '+pins[d.id][1]:d.name;opt.value=i;group.appendChild(opt)
   });
-  const [flat,f]=mkC(475,550);
-  f.imageSmoothingEnabled=true;f.scale(.25,.25);f.drawImage(sc.bg,0,0);
+  const [flat,f]=mkC(1900,2200);
+  f.imageSmoothingEnabled=true;f.drawImage(sc.bg,0,0);
   for(const p of sc.cityProps)f.drawImage(p.img,p.px,p.py,p.sw,p.sh);
   f.fillStyle='#15173465';f.fillRect(0,0,width,height);
   function spot(p,r,color){
@@ -244,29 +279,53 @@ const Cidade=(()=>{
   }
   function show(i){
    chosen=(i+sc.points.length)%sc.points.length;list.value=String(chosen);
-   const dest=sc.points[chosen];g.drawImage(flat,0,0);
+   const dest=sc.points[chosen];
+   ox=clamp(dest.x-width/(2*z),0,width-width/z);oy=clamp(dest.y-height/(2*z),0,height-height/z);
+   g.setTransform(z,0,0,z,-ox*z/4,-oy*z/4);g.drawImage(flat,0,0,475,550);
    const path=sc.grid.route(player,dest);
    g.beginPath();g.moveTo(player.x/4,player.y/4);
    for(const v of path)g.lineTo(v.x/4,v.y/4);
-   g.lineWidth=8;g.strokeStyle='#15162a';g.stroke();g.lineWidth=4;g.strokeStyle='#ffde80';g.stroke();
-   for(const p of sc.points)spot(p,5,'#fff7ea');
-   spot(dest,11,'#ffcb51');spot(player,9,'#49fbf2')
+   g.lineWidth=8/z;g.strokeStyle='#15162a';g.stroke();g.lineWidth=4/z;g.strokeStyle='#ffde80';g.stroke();
+   for(const p of sc.points)spot(p,5/z,'#fff7ea');
+   spot(dest,21/z,'#ffcb51');
+   for(const p of sc.points)if(pins[p.id]){
+    spot(p,15/z,p.id==='school'?'#ffd260':'#86ffda');
+    g.fillStyle='#161932';g.textAlign='center';g.font='bold '+(24/z)+'px sans-serif';g.fillText(pins[p.id][0],p.x/4,p.y/4+8/z)
+   }
+   spot(player,9/z,'#49bbff');g.resetTransform()
   }
   c.style.cssText='height:min(47dvh,72vw,490px);width:auto;display:block;margin:0 auto 7px;cursor:crosshair;touch-action:manipulation';
   c.addEventListener('pointerdown',e=>{
-   e.stopPropagation();const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*width,y=(e.clientY-r.top)/r.height*height;
+   e.stopPropagation();const r=c.getBoundingClientRect(),x=ox+(e.clientX-r.left)/r.width*width/z,y=oy+(e.clientY-r.top)/r.height*height/z;
    let d=Infinity;sc.points.forEach((p,i)=>{const k=hypot(p.x-x,p.y-y);if(k<d){d=k;chosen=i}});show(chosen)
   });
   list.addEventListener('pointerdown',e=>e.stopPropagation());
   list.addEventListener('keydown',e=>e.stopPropagation());list.addEventListener('change',()=>show(+list.value));
-  show(chosen);
-  const items=[{t:'GUIAR ATÉ LÁ',fn:()=>{sc.target=sc.points[chosen];sc.route=null;resume();if(inside)toast('Saia para seguir a rota')}},
-   ...(!inside?[{t:CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',fn:()=>{CidadeLuz.set(!CidadeLuz.target);resume()}}]:[]),
-   ...(sc.target?[{t:'LIMPAR ROTA',fn:()=>{sc.target=null;resume()}}]:[]),{t:'VOLTAR AO TÍTULO',fn:leave},{t:'CONTINUAR',fn:resume}];
-  openMenu({title:'SHIBUYA',sub:'Você em azul  •  Destino em amarelo',text:[],items,cityGuide:true,guide:true,back:true,shift:v=>show(chosen+v)});
-  $('mtext').append(c,list);fitMenu()
+  if(!lesson&&sc.target)chosen=sc.points.indexOf(sc.target);
+  function follow(){
+   const d=sc.points[chosen];
+   if(lesson){shibuya().destination=d.id;shibuya().learned=true}
+   else{sc.target=d;sc.route=null;if(!inside)Missoes.save()}
+   resume();if(inside)toast('Saia para seguir a rota')
+  }
+  function display(n){
+   const steps=[
+    {t:'!   LOCALIZAR O COLÉGIO',fn:()=>{chosen=4;z=2;display(1)}},
+    {t:'?   VER UMA SECUNDÁRIA',fn:()=>{chosen=10;z=2;display(2)}},
+    {t:'ESCOLHER MINHA ROTA',fn:()=>{chosen=4;z=1;display(3)}},
+    {t:'MARCAR E VOLTAR AO QUARTO',fn:follow}];
+   const items=[lesson?steps[n]:{t:'GUIAR ATÉ LÁ',fn:follow},
+    {t:'AMPLIAR / REDUZIR',fn:()=>{z=z===4?1:z*2;display(n)}},
+    ...(!lesson&&!inside?[{t:CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',fn:()=>{CidadeLuz.set(!CidadeLuz.target);resume()}}]:[]),
+    ...(sc.target?[{t:'LIMPAR ROTA',fn:()=>{sc.target=null;resume()}}]:[]),
+    ...(!lesson?[{t:'VOLTAR AO TÍTULO',fn:()=>{if(!inside)Missoes.save();leave()}},{t:'CONTINUAR',fn:resume}]:[])];
+   const titles=['Mapa de Shibuya','!   Missão principal','?   Missão secundária','Escolha o destino'];
+   const tips=['Você é o ponto azul. Encontre a escola.','Haru espera no colégio. A linha mostra o caminho.','A clínica precisa de ajuda. Você decide quando ir.','Toque no mapa ou use a lista. Depois, vista o uniforme.'];
+   openMenu({title:lesson?titles[n]:'SHIBUYA',sub:lesson?tips[n]:'! Principal   ·   ? Secundária   ·   Azul é você',text:[],items,cityGuide:true,guide:true,back:!lesson,shift:v=>show(chosen+v)});
+   $('mtext').append(c,list);show(chosen);fitMenu()
+  }
+  display(0)
  }
- // Os ambientes da campanha compartilham a planta física sem disparar falas ou eventos.
  const oldRooms={konbini:'konbini',cafe:'cafe',clinic:'nurse',book:'library'};
  function shop(sc,id){
   const style={
@@ -356,6 +415,7 @@ const Cidade=(()=>{
     const [x,y]=({clinic:[258,107],cafe:[216,92],book:[306,86],konbini:[126,137]})[id];
     this.actors.push(mk(id==='konbini'?'npc1':'npc3',x,y))
    }else shop(this,id);
+   this.actors.slice(1).forEach((a,i)=>a.id=Moradores.key(Moradores.rooms[id]+i));
    const top=id==='school'?136:74;
    if(!this.exit){
     this.bounds={x:13,y:top,w:this.mapW-26,h:this.mapH-top-11};
@@ -381,5 +441,5 @@ const Cidade=(()=>{
    sortDraw(this.actors,this.props);drawPts()
   }
  };
- return {start,map,groups,atDoor,onStairs,district}
+ return {start,lesson,campaign,map,groups,atDoor,onStairs,district}
 })();

@@ -22,7 +22,7 @@ function surface(w=300,h=150){
 }
 document.createElement=k=>k==='canvas'?surface():raw()
 document.getElementById=k=>['cv','spc','pf','speaker'].includes(k)?(els[k]??=surface(36,36)):byId(k)
-global.Image=Image;global.ImageData=ImageData
+global.Path2D=require('@napi-rs/canvas').Path2D;global.Image=Image;global.ImageData=ImageData
 global.saveFrame=(name,c)=>{
  if(process.env.FRAMES){
   const dir=require('path').resolve(process.env.FRAMES,process.argv[2])
@@ -194,14 +194,24 @@ async function morningPaths(){
  check(G.name==='apt'&&!G.cut&&!G.scene.st.phone&&P.id==='hakkai_pj'&&G.col.pages.includes(0),'livro e despertar');
  check(localStorage.getItem('chumon_ck3')===legacy&&readCampaign()?.name==='apt','campanha antiga preservada');
  await resume();check(!G.scene.st.phone,'não antecipar celular');
- await visit('Pegar o celular','apt',650);await resume();
+ await CidadeArte.load();await visit('Pegar o celular','apt',750);check(shibuya().learned,'tutorial interativo');await resume();
  check(G.scene.st.reply==='dream'&&G.scene.st.phone&&!G.scene.st.uni,'resposta a Haru');
  await visit('Geladeira','apt',160);await visit('Altar dos tios','apt',420);await visit('Espelho','apt',230);await resume();
  check(G.scene.st.inc&&G.scene.st.mirror&&G.scene.st.food,'objetos da casa');
  const d=G.scene.ints.find(i=>i.label==='Guarda-roupa');P.x=d.x;P.y=d.y;pressed.atk=true;
  for(let i=0;i<620;i++){if(G.scene.tie&&G.scene.tie.x<.13||dlg.on&&i%16===0)pressed.atk=true;await ticks(1);if(i%25===0)render()}
  await resume();check(P.id==='hakkai'&&G.tieBad&&G.scene.st.uni,'resultado da gravata');
- await visit('Sair','dogen',650);await visit('Máquina de bebidas','dogen',210);
+ const previousHome=ck();await visit('Sair','cidade',650);
+ check(G.scene.target.id==='school'&&ck().name==='cidade','escola como rota inicial');
+ await resume();check(G.name==='cidade','continuar em Shibuya');
+ const school=G.scene.doors.find(d=>d.id==='school');
+ P.x=school.x;P.y=school.land;pressed.atk=true;await ticks(720,true);
+ check(G.name==='campus'&&shibuya().metPair&&!G.cut,'apresentação no colégio');
+ await visit('Voltar a Shibuya','cidade',130);
+ check(P.x===school.x&&P.y===school.land,'retorno ao portão');
+ // Regressão dos saves anteriores à integração da cidade.
+ Journey.init(previousHome);go('dogen',{retry:true});await ticks(90,true);
+ await visit('Máquina de bebidas','dogen',210);
  await resume();check(G.prog.gift===1,'pêssego');
  go('scramble',{ret:{x:40,y:400}});await ticks(45);
  const q=G.scene;q.L.ped=true;q.L.t=10;P.x=330;P.y=248;camSnap(q,P.x,P.y-35);
@@ -248,7 +258,7 @@ async function morningPaths(){
   const alt=async n=>{
    for(let i=0;i<n;i++){
     if(dlg.ch)dlg.ch.sel=pick;
-    if(dlg.on&&i%16===0)pressed.atk=true;
+    if((dlg.on||G.menu?.cityGuide)&&i%16===0)pressed.atk=true;
     await ticks(1);if(i%23===0)render()
    }
   };
@@ -918,7 +928,7 @@ P.dot=true;P.hp=2;updPlayer(empty);if(P.hp>2)throw Error('Cura pelo DOT')
 P.dot=false;
 function check(v,msg){if(!v)throw Error(msg)}
 async function ticks(n,dlgAuto=false){
- for(let i=0;i<n;i++){if(dlgAuto&&dlg.on&&i%22===0)pressed.atk=true;step();await Promise.resolve()}
+ for(let i=0;i<n;i++){if(dlgAuto&&(dlg.on||G.menu?.cityGuide)&&i%22===0)pressed.atk=true;step();await Promise.resolve()}
 }
 const oldEcon=econHud;econHud=()=>{};devBoot();G.prog.tut=true;devGo('corridor');await ticks(35)
 for(const [from,to] of [['corredor_principal','sala_2b'],['sala_2b','ala_b'],['ala_b','patio_interno'],['patio_interno','ala_b'],['ala_b','corredor_principal'],['corredor_principal','ala_b'],['ala_b','patio_interno']]){

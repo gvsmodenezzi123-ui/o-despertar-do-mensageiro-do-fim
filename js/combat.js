@@ -86,7 +86,7 @@ function frameOf(a){let pn=a.pose,f=0;
  }
  if(a===P&&!pn){if(P.dashT>0)pn='dash';else if(P.atkT>4)pn=P.combo===4?'atk3':'atk'+(P.combo||1);else if(P.hurtT>10)pn='hurt';else if(P.guard)pn='guard'}
  if(!pn)pn=a.moving?'walk':'idle';if(a===P&&pn.startsWith('atk'))f=P.atkT>10?1:P.atkT<8?2:0;else if(pn==='walk')f=(a.anim>>3)&3;else if(pn==='idle')f=(G.t>>5)&1;
- const dir=a.lie?'s':a.face||'d';return charFrame(a.id,dir,pn,pn.startsWith('lk_')?a.beat:f,vOf(a))}
+ const dir=a.lie?'s':a.face||'d';return charFrame(a.look||a.id,dir,pn,pn.startsWith('lk_')?a.beat:f,vOf(a))}
 function ghost(p){part({img:frameOf(p),flip:p.flip,x:p.x,y:p.y,l:12,L:12,vx:0,vy:0,g:0})}
 // A saída é simulada a 60 Hz. Os atores conservam suas marcas para a cena seguinte.
 function leaveParty(a){

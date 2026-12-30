@@ -65,7 +65,7 @@ const Journey=(()=>{
   if(d.name==='a3zaman')return ['Al-Zaman','Defesa da praça','Falange'][a.stage||0];
   if(d.name==='a3kaiser')return a.complete?'Fim do capítulo':'Kaiser';
   if(d.name==='c2reactor')return 'Julios · '+(a.phase||'A');
-  return ({apt:'Apartamento',campus:'Escola',classroom:'Sala 2-B',corridor:'Corredor',schoolLoop:'Meiryo',epi:'Ginásio',a3map:'Rumo a Askaddin',a3dune:'Duna',a3estein:'Estein',a3mag:'Magnólia',a3malik:'Malik',c2canal:'Canal',c2hall:'Estaleiro'})[d.name]||
+  return ({apt:'Apartamento',cidade:'Shibuya',campus:'Escola',classroom:'Sala 2-B',corridor:'Corredor',schoolLoop:'Meiryo',epi:'Ginásio',a3map:'Rumo a Askaddin',a3dune:'Duna',a3estein:'Estein',a3mag:'Magnólia',a3malik:'Malik',c2canal:'Canal',c2hall:'Estaleiro'})[d.name]||
    (d.name.startsWith('a3')?'Aetheria':/^(belt|c2)/.test(d.name)?'Belt':'Shibuya')
  }
  return {read,save,init,retry,repeat,locationOf}
@@ -75,6 +75,7 @@ function saveCk(name,arg){Journey.save(name,arg)}
 function start(ck){
  A.init();Journey.init(ck);
  if(!ck){G.fade=1;go('prologue');return}
+ if(ck.name==='cidade'){Cidade.campaign(ck.arg||{});return}
  go(ck.name,{...JSON.parse(JSON.stringify(ck.arg||{})),retry:true})
 }
 

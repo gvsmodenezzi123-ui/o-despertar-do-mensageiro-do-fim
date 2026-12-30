@@ -36,7 +36,7 @@ function drawCat(x,y,st,t){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0a1
  ctx.fillStyle='#f2d23a';if(st!=='run'){ctx.fillRect(x+(st==='hiss'?4:-1),y-(st==='hiss'?9:9),1,1);ctx.fillRect(x+(st==='hiss'?6:1),y-9,1,1)}}
 
 /* ---------------- 2A — DŌGENZAKA ---------------- */
-// As duas rotas da manhã compartilham a primeira aparição dos caçadores.
+// Compatibilidade com as rotas anteriores.
 function cityLink(way,label,to,ret){
  const [x,y,dx,dy]=way;
  return {x,y,way,r:to==='arcade'?17:22,exit:to,label,fn:async()=>{
@@ -136,44 +136,8 @@ SCN.scramble={enter(a){resetPlayerFlags();this.mapW=SCR.W;this.mapH=SCR.H;this.b
   lighting('rgba(60,66,84,.28)',[{x:90,y:28,r:110,a:.8,c:sc.tv.st>0?'#b45cff':'#6a9aff',ca:.15},{x:P.x,y:P.y-20,r:50,a:.3}].concat(sc.cars.map(c=>({x:c.dir>0?c.x+c.img.width+30:c.x-30,y:c.dir>0?226:290,r:46,a:.6,c:'#fff6cf',ca:.1}))));
   viewBegin();fogLayer(cam.x*1.1-G.t*.25,h*.35,.2,110);fogLayer(cam.x*1.3+G.t*.1,h*.05,.15);ctx.fillStyle='rgba(200,206,216,.1)';ctx.fillRect(0,0,w,h)}};
 
-/* ---------------- OS CAÇADORES ---------------- */
-SCN.alley={enter(a){this.mapW=400;this.mapH=270;this.bounds=null;this.solids=[];this.open=0;this.melt=0;this.pulse=0;
-  this.lu=mk('lucios',80,186,{speed:1});this.ji=mk('jinichi',80,190,{speed:1});this.lu.hidden=this.ji.hidden=true;this.actors=[this.lu,this.ji];
-  this.props=[propObj(PROP.bags,40,196,{base:212}),propObj(PROP.crate,300,190),propObj(PROP.crate,316,196),propObj(PROP.ac,140,70,{base:126}),propObj(PROP.ac,212,60,{base:126})];
-  G.fade=1;camSnap(this,160,180);A.loop('wind');MUS.play('hunt');this.run(a.ret)},
- async run(ret){G.cut=true;await fadeTo(0,30);await banner('DUAS QUADRAS DALI...',100);
-
-  for(let i=0;i<36;i++){this.melt=i/36;await wait(1)}
-  sfx.rift();cine(PN.riftOpen,{fade:10});await wait(64);await cineEnd(10);this.open=1;
-  this.lu.hidden=false;walkTo(this.lu,170,176,.8);await wait(24);this.ji.hidden=false;this.ji.static=true;await walkTo(this.ji,152,196,.8);this.lu.face='d';this.ji.face='d';
-  await zoomTo(1.85,161,161,14,.36);
-  await say('jinichi','— Lúcios. Peguei o pulso do Núcleo Exponencial.');
-  this.ji.face='s';this.ji.pose='reach';this.scan=1;sfx.blip();
-  await wait(24);A.tone(830,.08,'sine',.06);await wait(14);sfx.static();
-  await say('jinichi','— Na estação. Espera... agora tem seis.');this.scan=0;this.ji.pose=null;
-  this.lu.pose='slump';this.pulse=1;await wait(52);this.lu.pose='lean';this.lu.face='s';this.lu.flip=true;
-  await say('lucios','— É o mesmo pulso. A névoa devolve o sinal de todos os lados.','cold');
-  this.lu.pose=null;this.lu.flip=false;this.ji.face='s';
-  await say('lucios','— Jinichi, pega os telhados. Vou seguir onde as luzes apagam.');await zoomReset(12);
-  sfx.snap();shake(3,10);for(let i=0;i<14;i++){this.open=1-i/14;await wait(1)}this.open=0;for(let i=0;i<40;i++)part({x:80+rnd(-6,6),y:rnd(150,200),vx:rnd(-.3,.3),vy:rnd(-.4,0),l:60,L:60,c:pick(['#9fe8ff','#d9c2ff']),s:1,g:0,add:1});
-  await wait(10);
-  walkTo(this.lu,338,128,1.3);await walkTo(this.ji,346,132,1.3);this.lu.face=this.ji.face='u';
-  for(let i=0;i<50;i++){this.lu.y-=2.2;this.ji.y-=(i>8?2.2:0);this.lu.anim+=2;this.ji.anim+=2;await wait(1)}sfx.dash();
-
-  await fadeTo(1,30);A.stop('wind');G.prog.seen.hunters=1;go('street',{ret})},
- update(){updActors(this);camFollow(this,(this.lu.hidden?160:this.lu.x),Math.max(150,this.lu.hidden?180:this.lu.y),.05);if(this.melt>0&&G.t%3===0)part({x:80+rnd(-14,14),y:200+rnd(-3,3),vx:0,vy:-.3,l:30,L:30,c:pick(['#ff9f1a','#ffd23a']),s:1,g:0,add:1});if(this.open>0&&G.t%2===0)ember(80+rnd(-4,4),rnd(150,210),pick(['#ff5a2a','#ff9f1a']))},
- draw(){worldBegin();SCENERY.draw(ENV.alley,'alley');
-  if(this.melt){ctx.globalCompositeOperation='lighter';glow(80,202,40*this.melt,'#ff7a1a',.5);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ff9f1a';ctx.globalAlpha=.55*this.melt;ctx.beginPath();ctx.ellipse(80,204,22*this.melt,5*this.melt,0,0,7);ctx.fill();ctx.globalAlpha=1}
-  rift(80,168,70,this.open,'#ff6a3a','#ff2a1a',true,2);sortDraw(this.props.concat(this.actors));drawPts();
-  if(this.scan){
-   const x=this.ji.x+10,y=this.ji.y-17;
-   ctx.fillStyle='#1d1229';ctx.fillRect(x-3,y-4,7,6);
-   ctx.fillStyle='#c7acff';ctx.fillRect(x-2,y-3,5,3);glow(x,y,12,'#b290fc',.58);
-   for(let i=0;i<2;i++)STAGE.arc(x,y,6+(G.t+i*10)%20,5+(G.t+i*10)%20,'#baa6ff',-.65,.65,1)
-  }
-  if(this.pulse){for(let i=0;i<3;i++){const r=((G.t*1.4+i*50)%150);ctx.strokeStyle='#b45cff';ctx.globalAlpha=Math.max(0,.5-r/300);ctx.beginPath();ctx.arc(440,180,r+30,Math.PI*.7,Math.PI*1.3);ctx.stroke()}ctx.globalAlpha=1}
-  const lamp=(G.t%97<4)?.2:1;lighting('rgba(6,4,14,.6)',[{x:186,y:44,r:70*lamp,a:.8,c:'#ffe8b0',ca:.12*lamp},{x:80,y:180,r:120*Math.max(this.open,this.melt*.6),a:1,c:'#ff5a2a',ca:.3},{x:400,y:180,r:120,a:.7,c:'#c8d0e0',ca:.08}]);
-  viewBegin();fogLayer(G.t*.2,VIEW.h*.4,.15);fogLayer(-G.t*.15,VIEW.h*.6,.13)}};
+// Compatibilidade com saves anteriores.
+SCN.alley={enter(a){G.prog.seen.hunters=1;go('street',{ret:a.ret})}};
 
 /* ---------------- A GALERIA E O PORTÃO ---------------- */
 PN.sleeve=STAGE.sleeve;
@@ -189,7 +153,7 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   this.commuters=[];this.haru=mk('haru',1352,136,{pose:'lean',face:'d'});this.actors=[P,this.haru];
   this.peds=Array.from({length:10},(_,i)=>{const p=mk('ped'+(i%5),rnd(30,1200),i%2?rnd(128,142):rnd(250,264));p.sp=(i%3?1:-1)*rnd(.4,.7);p.face='s';p.flip=p.sp<0;p.moving=true;p.keepMoving=true;this.actors.push(p);return p});
   Campus.commuter(this,'ped0',1144,139,1388,136,5);Campus.commuter(this,'ped4',1378,136,1200,139,86);
-  this.roof={x:-60,on:false};P.x=42;P.y=256;P.face='s';P.flip=false;this.ints=[{x:486,y:126,r:17,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:486,y:137,doorY:119}),keep:true}];
+  P.x=42;P.y=256;P.face='s';P.flip=false;this.ints=[{x:486,y:126,r:17,label:'Entrar: Café',fn:()=>enterRoom('cafe',{x:486,y:137,doorY:119}),keep:true}];
   this.ints.push(cityLink(C1WAY.praca,'Voltar ao cruzamento','scramble',landing([SCR.W-15,120,15,0],49)),
    cityLink(C1WAY.riverSt,'Descer até o rio','river',landing(C1WAY.riverUp)),
    cityLink(C1WAY.street,'Entrar na galeria','arcade',landing(C1WAY.arcEast)));
@@ -205,7 +169,6 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
   if(sc.honkT>0&&--sc.honkT===0)hint('');
   for(const p of sc.peds)pedStep(p,sc,ST.W)
   for(const s of sc.shops){const b=s.b;if(P.x>b.x-140)s.s=Math.max(0,s.s-.012);if(P.x>b.x+b.w+50&&s.on>0){s.on=Math.max(0,s.on-.03);if(s.on>0&&s.on<.04)A.tone(120,.05,'square',.03)}}
-  const R=sc.roof;if(!R.on&&P.x>260&&P.x<1100){R.on=true;R.x=P.x-200}if(R.on){R.x+=P.moving?2.1:.8;if(R.x>P.x+260)R.on=false}
   if(!G.cut&&!sc.gate&&P.x>=1290&&P.y<160){sc.gate=1;sc.gateScene()}
   if(sc.walk&&!G.cut){const fl=(a,ox,oy)=>{if(!G.cut)leaveParty(a);const tx=P.x+ox,ty=P.y+oy,dx=tx-a.x,dy=ty-a.y,l=Math.hypot(dx,dy);if(l>3){Passos.toward(sc,a,tx,ty,P.speed*.98)}else{a.moving=false;a.face=P.face;a.flip=P.flip}};fl(sc.haru,-18,2);fl(sc.kuro,18,3);
    if(G.t%200===20)bark('kuro',pick(['— ...e aí o professor nem percebeu que eu tava dormindo!','— Hoje tem pão de melão na cantina, eu juro.','— Shin, cê viu o jogo ontem? Não? Cara, perdeu!']),150);if(G.t%200===120)bark('haru',pick(['— Kuro, ninguém acredita nessa história.','— Shin, você vai almoçar com a gente hoje.','— Vocês dois são impossíveis.']),130);
@@ -241,7 +204,6 @@ SCN.street={enter(a){resetPlayerFlags();this.mapW=ST.W;this.mapH=ST.H;this.bound
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;viewBegin();grad(w,h,'#9aa2ae','#c4c9d0');
   const ox1=-((cam.x*.25)%900),ox2=-((cam.x*.5)%1100);for(let x=ox1-900;x<w;x+=900)ctx.drawImage(SCENERY.bake(ENV.sky1,'sky1'),Math.round(x),Math.round(-cam.y*.3+10));fogLayer(cam.x*.3+G.t*.05,10,.8);
   for(let x=ox2-1100;x<w;x+=1100)ctx.drawImage(SCENERY.bake(ENV.sky2,'sky2'),Math.round(x),Math.round(-cam.y*.5+10));
-  const R=sc.roof;if(R.on){for(const[k,dx]of[[0,0],[1,-14]]){const x=R.x+dx-cam.x,ph=(G.t*.06+k*.7)%1,y=-cam.y*.5+40-Math.sin(ph*Math.PI)*16;ctx.drawImage(silhouette(charFrame(k?'jinichi':'lucios','s',ph<.5?'dash':'idle',0,''),'#4a4e58'),Math.round(x),Math.round(y))}}
   fogLayer(cam.x*.6+G.t*.08,30,.6);worldBegin();SCENERY.draw(ENV.street,'street');
   for(const s of sc.shops){const b=s.b;if(b.x>cam.x+w+20||b.x+b.w<cam.x-20)continue;if(s.s>0){const sh=Math.round(50*s.s);ctx.fillStyle='#6a6c72';ctx.fillRect(b.x+4,64,b.w-8,sh);ctx.fillStyle='#4a4c52';for(let y=66;y<64+sh;y+=4)ctx.fillRect(b.x+4,y,b.w-8,1)}if(s.on<1){ctx.fillStyle=`rgba(10,10,16,${(1-s.on)*.6})`;ctx.fillRect(b.x+4,40,b.w-8,74)}
    if(s.on>.05){const f=(.55+.25*Math.sin(G.t*.05+b.x))*s.on;ctx.globalCompositeOperation='lighter';glow(b.x+b.w/2,46,26,b.sign,.25*f);if(b.lit)glow(b.x+b.w/2,90,34,'#ffd8a0',.15*s.on);ctx.globalCompositeOperation='source-over'}}

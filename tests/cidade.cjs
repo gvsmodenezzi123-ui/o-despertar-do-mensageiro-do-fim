@@ -62,13 +62,26 @@ if(typeof G==='undefined'){
   let alpha;const draw=ctx.drawImage;
   Object.assign(P,{x:1459,y:389});ctx.drawImage=()=>{alpha=ctx.globalAlpha};f.draw();ctx.drawImage=draw;
   ensure(alpha<.34&&ctx.globalAlpha===1,'visibilidade atrás da fonte');
+  const residents=sc.actors.slice(1);
   for(const d of sc.doors){
    Object.assign(P,{x:d.x,y:d.land});pressed.atk=true;step();
    ensure(G.name==='visita'&&G.scene.door===d&&VIEW.w===240&&VIEW.h===160,'entrada '+d.name);
+   residents.push(...G.scene.actors.slice(1));
    ensure(G.scene.actors.every(a=>!blocked(a.x,a.y,G.scene)),'interior '+d.name);
    step();render();pressed.atk=true;step();
    ensure(G.scene===sc&&P.x===d.x&&P.y===d.land&&!blocked(P.x,P.y,sc),'retorno '+d.name)
   }
+  const faces=new Set(),keys=new Set();
+  const [sheet,g]=mkC(320,288);
+  for(const a of residents){
+   const frame=charFrame(a.id,'d','idle',0),i=Number(a.id.slice(7));
+   keys.add(a.id);faces.add(frame.toBuffer('image/png').toString('base64'));
+   g.drawImage(frame,i%10*32,Math.floor(i/10)*48);
+   for(const face of ['s','u','d'])for(let j=0;j<4;j++)charFrame(a.id,face,'walk',j)
+  }
+  console.log('Moradores',residents.length,keys.size,faces.size);
+  ensure(faces.size===residents.length&&keys.size===faces.size,'moradores repetidos');
+  saveFrame('moradores',sheet);
   for(let i=0;i<720;i++){
    step();if(i%60===0)render();
    for(const a of sc.actors)ensure(!blocked(a.x,a.y,sc),'colisão em '+[i,a.id,a.x,a.y])
@@ -113,6 +126,34 @@ if(typeof G==='undefined'){
   console.log('Quadro 240 × 160, vento, água e luz OK',fountain,lake,stream,blocks);
   pressed.pulse=true;step();ensure(G.paused&&G.menu?.cityGuide,'guia');
   G.menu.shift(19);menuPick();step();ensure(sc.target&&sc.route.length,'trajeto no guia');
+  const point=id=>sc.points.find(d=>d.id===id);
+  const quest=Missoes.state();
+  async function interact(id){
+   ensure(Missoes.near(sc)?.id===id,'interação '+id);
+   pressed.atk=true;step();
+   for(let i=0;i<500&&G.cut;i++){if(dlg.on&&i%12===0)pressed.atk=true;step();await Promise.resolve()}
+   ensure(!G.cut,'diálogo '+id)
+  }
+  Object.assign(P,{x:point('clinic').x,y:point('clinic').y});await interact('clinic');
+  quest.ticks=1;step();ensure(quest.leg===0,'prazo');
+  await interact('clinic');
+  for(const id of ['konbini','central','station']){
+   const path=sc.grid.route(P,point(id));ensure(path.length,'rota '+id);
+   for(const v of path){
+    for(let i=0;i<700;i++){
+     const dx=v.x-P.x,dy=v.y-P.y,l=Math.hypot(dx,dy);
+     if(l<1.6)break;
+     held.dash=true;Object.assign(stickV,{on:true,x:dx/l,y:dy/l});step()
+    }
+   }
+   releaseControls();console.log(id,quest.ticks,P.x,P.y);
+   ensure(quest.ticks>0,'prazo da entrega');await interact(id)
+  }
+  ensure(quest.leg===4,'conclusão da entrega');
+  for(const id of ['orla','central','central','central','central','escada470','central','cedro','escada1570']){
+   Object.assign(P,{x:point(id).x,y:point(id).y});await interact(id)
+  }
+  ensure(quest.power===31&&quest.moves===4,'sirenes');
   pause();G.menu.sel=G.menu.items.length-2;menuPick();
   ensure(G.name==='title'&&VIEW.w!==240&&!G.practice&&G.prog===before&&localStorage.getItem(MORNING_SAVE)===save,'campanha alterada');
   console.log(process.argv[2],'OK · 39 pontos, 14 visitas, travessias, cidade e campanha');

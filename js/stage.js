@@ -223,7 +223,7 @@ const STAGE=(()=>{
     for(let i=0;i<88;i++)dot(ctx,-29,-43+i,'hsl('+(218+i*.65)+',47%,'+(28+i*.23)+'%)',58);
     poly(ctx,'#483565',-29,24,-9,1,6,12,18,4,28,12,28,44,-29,44);
     text('06:23',0,-39,white,2,'c');text('AULA 08:30',0,-26,white,1,'c');
-    const cards=[['3 CHAMADAS','PERDIDAS'],['ME DÁ UM','SINAL?']];
+    const cards=[['CHAMADA','RECEBIDA'],['ATENDER','AGORA']];
     cards.forEach(([a,b],i)=>{
      const life=t-48-i*40;if(life<0)return;
      const d=ease(clamp(life/12,0,1)),x=Math.round(-27+16*(1-d)),y=-15+27*i;
