@@ -32,7 +32,10 @@ if(typeof G==='undefined'){
  await arrive(()=>G.scene.flyover>=115,'volta da luz');shot('claridade');
  await arrive(()=>G.scene.escape2B,'evacuação');
  go('title');location.search='?treino=etapa2';G.skipTraining=false;go('title');
- check(G.menu.items.length===8,'menu da etapa');G.menu.sel=5;menuPick();await frames(31);
+ check(G.menu.items.length===8,'menu da etapa');
+ pressed.down=true;await frames();check(G.menu.sel===(innerHeight>=innerWidth?1:2),'linha seguinte');
+ pressed.right=true;await frames();check(G.menu.sel===(innerHeight>=innerWidth?2:3),'opção seguinte');
+ G.menu.sel=5;menuPick();await frames(31);
  check(G.practice&&G.name==='yard'&&G.scene.phase===4,'duelo de treino');
  go('title');location.search=search;
  check(!G.practice&&localStorage.getItem(MORNING_SAVE)===old,'campanha independente');

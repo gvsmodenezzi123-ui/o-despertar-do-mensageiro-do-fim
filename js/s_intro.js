@@ -109,14 +109,14 @@ SCN.title={enter(){
     where==='duelo'?{phase:4,retry:true,vn:5}:{phase:2})
   };
   if(training!=='etapa2')return launch(training);
-  openMenu({title:'MEIRYO',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
-   {t:'A JANELA DA 2-B',fn:()=>launch('janela')},
-   {t:'COMBATE NO CORREDOR',fn:()=>launch('corredor')},
-   {t:'O EXECUTOR · LUTA COMPLETA',fn:()=>launch('dragao')},
+  openMenu({title:'MEIRYO',sub:'TREINO · NÍVEL 4 · SEM SALVAR',training:true,back:true,items:[
+   {t:'JANELAS DA 2-B',fn:()=>launch('janela')},
+   {t:'LUTA NO CORREDOR',fn:()=>launch('corredor')},
+   {t:'DRAGÃO · LUTA COMPLETA',fn:()=>launch('dragao')},
    {t:'DEFESA DA BARREIRA',fn:()=>launch('defesa')},
    {t:'VOTO E DESPERTAR',fn:()=>launch('despertar')},
    {t:'DUELO DESPERTO',fn:()=>launch('duelo')},
-   {t:'O DESFECHO EM MEIRYO',fn:()=>launch('desfecho')},
+   {t:'DESFECHO EM MEIRYO',fn:()=>launch('desfecho')},
    {t:'VOLTAR AO TÍTULO',fn:()=>go('title')}
   ]});return
  }

@@ -208,6 +208,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #mitems.c3{grid-template-columns:repeat(3,minmax(0,1fr));width:min(98%,max(600px,calc(var(--s)*290)))}
 #mitems.c2 button,#mitems.c3 button{font-size:max(9px,calc(var(--s)*3.4));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mtext{max-height:none!important;overflow:visible!important}
+#menu.training{position:fixed;inset:0;z-index:12;background:rgba(7,6,19,.92);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#ui:has(#menu.training:not([hidden])) ~ #sbtn,#ui:has(#menu.training:not([hidden])) ~ #caps{visibility:hidden}
+#menu.training #mwrap{flex-shrink:0;gap:clamp(7px,2dvh,14px)}
+#menu.training #mt::before,#menu.training #mt::after{content:"";display:inline-block;width:2em;height:2px;background:#98682f;vertical-align:middle;margin:0 .8em;box-shadow:0 2px #412541}
+#menu.training #mt{font-size:clamp(15px,2.3vw,24px)}
+#menu.training #ms{font-size:clamp(9px,1.55vw,14px);line-height:1.6;color:#cfbef6}
+#menu.training #mitems{width:min(98%,720px);gap:clamp(6px,1.7dvh,12px)}
+#menu.training #mitems button{white-space:normal;overflow:visible;font-size:clamp(9px,1.32vw,12px);line-height:1.35;min-height:clamp(41px,10dvh,57px);padding:3px 4px}
+@media(orientation:portrait){
+ #menu.training #mitems{grid-template-columns:minmax(0,1fr);width:min(98%,470px);gap:clamp(6px,1.3dvh,12px)}
+ #menu.training #mitems button{font-size:clamp(9px,2.55vw,14px);min-height:clamp(40px,6.8dvh,60px)}
+}
 /* ===== moedas e efeitos no HUD ===== */
 #hcx{display:flex;align-items:center;gap:max(4px,calc(var(--s)*1.4));margin-top:max(1px,calc(var(--s)*.4));min-height:max(10px,calc(var(--s)*3.4))}
 #hco{display:flex;align-items:center;gap:max(3px,var(--s));font:max(13px,calc(var(--s)*4.2)) VT323,monospace;color:#ffe7a0;text-shadow:1px 1px 0 #000}
@@ -354,7 +366,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/album.js?v=campanha9a55d7d"></script>
 <script src="js/lore.js?v=amanhecer1"></script>
 <script src="js/prog.js?v=jornada2"></script>
-<script src="js/s_intro.js?v=meiryo3"></script>
+<script src="js/s_intro.js?v=meiryo4"></script>
 <script src="js/s_city.js?v=rotas3"></script>
 <script src="js/s_fight.js?v=meiryo3"></script>
 <script src="js/s_end.js?v=meiryo3"></script>
@@ -415,6 +427,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/planta.js?v=meiryo2"></script>
 <script src="js/meiryo_vida.js?v=meiryo2"></script>
 <script src="js/retirada.js?v=meiryo2"></script>
-<script src="js/main.js?v=meiryo2"></script>
+<script src="js/main.js?v=meiryo4"></script>
 </body>
 </html>
