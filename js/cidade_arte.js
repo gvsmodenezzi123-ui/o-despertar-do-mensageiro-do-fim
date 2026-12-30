@@ -22,7 +22,7 @@ const CidadeArte=(()=>{
  }
  function build(){
   const [bg,g]=mkC(width,height),W=width,H=height,random=prng(21036),rand=n=>Math.floor(random()*n);
-  const props=[],solids=[],doors=[],lights=[],flowers=[],points=[],stairs=[];
+  const boats=[],buildings=[],props=[],solids=[],doors=[],lights=[],flowers=[],points=[],stairs=[];
   g.imageSmoothingEnabled=false;
   const b=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(R(x),R(y),R(w),R(h))};
   function line(x,y,X,Y,c,n=1){
@@ -115,7 +115,7 @@ const CidadeArte=(()=>{
   function obj(id,x,y,s=1){
    const [w,h]={vending:[31,16],bench:[54,13],bike:[51,11],shelter:[109,22],lamp:[10,8],stone:[21,11],table:[52,21],stand:[66,24],taxi:[84,17],bus:[134,20],fountain:[94,34]}[id];
    shadow(x,y,R(w*s*.57),R(h*s*.52));
-   if(id==='lamp')for(const side of [-1,1])lights.push([x+16*side*s,y-68*s,18]);
+   if(id==='lamp')for(const side of [-1,1])lights.push([R(x+16*side*s),R(y-68*s),18]);
    if(id==='stone'||id==='vending')lights.push([x,y-29*s,23]);prop(id,x,y,s,w*s,h*s)
   }
   function bed(x,y,w,h){
@@ -124,6 +124,9 @@ const CidadeArte=(()=>{
   }
   function house(id,key,x,y,name,group,style,dx=0){
    const im=sprites[key],w=im.width,h=im.height,X=x-R(w/2),Y=y-h,d=x+dx;
+   buildings.push({id,img:im,x:X,y:Y,w,h,d});
+   // A saliência da fachada projeta uma sombra curta sobre a calçada.
+   for(let j=0;j<26;j++)b(X+R(j*1.28),y+j,w,1,j<18?'#241c422b':'#1d21451b');
    b(X-5,y-5,w+10,11,'#634d5c');b(X-5,y-6,w+10,9,slate);
    for(let j=0;j<17;j++)b(X+j,y+j-6,w,1,'#2b1b3938');
    g.drawImage(im,X,Y);solid(X+1,Y+6,w-2,h-5);
@@ -434,7 +437,7 @@ const CidadeArte=(()=>{
    for(const x of [55,300,712,773,1043,1160,1501,1728,1870])obj('lamp',x,1515,.75);
    for(const x of [106,347,623,1108,1379,1679])obj('bench',x,1515,.9);
    for(const x of [85,588,1316,1797]){
-    const y=x%2?1634:1692;oval(x,y+3,58,9,'#1e3c587a');g.drawImage(sprites.boat,x-55,y-36);
+    const y=x%2?1634:1692;oval(x,y+3,58,9,'#1e3c587a');boats.push({x,y});
     for(let i=0;i<23;i++)b(x+rand(96)-48,y+rand(13),rand(6)+2,1,'#e1f5da87')
    }
    for(const x of [35,200,366,561,770,1074,1371,1487,1772,1860]){
@@ -494,7 +497,7 @@ const CidadeArte=(()=>{
    l.addColorStop(0,'#fff4b743');l.addColorStop(1,'#f3944700');b(x-r*2,y-r*2,r*4,r*4,l)
   }
   props.sort((a,b)=>a.y-b.y);
-  return {bg,props,solids,doors,lights,flowers,points,stairs}
+  return {bg,props,solids,doors,lights,flowers,points,stairs,buildings,boats}
  }
  return {load,build,sprites,width,height,steps,bridges}
 })();

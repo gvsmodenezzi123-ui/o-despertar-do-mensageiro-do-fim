@@ -16,22 +16,46 @@ let W=320,H=200,S=3,US=1,PANEL=null;const VIEW={x:0,y:0,w:320,h:200};const CTRL=
 /* tela cheia: o canvas cobre a janela inteira (inclusive as áreas do entalhe);
    controles e textos ficam dentro da área segura (SA, em px de CSS) */
 function readSafe(){const p=$('sa');if(!p)return;const cs=getComputedStyle(p);SA.t=parseFloat(cs.paddingTop)||0;SA.r=parseFloat(cs.paddingRight)||0;SA.b=parseFloat(cs.paddingBottom)||0;SA.l=parseFloat(cs.paddingLeft)||0}
+// Quadro jogável fixo de 15 × 10 tiles. As margens de toque não fazem parte do mundo.
+const CITY_FRAME=Object.freeze({cols:15,rows:10,tile:16});
+function cityView(name){return name==='cidade'||name==='visita'}
+function cityLayout(vw,vh){
+ const {cols,rows,tile}=CITY_FRAME,w=cols*tile,h=rows*tile;
+ W=w;H=h;PANEL=null;
+ if(TOUCH&&vw>=vh*1.48){
+  S=Math.min(vw/(w+108),vh/h);
+  const margin=Math.min(82,Math.floor((vw/S-w)/2));
+  W=w+2*margin;PANEL={mode:'lateral',x:margin,y:0,w,h}
+ }else if(TOUCH){
+  S=Math.min(vw/w,vh/(h+133));
+  H=Math.min(366,Math.floor(vh/S));PANEL={mode:'panel',x:0,y:h,w,h:H-h}
+ }else S=Math.min(vw/w,vh/h);
+ Object.assign(VIEW,{x:(W-w)/2,y:0,w,h})
+}
 function layout(){readSafe();const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1.05;
- if(TOUCH&&portrait){S=vw/208;W=Math.round(vw/S);H=Math.round(vh/S);const ph=Math.round(clamp(H*.34,116,156)+SA.b/S);Object.assign(VIEW,{x:0,y:0,w:W,h:H-ph});PANEL={x:0,y:H-ph,w:W,h:ph,mode:'panel'}}
+ const close=cityView(G.name);
+ if(close)cityLayout(vw,vh);
+ else if(TOUCH&&portrait){S=vw/208;W=Math.round(vw/S);H=Math.round(vh/S);const ph=Math.round(clamp(H*.34,116,156)+SA.b/S);Object.assign(VIEW,{x:0,y:0,w:W,h:H-ph});PANEL={x:0,y:H-ph,w:W,h:ph,mode:'panel'}}
  else{W=480;H=270;S=Math.min(vw/W,vh/H);Object.assign(VIEW,{x:0,y:0,w:W,h:H});PANEL=TOUCH?{x:0,y:0,w:W,h:H,mode:'overlay'}:null}
  US=S<2.6?2:1;cv.width=W;cv.height=H;const dx=Math.round((vw-W*S)/2),dy=Math.round((vh-H*S)/2);
  cv.style.width=W*S+'px';cv.style.height=H*S+'px';
  for(const el of [cv,$('ui'),$('caps')]){el.style.left=dx+'px';el.style.top=dy+'px'}
  SA.l=Math.max(0,SA.l-dx);SA.r=Math.max(0,SA.r-dx);SA.t=Math.max(0,SA.t-dy);SA.b=Math.max(0,SA.b-dy);
  ctx.imageSmoothingEnabled=false;
- const ui=$('ui');ui.style.width=VIEW.w*S+'px';ui.style.height=VIEW.h*S+'px';document.documentElement.style.setProperty('--s',S+'px');const rs=document.documentElement.style;rs.setProperty('--sbt',PANEL&&PANEL.mode==='panel'?'0px':SA.b+'px');rs.setProperty('--st',SA.t+'px');rs.setProperty('--sl',SA.l+'px');rs.setProperty('--sr',SA.r+'px');
+ const ui=$('ui');ui.classList.toggle('tour',close);ui.style.left=(dx+VIEW.x*S)+'px';ui.style.width=VIEW.w*S+'px';ui.style.height=VIEW.h*S+'px';document.documentElement.style.setProperty('--s',S+'px');const rs=document.documentElement.style;rs.setProperty('--sbt',PANEL&&PANEL.mode==='panel'?'0px':SA.b+'px');rs.setProperty('--st',SA.t+'px');rs.setProperty('--sl',SA.l+'px');rs.setProperty('--sr',SA.r+'px');
  const sl=SA.l/S,sr=SA.r/S,sb=SA.b/S;CTRL.btns=[];CTRL.stick=null;
- if(PANEL&&PANEL.mode==='panel'){const py=PANEL.y,ph=PANEL.h-sb,r=Math.round(Math.min(ph*.28,W*.16));CTRL.stick={cx:Math.round(W*.25),cy:Math.round(py+ph*.56),r};
+ if(PANEL?.mode==='lateral'){
+  const gap=VIEW.x,center=W-gap/2-sr*.35;
+  CTRL.stick={cx:(gap+sl*.6)/2,cy:99-sb*.45,r:Math.floor(Math.min(29,(gap-sl*.5)*.415))};
+  CTRL.btns=[{a:'atk',x:center,y:62-sb*.5,r:16},{a:'dash',x:center,y:115-sb*.5,r:16}];
+  ui.style.setProperty('--dl','0px');ui.style.setProperty('--dr','0px')
+ }else if(PANEL&&PANEL.mode==='panel'){const py=PANEL.y,ph=PANEL.h-sb,r=Math.round(Math.min(ph*.28,W*.16));CTRL.stick={cx:Math.round(W*.25),cy:Math.round(py+ph*.56),r};
   const bx=Math.round(W*.72),by=Math.round(py+ph*.54),d=Math.round(Math.min(ph*.25,W*.15)),br=Math.round(d*.58);
   CTRL.btns=[{a:'atk',x:bx+d,y:by,r:br},{a:'dash',x:bx,y:by+d,r:br},{a:'pulse',x:bx,y:by-d,r:br},{a:'guard',x:bx-d,y:by,r:br}];$('ui').style.setProperty('--dl','0px');$('ui').style.setProperty('--dr','0px')}
  else if(PANEL){const r=Math.round(H*.16),m=10;CTRL.stick={cx:m+r+4+sl,cy:H-m-r-4-sb,r};const d=Math.round(H*.135),br=Math.round(d*.62),bx=W-m-d-br-sr,by=H-m-d-br+2-sb;
   CTRL.btns=[{a:'atk',x:bx+d,y:by,r:br},{a:'dash',x:bx,y:by+d,r:br},{a:'pulse',x:bx,y:by-d,r:br},{a:'guard',x:bx-d,y:by,r:br}];$('ui').style.setProperty('--dl',(m+2*r+8)*S+'px');$('ui').style.setProperty('--dr',(2*d+2*br+m+4)*S+'px')}
  else{$('ui').style.setProperty('--dl','0px');$('ui').style.setProperty('--dr','0px')}
+ if(close&&PANEL?.mode==='panel')CTRL.btns=CTRL.btns.filter(b=>b.a!=='guard');
  if(typeof onLayout==='function')onLayout()}
 
 /* ---------- entrada ---------- */
@@ -66,7 +90,7 @@ function stickMove(x,y){const st=CTRL.stick;let dx=x-st.cx,dy=y-st.cy;const l=Ma
 function stickEnd(){stickV.on=false;stickV.x=stickV.y=0;['left','right','up','down'].forEach(release)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();A.init();const[x,y]=toInt(e);
  if(CTRL.stick&&!hideOverlay()){for(const b of CTRL.btns)if(dist(x,y,b.x,b.y)<b.r+6){ptrs.set(e.pointerId,{k:'b',a:b.a});press(b.a);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
-  const zone=PANEL.mode==='panel'?(y>PANEL.y&&x<W*.5):(x<W*.45&&y>H*.34);
+  const zone=PANEL.mode==='lateral'?x<=VIEW.x:PANEL.mode==='panel'?(y>PANEL.y&&x<W*.5):(x<W*.45&&y>H*.34);
   if(zone){ptrs.set(e.pointerId,{k:'s'});try{cv.setPointerCapture(e.pointerId)}catch(_){}stickMove(x,y);return}}
  if(dlg.on||G.tapAdvance)tapKey('atk')},{passive:false});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p&&p.k==='s'){const[x,y]=toInt(e);stickMove(x,y)}});

@@ -57,7 +57,7 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
    const tex=u=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
    this.ts=tex(0);this.tm=tex(1);TELE.up=0;
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-   for(const n of['S','M','R','VW','T','CAM','ATM','TN','WV','CH','VG','FC','DS','GT','BL','ZC','MK','PU','QF','RK','ENV','ORB'])this.u[n]=gl.getUniformLocation(p,n);
+   for(const n of['S','M','R','VW','T','CAM','ATM','TN','WV','CH','VG','FC','DS','GT','BL','ZC','MK','PU','QF','RK','ENV','ORB','CITY'])this.u[n]=gl.getUniformLocation(p,n);
    gl.uniform1i(this.u.S,0);gl.uniform1i(this.u.M,1);
    // Uma textura periódica de 4 KiB substitui quatro hashes por amostra
    // de fumaça. Semente local para manter o sorteio do combate intacto.
@@ -120,6 +120,8 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
   const water=G.name==='river',hot=!!sc?.crise||G.name==='yard'&&!sc?.crater;
   const sun=G.name==='a3room'||G.name==='a3mag'?1:water||G.name==='street'||sc?.period==='day'?.62:0;
   gl.uniform4f(u.ENV,water?1:0,hot?1:0,sun,RM?0:1);
+  const exterior=G.name==='cidade';
+  gl.uniform2f(u.CITY,exterior?1:0,exterior?CidadeLuz.night:0);
   if(o)gl.uniform4f(u.ORB,this.sx(o.x),this.sy(o.y),o.r*z,o.final?Math.max(0,1-(G.t-o.start)/65):o.impact?Math.max(0,1-o.impact/15):1);
   else gl.uniform4f(u.ORB,0,0,1,0);
   gl.drawArrays(gl.TRIANGLES,0,3);
@@ -138,13 +140,56 @@ const TELE={cv:null,cx:null,used:false,on:false,up:0,
 const POST_VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
 const POST_FS=`
 varying vec2 v;
-uniform sampler2D S,M,NS;uniform vec2 R,CAM;uniform vec4 VW,ATM,VG,FC,GT,BL,ZC,WV[4],ENV,ORB;uniform vec3 TN;uniform float T,CH,DS,MK,PU,QF,RK;
+uniform sampler2D S,M,NS;uniform vec2 R,CAM,CITY;uniform vec4 VW,ATM,VG,FC,GT,BL,ZC,WV[4],ENV,ORB;uniform vec3 TN;uniform float T,CH,DS,MK,PU,QF,RK;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float nz(vec2 p){return texture2D(NS,(p+.5)/64.).r;}
 float fb(vec2 p){float n=nz(p);if(QF>1.5)n=n*.65+nz(p*2.03+7.1)*.35;return n;}
 float mask(vec2 p){if(MK<.5)return 0.;vec2 m=ZC.w>.5?VW.xy+ZC.xy+(p-VW.xy)/ZC.z:p;float a=texture2D(M,m/R).a;
  if(RK>.5){a=max(a,texture2D(M,(m+vec2(2.,0.))/R).a);a=max(a,texture2D(M,(m-vec2(2.,0.))/R).a);a=max(a,texture2D(M,(m+vec2(0.,2.))/R).a);a=max(a,texture2D(M,(m-vec2(0.,2.))/R).a);}
  return step(.03,a);}
+// Sol rasante, penumbra fria e partículas atmosféricas. Os fachos pertencem
+// ao mundo e as coordenadas de amostragem sempre respeitam o pixel da arte.
+vec3 shibuyaLight(vec3 c,vec2 p,vec2 uv,float t){
+ vec2 w=floor(p)+.5;
+ float dusk=CITY.y;
+ float axis=w.x*.92-w.y*.54;
+ float veil=nz(vec2(axis*.021+t*.084,3.5+sin(t*.32)*.19));
+ float slit=nz(vec2(axis*.158-t*.12,14.2));
+ float cloud=nz(w*vec2(.0055,.009)+vec2(-t*.098,t*.036));
+ float shafts=smoothstep(.37,.86,veil)*(.56+.62*slit);
+ float air=clamp(.83-uv.y*.76,0.,1.);
+ float sun=clamp(shafts*.73+.48*cloud,0.,1.);
+ float y=dot(c,vec3(.23,.68,.09));
+ vec3 cool=c*vec3(.82,.87,1.01)+vec3(.002,.012,.033);
+ vec3 warm=c*vec3(1.14,1.025,.89)+vec3(.037,.012,.0);
+ vec3 day=mix(cool,warm,sun);
+ day+=vec3(.27,.174,.073)*shafts*air*(.62+.58*y);
+ day+=vec3(.049,.018,.003)*smoothstep(.53,.97,y);
+ day=mix(day,day*day*(3.-2.*day),.11);
+ vec3 blue=c*vec3(.92,.95,1.073)+vec3(.01,.004,.023);
+ float glow=smoothstep(.07,.39,c.r-c.b);
+ blue+=glow*vec3(.11,.058,.023);
+ blue+=vec3(.04,.04,.095)*air*cloud;
+ vec3 result=mix(day,blue,dusk);
+ // A superfície só altera a luz. A refração em si já foi aplicada
+ // na camada abaixo de objetos, corrimãos, folhagem e personagens.
+ float pool=0.;
+ if(w.y>=1585.&&w.y<1718.&&abs(w.x-470.)>52.&&abs(w.x-920.)>104.&&abs(w.x-1570.)>52.)pool=1.;
+ vec2 d=(w-vec2(1690.,978.))/vec2(132.,97.);
+ if(abs(w.x-1690.)>35.&&dot(d,d)<1.)pool=.46;
+ if(pool>.01&&c.b>c.r+.04&&c.g>c.r+.035){
+  vec2 u=w*vec2(.052,.33);
+  float current=t*pool;
+  float chop=nz(u+vec2(-current*.47,current*.21));
+  float swell=nz(u*vec2(.56,.49)+vec2(-current*.32,-current*.71));
+  float r=chop*.60+swell*.40;
+  float glint=smoothstep(.73,.96,r)*(.25+sun);
+  result+=vec3(.019,.104,.112)*(r-.06);
+  result+=mix(vec3(.89,.65,.33),vec3(.28,.46,.62),dusk)*glint;
+  result*=.93+.12*chop;
+ }
+ return result;
+}
 void main(){
  vec2 p=v*R;
  if(p.x<VW.x||p.y<VW.y||p.x>VW.x+VW.z||p.y>VW.y+VW.w){gl_FragColor=texture2D(S,v);return;}
@@ -212,6 +257,7 @@ void main(){
   /* Belt: vapor industrial subindo */
   if(ATM.w>.01){float n=fb(vec2(wp.x*.018,wp.y*.012+T*.55));col=mix(col,vec3(.8,.78,.74),ATM.w*.22*smoothstep(.55,.92,n)*smoothstep(.1,.8,ny));}
  }
+ if(CITY.x>.5)col=shibuyaLight(col,world,(p-VW.xy)/VW.zw,time);
  /* Tensão Vital nas bordas (violeta), Risco perto de romper (pulso rubro), despertar (grade violeta) */
  float edge=smoothstep(.1,.42,e);
  col+=vec3(.16,.05,.24)*TN.x*edge*.32;
@@ -297,7 +343,12 @@ const PERF={on:/[?&]perf/.test(location.search),el:null,
  volumes(){
   if(!this.on||!G.scene||!P)return;
   ctx.save();worldBegin();
-  if(this.grid){ctx.strokeStyle='#92acff50';for(let x=0;x<VIEW.w+16;x+=16)for(let y=0;y<VIEW.h+16;y+=16)ctx.strokeRect(Math.floor(cam.x/16)*16+x+.5,Math.floor(cam.y/16)*16+y+.5,16,16)}
+  if(this.grid&&cityView(G.name)){
+   ctx.save();viewBegin();ctx.fillStyle='#b3e7ff63';
+   for(let i=0;i<=CITY_FRAME.cols;i++)ctx.fillRect(Math.min(VIEW.w-1,i*CITY_FRAME.tile),0,1,VIEW.h);
+   for(let j=0;j<=CITY_FRAME.rows;j++)ctx.fillRect(0,Math.min(VIEW.h-1,j*CITY_FRAME.tile),VIEW.w,1);
+   ctx.restore()
+  }else if(this.grid){ctx.strokeStyle='#92acff50';for(let x=0;x<VIEW.w+16;x+=16)for(let y=0;y<VIEW.h+16;y+=16)ctx.strokeRect(Math.floor(cam.x/16)*16+x+.5,Math.floor(cam.y/16)*16+y+.5,16,16)}
   if(this.boxes){
    ctx.strokeStyle='#fc8a52';for(const r of G.scene.solids||[])ctx.strokeRect(r.x,r.y,r.w,r.h);
    ctx.strokeStyle='#76ffd8';ctx.strokeRect(P.x-5,P.y-5,10,5);
@@ -367,8 +418,9 @@ const Lente=(()=>{
    e.imageSmoothingEnabled=true;e.drawImage(c,0,0,d.width,d.height);
    }
    ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='screen';
-   ctx.globalAlpha=(POST.on?.24:.32)*k;ctx.drawImage(c,x,y,w,h);
-   ctx.globalAlpha=(hot?.56:.37)*k;ctx.drawImage(d,x,y,w,h)
+   const city=G.name==='cidade';
+   ctx.globalAlpha=(POST.on?.24:.32)*k*(city?.76:1);ctx.drawImage(c,x,y,w,h);
+   ctx.globalAlpha=(city?.26:hot?.56:.37)*k;ctx.drawImage(d,x,y,w,h)
   }
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;
   ctx.drawImage(veil,x,y);

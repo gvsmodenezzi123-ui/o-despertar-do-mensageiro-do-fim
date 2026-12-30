@@ -177,7 +177,7 @@ const LUZ=(()=>{
    }
    if(c.warn&&c.warn.t>c.warn.T*.52&&Math.abs(c.warn.x-x)<87)source=c.warn.x
   }
-  const slope=fire?clamp((source-x)*.006,-.91,.91)+.034*sin(G.t*.2+x):-.42;
+  const slope=fire?clamp((source-x)*.006,-.91,.91)+.034*sin(G.t*.2+x):G.name==='cidade'?-.59:-.42;
   ctx.save();ctx.globalAlpha=(a.alpha??1)*(fire?.46:.31)*clamp(1-z/85,.2,1);
   ctx.translate(x,y);ctx.transform(a.flip?-1:1,0,slope,fire?-.45:-.34,0,0);
   ctx.drawImage(im,-img.width/2,-FY-z);ctx.restore()

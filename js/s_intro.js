@@ -17,7 +17,8 @@ function go(name,arg){
  if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
- G.name=name;G.scene=SCN[name];G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);
+ const changeView=cityView(G.name)!==cityView(name);
+ G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout()}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);
  if(P&&Manha.active()&&arg?.ret?.face){
   const d=arg.ret;setFacing(P,d.face==='s'?(d.flip?-1:1):0,d.face==='u'?-1:d.face==='d'?1:0)
  }

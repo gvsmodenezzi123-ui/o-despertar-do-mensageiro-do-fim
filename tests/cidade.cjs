@@ -9,6 +9,13 @@ if(typeof G==='undefined'){
   await Cidade.start();const sc=G.scene;
   ensure(G.name==='cidade'&&sc.bg.width===1900&&sc.bg.height===2200,'planta');
   ensure(!G.cut&&sc.points.length===39&&sc.doors.length===14,'locais');
+  ensure(VIEW.w===240&&VIEW.h===160&&VIEW.w/CITY_FRAME.tile===15&&VIEW.h/CITY_FRAME.tile===10,'grade 3:2');
+  ensure(VIEW.x*2+VIEW.w===W&&VIEW.y+VIEW.h<=H,'limites da câmera');
+  ensure(Math.abs(P.x-cam.x-120)<1&&Math.abs(P.y-cam.y-97)<1,'foco em Hakkai');
+  if(PANEL?.mode==='lateral'){
+   ensure(CTRL.stick.cx+CTRL.stick.r<=VIEW.x&&CTRL.btns.every(b=>b.x-b.r>=VIEW.x+VIEW.w),'controles laterais')
+  }
+  if(PANEL?.mode==='panel')ensure(CTRL.btns.every(b=>b.y-b.r>=160),'controles verticais');
   const start={x:P.x,y:P.y};
   function walk(x,y,X,Y){
    ensure(!blocked(x,y,sc),'origem bloqueada '+[x,y]);
@@ -57,7 +64,7 @@ if(typeof G==='undefined'){
   ensure(alpha<.34&&ctx.globalAlpha===1,'visibilidade atrás da fonte');
   for(const d of sc.doors){
    Object.assign(P,{x:d.x,y:d.land});pressed.atk=true;step();
-   ensure(G.name==='visita'&&G.scene.door===d,'entrada '+d.name);
+   ensure(G.name==='visita'&&G.scene.door===d&&VIEW.w===240&&VIEW.h===160,'entrada '+d.name);
    ensure(G.scene.actors.every(a=>!blocked(a.x,a.y,G.scene)),'interior '+d.name);
    step();render();pressed.atk=true;step();
    ensure(G.scene===sc&&P.x===d.x&&P.y===d.land&&!blocked(P.x,P.y,sc),'retorno '+d.name)
@@ -66,10 +73,48 @@ if(typeof G==='undefined'){
    step();if(i%60===0)render();
    for(const a of sc.actors)ensure(!blocked(a.x,a.y,sc),'colisão em '+[i,a.id,a.x,a.y])
   }
+  // Varia apenas o relógio de renderização. Sem mover pedestres, câmera ou jogador.
+  const anchor=G.t,oldCam={...cam},oldP={x:P.x,y:P.y};
+  function frameAt(x,y,t,waterOnly=false){
+   Object.assign(P,{x,y});camSnap(sc,x,y-17);G.t=t;
+   if(waterOnly){
+    worldBegin();CidadeLuz.ground(sc);ctx.drawImage(sc.bg,0,0);
+    CidadeAgua.surface(sc,false);CidadeAgua.surface(sc,true)
+   }else sc.draw();
+   return ctx.getImageData(VIEW.x,VIEW.y,VIEW.w,VIEW.h).data
+  }
+  function diff(a,b,x,y,w,h){
+   let n=0;
+   for(let v=y;v<y+h;v++)for(let u=x;u<x+w;u++){
+    const i=(u+v*240)*4;
+    if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24)n++
+   }
+   return n
+  }
+  const fountain=diff(frameAt(1401,427,11),frameAt(1401,427,63),143,15,70,60);
+  const lake=diff(frameAt(1690,985,10),frameAt(1690,985,80),14,22,59,99);
+  const stream=diff(frameAt(470,1640,23,true),frameAt(470,1640,91,true),2,48,58,79);
+  const blocks=diff(frameAt(470,1640,23,true),frameAt(470,1640,91,true),102,103,33,43);
+  ensure(fountain>80&&lake>500&&stream>500&&blocks===0,'águas e piso '+[fountain,lake,stream,blocks]);
+  const tree=sc.cityProps.find(p=>p.key==='pink'&&p.x===396);
+  const crown=tree.crown;
+  function pixels(o){return o.img.getContext('2d').getImageData(0,0,o.img.width,o.img.height).data}
+  const first=pixels(crown[0]),last=pixels(crown[12]);
+  const fixed=(crown[0].img.height-20)*crown[0].img.width*4;
+  ensure(first.subarray(fixed).every((a,i)=>a===last[i+fixed]),'raiz da árvore em movimento');
+  ensure(first.some((a,i)=>a!==last[i]),'galhos parados');
+  Object.assign(P,oldP);Object.assign(cam,oldCam);G.t=anchor;
+  pause();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER ANOITECER');menuPick();
+  for(let i=0;i<105;i++)step();
+  ensure(CidadeLuz.night===1&&G.name==='cidade','iluminação noturna');
+  render();pause();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER FIM DE TARDE');menuPick();
+  for(let i=0;i<105;i++)step();
+  ensure(CidadeLuz.night===0,'restaurar o sol');
+  console.log('Quadro 240 × 160, vento, água e luz OK',fountain,lake,stream,blocks);
   pressed.pulse=true;step();ensure(G.paused&&G.menu?.cityGuide,'guia');
   G.menu.shift(19);menuPick();step();ensure(sc.target&&sc.route.length,'trajeto no guia');
   pause();G.menu.sel=G.menu.items.length-2;menuPick();
-  ensure(G.name==='title'&&!G.practice&&G.prog===before&&localStorage.getItem(MORNING_SAVE)===save,'campanha alterada');
+  ensure(G.name==='title'&&VIEW.w!==240&&!G.practice&&G.prog===before&&localStorage.getItem(MORNING_SAVE)===save,'campanha alterada');
   console.log(process.argv[2],'OK · 39 pontos, 14 visitas, travessias, cidade e campanha');
   process.exit(0)
  })().catch(e=>{console.error(e);process.exit(1)})

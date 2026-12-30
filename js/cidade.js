@@ -13,13 +13,16 @@ const Cidade=(()=>{
   try{
    await CidadeArte.load();if(loading!==G.menu)return;
    if(!city){
-    city=CidadeArte.build();
+    const build=CidadeArte.build();
+    CidadeLuz.prepare(build);CidadeAgua.prepare(build);city=build;
     for(const p of city.props)p.draw=drawObject;
     city.grid=grid(city)
    }
    G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
    Journey.init();G.prog.tut=true;G.col=G.prog.col;
-   go('cidade',{first:true,river:new URLSearchParams(location.search).get('inicio')==='rio'})
+   const params=new URLSearchParams(location.search);
+   CidadeLuz.set(params.get('luz')==='noite',true);
+   go('cidade',{first:true,spot:params.get('inicio')})
   }catch(e){
    console.error(e);
    if(G.menu===loading)openMenu({title:'SHIBUYA',sub:'Falha ao abrir os cenários.',items:[{t:'TENTAR DE NOVO',fn:start},{t:'VOLTAR',fn:leave}]})
@@ -84,14 +87,8 @@ const Cidade=(()=>{
    const d=Math.min(P.x-p.px,p.px+p.sw-P.x,P.y-p.py);
    ctx.globalAlpha=clamp(.72-d*.06,.23,1)
   }
-  ctx.drawImage(p.img,p.px,p.py,p.sw,p.sh);
-  if(p.key==='fountain'&&!RM){
-   ctx.fillStyle='#ceffff';
-   for(let i=0;i<18;i++){
-    const t=((G.t+i*13)%37)/37,a=i*2.4;
-    ctx.fillRect(R(p.x+cos(a)*39*t),R(p.y-62-14*sin(t*Math.PI)+39*t*t+sin(a)*7*t),2,2)
-   }
-  }
+  CidadeLuz.object(p);
+  if(p.key==='fountain')CidadeAgua.fountain(p);
   ctx.globalAlpha=1
  }
  function people(sc){
@@ -117,6 +114,10 @@ const Cidade=(()=>{
   })
  }
  function commuters(sc){
+  for(const a of sc.actors)if(a!==P){
+   const k=abs(a.x-P.x),dy=a.y-P.y;
+   a.alpha=dy>=0&&dy<34&&k<17?clamp(Math.max(k*.075,dy*.033),.24,1):null
+  }
   for(const p of sc.peds){
    if(p.wait>0){p.wait--;continue}
    if(Passos.toward(sc,p.actor,p.to.x,p.to.y,p.sp)){
@@ -126,27 +127,6 @@ const Cidade=(()=>{
  }
  function air(sc){
   const x=cam.x,y=cam.y,X=x+VIEW.w,Y=y+VIEW.h,t=G.t;
-  if(Y>1585&&y<1735){
-   for(let i=0;i<462;i++){
-    const u=R((i*71.8+t*.235+sin(i)*15)%1900),v=1589+i*31%140;
-    if(u<x-12||u>X||v<y||v>Y||bridges.some(([a,w])=>abs(u-a)<w/2+14))continue;
-    const k=sin(t*.047+i*3.23);
-    if(k<0)continue;
-    ctx.fillStyle=k>.93?'#ffefc8c0':'#adfbff72';
-    ctx.fillRect(u,v,R(2+k*7),1);
-    if(k>.992)ctx.fillRect(u+4,v-2,1,5)
-   }
-  }
-  if(X>1520&&Y>850&&y<1100){
-   for(let i=0;i<10;i++){
-    const v=t*.009+i*4.32,s=i%2?1:-1;
-    ctx.save();ctx.translate(R(1690+s*(88+30*sin(v))),R(974+62*cos(v)));
-    ctx.rotate(Math.atan2(-62*sin(v),s*30*cos(v)));
-    ctx.fillStyle='#24344d70';ctx.fillRect(-5,2,13,4);
-    ctx.fillStyle=i%3?'#f08a4d':'#f7ead6';ctx.fillRect(-5,-2,11,4);ctx.fillRect(-3,-3,6,6);ctx.fillRect(-8,R(sin(v*15))-2,3,4);
-    ctx.fillStyle='#faefe1';ctx.fillRect(0,-2,3,4);ctx.restore()
-   }
-  }
   if(Y>1738&&y<1847){
    // A viga fica acima da calçada e perde opacidade durante a passagem.
    const rail=1806,lead=R((t*1.67+1370)%3830)-530;
@@ -164,7 +144,7 @@ const Cidade=(()=>{
   for(const f of sc.flowers){
    if(f.x<x-130||f.x>X+65||f.y<y-22||f.y>Y+121)continue;
    for(let i=0;i<13;i++){
-    const k=((t+i*73+f.x)%243)/243,u=f.x-58+i*7+55*k+sin(k*11+i)*13,v=f.y-99+k*111+sin(i*19)*8;
+    const k=((t+i*73+f.x)%243)/243,u=f.x-58+i*7+53*k+sin(k*11+i)*13+6*CidadeLuz.wind(f.x,f.y,CidadeLuz.t),v=f.y-99+k*111+sin(i*19)*8;
     ctx.fillStyle=i%3?'#ffc1d6':'#fff3ed';ctx.fillRect(R(u),R(v),sin(k*17+i)>0?3:1,2)
    }
   }
@@ -205,34 +185,37 @@ const Cidade=(()=>{
  function onStairs(sc){return sc.stairs.some(a=>P.y>=a.y&&P.y<=a.y+a.h&&abs(P.x-a.x)<a.w/2)}
  function place(sc,x,y,face){
   resetPlayerFlags();Object.assign(P,{x,y,moving:false,flip:false});setFacing(P,0,face);
-  G.fade=0;G.cut=false;G.hud=false;camSnap(sc,P.x,P.y-28)
+  G.fade=0;G.cut=false;G.hud=false;camSnap(sc,P.x,P.y-17)
  }
  function atDoor(sc){
   return sc.doors.find(d=>abs(P.x-d.x)<=22&&P.y>=d.y-8&&P.y<d.y+25&&Passos.clear(sc,P.x,P.y,d.x,d.y))
  }
  SCN.cidade={
-  enter({first,river,door}){
+  enter({first,spot,door}){
    if(first||!this.bg){
     Object.assign(this,{bg:city.bg,cityProps:city.props,solids:city.solids,doors:city.doors,points:city.points,grid:city.grid,
-     flowers:city.flowers,stairs:city.stairs,mapW:width,mapH:height,bounds:{x:10,y:80,w:1880,h:2104},ints:[],target:null,route:null});
-    people(this);chosen=river?23:4
+     flowers:city.flowers,stairs:city.stairs,lights:city.lights,buildings:city.buildings,mapW:width,mapH:height,bounds:{x:10,y:80,w:1880,h:2104},ints:[],target:null,route:null});
+    people(this);chosen=spot==='rio'?23:4
    }
-   place(this,door?door.x:river?1224:231,door?door.land:river?1394:290,1);
+   const at=door?[door.x,door.land]:spot==='rio'?[1224,1394]:spot==='fonte'?[1401,427]:spot==='lago'?[1690,993]:spot==='ponte'?[470,1620]:[231,290];
+   place(this,at[0],at[1],1);
    if(door){sfx.door();this.route=null}
-   if(first)toast(TOUCH?'Menu abre o mapa · Segure a seta para correr':'C abre o mapa · Segure X para correr')
+   if(first&&!TOUCH)toast('C abre o mapa · Segure X para correr')
   },
   update(){
    if(inp.p('pulse'))return map();
+   CidadeLuz.tick();
    this.speedMul=(inp.h('dash')?1.92:1.21)*(onStairs(this)?.72:1);
-   updPlayer(this);commuters(this);guide(this);camFollow(this,P.x,P.y-28,.15);
+   updPlayer(this);commuters(this);guide(this);camFollow(this,P.x,P.y-17,.22);
    const d=atDoor(this);
    obj(this.target?'› '+this.target.name:district(P.x,P.y));
    hint(d?(TOUCH?'Ação':'Z')+' · '+d.name:'');
    if(d&&inp.p('atk')){inp.eat('atk');go('visita',{door:d})}
   },
   draw(){
-   worldBegin();ctx.drawImage(this.bg,0,0);trail(this);
-   sortDraw(this.actors,this.cityProps);air(this);drawPts()
+   worldBegin();ctx.drawImage(this.bg,0,0);CidadeLuz.ground(this);
+   CidadeAgua.surface(this,false);CidadeAgua.surface(this,true);
+   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this)
   }
  }
  // Mapa de bolso. Toque num ponto ou escolha seu nome na lista numerada.
@@ -278,6 +261,7 @@ const Cidade=(()=>{
   list.addEventListener('keydown',e=>e.stopPropagation());list.addEventListener('change',()=>show(+list.value));
   show(chosen);
   const items=[{t:'GUIAR ATÉ LÁ',fn:()=>{sc.target=sc.points[chosen];sc.route=null;resume();if(inside)toast('Saia para seguir a rota')}},
+   ...(!inside?[{t:CidadeLuz.target?'VER FIM DE TARDE':'VER ANOITECER',fn:()=>{CidadeLuz.set(!CidadeLuz.target);resume()}}]:[]),
    ...(sc.target?[{t:'LIMPAR ROTA',fn:()=>{sc.target=null;resume()}}]:[]),{t:'VOLTAR AO TÍTULO',fn:leave},{t:'CONTINUAR',fn:resume}];
   openMenu({title:'SHIBUYA',sub:'Você em azul  •  Destino em amarelo',text:[],items,cityGuide:true,guide:true,back:true,shift:v=>show(chosen+v)});
   $('mtext').append(c,list);fitMenu()
@@ -383,7 +367,7 @@ const Cidade=(()=>{
   },
   update(){
    if(inp.p('pulse'))return map();
-   this.speedMul=inp.h('dash')?1.55:1;updPlayer(this);camFollow(this,P.x,P.y-21,.14);
+   this.speedMul=inp.h('dash')?1.55:1;updPlayer(this);camFollow(this,P.x,P.y-17,.22);
    const near=hypot(P.x-this.exit.x,P.y-this.exit.y)<31;
    hint(near?(TOUCH?'Ação':'Z')+' · Voltar à rua':'');
    if(near&&inp.p('atk')){inp.eat('atk');go('cidade',{door:this.door})}
