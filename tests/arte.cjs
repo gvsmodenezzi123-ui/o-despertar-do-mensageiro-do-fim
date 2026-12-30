@@ -38,6 +38,7 @@ for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 
 setTimeout(()=>{
  ready.forEach(f=>f())
+ if(process.env.TEST_ETAPA2)return vm.runInThisContext(fs.readFileSync('tests/etapa2.cjs','utf8'),{filename:'tests/etapa2.cjs'})
  if(process.env.TEST_MEIRYO)return vm.runInThisContext(fs.readFileSync('tests/meiryo.cjs','utf8'),{filename:'tests/meiryo.cjs'})
  if(process.env.TEST_MAPA)return vm.runInThisContext(fs.readFileSync('tests/mapa.cjs','utf8'),{filename:'tests/mapa.cjs'})
  if(process.env.TEST_VIDA)return vm.runInThisContext(fs.readFileSync('tests/vida.cjs','utf8'),{filename:'tests/vida.cjs'})
@@ -107,7 +108,9 @@ await visit('Relógio do colégio','epi',180)
 check(G.scene.free&&G.scene.clock.seen,'relógio')
 await visit('Folha chamuscada','epi',150)
 check(G.scene.page.got,'página')
-P.x=306;P.y=220;pressed.atk=true;await ticks(65)
+P.x=306;P.y=220;pressed.atk=true;await ticks(15)
+check(dlg.ch&&!G.scene.depart,'confirmar saída de Meiryo')
+pressed.atk=true;await ticks(65)
 check(G.scene.depart&&!G.scene.free&&dlg.on,'conversa com Lúcios')
 console.log('Shibuya OK')
 async function shibuyaPaths(){

@@ -14,13 +14,13 @@ function go(name,arg){
  clearTimeout(toastT);
  for(const pool of [ENP,EPP,HZP])pool.reset();
  pending.clear();KP.length=KX.length=0;G.safeUntil=G.t+24;
- if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false}
+ if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false;P.stepWindow=P.turnFlash=P.follow=0;P.strikeFx=null}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
  const close=cityView(name)||!!G.prog?.shibuya?.openCity&&(
   (name==='campus'&&(!arg?.period||arg.period==='day'))||name==='school'||name==='classroom'||name==='room'&&ROOMS[arg?.id]?.from==='school');
  const changeView=!!G.closeView!==close;G.closeView=close;
- G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout()}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});autoSolids(G.scene);
+ G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout()}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});if(G.name!==name)return;autoSolids(G.scene);
  if(P&&Manha.active()&&arg?.ret?.face){
   const d=arg.ret;setFacing(P,d.face==='s'?(d.flip?-1:1):0,d.face==='u'?-1:d.face==='d'?1:0)
  }
@@ -58,7 +58,7 @@ function updInts(sc){if(G.cut||dlg.on||G.cine||G.menu)return;if(!sc.ints){hint(s
  if(best&&sc.crise&&sc.combat&&!best.exit&&Incendio.near(sc)){sc.near=null;hint('Afaste as criaturas para interagir');return}
  hint(best?(TOUCH?'AÇÃO':'Z')+' ▸ '+best.label:(sc.baseHint||''));sc.near=best;
  if(best&&inp.p('atk')){inp.eat('atk');if(sc.crise){P.atkT=0;P.chg=0;P.combo=0}hint('');(async()=>{G.cut=true;P.moving=false;sc.saving=/fonte|salvar|poço/i.test(best.label);
- const entrance=sc.ints;try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep&&(!Manha.active()||entrance===sc.ints)){G.cut=false;Manha.save();if(sc.crise)Incendio.save()}}})()}}
+ const entrance=sc.ints;try{await best.fn()}finally{sc.saving=false;if(G.scene===sc&&!best.keep&&(!Manha.active()||entrance===sc.ints)){G.cut=false;Manha.save();if(sc.crise)Incendio.save();if(G.name==='epi'&&sc.free)sc.remember()}}})()}}
 /* Y-sort com culling antes da ordenação: aceita várias listas (sem concat), descarta o que está fora da câmera,
    ordena por inserção num buffer reaproveitado (a ordem quase não muda de um quadro para o outro) */
 const SD=[];function sdVis(o,x0,x1,y0,y1){if(o.exitJump)return !o.exitJump.done;if(o.img&&o.px!=null)return o.px+o.img.width>x0&&o.px<x1&&o.py+o.img.height>y0&&o.py<y1;if(o.id!=null||o.k!=null||o.hp!=null){const m=o.cw||0;return o.x+m>x0&&o.x-m<x1&&o.y>y0&&o.y-140<y1}return true}
@@ -88,6 +88,38 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
+ if(['etapa2','dragao','despertar','desfecho','janela'].includes(training)){
+  G.skipTraining=true;
+  const launch=where=>{
+   G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
+   Journey.init();Object.assign(G.prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
+   const s=shibuya();Object.assign(s,{openCity:true,metPair:true,learned:true,demo:true});
+   P.hp=P.hpMax=hpBase();P.weapon=true;P.ten=45;
+   if(where==='janela'){
+    P.weapon=false;P.ten=0;go('classroom',{ruptura:true,windowTest:true});return
+   }
+   if(where==='desfecho'){
+    Object.assign(s,{helped2B:true,drill:true,children:true,roof:'dream',circuit:'lamp'});
+    c1Rescue('st1');c1Rescue('st2');go('epi',{});return
+   }
+   if(where==='corredor'){
+    G.prog.haruExit=false;P.weapon=false;go('corridor',{});return
+   }
+   go('yard',where==='despertar'?{phase:3,vow:true,retry:true}:where==='defesa'?{phase:3,retry:true}:
+    where==='duelo'?{phase:4,retry:true,vn:5}:{phase:2})
+  };
+  if(training!=='etapa2')return launch(training);
+  openMenu({title:'MEIRYO',sub:'TREINO · NÍVEL 4 · SEM SALVAR',items:[
+   {t:'A JANELA DA 2-B',fn:()=>launch('janela')},
+   {t:'COMBATE NO CORREDOR',fn:()=>launch('corredor')},
+   {t:'O EXECUTOR · LUTA COMPLETA',fn:()=>launch('dragao')},
+   {t:'DEFESA DA BARREIRA',fn:()=>launch('defesa')},
+   {t:'VOTO E DESPERTAR',fn:()=>launch('despertar')},
+   {t:'DUELO DESPERTO',fn:()=>launch('duelo')},
+   {t:'O DESFECHO EM MEIRYO',fn:()=>launch('desfecho')},
+   {t:'VOLTAR AO TÍTULO',fn:()=>go('title')}
+  ]});return
+ }
  if(training==='meiryo'||training==='impacto'){
    G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
    Journey.init();G.prog.tut=true;

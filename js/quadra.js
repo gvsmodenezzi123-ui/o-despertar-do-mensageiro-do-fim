@@ -166,6 +166,7 @@ const Quadra=(()=>{
    if(X<17||X>VIEW.w-17)text(X<17?'< HARU':'HARU >',clamp(X,24,VIEW.w-24),clamp(Y-44,62,VIEW.h-25),'#fff196',1,'c')
   }
   if(!G.cut&&sc.phase===4&&!P.dead){
+   CombateMeiryo.gauge(sc);
    for(let i=0;i<sc.chain;i++){
     const x=P.x-cam.x+(i-(sc.chain-1)*.5)*8,y=P.y-cam.y-48;
     px(x-2,y-2,5,5,'#562362');px(x-1,y-2,3,5,'#ffc6ff');px(x-2,y,5,1,'#ffffff')

@@ -454,14 +454,6 @@ const STAGE=(()=>{
   const w=VIEW.w,h=VIEW.h,c=aw?violet:rx?acid:/a3(estein|zaman|isle|ascent)/.test(G.name)?ice:sun;
   const band=Math.floor(h*.04);
   for(const y of [0,h-band])dot(ctx,0,y,'#0d0916e6',w,band);
-  if(aw&&G.scene.crk>.38&&!G.scene.col&&!CINE){
-   const k=clamp((G.scene.crk-.38)/.56,0,1),x=Math.round((ease(Math.min(1,k*2))-1)*96);
-   ctx.save();ctx.translate(x,band);
-   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(92,0);ctx.lineTo(68,29);ctx.lineTo(0,29);ctx.clip();
-   ctx.drawImage(eyeCU('vio',ease(k)),-3,-6);
-   shine(39,15,18,violet,k*.65);stroke(ctx,0,28,70,28,violet,1);stroke(ctx,67,28,90,0,white,2);
-   ctx.restore();
-  }
   ctx.restore();
  }
  function scales(path,r1,r2){

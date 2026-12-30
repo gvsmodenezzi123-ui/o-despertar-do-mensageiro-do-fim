@@ -1,0 +1,96 @@
+// node tests/etapa2.cjs [desktop|phone|land]
+// Ensaios controlados de ataques e de retomada. A luta só com comandos fica em arte.cjs.
+if(typeof G==='undefined'){
+ process.env.TEST_ETAPA2='1';require('./arte.cjs')
+}else (async()=>{
+ devBoot();
+ const check=(ok,why)=>{if(!ok)throw Error(why+' · '+[G.name,G.scene.phase,G.cut,dlg.full,P.x,P.y])};
+ const shot=name=>{render();saveFrame(name,cv)};
+ const at=(x,y)=>{Object.assign(P,{x,y});camSnap(G.scene,x,y-20)};
+ async function frames(n=1,auto=true,choice=0){
+  while(n--){
+   if(auto&&dlg.on){if(dlg.ch)dlg.ch.sel=choice;pressed.atk=true}
+   step();await Promise.resolve()
+  }
+ }
+ async function arrive(test,why,n=1800){
+  while(n--){if(test())return;await frames()}
+  check(false,why)
+ }
+ function fresh(){
+  closeMenu();Journey.init();Object.assign(G.prog,{lv:4,xp:XPN[3],tut:true,haruExit:true});
+  Object.assign(shibuya(),{openCity:true,metPair:true,helped2B:true,left2B:true});
+  P.hpMax=P.hp=hpBase();P.weapon=true
+ }
+ fresh();saveCk('apt',{});
+ const old=localStorage.getItem(MORNING_SAVE),search=location.search;
+ check(old,'save de referência');
+ location.search='?treino=janela';G.skipTraining=false;go('title');
+ await arrive(()=>G.scene.flyover>=25,'entrada da luz');shot('janelas');
+ await arrive(()=>G.scene.flyover>=61,'travessia');shot('passagem');
+ check(G.scene.panGlass&&G.cut,'vidros em foco');
+ await arrive(()=>G.scene.flyover>=115,'volta da luz');shot('claridade');
+ await arrive(()=>G.scene.escape2B,'evacuação');
+ go('title');location.search='?treino=etapa2';G.skipTraining=false;go('title');
+ check(G.menu.items.length===8,'menu da etapa');G.menu.sel=5;menuPick();await frames(31);
+ check(G.practice&&G.name==='yard'&&G.scene.phase===4,'duelo de treino');
+ go('title');location.search=search;
+ check(!G.practice&&localStorage.getItem(MORNING_SAVE)===old,'campanha independente');
+ fresh();go('yard',{phase:4,retry:true,vn:4});await frames(38);
+ D.cd=500;held.left=true;pressed.dash=true;await frames();held.left=false;
+ const hp=P.hp;hurt(10,P.x+5,P.y);
+ check(P.hp===hp&&G.stats.perfect===1&&P.riposte>0,'esquiva perfeita');
+ hurt(10,P.x+5,P.y);check(G.stats.perfect===1,'uma resposta por esquiva');
+ held.up=true;await arrive(()=>!G.slow&&!P.dashT,'fim da esquiva',46);held.up=false;
+ check(P.dvy<0,'correção de rumo');pressed.atk=true;await frames(2);
+ check(P.counter,'contra-ataque');shot('resposta');
+ const sc=G.scene;sc.enraged=true;sc.comboTurn=1;D.hp=D.max*.43;D.cd=1;sc.hz=[];sc.opening=0;
+ await arrive(()=>sc.rainUsed,'chuva de ouro',140);
+ const drops=sc.hz.filter(h=>h.k==='scale'),marks=()=>drops.map(h=>[h.x,h.y].join()).join('/');
+ check(drops.length===3&&new Set(drops.map(h=>h.tele)).size===3,'três avisos');
+ const xy=marks(),time=drops[0].t;
+ G.paused=true;await frames(12);G.paused=false;
+ check(drops[0].t===time,'pausa na chuva');await frames(39);shot('chuva');
+ at(510,300);await frames(28);
+ check(marks()===xy,'marcas presas ao piso');
+ await arrive(()=>sc.opening>0,'abertura na última queda',105);
+ check(sc.rainUsed&&sc.openMax===63,'duração sem defesa');
+ // Um desvio no impacto da última escama dá mais tempo para mirar a esfera.
+ fresh();go('yard',{phase:4,retry:true,vn:4});await frames(36);D.cd=500;
+ CombateMeiryo.rain(sc,125,251);at(255,251);
+ await arrive(()=>sc.hz.some(h=>h.k==='scale'&&h.i===2&&h.t===122),'última escama');
+ held.right=true;pressed.dash=true;await frames(3);held.right=false;
+ check(sc.rainPerfect&&sc.openMax===101&&G.stats.perfect===1,'abertura por esquiva');
+ await frames(32);
+ fresh();go('yard',{phase:3,retry:true,vow:true});
+ await arrive(()=>G.scene.voto,'começo do Voto');shot('voto');
+ const ck=readCampaign();check(ck.arg.vow,'salvar o Voto');start(ck);
+ await arrive(()=>G.scene.voto,'retomar o Voto');
+ for(let n=0;n<1100&&G.scene.phase!==4;n++){
+  const v=G.scene.voto;
+  if(v&&!v.done&&!G.hitstop&&v.t+1===Math.round(v.per*.8))pressed.atk=true;
+  await frames();if(G.scene.crk>.54&&G.scene.crk<.56)shot('garra');
+  if(G.scene.surge&&G.t-G.scene.surge===23)shot('despertar')
+ }
+ check(G.scene.phase===4&&G.scene.vn===9&&readCampaign().arg.phase===4,'duelo após nove acertos');
+ await frames(30);D.hp=1;P.ten=100;pressed.pulse=true;
+ await arrive(()=>G.scene.shatter,'queda do Executor');await frames(17);shot('fim');
+ await arrive(()=>G.name==='epi','ruínas');held.right=true;await arrive(()=>G.scene.free,'levantar');
+ held.right=false;await frames(210);
+ check(G.scene.yui,'Yui nas ruínas');at(188,255);await frames(3);pressed.atk=true;await frames(175);
+ check(shibuya().yuiTalk&&readCampaign().prog.shibuya.yuiTalk,'salvar Yui');
+ const last=readCampaign();start(last);await frames(35);
+ check(!G.cut&&G.scene.free&&P.necro&&G.scene.yui&&shibuya().yuiTalk&&Math.abs(P.x-188)<10,'retomar a busca');
+ shot('reencontro');at(306,224);await frames(3);pressed.atk=true;await frames(45,true,1);
+ check(!G.cut&&G.scene.free&&!G.scene.depart,'ficar em Meiryo');
+ pressed.atk=true;await arrive(()=>G.scene.depart&&!G.cut&&!G.scene.free,'ouvir Lúcios');
+ const h=G.scene.haru;at(h.x+16,h.y);
+ await arrive(()=>!G.cut&&shibuya().farewell,'despedida');
+ at(h.x+15,h.y);held.atk=true;await arrive(()=>G.scene.noBack,'último gesto');held.atk=false;
+ at(347,236);await frames(340);
+ check(!G.cut&&!G.scene.noBack&&G.name==='epi','fenda exige proximidade');
+ at(370,206);await arrive(()=>G.name==='c2room','entrada no capítulo 2',2400);
+ check(G.prog.c1done&&readCampaign().prog.c1done,'salvar o encerramento');
+ console.log(process.argv[2],'OK · janela, esquiva, chuva, Voto, desfecho, retomada e transição');
+ process.exit(0)
+})().catch(e=>{console.error(e);process.exit(1)})

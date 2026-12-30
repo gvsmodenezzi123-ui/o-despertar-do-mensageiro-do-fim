@@ -104,6 +104,17 @@ const A={ac:null,m:null,on:true,loops:{},nb:null,
  init(){if(this.ac)return;try{this.ac=new(window.AudioContext||window.webkitAudioContext)();this.m=this.ac.createGain();this.m.gain.value=this.on?.32:0;this.m.connect(this.ac.destination);this.fx=this.ac.createGain();this.fx.gain.value=1;this.fx.connect(this.m);this.amb=this.ac.createGain();this.amb.gain.value=.85;this.amb.connect(this.m);const n=this.ac.createBuffer(1,this.ac.sampleRate*2,this.ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=n;setTimeout(()=>{if(typeof MUS!=='undefined')MUS.resume()},0)}catch(e){this.ac=null}},
  tone(f,d,type='square',v=.2,slide=0,delay=0){const ac=this.ac;if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(this.fx||this.m);o.start(t);o.stop(t+d+.05)}catch(e){}},
  noise(d,v=.3,f=1200,delay=0){const ac=this.ac;if(!ac)return;try{const t=ac.currentTime+delay,s=ac.createBufferSource(),bq=ac.createBiquadFilter(),g=ac.createGain();s.buffer=this.nb;bq.type='lowpass';bq.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bq);bq.connect(g);g.connect(this.fx||this.m);s.start(t,Math.random());s.stop(t+d+.05)}catch(e){}},
+ // Efeitos curtos de passagem. A fonte passa pelo mesmo barramento de efeitos e pelo volume geral.
+ sweep(from,to,duration,cutoff=950,volume=.2){
+  const ac=this.ac;if(!ac||!this.nb||!this.on||!ac.createStereoPanner)return this.on&&this.noise(duration,volume*.5,cutoff);
+  const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),pan=ac.createStereoPanner();
+  const t=ac.currentTime,end=t+duration,mid=t+.42*duration;
+  s.buffer=this.nb;s.loop=true;b.type='lowpass';
+  b.frequency.setValueAtTime(cutoff*.3,t);b.frequency.exponentialRampToValueAtTime(cutoff,mid);b.frequency.exponentialRampToValueAtTime(cutoff*.18,end);
+  pan.pan.setValueAtTime(clamp(from,-1,1),t);pan.pan.linearRampToValueAtTime(clamp(to,-1,1),end);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,mid);g.gain.exponentialRampToValueAtTime(.0001,end);
+  s.connect(b);b.connect(pan);pan.connect(g);g.connect(this.fx||this.m);s.start(t);s.stop(end+.02)
+ },
  loop(name){const ac=this.ac;if(!ac||this.loops[name])return;try{const g=ac.createGain(),ns=[];g.gain.value=0;g.connect(this.amb||this.m);let v=.05;
   if(name==='drone'){for(const f of[55,55.6,82.4]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;const bq=ac.createBiquadFilter();bq.type='lowpass';bq.frequency.value=260;o.connect(bq);bq.connect(g);o.start();ns.push(o)}v=.07}
   if(name==='tinnitus'){const o=ac.createOscillator();o.type='sine';o.frequency.value=4100;o.connect(g);o.start();ns.push(o);v=.035}

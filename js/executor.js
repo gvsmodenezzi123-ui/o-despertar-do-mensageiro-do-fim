@@ -3,7 +3,7 @@
 const Executor=(()=>{
  const {sin,cos,PI,round}=Math,TAU=2*PI,{line,ring,px}=LUZ;
  function begin(sc,phase){
-  Object.assign(sc,{pattern:0,scales:phase===4?3:0,opening:0,enraged:false,chargeName:'',moveT:0,jaw:0,flinch:0,
+  Object.assign(sc,{pattern:0,rainUsed:false,openMax:0,scales:phase===4?3:0,opening:0,enraged:false,chargeName:'',moveT:0,jaw:0,flinch:0,
    guardTime:0,chain:0,seenMoves:{},lastMove:'',special:false,age:0,gotPerfect:G.stats.perfect});
   Object.assign(D,{stag:0,arm:null,armTop:false,mt:0,ty:145,tx:phase===3?155:280,still:false,eyeA:1,
     cd:phase===2?28:phase===3?82:57});
@@ -19,7 +19,7 @@ const Executor=(()=>{
  }
  function crack(sc){
   if(sc.phase!==3||G.cut||sc.scales>=3)return;
-  sc.scales++;sc.flinch=19;D.cd=Math.max(D.cd,59);
+  sc.scales++;Despertar.splinter(sc);sc.flinch=19;D.cd=Math.max(D.cd,59);
   POST.hit(D.hx,D.hy,1.3);sfx.glass();sfx.heavy();shake(3,11);
   burst(D.hx,D.hy-18,22,['#ffcc66','#ffffc3','#c78a37'],3,26,2,.06);
   addWord('ESCAMA PARTIDA  '+sc.scales+'/3',D.hx,D.hy-22,'#ffe699');
@@ -88,6 +88,7 @@ const Executor=(()=>{
   const far=Math.hypot(x-D.hx,y-D.hy-32)>101;
   if(sc.enraged&&!sc.comboTurn)return 'cross';
   if(!sc.special&&D.hp<=D.max*.26)return 'eclipse';
+  if(sc.enraged&&!sc.rainUsed)return 'rain';
   if(sc.pattern===1)return 'dive';
   // Alternar respostas. Travar a trajetória ao anunciar o ataque.
   const rooted=sc.stationary>67,block=sc.blockedTime>40;
@@ -136,6 +137,9 @@ const Executor=(()=>{
    cue(sc,'MERGULHO',tele,tele+8);
    sc.hz.push({k:'dive',x,y,t:0,tele,r:52});D.tx=x;D.ty=78;D.wingK=1.3;
    A.noise(.67,.14,590)
+  }else if(next==='rain'){
+   cue(sc,'CHUVA DE OURO · SAIA DAS MARCAS',125,181);
+   CombateMeiryo.rain(sc,x,y)
   }else if(next==='nova'){
    cue(sc,'ONDA SOLAR · GUARDA',58,154);
    sc.hz.push({k:'nova',x:clamp(D.hx,80,480),y:193,t:0,tele:58,r:0});D.ty=145;D.mt=1;sc.jaw=60;
@@ -177,7 +181,7 @@ const Executor=(()=>{
   if(--D.cd<=0)choose(sc)
  }
  function expose(sc,time,x,y){
-  sc.opening=time;D.ty=y;D.tx=x;sc.chargeName='';sc.moveT=0
+  sc.opening=sc.openMax=time;D.ty=y;D.tx=x;sc.chargeName='';sc.moveT=0
  }
  function hazard(sc,h){
   if(h.k==='dive'||h.k==='eclipse'){
@@ -212,7 +216,7 @@ const Executor=(()=>{
    if(h.t%30===0&&h.t<h.life&&burns(P))hurt(4,cx,P.y-10);
    return h.t>=h.life
   }
-  if(h.t===1){D.tx=cx;D.ty=135}
+  if(h.t===1){D.tx=cx;D.ty=135;A.sweep((D.hx-280)/280,(cx-280)/280,.55,1310,.13)}
   if(h.t===h.tele){
    Rupture.mark(h);POST.hit(cx,201,.89);D.mt=1;sfx.fire();shake(1.5,h.act);
    h.shelter=h.shelter.filter(s=>!s.cover.dead);
@@ -250,6 +254,7 @@ const Executor=(()=>{
  function tele(sc){
   for(const h of sc.hz){
    const {x,y,t,tele,r,inner}=h,k=clamp(t/tele,0,1);
+   if(h.k==='scale'){CombateMeiryo.tele(h);continue}
    if(t<0){
     if(h.k==='fb'&&sc.bar.on&&t>-48){
      const u=1+t/48;

@@ -1,16 +1,63 @@
 /* A ruptura. Cada porta conserva seu estado quando se volta de outro andar. */
 const Rupture=(()=>{
  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
- function shadow(t){
-  const k=t/90;
-  ctx.save();ctx.translate(Math.floor(k*910)-230,Math.floor(68+k*115));
-  ctx.fillStyle='#17152ba8';ctx.beginPath();ctx.moveTo(-237,4);
-  for(const side of [-1,1]){
-   const points=[[-234,4],[-112,-7],[-82,-18],[-164,-65],[-89,-58],[-152,-148],[-61,-121],[-113,-209],[40,-133],[82,-38],[58,-71],[43,-22],[101,-11],[117,0]];
-   if(side===1)points.reverse();
-   for(const [x,y]of points)ctx.lineTo(x,-side*y*(.85+.28*Math.sin(k*6)))
+ // A luz vem da rua. A asa e os prédios ficam sempre atrás dos quatro caixilhos.
+ const glass=[22,76,302,356];
+ function cover(t,x){
+  if(!t)return 0;
+  const d=t-39-(x-22)*.134;
+  return clamp(Math.min(d/11,(47-d)/15),0,1)
+ }
+ function panes(sc){
+  const t=sc.flyover,{round:R,sin}=Math;
+  for(const x of glass){
+   const shade=cover(t,x),out=R((x-22)*.134),u=t-39-out;
+   ctx.save();ctx.beginPath();ctx.rect(x,10,40,34);ctx.clip();
+   box(x,10,40,34,'#da8967');box(x,10,40,14,'#9a5360');box(x,10,40,8,'#623959');
+   for(let i=0;i<5;i++)box(x+(i*23+x)%42-6,13+i*3,14,1,'#ffc283');
+   box(22,20,374,1,'#efb283');
+   // A borda de cada rêmige só atravessa o pedaço de céu visível.
+   if(u>-5&&u<51){
+    for(let j=0;j<40;j++){
+     const z=u-j*.134,dy=R(9+Math.min(z*3.1,(45-z)*2.5,34)-((j+x)>>3)%3);
+     if(dy>10){
+      box(x+j,10,1,dy-9,'#f6bb67');
+      box(x+j,10,1,dy-10,'#48243e');
+      box(x+j,10,1,Math.max(0,dy-14),'#211936')
+     }
+    }
+   }
+   for(let i=0;i<7;i++){
+    const a=x+i*7-2,y=30+((x*7+i*17)%9);
+    box(a,y,7,16,'#593952');box(a,y,6,1,'#a26159');
+    box(a+1,y+2,2,1,'#ffb864');box(a+4,y+2,1,1,'#c1775e')
+   }
+   for(let i=0;i<3;i++){
+    const a=x+((i*11+Math.floor(t*.6))%40);
+    box(a,36-((i*13+Math.floor(t*.33))%26),2,1,'#ffcd75')
+   }
+   for(let j=0;j<22;j++)box(x+10-Math.floor(j/2),11+j,2,1,'#ffdbb01e');
+   ctx.restore();
+   box(x,26,40,2,'#322437');box(x+19,10,2,34,'#322437');box(x+21,10,1,34,'#f2b58b69');
+   box(x-2,45,44,2,'#604a4e');box(x-2,44,44,1,shade>.65?'#93746b':'#ffcf99');
+   // Frestas de luz seguem a perspectiva dos batentes e perdem intensidade no piso.
+   for(let j=0;j<46;j+=2){
+    ctx.globalAlpha=(1-shade)*.17*(1-j/46);
+    const dx=R((210-x)*.002*j);
+    for(let i=0;i<2;i++)box(x+dx+i*21,47+j,18,2,'#ffd28e')
+   }
+   ctx.globalAlpha=1
   }
-  ctx.fill();ctx.restore()
+ }
+ async function crossing(sc){
+  A.stop('drone');sc.flick=0;sc.flyover=1;sc.panGlass=true;
+  for(const a of sc.cls)if(!a.hidden)a.face='u';
+  P.face='u';sc.teacher.face='u';
+  await wait(29);A.sweep(-.95,.95,1.42,550,.36);
+  await wait(21);sfx.knock();if(!RM)shake(.95,13,1,0);
+  await wait(38);A.sweep(.35,.94,.57,1130,.13);
+  await wait(39);sc.flyover=0;
+  await narr('Então, silêncio. Nem os carros.')
  }
  function clear(sc){
   if(Incendio.near(sc)||sc.rescuing){toast('Afaste as criaturas primeiro');return false}
@@ -128,16 +175,29 @@ const Rupture=(()=>{
   const s=shibuya(),list=s.scars??=[];
   list.push([h.k,Math.round(h.x),Math.round(h.y),h.w||h.r]);if(list.length>16)list.shift()
  }
+ // Reaproveita uma única superfície. Um impacto novo ou a restauração
+ // de um ponto de retorno trocam a última marca ou a lista inteira.
+ let damageLayer,previous,tail,crater,amount;
  function scars(sc){
-  ctx.save();ctx.beginPath();ctx.rect(0,125,560,205);ctx.clip();
-  for(const [k,x,y,w] of shibuya().scars||[]){
+  const marks=shibuya().scars,tip=marks?.at(-1);
+  if(!marks?.length&&!sc.crater)return;
+  if(!damageLayer)damageLayer=mkC(560,205)[0];
+  if(previous!==marks||tail!==tip||crater!==sc.crater||amount!==marks?.length){
+   previous=marks;tail=tip;crater=sc.crater;amount=marks?.length;
+   inner(damageLayer,()=>{ctx.clearRect(0,0,560,205);ctx.save();ctx.translate(0,-125);
+    scorch(marks,crater);ctx.restore()
+   },0)
+  }
+  ctx.drawImage(damageLayer,0,125)
+ }
+ function scorch(marks,deep){
+  for(const [k,x,y,w] of marks||[]){
    if(k==='lane'){
     for(let j=0;j<7;j++)box(x+5+j*(w-12)/7,y+j*4,Math.floor(w/7),210,'#25162681');
     for(let j=0;j<34;j++)box(x+(j*23)%w,y+(j*37)%158,4+j%6,1,j%5?'#2b172ad0':'#ff805370')
    }else fracture(x,y,w*.83,false)
   }
-  if(sc.crater)fracture(280,162,81,true);
-  ctx.restore()
+  if(deep)fracture(280,162,81,true)
  }
  function fracture(x,y,r,deep){
   for(let i=0;i<13;i++){
@@ -173,7 +233,7 @@ const Rupture=(()=>{
   if(i===1)for(let j=0;j<3;j++){box(x-7,y-10+j*3,14,2,'#e9b77c');box(x+5,y-10+j*3,3,2,['#579eb2','#ed8479','#f9de6a'][j])}
   else{box(x-6,y-11,2,10,'#24223c');box(x-2,y-10,8,4,'#fff3c6')}
  }
- return {shadow,unlock,restore,knock,detail,collapse,warning,mark,scars,bench,relic}
+ return {crossing,panes,cover,unlock,restore,knock,detail,collapse,warning,mark,scars,bench,relic}
 })();
 
 /* O mesmo ateliê visitado antes da aula, com duas frentes de fogo alternadas. */

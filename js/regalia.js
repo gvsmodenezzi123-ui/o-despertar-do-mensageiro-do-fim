@@ -181,9 +181,20 @@ const Regalia=(()=>{
   const bend=sin(D.wing*.5)*12;
   trail([x,y-13],[x+bend,y+(Y-y)*.27],[X,Y-15],20,14,rage);
   ctx.drawImage(crest(sc.scales||0,rage,R(3*D.mouth)),X-73,Y-72);
+  if(sc.opening&&!G.cut){
+   const p=RM?0:R(1.4*sin(t*.18));
+   for(const u of [-1,1]){
+    const e=X+u*(23+p);
+    for(let i=0;i<6;i++)px(e+u*i,Y-12+i,2,2,'#95ffff')
+   }
+   glow(X,Y-28,22,'#72fff1',.33)
+  }
   for(const side of [-1,1]){
    const e=X+side*14,blink=D.eyeA<.45||sc.flinch>9;
-   if(blink){px(e-7,Y,14,4,wine);line(e-side*6,Y+4,e+side*7,Y,2,dark)}
+   if(blink){
+    px(e-7,Y,14,4,wine);line(e-side*6,Y+4,e+side*7,Y,2,dark);
+    if(D.still&&D.eyeA>0)px(e-6,Y+2,12,1,'#73ffdd')
+   }
    else{
     const eye=rage?'#ff4718':'#22ffc2';
     if(rage)px(e-4,Y,9,4,'#ff681f');

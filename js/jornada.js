@@ -61,6 +61,7 @@ const Journey=(()=>{
  }
  function locationOf(d){
   const a=d.arg||{};
+  if(d.name==='epi'&&a.reunion)return 'Meiryo · reencontros';
   if(d.name==='yard')return a.vow?'Voto de Sacrifício':a.rescue?'Resgate de Haru':a.phase===4?'Duelo desperto':a.phase===3?'Barreira':'Escolta de Haru';
   if(d.name==='a3zaman')return ['Al-Zaman','Defesa da praça','Falange'][a.stage||0];
   if(d.name==='a3kaiser')return a.complete?'Fim do capítulo':'Kaiser';

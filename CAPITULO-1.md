@@ -1,6 +1,6 @@
 # Shibuya · O início do fim
 
-Versão de teste em `capitulo-1-shibuya`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A passagem ao Capítulo 2 permanece a da campanha original. A integração na main aguarda aprovação.
+Versão de teste em `etapa-2-cidade`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A passagem ao Capítulo 2 permanece a da campanha original. A integração na main aguarda aprovação.
 
 ## A vida antes do fim
 
@@ -25,6 +25,15 @@ No apagão, observe a janela para antecipar os ataques, ajude Mori a liberar a p
 - O aviso de queda fica preso ao ponto anunciado. Atinge caixas e inimigos. Tirar Souta da 2-B dá mais tempo para reagir. Haru ajuda no resgate de Ren e pode cuidar de Shin uma vez se a vida ficar baixa.
 - Ao continuar, o jogo recupera a entrada segura do andar e os resgates concluídos. No corredor, com o cano, também registra a posição em eventos de progresso. Perigos ainda em contagem e escoltas incompletas recomeçam. O estado da água, das caixas e dos impactos permanece.
 
+## Meiryo · combate e desfecho
+
+Abra `index.html?treino=etapa2` para escolher entre sete cenas. O treino usa um personagem de nível 4 e preserva o progresso da campanha. Recarregue a página para abrir a seleção novamente.
+
+- Em `?treino=janela`, acompanhe a luz que entra pelos vidros da 2-B. Avance o diálogo para ver o impacto do lado de fora.
+- Em `?treino=dragao`, acompanhe a luta desde a chegada à quadra. Durante uma esquiva, ajuste a direção no fim da passada. Depois de uma esquiva perfeita, pressione Golpe enquanto a barra verde estiver acesa. Acertar o contra-ataque recupera Tensão Vital e reduz o risco.
+- Em `?treino=despertar`, pratique as nove batidas do Voto e entre no duelo com o multiplicador que conquistou.
+- Em `?treino=desfecho`, mova o personagem para levantar. Neste exemplo, Shin ajudou Yui e salvou Ren e Nao. Na campanha, os reencontros dependem da evacuação. O jogo registra a busca nas ruínas e as conversas concluídas. Lúcios pede confirmação antes da partida. Segure Golpe ao lado de Haru e caminhe até a fenda.
+
 ## Treino e gráficos
 
 Abra `index.html?treino=executor` para escolher **Escolta de Haru**, **Defesa da barreira**, **Resgate e Voto** ou **Duelo desperto**. O treino começa no nível 4. Shin usa o cano até despertar. O acesso direto ao duelo usa cinco acertos no Voto. O treino preserva o save da campanha e volta ao menu ao terminar. Use **Jogo completo** para jogar com suas escolhas.
@@ -34,7 +43,7 @@ Abra `index.html?treino=executor` para escolher **Escolta de Haru**, **Defesa da
 - **Escolta**. A porta na parede esquerda é a saída. Fique no trecho azul atrás do banco ou do pilar. A cobertura bloqueia dois sopros, inclusive as brasas do golpe que a derruba. A guarda perto de Haru a protege. Se ela cair, segure Golpe ao lado dela.
 - **Barreira**. Siga o brilho no escudo de Lúcios. Para arrancar uma escama, devolva uma esfera com Golpe, inicie a guarda quando ela chegar ou acerte a garra três vezes antes do impacto. Ao quebrar a terceira, corra até Haru e use Esquiva perto dela.
 - **Voto de Sacrifício**. Aperte Golpe ou Pulso no encontro dos anéis. Três acertos em nove bastam. A partir daí, cada acerto adicional aumenta o multiplicador em 0,4. A campanha registra o resgate, o início do Voto e o duelo separadamente.
-- **Duelo**. O mergulho, as esferas devolvidas e a garra interrompida expõem a cabeça. Acerte golpes para manter a Tensão Vital. O Pulso consome 30. Esquivas perfeitas, rebatidas e interrupções acrescentam até três cargas ao próximo Pulso. A guarda bloqueia a onda solar. Na fúria, saia da altura da cauda e da faixa do sopro. No Eclipse, entre no centro claro ou saia do círculo externo. Se a vida ou a Tensão acabar, tente outra vez.
+- **Duelo**. O mergulho, as esferas devolvidas e a garra interrompida expõem a cabeça. Acerte golpes para manter a Tensão Vital. A Esfera consome 50 de Tensão Vital. Esquivas perfeitas, rebatidas e interrupções acrescentam até três cargas. A barra sob a cabeça indica quanto tempo resta para acertar a Esfera. A guarda bloqueia a onda solar. Na fúria, saia da altura da cauda e da faixa do sopro. Na Chuva de Ouro, as três marcas ficam no chão. Uma defesa precisa ou esquiva perfeita em um dos impactos prolonga a abertura depois da última queda. No Eclipse, entre no centro claro ou saia do círculo externo. Se a vida ou a Tensão acabar, tente outra vez.
 - **Teclado**. Use as setas ou WASD, Z para Golpe, X para Esquiva, C para Pulso e Shift para Guarda. No celular, use o analógico e os quatro botões.
 
 Use **Pausa → Gráficos**. A qualidade baixa mantém luz, gradação de cor e vinheta em Canvas. Nas duas seguintes, as fontes mais intensas ganham brilho difuso. Se houver WebGL, o jogo também aplica a atmosfera e as ondas de choque. O HUD permanece numa camada separada. Compare a fonte antes e depois do incêndio, o fogo alternado do ateliê, a válvula e a sombra de Hakkai perto da luz.

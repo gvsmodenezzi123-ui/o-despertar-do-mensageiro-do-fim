@@ -25,7 +25,7 @@ const FIRES=[[40,118],[130,116],[210,120],[360,118],[470,116],[530,120],[90,168]
 const RUBS=[[130,190,3],[150,256,4],[56,250,5],[236,214,2],[330,236,4],[404,196,3],[262,290,1],[452,246,5],[196,300,0]];
 function arenaProps(){return[propObj(PROP.locker,420,232,{base:270}),propObj(PROP.locker,452,234,{base:272}),propObj(PROP.desk[1],360,290),propObj(PROP.desk[0],500,206),propObj(PROP.desk[1],30,180)]}
 function drawArena(sc){Quadra.floor(sc)}
-function deathMenu(sc,retry){const attempt=sc.attempt;G.cut=true;G.stats.deaths++;P.lie=true;sfx.scream();shake(5,20);setTimeout(()=>{if(G.scene===sc&&sc.attempt===attempt&&P.dead)openMenu({title:P.id==='estein'?'ESTEIN CAIU':'HAKKAI CAIU',sub:G.name==='a3dune'?'SORA AINDA PRECISA DE VOCÊ.':G.name==='yard'?'O EXECUTOR NÃO PARA.':'TENTE OUTRA VEZ.',items:[{t:'TENTAR DE NOVO',fn:()=>{if(Journey.retry())return;resetPlayerFlags();P.hp=Math.max(P.hp,100);P.dead=false;retry()}},{t:'TÍTULO',fn:()=>go('title')}]})},900)}
+function deathMenu(sc,retry){const attempt=sc.attempt;G.cut=true;G.stats.deaths++;P.lie=true;sfx.scream();shake(5,20);setTimeout(()=>{if(G.scene===sc&&sc.attempt===attempt&&P.dead)openMenu({title:P.id==='estein'?'ESTEIN CAIU':'HAKKAI CAIU',sub:G.name==='a3dune'?'SORA AINDA PRECISA DE VOCÊ.':G.name==='yard'?CombateMeiryo.failure(sc):'TENTE OUTRA VEZ.',items:[{t:'TENTAR DE NOVO',fn:()=>{if(Journey.retry())return;resetPlayerFlags();P.hp=Math.max(P.hp,100);P.dead=false;retry()}},{t:'TÍTULO',fn:()=>go('title')}]})},900)}
 function heal(n){P.hp=Math.min(P.hpMax,P.hp+n);addWord('+'+n+' HP',P.x,P.y-50,'#6aff8a');sfx.ok()}
 
 /* ---------------- 6.1 — CORREDOR EM CHAMAS ---------------- */
@@ -128,7 +128,7 @@ SCN.corridor={enter(a){
 /* Ginásio de Meiryo */
 const COVERS=[[96,130,'p'],[448,128,'p'],[250,196,'c'],[372,250,'c']];
 SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};
-  resetDragon();sc.noPulse=false;sc.speedMul=1;sc.ints=null;sc.baseHint='';sc.enraged=false;sc.jaw=0;sc.dome=0;sc.domeHit=0;sc.flinch=0;
+  resetDragon();Despertar.init(sc);sc.noPulse=false;sc.speedMul=1;sc.ints=null;sc.baseHint='';sc.enraged=false;sc.jaw=0;sc.dome=0;sc.domeHit=0;sc.flinch=0;
   if(!a.retry||a.phase===2)shibuya().scars=[];sc.opening=0;sc.focus=null;sc.sphere=null;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.vn=0;sc.callT=null;sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.imp=0;
   sc.haru=mk('haru',P.x,P.y,{v:'f'});sc.lu=mk('lucios',-30,290);sc.ji=mk('jinichi',-30,300);sc.lu.hidden=sc.ji.hidden=true;sc.actors=[P,sc.haru,sc.lu,sc.ji];
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:Rupture.bench();return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
@@ -165,9 +165,9 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
  checkpoint(arg){
   this.restart={...arg,stage:this.snapshot()};saveCk('yard',this.restart)
  },
- async intro2(){const sc=this;G.cut=true;P.x=500;P.y=290;Object.assign(sc.haru,{x:516,y:294,follow:false,pose:null,down:false});
+ async intro2(){const sc=this;G.cut=true;G.hud=false;P.x=500;P.y=290;Object.assign(sc.haru,{x:516,y:294,follow:false,pose:null,down:false});
   Object.assign(D,{eyeA:0,still:true,hy:207,ty:207,hx:280,tx:280,wingK:0,hp:0});sc.focus={x:428,y:248};camSnap(sc,428,200);G.fade=1;MUS.stop();A.loop('drone');await fadeTo(0,31);
-  sc.ball={x:427,y:244,z:38};
+  sc.ball={x:427,y:244,z:38};A.sweep(.86,-.24,1.43,460,.14);
   for(let i=0;i<83;i++){
    const b=sc.ball;
    b.x-=1.97;b.y-=.32;b.z=Math.abs(Math.cos(i*.081))*40*(1-i/85);
@@ -176,17 +176,23 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   }
   sfx.heart();await say('haru',shibuya().volley?'— É a bola do Kuro. Shin, olha em cima dela.':'— Shin... por que parou de rolar?','fear');
   await sc.shot(D.hx,D.hy+3,2,22,.59,'0,10,4');
-  for(let i=1;i<=24;i++){D.eyeA=i/24;if(i===10)sfx.danger();await wait(1)}
+  for(let i=1;i<=43;i++){
+   D.eyeA=clamp((i-6)/24,0,1);sc.breath=i/43;
+   if(i===12)sfx.danger();
+   if(i===23)A.sweep(.46,0,.54,1250,.16);
+   await wait(1)
+  }
   sfx.heart();await wait(18);D.still=false;D.ty=116;D.mt=1;D.wingK=1.3;
-  sc.ball=null;zoomReset(16);sc.focus={x:280,y:175};
+  sc.ball=null;sc.breath=0;sc.roarStart=G.t;zoomReset(23);sc.focus={x:280,y:175};
+  A.sweep(0,-.94,.88,620,.31);A.sweep(0,.94,.88,620,.31);
   MUS.sting();sfx.roar();shake(5,31,0,1);POST.wave(280,181,1.4);
   for(const x of [212,341])chunks(x,182,11);
   for(let k=0;k<3;k++)sc.rings.push({x:D.hx,y:D.hy+20,r:10+k*14,max:260,c:k%2?'#ffd23a':'#fff6c8'});
   bossCard('EXECUTOR DE AETHERIA','DRAGÃO DE OURO · NAÇÃO AETHERIA');D.hp=D.max;await wait(84);
-  D.mt=0;sc.focus=P;MUS.state('combat',.4);A.stop('drone');await wait(21);
+  $('bcard').classList.remove('on');D.mt=0;sc.focus=P;MUS.state('combat',.4);A.stop('drone');await wait(21);
   await say('haru','— A porta da esquerda! Tem gente do outro lado!','fear');
   await say('hakkai','— Segura em mim. Quando ele soprar, fica atrás dos bancos.','angry');
-  sc.focus=null;sc.haru.follow=true;heal(20);G.cut=false;Executor.begin(sc,2);
+  sc.focus=null;sc.haru.follow=true;heal(20);G.cut=false;G.hud=true;Executor.begin(sc,2);
   if(shibuya().core){P.ten=Math.min(100,P.ten+shibuya().core*6);POST.wave(P.x,P.y,1)}
  },
  onDeath(){const sc=this;A.stop('core');G.riskShow=false;
@@ -263,6 +269,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   if(best){if(bd>16){const dx=best.x-ji.x,dy=best.y-ji.y;Passos.toward(sc,ji,best.x,best.y,1.3);ji.pose=null}else{ji.moving=false;ji.pose=(G.t>>3)&1?'atk1':'atk2';if(G.t%20===0){dmgEnemy(this,best,.5,false);burst(best.x,best.y-12,6,['#ffe070','#ffffff'],1.4,8,1);sfx.hit()}}}
   else{ji.pose=null;const dx=118-ji.x,dy=300-ji.y,l=Math.hypot(dx,dy);if(l>2){Passos.toward(sc,ji,118,300,1)}else{ji.moving=false;ji.face='u'}}},
  updHz(h){const sc=this,pin=(x,y,w,hh)=>P.x>x&&P.x<x+w&&P.y>y&&P.y<y+hh;if(h.t===1&&(h.k==='lane'||h.k==='slam'||h.k==='tail'||h.k==='wing'))sfx.danger();
+  if(h.k==='scale')return CombateMeiryo.scaleTick(sc,h);
   if(h.k==='nova'||h.k==='dive'||h.k==='eclipse')return Executor.hazard(sc,h);
   if(h.k==='fb')return Executor.orb(sc,h);
   if(h.k==='lane'||h.k==='gf')return Executor.lane(sc,h);
@@ -281,7 +288,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
     POST.hit(h.x,h.y,1.28);Rupture.mark(h);const dmg=h.defl>=3?0:18;sfx.boom();shake(4,14,0,1);chunks(h.x,h.y,12);burst(h.x,h.y,26,['#8a8680','#b0aca4','#fff2a8'],2.8,28,2,.04);if(dmg&&Math.hypot(P.x-h.x,(P.y-h.y)/.6)<h.r)hurt(dmg,h.x,h.y-10);if(dmg)sc.haruHit(h.x,h.y,h.r);if(h.bar&&sc.bar.on&&h.defl<3)sc.barHit(18,h.x);if(h.defl<3)sc.hz.push({k:'ring',x:h.x,y:h.y,r:8,max:110,t:0})}
    if(h.t>h.tele+18){D.arm=null;return true}return false}
   if(h.k==='ring'){h.r+=3;if(!h.hit&&Math.abs(Math.hypot(P.x-h.x,(P.y-h.y)/.6)-h.r)<5){if(hurt(10,h.x,h.y))h.hit=1}if(!h.hh&&Math.abs(Math.hypot(sc.haru.x-h.x,(sc.haru.y-h.y)/.6)-h.r)<4){h.hh=1;sc.haruHit(sc.haru.x,sc.haru.y,99)}return h.r>h.max}
-  if(h.k==='tail'){if(h.t===h.tele){h.sx=h.dir>0?-20:AR.W+20;sfx.dash()}if(h.t>h.tele){h.sx+=h.dir*21;if(!h.hit&&Math.abs(P.x-h.sx)<16&&Math.abs(P.y-h.y)<14){if(hurt(12,h.sx,h.y)){h.hit=1;P.stun=30}}if(Math.abs(sc.haru.x-h.sx)<16&&Math.abs(sc.haru.y-h.y)<14)sc.haruHit(sc.haru.x,sc.haru.y,99);shake(1,2)}return h.t>h.tele+30}
+  if(h.k==='tail'){if(h.t===h.tele){h.sx=h.dir>0?-20:AR.W+20;sfx.dash();A.sweep(-h.dir,h.dir,.49,1800,.28)}if(h.t>h.tele){h.sx+=h.dir*21;if(!h.hit&&Math.abs(P.x-h.sx)<16&&Math.abs(P.y-h.y)<14){if(hurt(12,h.sx,h.y)){h.hit=1;P.stun=30}}if(Math.abs(sc.haru.x-h.sx)<16&&Math.abs(sc.haru.y-h.y)<14)sc.haruHit(sc.haru.x,sc.haru.y,99);shake(1,2)}return h.t>h.tele+30}
   if(h.k==='boom'){if(h.t===h.tele){sfx.explode();shake(3,10);burst(h.x,h.y-8,24,['#fff2a8','#ffd23a','#ff9f1a'],2.6,24,2);if(dist(P.x,P.y,h.x,h.y)<h.r)hurt(14,h.x,h.y);return true}return false}
   return true},
  barHit(n,x=110){
@@ -296,7 +303,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.lu.pose='raise';sc.lu.raise=true;sc.bar.on=true;sfx.pulse();POST.wave(60,262,1);
   await sc.shot(sc.lu.x,sc.lu.y-20,2,16,.5,'0,20,30');
   await say('lucios','— Jinichi, tira a garota da linha de fogo. Eu seguro a barreira!','angry');
-  await zoomReset(12);sc.focus=null;await say('lucios','— Garoto, devolva as bolas de fogo! Quando ele erguer a garra, bata nela três vezes.');
+  await zoomReset(12);sc.focus=null;await say('lucios','— Shin! Rebata o fogo contra as escamas da testa. Se ele erguer a garra, acerte três golpes nela.');
   sc.setup3(false);bark('haru','— Olha a luz na barreira! Ele vai acertar ali!',102)
  },
  setup3(fresh){const sc=this;sc.phase=3;
@@ -401,7 +408,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   if(!v.pressed&&v.t===bt+7){v.pressed=true;v.res[v.beat]=false;v.judge={s:'TARDE',t:34,ok:false};sfx.judge(false)}
   if(v.judge&&--v.judge.t<=0)v.judge=null;
   if(v.t>=v.per){v.beat++;v.t=0;v.pressed=false;v.per=Math.max(38,66-v.beat*3);if(v.beat>=N){v.done=true;A.stop('core');G.riskShow=false}}},
- async awaken(){const sc=this,n=sc.voto.n;G.stats.voto=2+n*.4;hint('');sc.baseHint='';
+ async awaken(){const sc=this,n=sc.voto.n;G.hud=false;G.stats.voto=2+n*.4;hint('');sc.baseHint='';
   A.stopAll();MUS.hush(2000,false);await sc.shot(P.x,P.y-14,2,16,.7,'0,0,0');
   for(let i=0;i<26;i++){sc.gray=i/26;await wait(1)}
   for(const g of[19,27]){sfx.heart();shake(.6,6,0,1);await wait(g)}
@@ -417,25 +424,13 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   if(shibuya().map&&shibuya().saved.includes('st3')){
    sc.echo={id:'st3',x:P.x+22,y:P.y,t:0};await say('st3:SOUTA','— Eu guardei um lugar pra você.')
   }
-  sc.echo=null;flash('#ecdfff',.35);sc.gray=0;
-  /* 3. a carne racha em luz: rachaduras, escombros subindo, a câmera fecha no peito */
-  MUS.unhush(.4);MUS.state('ruin',.3);sfx.violet(.7);A.loop('core');
-  for(let i=0;i<90;i++){sc.crk=i/90;if(i%10===0){sfx.heart();shake(1+i/30,8,0,1)}if(i%3===0)sc.lift.push({x:P.x+rnd(-90,90),y:P.y+rnd(-20,30),vy:-rnd(.2,.6),i:(Math.random()*6)|0,r:rnd(-.05,.05),a:0});if(i===50)sc.shot(P.x,P.y-12,3,30,.85,'40,0,70');await wait(1)}
-  MUS.sting();sfx.beat(12);await wait(24);sfx.violet(1.4);sfx.explode();
-  /* 4. o grito: coluna violeta, anéis, ele se levanta com os olhos acesos */
-  sfx.scream();sc.col=1;if(D.arm)(async()=>{for(let i=0;i<14;i++){D.arm&&(D.arm.lift+=12);await wait(1)}})();sc.dome=0;for(let k=0;k<5;k++)sc.rings.push({x:P.x,y:P.y-10,r:6+k*10,max:200,c:k%2?'#b45cff':'#ffffff'});
-  P.lie=false;P.lieR=null;P.eyesV=true;P.pose=null;P.sq=-1;P.weapon=false;
-  POST.wave(P.x,P.y,2.1);flash('#f7caff',RM?.06:.47);shake(6,25,0,1);A.stop('core');await sc.shot(P.x,P.y-30,1,14,.4,'30,0,50');
-  for(const c of sc.covers)if(!c.dead&&c.k==='c'){c.hp=1;sc.hitCover(c)}
-  sc.crk=0;sc.lift=[];D.arm=null;D.armTop=false;D.gone=false;D.tx=239;D.ty=148;
-  Object.assign(sc.haru,{lie:false,pose:'crouch',shiver:true,hidden:false});
-  sc.col=0;sc.focus=null;shoveTo(174,287,19);await zoomReset(19);
+  await Despertar.wake(sc);
   await say('lucios','— Esse brilho... Ele está gastando a própria Tensão Vital!','shock');
   await narr('Golpeie para manter a Tensão. Rebata as esferas ou golpeie a garra três vezes. Quando a cabeça baixar, lance a Esfera com '+(TOUCH?'o botão de poder':'C')+'. Custa 50 de Tensão Vital.');
   sc.start4(n)
  },
  start4(n){
-  const sc=this;sc.phase=4;sc.comboTurn=0;sc.vn=n;P.eyesV=true;G.prog.vow=P.awakeMul=2+n*.4;P.ten=100;
+  const sc=this;sc.phase=4;G.hud=true;sc.comboTurn=0;sc.vn=n;P.eyesV=true;G.prog.vow=P.awakeMul=2+n*.4;P.ten=100;
   Object.assign(P,{lie:false,lieR:null,pose:null,dead:false,weapon:false,atkT:0,dashT:0,guard:false,chg:0,risk:0});
   sc.covers.filter(c=>c.k==='c').forEach(c=>{c.dead=true;c.hp=0});sc.solids=sc.solids.filter(s=>!s.cover?.dead);
   G.climax=true;G.climaxBar='ten';G.tenLabel='×'+P.awakeMul.toFixed(1);sc.hz=[];sc.finaleOn=0;
@@ -444,7 +439,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
  },
  async finale(){
   const sc=this;if(sc.finaleOn)return;
-  sc.finaleOn=1;G.cut=true;sc.hz=[];WP=null;G.bossBar=null;sc.speedMul=1;G.hitstop=6;
+  sc.finaleOn=1;G.cut=true;G.hud=false;sc.hz=[];WP=null;G.bossBar=null;sc.speedMul=1;G.hitstop=6;
   G.slow=Math.max(G.slow,20);P.guard=false;P.atkT=0;P.dashT=0;P.moving=false;
   const side=P.x<D.x?-1:1,cx=D.hx+side*23,cy=D.hy+24;
   sc.lostSide=side;D.armTop=true;D.arm={tx:cx,ty:cy+32,lift:32,side,big:2};
@@ -459,9 +454,14 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   const sx=D.x,sy=D.y;
   await sc.shot(280,144,1,16,.3);
   for(let j=0;j<=32;j++){const k=ease(j/32);D.x=sx+(280-sx)*k;D.y=sy+(92-sy)*k;await wait(1)}
-  D.fly=true;D.vy=1.55;P.pose='guard';
-  for(let j=0;j<45;j++){sc.crack=1-j/45;if(j%8===0)chunks(280+rnd(-66,66),160,7);await wait(1)}
-  D.fly=false;D.alive=false;sc.crack=0;sc.crater=true;sc.en=[];sc.covers=[];sc.solids=[];
+  // O Executor tenta ganhar altura. O núcleo se rompe dentro do enquadramento.
+  D.fly=true;D.vy=.58;P.pose='guard';sfx.crack();
+  for(let j=0;j<21;j++){sc.crack=1-j/44;if(j%8===0)chunks(280+rnd(-66,66),160,7);await wait(1)}
+  sc.shatter={x:Math.round(D.x),y:Math.round(D.y)+28,start:G.t};
+  D.fly=false;D.alive=false;G.hitstop=5;POST.wave(D.x,D.y+24,2.1);
+  flash('#ffe094',RM?.08:.38);sfx.explode();A.sweep(-.9,.9,.76,1250,.27);
+  for(let j=0;j<28;j++){sc.crack=.52*(1-j/28);await wait(1)}
+  sc.crack=0;sc.crater=true;sc.en=[];sc.covers=[];sc.solids=[];
   POST.wave(280,161,2);sfx.snap();sfx.crack();sfx.boom();shake(5,23,0,-1);
   for(let i=0;i<7;i++)chunks(280+rnd(-84,84),165,12);
   A.stopAll();MUS.stop(.5);P.pose=null;sc.focus=P;
@@ -472,11 +472,13 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   await sc.shot(P.x,P.y-24,2,28,.58,'20,0,40');sfx.heart();await wait(24);
   await sc.shot(P.x,P.y-31,3,24,.65,'20,0,40');sfx.violet(1);
   await banner('NÚCLEO EXPONENCIAL',108,true);await zoomReset(20);
-  G.climax=false;go(G.practice?'title':'epi',{})
+  G.climax=false;go(G.practice&&!shibuya().demo?'title':'epi',{})
  },
 
  draw(){const sc=this;worldBegin();drawArena(sc);
-  if(D.alive)Regalia.beast(sc);
+  Despertar.dust(sc);
+  if(D.alive){Regalia.beast(sc);Despertar.breath(sc)}
+  Despertar.scaleBits(sc);Despertar.burstArt(sc);
   TELE.mark(yardTele,sc);
   if(sc.fall)for(const f of sc.fall){
    if(f.t<0)continue;
@@ -505,23 +507,14 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
    if(sc.haru.down&&!sc.haru.hidden){const h=sc.haru;ctx.strokeStyle='#2a2440';ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y-20,13,0,6.3);ctx.stroke();ctx.strokeStyle='#ffae5e';ctx.beginPath();ctx.arc(h.x,h.y-20,13,-1.57,-1.57+6.28*(h.lift||0));ctx.stroke()}
 
   drawEnemyProj(sc);
+  CombateMeiryo.falling(sc);
   for(const h of sc.hz)if(h.k==='fb'&&h.t>=0&&h.init)Executor.drawOrb(h);
   for(const r of sc.rings){ctx.strokeStyle=r.c;ctx.globalAlpha=1-r.r/r.max;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.7,0,0,6.3);ctx.stroke();ctx.globalAlpha=1}
-  const v=sc.voto;
-  if(sc.crk>0){ctx.strokeStyle='#d690ff';ctx.lineWidth=1;for(let i=0;i<14;i++){const an=i/14*6.28+.3,L=sc.crk*(50+(i*37)%40);let x=P.x,y=P.y;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<=5;k++){x=P.x+Math.cos(an+Math.sin(k*1.7+i)*.3)*L*k/5;y=P.y+Math.sin(an+Math.sin(k*1.7+i)*.3)*L*k/5*.55;ctx.lineTo(x,y)}ctx.stroke()}ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';glow(P.x,P.y-10,30+sc.crk*30,'#b45cff',.5*sc.crk);ctx.globalCompositeOperation='source-over'}
+  Despertar.current(sc);
   for(const l of sc.lift){ctx.save();ctx.globalAlpha=l.a;ctx.translate(Math.round(l.x),Math.round(l.y));ctx.rotate(G.t*l.r);ctx.drawImage(PROP.chunk[l.i],-6,-6);ctx.restore()}ctx.globalAlpha=1;
-  if(sc.col){
-   const {line,px}=LUZ;ctx.save();ctx.globalCompositeOperation='lighter';
-   for(let i=0;i<24;i++){
-    const x=P.x+Math.sin(i*4+G.t*.075)*(i+1),y=P.y-(G.t*5+i*29)%170;
-    line(x,P.y-4,x+Math.sin(i)*6,0,i<5?5:2,i%3?'#a836fa':'#ffe4ff',i<5?.58:.3);
-    px(x-1,y,3,17,'#e6afff')
-   }
-   ctx.restore()
-  }
   Esfera.draw(sc);
   drawPts();
-  const lights=[{x:P.x,y:P.y-20,r:70,a:.6}];
+  const v=sc.voto,lights=[{x:P.x,y:P.y-20,r:70,a:.6}];
   if(sc.sphere){const o=sc.sphere;lights.push({x:o.x,y:o.y,r:54+o.r*3,a:.92,c:'#bc81ff',ca:.38})}
   if(!sc.crater)for(const[x,y]of FIRES)lights.push({x,y:y-8,r:69,a:.96,c:'#ff721d',ca:.32+.06*Math.sin(x+G.t*.16)});if(D.alive)lights.push({x:D.hx,y:D.hy,r:110,a:.8,c:'#ffd23a',ca:.18},{x:D.x,y:D.y,r:130,a:.6});if(sc.crack)lights.push({x:280,y:10,r:180,a:.7,c:'#ffd23a',ca:.15});if(sc.bar.on)lights.push({x:110,y:250,r:90,a:.6,c:'#7fe0ff',ca:.15});if(P.eyesV)lights.push({x:P.x,y:P.y-30,r:80,a:.8,c:'#9d4eff',ca:.16});if(P.risk>40&&!P.necro)lights.push({x:P.x,y:P.y-18,r:30+P.risk*.4,a:.8,c:P.risk>=76?'#ff4a8a':'#b45cff',ca:.08+P.risk/500});if(v&&!v.done)lights.push({x:P.x,y:P.y-10,r:40+v.n*8,a:1,c:'#b45cff',ca:.2+v.n*.04});for(const e of sc.en)lights.push({x:e.x,y:e.y-12,r:28,a:.6,c:'#ffb02a',ca:.1});
   lighting(sc.crater?'rgba(16,8,30,.5)':'rgba(24,8,10,.42)',lights);viewBegin();fogLayer(G.t*.2,VIEW.h*.55,.16,96);

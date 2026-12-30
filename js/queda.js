@@ -167,10 +167,10 @@ const Queda=(()=>{
   cine((t,w,h)=>{sky(t,w,h,k(t,16,62));ctx.drawImage(school(false),F(w/2)-260,F(h*.67));vign(w,h,.55)},{z});
   await wait(17);sfx.warn();await wait(13);sfx.crack();shake(2,24);await wait(38);sfx.rift();await wait(26);
   cine(STAGE.eye,{fade:4});await wait(20);sfx.roar();shake(3,22);await wait(31);
-  if(shibuya().freeze||shibuya().river)await say('hakkai','— Aquela sombra...','shock');
+  if(shibuya().freeze||shibuya().river)await say('hakkai','— Era isso que passou na janela...','shock');
   cine(STAGE.entrance,{z,fade:2});sfx.roar();await wait(44);
   cine(facade,{z,fade:2});await wait(48);sfx.boom();sfx.rubble();shake(7,24,0,1);await wait(28);sfx.glass();await wait(18);sfx.fire();await wait(42);
-  flash('#ffe1a3',.84);sfx.glass();await cineEnd(5);
+  flash('#ffe1a3',RM?.13:.78);sfx.glass();sc.panGlass=false;camSnap(sc,P.x,P.y-40);await cineEnd(5);
   sc.chuva=G.t;sc.teacher.pose='reach';P.pose='guard';shake(4,23);
   for(const a of sc.cls)if(!a.hidden)a.pose='crouch';
   await wait(21);await say('teacher:PROF. MORI','— Pro corredor, junto à parede! Ren, pega a caixa da enfermaria!');
