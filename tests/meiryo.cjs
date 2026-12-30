@@ -12,7 +12,7 @@ if(typeof G==='undefined'){
  async function frames(n,choice=0){
   for(let i=0;i<n;i++){
    if(dlg.on){if(dlg.ch)dlg.ch.sel=choice;pressed.atk=true}
-   if(G.scene.drill?.t===51)pressed.atk=true;
+   if((G.tutDone&&G.tutT>40)||G.scene.drill?.t===51)pressed.atk=true;
    step();await Promise.resolve()
   }
  }
@@ -58,13 +58,19 @@ if(typeof G==='undefined'){
  check(s.circuit===(alt?'voice':'lamp'),'bateria');shot('jinichi');
  await use('Voltar ao pátio');await use('Voltar à recepção');await use('Voltar a Shibuya');
  check(G.name==='cidade'&&P.y===G.scene.doors.find(d=>d.id==='school').land,'portão');
+ await street('gallery');check(G.scene.door.id==='gallery','galeria');
+ for(const x of [236,190,282]){at(x,97);pressed.atk=true;await frames(220)}
+ check(s.radio,'sintonizar os rádios na galeria aberta');
+ at(G.scene.exit.x,G.scene.exit.y);pressed.atk=true;await frames(8);
  await street('torii');check(G.scene.id==='lane','escadaria');
+ await use('Subir ao santuário');check(G.name==='cidade'&&!blocked(P.x,P.y,G.scene),'desembarque no templo');
+ await street('shrine');at(238,91);pressed.atk=true;await frames(50);check(G.scene.id==='lane','acesso no templo');
  await use('Descer para o torii');check(G.name==='cidade'&&!blocked(P.x,P.y,G.scene),'voltar do torii');
  await street('school',45);await use('Subir para o segundo andar',260);
  check(G.name==='school','escada');await use('Entrar na sala 2-B',220);
- await use('Sentar na sua carteira',670);check(G.scene.blackout,'apagão');
+ await use('Sentar na sua carteira',670);check(s.call==='window','aviso antes do impacto');check(G.scene.blackout,'apagão');
  await use(alt?'Destravar a porta':'Proteger os colegas',1290);
- check(G.scene.escape2B&&readCampaign()?.arg.broken,'controle na 2-B');shot('escape');
+ check(G.scene.escape2B&&readCampaign()?.arg.broken,'controle na 2-B');check(!G.scene.escape2B.girl.hidden&&G.scene.escape2B.girl.x===268,'Yui no centro');shot('escape');
  await use('Ajudar Yui a levantar',101);check(G.scene.escape2B.following,'resgate');
  start(readCampaign());await frames(32);
  check(G.scene.escape2B?.following&&shibuya().circuit===s.circuit,'retomar com Yui');
@@ -74,11 +80,23 @@ if(typeof G==='undefined'){
  await frames(145);check(dist(P.x,P.y,210,281)<10&&dist(G.scene.escape2B.girl.x,G.scene.escape2B.girl.y,210,281)<48,'escolta na sala');
  pressed.atk=true;await frames(510);check(G.name==='corridor'&&shibuya().helped2B,'sair com Yui');
  check(!shibuya().saved.length,'a escolta não resolve os resgates do corredor');
- Guia.open();inspect(true);pick('Fechar');
+ check(!G.paused&&!G.tutDone,'fechar guia de combate');Guia.open();inspect(true);pick('Fechar');
  const ck=localStorage.getItem(MORNING_SAVE);
  for(const name of ['meiryo','impacto']){
   G.skipTraining=false;location.search='?treino='+name;go('title');await frames(570);
   check(G.practice&&shibuya().openCity&&(name==='meiryo'?G.scene.id==='lobby':G.scene.blackout),'atalho '+name);
+  if(name==='impacto'){
+   await use('Observar a luz',1320);
+   check(G.scene.escape2B&&!G.scene.escape2B.girl.hidden,'evacuação direta');
+   await use('Sair para o corredor',110,0);check(G.name==='classroom','voltar para ajudar');
+   await use('Sair para o corredor',512,1);check(G.name==='corridor'&&shibuya().helped2B===false,'Mori assume resgate')
+  }else{
+   await use('Subir para o segundo andar',270);await use('Entrar na sala 2-B',140);
+   await use('Sentar na sua carteira',45,1);check(!G.scene.blackout,'cancelar início da aula');
+   const desk=G.scene.ints.find(i=>i.label==='Sentar na sua carteira');
+   at(desk.x,desk.y);pressed.atk=true;await frames(35);await frames(560,1);
+   check(shibuya().call==='stairs'&&G.scene.blackout,'aviso pelo telefone')
+  }
   go('title');check(localStorage.getItem(MORNING_SAVE)===ck,'treino alterou o save')
  }
  console.log(process.argv[2],'OK · portões, foto, planta, turma, alarme, evacuação, save, treinos');process.exit()

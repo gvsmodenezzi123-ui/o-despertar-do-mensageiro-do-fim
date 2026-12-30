@@ -142,7 +142,7 @@ const Cidade=(()=>{
   if(Y>1738&&y<1847){
    // A viga fica acima da calçada e perde opacidade durante a passagem.
    const rail=1806,lead=sc.shot?sc.shot.lead:R((t*1.67+1370)%3830)-530;
-   const a=clamp((abs(P.y-1804)-42)*.039,.22,1);
+   const a=sc.shot?1:clamp((abs(P.y-1804)-42)*.039,.22,1);
    for(let i=0;i<3;i++){
     const u=lead-i*165;if(u>X||u+164<x)continue;
     ctx.globalAlpha=P.x>u-10&&P.x<u+174?a:1;
@@ -407,7 +407,7 @@ const Cidade=(()=>{
   try{await prepare()}catch{if(sc===G.scene){back();toast('Cidade indisponível. Tente novamente.')}return}
   if(sc!==G.scene||!G.paused||G.menu)return;
   const s=shibuya(),i=id=>city.points.findIndex(p=>p.id===id);
-  const gate=Guia.locationId()==='court'&&s.sketch?'lateral':'school';
+  const gate=Guia.locationId()==='lane'?'torii':Guia.locationId()==='court'&&s.sketch?'lateral':'school';
   Mapa.open({city,origin:city.points[i(gate)],groups,inRoom:false,teaching:false,
    initial:Math.max(0,i(s.outside||gate)),remember:()=>{},extras:[],
    close:back,diary:(route,returnMap)=>Celular.journal(Casos.page,route,returnMap),

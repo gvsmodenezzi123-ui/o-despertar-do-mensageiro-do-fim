@@ -237,6 +237,30 @@ const MeiryoArt=(()=>{
    }
   }
   if(id==='lobby'){
+   // Tapete do portão até a escada e o brasão de Meiryo no mosaico do saguão.
+   const x=280,y=221;
+   b(x-39,148,78,182,ink);b(x-37,149,74,181,'#73334d');
+   for(const s of [-1,1]){
+    b(x+s*35,149,2,181,gold);b(x+s*30,149,1,181,'#cf785f');
+    for(let j=153;j<327;j+=5)b(x+s*33,j,2,2,cream)
+   }
+   for(let j=151;j<330;j+=4)b(x-29,j,59,1,'#481d372c');
+   for(const [rx,ry,c] of [[59,44,ink],[57,42,gold],[55,40,cream],[54,39,'#30334d'],[49,35,'#ae724f'],[48,34,'#2d3457']])disk(x,y,rx,ry,c);
+   disk(x,y-4,11,10,'#da7446');disk(x,y-6,10,8,'#f7ac5a');
+   for(const s of [-1,1]){
+    for(let j=0;j<25;j++){
+     const z=Math.floor(j*.42);
+     b(x+j*s,y+4-z,1,13,'#b67648');
+     b(x+j*s,y+2-z,1,11,j%5===0?'#df9a52':'#ffdc8c');
+     b(x+j*s,y+2-z,1,2,cream)
+    }
+    for(let j=0;j<5;j++){
+     const u=x+s*(29+Math.floor(Math.sin(j*.7)*6)),v=y+12-j*6;
+     line(u,v,u+s*3,v-3,gold,2);line(u,v,u-s*2,v-4,'#ebad6c')
+    }
+    for(let j=0;j<3;j++)b(x+s*(7+j*4),y-19+j*2,2,2,cream)
+   }
+   b(x,y+5,1,13,'#784654');
    for(const x of [151,351])flowers(x,134,32,22);
    for(let i=0;i<5;i++){
     const x=78+8*i;
@@ -247,6 +271,32 @@ const MeiryoArt=(()=>{
    for(let x=374;x<529;x+=51){
     panel(x,87,48,36,'#795451',gold);
     for(let j=0;j<7;j++){panel(x+4+6*j,93,6,18,'#685345','#ccb98c');b(x+6+6*j,95,2,11,'#dfa563')}
+   }
+  }
+  if(id==='service'){
+   // Conduítes de cobre do banco de baterias no abrigo de manutenção.
+   for(let i=0;i<3;i++){
+    const u=347+7*i,v=59-6*i;
+    line(306,v,u,v,ink,5);line(u,v,u,107,ink,5);
+    line(307,v+1,u+1,v+1,'#95564a',3);line(u+1,v+1,u+1,107,'#95564a',3);
+    line(u+1,v+1,u+1,107,'#e89662');line(307,v+1,u+1,v+1,'#e89662');
+    panel(u-1,72,7,6,'#676274')
+   }
+   for(let i=0;i<2;i++){
+    const u=372+25*i;
+    panel(u,83,24,29,'#384055','#939eb2');
+    disk(u+11,94,8,8,ink);disk(u+11,94,7,7,'#f0d4a2');
+    line(u+11,94,u+8+i*8,90,'#8c3a42',2);b(u+5,105,13,2,'#da6845')
+   }
+  }
+  if(id==='court'){
+   for(const s of [-1,1])for(let i=0;i<10;i++){
+    const u=274+s*(81+i*6),v=278-i*9;
+    line(u,v,u-s*3,v+7,'#635867',3);
+    line(u+1,v,u-s*3+1,v+6,'#cdc1a0',2)
+   }
+   for(let j=0;j<4;j++){
+    const w=39+j*4;panel(464-w,126+j*5,w*2,6,'#715968','#ecbd93')
    }
   }
   if(gym||id==='service'){

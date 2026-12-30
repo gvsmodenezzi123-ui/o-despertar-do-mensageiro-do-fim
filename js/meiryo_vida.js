@@ -1,6 +1,6 @@
 // Rotinas e preparativos da manhã. O progresso é do bairro, os atores são da sala.
 const MeiryoVida=(()=>{
- const {round:R,sin}=Math;
+ const {round:R,floor:F}=Math;
  function leave(sc,a,x,y,delay){
   wait(delay).then(async()=>{
    if(sc!==G.scene||!sc.actors.includes(a))return;
@@ -9,8 +9,8 @@ const MeiryoVida=(()=>{
  }
  function welcome(sc){
   const s=shibuya();
-  sc.lucios=npcObj(sc,'lucios',s.metPair?172:223,s.metPair?252:251,{face:'s'});
-  if(!s.metPair)sc.jin=npcObj(sc,'jinichi',338,253,{face:'s',flip:true});
+  sc.lucios=npcObj(sc,'lucios',s.metPair?172:205,s.metPair?252:239,{face:'s'});
+  if(!s.metPair)sc.jin=npcObj(sc,'jinichi',351,245,{face:'s',flip:true});
   sc.juniors=[npcObj(sc,Moradores.key(221),138,273),npcObj(sc,Moradores.key(222),156,281)];
   sc.ints.push({a:sc.lucios,r:24,label:'Ensaio com Lúcios',fn:()=>rehearse(sc,s)});
   for(const [i,a] of sc.juniors.entries()){
@@ -24,7 +24,7 @@ const MeiryoVida=(()=>{
   leave(sc,sc.kuroMorning,451,143,27);
   leave(sc,sc.haruMorning,278,145,52);
   walkTo(sc.lucios,172,252,1.25);
-  toast('2-B pela escada central · C ou pausa para o mapa')
+  Missoes.refresh();toast(TOUCH?'Escada central · mapa na pausa':'Escada central · C abre a planta')
  }
  async function rehearse(sc,s){
   if(s.drill)return say('lucios','— A Mei vai pela faixa, o Riku cuida da porta. Pode ir, Shin. Eu fico com eles.');
@@ -55,6 +55,25 @@ const MeiryoVida=(()=>{
   if(c!==0&&c!==1)return;
   s.circuit=c?'voice':'lamp';talkOnce('emergencyPower',10);sfx.ok();await wait(14);
   await say('jinichi',c?'— Quando ouvir a minha voz, olhe pro chão. A luz aparece antes da queda.':'— Siga a faixa azul. Se a fumaça subir, procure a luz perto do chão.')
+ }
+ // O aviso das 8h30 altera a posição de Yui ou dos calouros no saguão.
+ async function call(sc,s){
+  for(const a of sc.cls)a.shiver=false;
+  await say('haru',s.casos?.channel==='school'?'— A Chie disse que isso ia acontecer. Shin, olha a hora da mensagem.':
+   s.radio?'— É o mesmo ruído da gravação que você me mostrou.':'— Shin... seu celular tá tocando. O meu também.');
+  sfx.phone();await wait(15);
+  await say('hakkai',s.home?.reply==='dream'?'— É o meu número de novo. Haru, no sonho foi aqui que o vidro estourou.':'— O número que ligou pra Haru de madrugada... tá ligando pra sala inteira.');
+  const k=await choose(['Afastar a turma das janelas','Mandar Kuro avisar o térreo'],'A chamada das 8h30');
+  if(k===0){
+   s.call='window';
+   await say('hakkai','— Yui, sai da janela! Pessoal, pro meio da sala!');
+   await Promise.all([walkTo(sc.cls[3],268,193,1.82),walkTo(sc.cls[4],213,232,1.75)]);
+   await say('teacher:PROF. MORI','— Todos para o corredor entre as carteiras. Abaixem a cabeça!')
+  }else{
+   s.call='stairs';sc.kuro.pose='reach';sfx.phone();
+   await say('kuro',s.drill?'— A Mei respondeu. Eles viram as luzes do ensaio!':'— A Mei atendeu! Pedi pra ela tirar o primeiro ano da escada.');
+   sc.kuro.pose=null
+  }
  }
  function enter(name,sc,arg){
   sc.campusLife=null;
@@ -117,12 +136,10 @@ const MeiryoVida=(()=>{
    if(d.id==='court'&&!s.trainPrint)cue(sc.actors.find(a=>a.id==='st2'));
    if(d.id==='gym'&&!s.volley)cue(sc.kuro);
    if(d.id==='roof'&&!s.roof)cue(sc.friend);
-   if(d.id==='classroom')Missoes.marker({x:sc.hseat.x,y:sc.hseat.y+16},'!');
-   if(d.id==='school')Missoes.marker({x:781,y:115},'!');
-   if(d.id==='lobby')Missoes.marker({x:277,y:147},'!')
+   Planta.guide()
   }
   if(sc.drill){
-   const a=sc.drill,x=R(cam.x)+Fhalf(VIEW.w),y=R(cam.y)+39,span=[14,11,9][a.n]||9;
+   const a=sc.drill,x=R(cam.x)+F(VIEW.w/2),y=R(cam.y)+39,span=[14,11,9][a.n]||9;
    box(ctx,x-69,y-4,138,35,'#14172d',cream);
    label(ctx,'SINAL '+(a.n+1)+'/3  ·  '+(TOUCH?'AÇÃO':'Z')+' NO VERDE',x,y+2,white,'c');
    ctx.fillStyle='#565073';ctx.fillRect(x-52,y+16,104,7);
@@ -131,6 +148,5 @@ const MeiryoVida=(()=>{
   }
   ctx.restore()
  }
- function Fhalf(a){return Math.floor(a/2)}
- return {enter,tick,draw,welcome,depart}
+ return {enter,tick,draw,welcome,depart,call}
 })();

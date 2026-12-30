@@ -10,7 +10,12 @@ const Passagens=(()=>{
  }
  function route(id){
   const s=shibuya();
-  s.outside=id;s.track=Guia.locationId()==='court'&&s.sketch?'garden':'street';
+  s.outside=id;
+  if(Guia.locationId()==='lane'){
+   delete s.track;Manha.save();G.paused=false;releaseControls();
+   toast('A rota começa ao sair da escadaria.');return
+  }
+  s.track=Guia.locationId()==='court'&&s.sketch?'garden':'street';
   Manha.save();G.paused=false;releaseControls();
   toast(s.track==='garden'?'Use o portão do jardim.':'Saia pela recepção para seguir a rota.')
  }
@@ -20,8 +25,8 @@ const Passagens=(()=>{
   const dest={school:{school:true},lateral:{x:1141,y:419},torii:{x:841,y:379},shrine:{x:841,y:257}};
   return Cidade.campaign({...dest[id],target,night:s.evening})
  }
- function enter(sc,id,way){
-  const s=shibuya();Vida.remember(sc);s.evening=!!CidadeLuz.target;
+ function enter(id,way){
+  const s=shibuya();Vida.remember(SCN.cidade);s.evening=!!CidadeLuz.target;
   if(id==='court'&&s.trainPhoto)s.track='court';
   Campus.goTo(id,way)
  }
@@ -32,11 +37,11 @@ const Passagens=(()=>{
    if(dist(P.x,P.y,p.x,p.y)>21||!Passos.clear(sc,P.x,P.y,p.x,p.y))return false;
    talk(sc,what,fn);return true
   }
-  if(s.sketch&&action('lateral','Entrar no pátio de Meiryo',()=>enter(sc,'court',C1WAY.courtGate)))return true;
+  if(s.sketch&&action('lateral','Entrar no pátio de Meiryo',()=>enter('court',C1WAY.courtGate)))return true;
   if(s.sketch&&!s.trainPhoto&&action('vao1264','Enquadrar o trem',()=>{
    sc.shot={lead:RM?1183:1014,t:0};P.moving=false;P.pose='reach';P.face='u';hint('');sfx.blip()
   }))return true;
-  return action('torii','Subir a escadaria',()=>enter(sc,'lane',C1WAY.laneBack))
+  return action('torii','Subir a escadaria',()=>enter('lane',C1WAY.laneBack))
  }
  function shoot(sc){
   const a=sc.shot;a.t++;
@@ -80,7 +85,7 @@ const Passagens=(()=>{
    });return true
   }
   if(id==='shrine'&&dist(P.x,P.y,238,91)<30)
-   return interact('Descer ao torii',()=>enter(sc,'lane',C1WAY.laneUp));
+   return interact('Descer ao torii',()=>enter('lane',C1WAY.laneUp));
   if(id==='gallery'){
    const r=radios.find(a=>dist(P.x,P.y,a.x,97)<23);
    if(r)return interact('Rádio · '+r.name,()=>c1Tune(r))

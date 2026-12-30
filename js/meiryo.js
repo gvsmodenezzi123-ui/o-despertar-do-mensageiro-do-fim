@@ -6,7 +6,7 @@ const Campus=(()=>{
   const [x,y,dx,dy]=way;
   const it={x,y,r:22,exit:label,way,label,fn:async()=>{
    if(sc.evacuating){toast('Leve os dois até Kuro primeiro');return}
-   await walkTo(P,x+dx,y+dy,2);sfx.door();await fadeTo(1,13);fn()
+   await walkTo(P,x+dx,y+dy,2);sfx.door();await fadeTo(1,13);await fn()
   }};
   sc.ints.push(it);return it
  }
@@ -280,14 +280,14 @@ const Campus=(()=>{
     }
     sc.kuro=person(sc,'kuro',79,222,'Ajudar Kuro',async()=>{
      if(s.children)return say('kuro','— A Mori levou os dois. Destravei a grade da 2-A por aqui. Vai pela Ala B!');
-     await say('kuro',s.drill?'— Os dois repetiram o sinal que vocês ensaiaram. Estão na faixa! Traz eles até mim!':s.bairro?.power===31?'— O alarme do rio avisou a turma! Dois alunos pararam perto da escada. Traz eles até mim!':'— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
+     await say('kuro',s.drill?'— Os dois repetiram o sinal que vocês ensaiaram. Estão na faixa! Traz eles até mim!':s.call==='stairs'?'— A Mei atendeu a ligação. Eles saíram da escada, estão perto da faixa. Traz os dois!':s.bairro?.power===31?'— O alarme do rio avisou a turma! Dois alunos pararam perto da escada. Traz eles até mim!':'— Dois do primeiro ano no fundo, atrás dos armários! Se eu soltar a porta ela cai.');
      await say('hakkai',s.breakfast?'— Igual ao seu irmão, lembra? Vou pedir pra eles me guiarem.':'— Segura aí. Vou trazer os dois.');
      s.search=true;obj('Procure os dois alunos à direita')
     },{pose:'reach',dirty:true});
     if(!s.children){
-     const early=s.bairro?.power===31||s.drill;
-     sc.kids=[npcObj(sc,'ped0',early?335:471,early?215:166,{pose:'crouch'}),npcObj(sc,'ped4',early?355:492,early?215:162,{pose:'crouch'})];
-     const it=task(sc,early?345:475,early?219:174,'Chamar os dois alunos',async()=>{
+     const early=s.bairro?.power===31||s.drill||s.call==='stairs',cx=s.drill?263:early?345:481;
+     sc.kids=[npcObj(sc,'ped0',cx-10,early?215:166,{pose:'crouch'}),npcObj(sc,'ped4',cx+11,early?215:162,{pose:'crouch'})];
+     const it=task(sc,cx,early?219:174,'Chamar os dois alunos',async()=>{
       await say('hakkai',s.breakfast?'— Preciso de dois guias. Vocês me levam até aquele grandão?':'— O Kuro está segurando o portão. Fiquem atrás de mim.');
       it.off=true;sc.evacuating=true;sc.trace=[];for(const k of sc.kids)k.pose=null;
       obj('Leve as crianças pela parte de baixo até Kuro')
@@ -399,7 +399,7 @@ const Campus=(()=>{
    if(!sc.ruin&&id==='lobby'&&s.openCity){
     MeiryoVida.welcome(sc);
     if(!s.metPair){
-     sc.haruMorning=npcObj(sc,'haru',257,280,{face:'s'});sc.kuroMorning=npcObj(sc,'kuro',310,274,{face:'s',flip:true});
+     sc.haruMorning=npcObj(sc,'haru',245,266,{face:'s'});sc.kuroMorning=npcObj(sc,'kuro',315,272,{face:'s',flip:true});
      G.cut=true;
      (async()=>{
       await wait(18);
@@ -436,7 +436,7 @@ const Campus=(()=>{
  function direction(sc){
   if(sc.period==='ash')return sc.id==='court'?'Lúcios no ginásio · siga quando quiser':'Volte pelo pátio para encontrar Lúcios';
   if(sc.period==='fire')return sc.id==='lobby'?(shibuya().children?'Kuro abriu a 2-A · Ala B a oeste':'Ajude Kuro · Ala B a oeste'):sc.id==='roof'?'Rádio na mochila · escada a leste':'Suprimentos no balcão';
-  return {lobby:'Escada central · 2-B no andar de cima',roof:'Terraço · escada a oeste',gym:'Quadra · converse com Kuro',lane:'Santuário · galeria a leste',court:'Fonte · ginásio ao norte',service:'Manutenção · salas a leste',canteen:'Cantina · recepção a oeste'}[sc.id]
+  return {lobby:'Escada central · 2-B no andar de cima',roof:'Terraço · escada a oeste',gym:'Quadra · converse com Kuro',lane:shibuya().openCity?'Santuário acima · torii ao sul':'Santuário · galeria a leste',court:'Fonte · ginásio ao norte',service:'Manutenção · salas a leste',canteen:'Cantina · recepção a oeste'}[sc.id]
  }
  return {link,task,person,prop,goTo,west,east,up,south,gate,routines,commuter,names,direction}
 })();

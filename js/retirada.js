@@ -29,7 +29,7 @@ const Retirada=(()=>{
   walkTo(souta,372,169,2.25).then(()=>souta.hidden=true);
   walkTo(sc.teacher,193,277,2.35);
   const girl=sc.cls[3];girl.pose='crouch';girl.dirty=true;
-  await say('st3:SOUTA','— Vou cortar a corrente! A Yui ficou junto à janela da direita!');
+  await say('st3:SOUTA',s.call==='window'?'— Vou cortar a corrente! A Yui ficou presa na fileira do meio!':'— Vou cortar a corrente! A Yui ficou junto à janela da direita!');
   if(s.circuit==='voice')await say('jinichi','— A 2-A ainda está ocupada! Quando o teto estalar, saiam de baixo da luz.');
   if(s.circuit==='lamp')await say('hakkai','— A faixa do Jinichi acendeu. Ela leva até a Mori!');
   await wait(18);setup(sc,{});save(sc)
@@ -37,7 +37,8 @@ const Retirada=(()=>{
  function setup(sc,a){
   const girl=sc.cls[3];
   sc.escape2B={girl,t:a.t||0,following:!!a.following,fallen:a.fallen||0,stun:0};
-  girl.x=a.gx??east.x;girl.y=a.gy??east.y;
+  const warned=shibuya().call==='window';
+  girl.hidden=false;girl.x=a.gx??(warned?268:east.x);girl.y=a.gy??(warned?193:east.y);
   girl.pose=a.following?null:'crouch';girl.dirty=true;
   sc.ints=[];sc.blackout=false;sc.campusLife=null;
   const help=Campus.task(sc,girl.x,girl.y,'Ajudar Yui a levantar',async()=>{
@@ -51,7 +52,7 @@ const Retirada=(()=>{
   const door=Campus.task(sc,exit.x,exit.y,'Sair para o corredor',async()=>{
    const d=sc.escape2B,s=shibuya();
    if(!d.following){
-    if(!await choose(['Voltar até Yui','Pedir ajuda à professora e sair'],'Yui ainda está junto à janela da direita.')){
+    if(!await choose(['Voltar até Yui','Pedir ajuda à professora e sair'],s.call==='window'?'Yui ainda está no meio da sala.':'Yui ainda está junto à janela da direita.')){
      G.cut=false;return
     }
     await say('teacher:PROF. MORI','— Eu vou buscá-la! Avise o Kuro que estamos aqui.');
@@ -72,10 +73,10 @@ const Retirada=(()=>{
  }
  function updateGoal(sc){
   const d=sc.escape2B;
-  obj(d.following?'Acompanhe Yui · saída ao sul':'Yui a nordeste · saída ao sul')
+  obj(d.following?'Acompanhe Yui · saída ao sul':shibuya().call==='window'?'Yui no meio da sala · saída ao sul':'Yui a nordeste · saída ao sul')
  }
  // As duas quedas são antecipadas em posições fixas. O entulho baixo só atrasa a passagem.
- const points=[[272,192],[122,225]];
+ const points=[[305,166],[122,225]];
  function tick(sc){
   const d=sc.escape2B;if(!d||G.cut||dlg.on)return;
   const s=shibuya();
@@ -149,7 +150,14 @@ const Retirada=(()=>{
    }
   }
   const d=sc.escape2B;if(!d)return;
-  if(!d.following)Missoes.marker(d.girl,'?');
+  const mark=d.following?exit:d.girl;
+  const visible=mark.x>cam.x+9&&mark.x<cam.x+VIEW.w-9&&mark.y>cam.y+49&&mark.y<cam.y+VIEW.h+29;
+  if(!d.following&&visible)Missoes.marker(d.girl,'?');
+  if(!G.cut&&!visible){
+   const x=R(clamp(mark.x,cam.x+14,cam.x+VIEW.w-15));
+   const y=R(clamp(mark.y-21,cam.y+32,cam.y+VIEW.h-28));
+   MapaArte.badge(ctx,x,y,d.following?'!':'?')
+  }
   if(!RM)for(let i=0;i<36;i++){
    const x=(i*83+R(11*sin(d.t*.023+i)))%420,y=302-((i*53+Ftime(d.t,i))%310);
    px(x,y,1+i%2,2,i%3?'#ffb863':'#ffe68f')

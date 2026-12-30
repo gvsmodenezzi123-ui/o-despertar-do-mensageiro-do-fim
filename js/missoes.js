@@ -129,7 +129,7 @@ const Missoes=(()=>{
   text(sign,x,y+1,'#131528',1,'c',null)
  }
  function draw(sc){
-  if(Casos.measuring)return;
+  if(Casos.measuring||sc.shot)return;
   const a=pins(),q=state();
   for(const p of sc.points){
    if(!a[p.id]||Math.abs(p.x-P.x)>145||Math.abs(p.y-P.y)>135)continue;

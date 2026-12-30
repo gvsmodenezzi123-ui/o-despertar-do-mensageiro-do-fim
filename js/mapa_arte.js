@@ -59,6 +59,9 @@ const MapaArte=(()=>{
   if(line)lines.push(line);return lines
  }
  const icons={
+  terrace:'.....y.yy../.....yyyy../..m..yyy.../.mgm..y..../gmgmg....../..t...sssss/.eee..wwwww/..hhh.usuus/..eee.usuus/..eee.usuus/vvvvvvvvvvv',
+  garden:'.e.......e./.h.......h./.eyyyyyyye./.eyeeeeeye./.h..m.m..h./.h.mgmgm.h./.e..gtg..e./.e..ttt..e./.h.eeeee.h./.h..hhh..h./vvvveeevvvv',
+  lunch:'.........yy/........yy./.......yy../.....yy..../....y....../..ooyooro../.wwwwwwwww./.sbmmmmmbs./..sbbbbbs../...sssss.../....uuu....',
   desk:'..kkkkkkk../.vwwwwwwwv./.vwwbbbwwv./.vwwwwwwwv./.vwwrrrwwv./voeeeeeeeov/oyyyyyyyyyo/.eeoooooee./.vk.....kv./.vk.....kv./uu.......uu',
   art:'.....e...../....eee..w./...eeee.ww./.wwwwwwwv../.wbbwwywv../.wwpggrwv../.wggvvwwv../.yyyyyyyy../..e..e..e../.e...e...e./ee...e...ee',
   relay:'.uuuuuuuuu./uvvvvvvvvvu/uvwwyywwwvu/uvvyywwvvvu/uvyyrrryyvu/uvvvryyvvvu/uvvvryvvvvu/uvvvyvvwvvu/uvvvvvvvvvu/.uuuuuuuuu./..v.....v..',

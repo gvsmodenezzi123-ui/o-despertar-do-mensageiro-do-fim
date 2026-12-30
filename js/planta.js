@@ -4,17 +4,17 @@ const Planta=(()=>{
  const {round:R,floor:F,min,max,abs,sin}=Math;
  // Coordenadas lógicas, nome curto e pictograma. As salas são as mesmas nos dois períodos.
  const morning={
-  library:[18,24,'Biblio','book'],nurse:[54,24,'Saúde','clinic'],club:[91,24,'Artes','art'],
-  classroom:[127,24,'2-B','desk'],roof:[161,24,'Céu','sun'],
+  library:[22,24,'Livros','book'],nurse:[67,24,'Saúde','clinic'],club:[112,24,'Artes','art'],
+  classroom:[157,24,'2-B','desk'],roof:[151,74,'Terraço','terrace'],
   school:[90,68,'2º ANDAR','steps'],service:[155,110,'Ala B','relay'],
-  canteen:[24,108,'Cantina','ramen'],gym:[95,109,'Quadra','quadra'],
+  canteen:[24,108,'Cantina','lunch'],gym:[95,109,'Quadra','quadra'],
   lobby:[37,148,'Saguão','school'],court:[98,148,'Pátio','fonte'],
-  street:[37,189,'Portão','flag'],garden:[98,189,'Jardim','park']
+  street:[37,189,'Portão','flag'],garden:[98,189,'Jardim','garden']
  };
  const incident={
   ren:[21,22,'Ren','clinic'],studio:[65,22,'Artes','art'],souta:[109,22,'Souta','relay'],haru:[155,22,'Haru','flag'],
   corridor:[89,64,'CORREDOR','steps'],sala_2b:[23,73,'2-B','desk'],ala_b:[110,103,'Ala B','relay'],
-  roof:[156,128,'Céu','sun'],lobby:[50,137,'Saguão','school'],canteen:[19,181,'Cantina','ramen'],
+  roof:[154,128,'Terraço','terrace'],lobby:[50,137,'Saguão','school'],canteen:[19,181,'Cantina','lunch'],
   patio_interno:[98,176,'Pátio','fonte'],yard:[154,182,'Ginásio','quadra']
  };
  function active(){
@@ -72,6 +72,45 @@ const Planta=(()=>{
   return G.scene.crise?['ren','studio','souta'].includes(k)&&!done(k,s)||k==='lobby'&&!s.children||k==='canteen'&&!s.meds:
    ({lobby:!s.drill,service:!s.circuit,canteen:!s.breakfast,gym:!s.volley,roof:!s.roof,
     nurse:!s.given&&(!s.ren||s.bird),club:s.ren&&!s.bird,court:!s.trainPrint,library:s.radio&&!s.map})[k]
+ }
+ // Saída de cada ambiente, na mesma posição usada pelas interações.
+ const doors={
+  lobby:{school:Campus.up,court:Campus.east,street:Campus.south,canteen:[451,138]},
+  court:{lobby:Campus.west,garden:C1WAY.courtGate,service:Campus.east,gym:Campus.gate},
+  canteen:{lobby:Campus.south},gym:{court:Campus.south},roof:{school:Campus.west},
+  service:{school:C1WAY.maintenance,court:Campus.west},
+  school:{lobby:C1WAY.school,service:[860,233],roof:[962,181],library:[141,112],
+   nurse:[351,112],club:[561,112],classroom:[781,112]},
+  classroom:{school:C1WAY.classroom}
+ };
+ let last='',way=[];
+ function route(at,to){
+  const key=[at,to,!!shibuya().sketch].join('/');
+  if(key!==last){last=key;way=Guia.path(at,to,graph())}
+  return way
+ }
+ function guide(){
+  const s=shibuya(),at=here(),to=s.track||'classroom';
+  if(!morning[at]||G.scene.crise)return;
+  const next=route(at,to)[1],door=doors[at]?.[next];
+  let x,y;
+  if(door)[x,y]=door;
+  else if(at==='classroom'&&to===at){x=G.scene.hseat.x;y=G.scene.hseat.y+14}
+  else if(G.name==='room'&&next){x=G.scene.mapW/2;y=G.scene.mapH-12}
+  else return;
+  const left=R(cam.x),top=R(cam.y),right=left+VIEW.w,bot=top+VIEW.h;
+  const u=clamp(R(x),left+12,right-12),v=clamp(R(y)-31,top+27,bot-30);
+  if(u===x&&v===R(y)-31){
+   badge(ctx,u,v+(RM?0:R(sin(G.t*.08))),to==='classroom'?'!':'?');return
+  }
+  // Fora do enquadramento, uma seta aponta só até a próxima porta.
+  const dx=x-u,dy=y-31-v,angle=abs(dx)>abs(dy)?dx>0?0:Math.PI:dy>0?Math.PI/2:-Math.PI/2;
+  ctx.save();ctx.translate(u,v);ctx.rotate(angle);
+  for(let i=-4;i<=4;i++){
+   const z=3-abs(i);fill(ctx,z-2,i-1,6,3,dark)
+  }
+  for(let i=-4;i<=4;i++)fill(ctx,2-abs(i),i,3,1,to==='classroom'?cream:mint);
+  ctx.restore()
  }
  function hud(){
   const s=shibuya(),fire=G.scene.crise,at=here(),field=fire?'escape':'track';
@@ -151,7 +190,8 @@ const Planta=(()=>{
    if(!shown()||e.button>0)return;
    e.preventDefault();e.stopPropagation();
    const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*v.layout.w/r.width,y=(e.clientY-r.top)*v.layout.h/r.height;
-   const near=v.hit.find(h=>abs(x-h.x)<=h.w&&abs(y-h.y)<=16);
+   const near=v.hit.filter(h=>abs(x-h.x)<=h.w&&abs(y-h.y)<=16)
+    .sort((a,b)=>dist(x,y,a.x,a.y)-dist(x,y,b.x,b.y))[0];
    if(near){select(near.id);sfx.blip()}
   });
   const first=target||s[fire?'escape':'track'];
@@ -175,8 +215,19 @@ const Planta=(()=>{
   box(g,x,y,w,mid-y-2,'#1b1930','#a28599');
   if(height>6&&img?.width){
    const W=w-6,f=min(img.width/W,img.height/height,1.86),sw=R(f*W),sh=R(f*height);
-   const sx=R((img.width-sw)/2),sy=clamp(R((img===ENV.cor||img===ENV.corClean?86:img.height*.36)-sh*.5),0,img.height-sh);
+   const cor=img===ENV.cor||img===ENV.corClean;
+   const center=cor?({ren:141,studio:561,souta:781,haru:921,school:781,corridor:781})[k]||img.width/2:img.width/2;
+   const sx=clamp(R(center-sw/2),0,img.width-sw);
+   const sy=clamp(R((cor?88:k==='lobby'?178:k==='court'?156:(k==='classroom'||k==='sala_2b')?151:img.height*.4)-sh*.5),0,img.height-sh);
    g.drawImage(img,sx,sy,sw,sh,x+3,y+3,W,height);
+   if((k==='classroom'||k==='sala_2b')&&PROP.desk?.length){
+    g.save();g.beginPath();g.rect(x+3,y+3,W,height);g.clip();
+    for(let j=0;j<4;j++)for(let i=0;i<5;i++){
+     const im=PROP.desk[(i+j)&1];
+     g.drawImage(im,x+3+R((46+i*72-sx)*W/sw),y+3+R((112+j*42-sy)*height/sh),R(im.width*W/sw),R(im.height*height/sh))
+    }
+    g.restore()
+   }
    const who=({lobby:v.fire?'kuro':'lucios',service:'jinichi',court:'st2',studio:'st2',gym:'kuro',haru:'haru',nurse:'st1',ren:'st1',library:'st3',souta:'st3',classroom:'teacher',roof:v.fire?null:'haru'})[k];
    if(who&&height>21&&!v.saved.includes(k)){
     const frame=charFrame(who,'d','idle',F(t/12)%2),z=min(1.37,height/48),w1=R(32*z);
@@ -200,7 +251,7 @@ const Planta=(()=>{
   const dim='#a9afd3',accent=fire?'#ff9876':cream;
   g.setTransform(2,0,0,2,0,0);MapaTela.sky(v,g,t);
   compass(g,15,14);label(g,'MEIRYO',30,9,'#683453','l',2);label(g,'MEIRYO',30,7,accent,'l',2);
-  if(w>245)label(g,fire?'EVACUAÇÃO':'ANTES DO SINAL',119,10,white);
+  if(w>290)label(g,fire?'EVACUAÇÃO':'ANTES DO SINAL',119,10,white);
   if(w>362)label(g,fire?'SALVOS '+shibuya().saved.length+'/3':Manha.time(),w-90,10,mint,'r');
   const x0=m.x,y0=m.y,pt=id=>{const [x,y]=nodes[id];return [x0+R(x*m.w/180),y0+R(y*m.h/210)]};
   box(g,m.x-4,m.y-4,m.w+8,m.h+8,'#151933',accent,'#655174');
@@ -209,7 +260,13 @@ const Planta=(()=>{
   function link(a,b){
    const [x,y]=pt(a),[u,j]=pt(b),path=[[x,y]];
    const trunk=a==='school'||b==='school'||a==='corridor'||b==='corridor';
-   if(abs(x-u)>2&&abs(y-j)>2){
+   if((a==='lobby'&&b==='school')||(b==='lobby'&&a==='school')){
+    const col=x0+R(m.w*0.29);
+    path.push([col,y],[col,j])
+   }else if((a==='court'&&b==='service')||(a==='service'&&b==='court')){
+    const west=a==='court';
+    path.push(west?[u,y]:[x,j])
+   }else if(abs(x-u)>2&&abs(y-j)>2){
     const k=trunk&&min(y,j)<y0+40?y0+R(m.h*.219):R((y+j)/2);
     path.push([x,k],[u,k])
    }
@@ -245,7 +302,7 @@ const Planta=(()=>{
    label(g,short,x,y+5,col===blue?blue:white,'c');
    if(id===goal||v.hints.includes(id)){
     const sign=id===goal?'!':'?',h=R(sin(t*.16));
-    g.save();g.translate(x+9,y-9+h);g.scale(.75,.75);badge(g,0,0,sign);g.restore()
+    badge(g,x+10,y-10+h,sign)
    }
    if(safe)label(g,'OK',x+4,y-11,mint);
    if(current)MapaTela.diamond(g,x-10,y-10,blue);
@@ -258,5 +315,5 @@ const Planta=(()=>{
   g.restore();panel(v,g,t);
   for(let i=0;i<v.buttons.length;i++)MapaTela.button(g,v.buttons[i],v.sel===i,v,t)
  }
- return {open,active,shortcut,hud,main,graph}
+ return {open,active,shortcut,hud,main,graph,guide}
 })();

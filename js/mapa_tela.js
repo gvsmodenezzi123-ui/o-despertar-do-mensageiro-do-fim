@@ -10,7 +10,8 @@ const MapaTela=(()=>{
   const factor=wide?min(sw/394,sh/232):min(sw/195,sh/407);
   const snap=F(factor*2)/2,s=snap>=factor*.91?snap:factor;
   const w=min(F(sw/s+.001),wide?472:246),h=min(F(sh/s+.001),wide?306:470);
-  const mw=min(w-(wide?219:16),F((h-(wide?40:200))*W/H)),mh=R(mw*H/W);
+  const ratio=v.campus?180/210:W/H;
+  const mw=min(w-(wide?219:16),F((h-(wide?40:200))*ratio)),mh=R(mw/ratio);
   const x=wide?10:F((w-mw)/2),y=wide?32+F((h-40-mh)/2):32;
   const map={x,y,w:mw,h:mh},rx=wide?x+mw+12:7,ry=wide?y-3:y+mh+9;
   const room={x:rx,y:ry,w:w-rx-7,h:wide?mh+6:h-ry-6};
@@ -28,7 +29,7 @@ const MapaTela=(()=>{
    const row=F((room.h-24)/6);
    for(let i=0;i<v.subset.length;i++)place(bs[i],rx,ry+19+i*row,room.w,row-1);
    rows.push(['prev','next','back'])
-   }else if(v.campus){
+  }else if(v.campus){
    place(key('help'),w-76,4,70,21);
    rows.push(['primary','goal'],['prev','next','back']);
   }else if(v.stage<0){

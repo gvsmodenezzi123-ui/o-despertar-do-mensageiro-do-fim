@@ -258,7 +258,8 @@ const MeiryoDay=(()=>{
   sfx.phone();A.noise(.4,.06,200);await wait(14);sfx.phone();MUS.state('tension',4);
   await say('st1:REN','— Ué. Sem sinal?','shock');
   await say('st3:SOUTA',s.radio?'— Oito e meia. Shin, escuta!':'— O relógio parou. Oito e meia.','shock');
-  for(const a of sc.cls)a.shiver=false;
+  if(s.openCity)await MeiryoVida.call(sc,s);
+  else for(const a of sc.cls)a.shiver=false;
   A.loop('drone');
   for(let i=0;i<48;i++){sc.flick=RM?0:+(i<8||i>27);await wait(1)}
   sc.flick=1;A.noise(.1,.08,700);
@@ -271,7 +272,7 @@ const MeiryoDay=(()=>{
   await say('teacher:PROF. MORI','— Kuro, leva os menores até a recepção! Eu abro a saída da Ala B.');
   await say('kuro',s.breakfast?'— Quem tá com medo segura minha mão. Me mostra o caminho?':'— De dois em dois, comigo! Segurem no meu casaco!');
   await walkTo(b,383,269,2.3);b.face='u';
-  for(const kid of sc.cls.slice(3))walkTo(kid,380,179,1.7).then(()=>{kid.hidden=true});
+  for(const kid of sc.cls.slice(s.openCity?4:3))walkTo(kid,380,179,1.7).then(()=>{kid.hidden=true});
   walkTo(b,396,168,1.8).then(()=>{b.hidden=true});
   await say('st2:NAO','— Tem gente batendo na porta da 2-A!');
   a.face='s';a.flip=false;

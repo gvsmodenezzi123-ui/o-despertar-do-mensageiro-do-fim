@@ -129,6 +129,10 @@ const Guia=(()=>{
  }
  function open(view,target){
   if(Planta.active())return Planta.open(target);
+  if(G.name==='apt'&&G.scene.st?.phone){G.paused=false;return Cidade.lesson()}
+  if(G.name==='campus'&&G.scene.id==='lane'&&shibuya().openCity){
+   G.paused=true;return Cidade.plan(()=>{G.paused=false;releaseControls()})
+  }
   G.paused=true;
   const fire=G.scene?.crise,here=fire?fire.id:locationId(),s=shibuya(),nodes=fire?evacuation:view||(here==='lobby'||here!=='street'&&school[here]?school:city);
   const valid=Object.keys(nodes).filter(k=>(k!=='apt'||here==='apt')&&(nodes!==city||k!=='court'||shibuya().sketch));
