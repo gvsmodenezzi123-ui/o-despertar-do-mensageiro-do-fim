@@ -7,6 +7,8 @@ const CidadeArte=(()=>{
  function load(){
   if(!ready)ready=Promise.all(Object.entries(sheets).map(([key,rects])=>new Promise((resolve,reject)=>{
    const src=new Image();
+   // O CDN pode redirecionar os atlas para outro domínio. O pós-processamento lê o canvas.
+   src.crossOrigin='anonymous';
    src.onload=()=>{
     for(const [id,[x,y,w,h]] of Object.entries(rects)){
      const [sprite,g]=mkC(w,h);g.drawImage(src,x,y,w,h,0,0,w,h);sprites[id]=sprite
