@@ -3,7 +3,22 @@ const Rescaldo=(()=>{
  const {round:R,sin,cos,PI,min,max}=Math,{line,px}=LUZ,{poly,sprite}=Regalia;
  const ink='#261831',red='#9b3142',sun='#ffe6a0',fire='#ff6d35';
  const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+ const loaded=()=>!!(CidadeArte.sprites.cafe&&CidadeArte.sprites.gallery&&CidadeArte.sprites.pink);
  function prepare(){CidadeArte.load().catch(()=>{})}
+ // Um atalho de treino pode chegar à cidade antes do primeiro download dos prédios.
+ async function skyline(){
+  if(loaded())return;
+  let failed=false;
+  CidadeArte.load().catch(()=>{failed=true});
+  cine((t,w,h)=>{
+   const z=max(h/156,w/458);
+   ctx.save();ctx.scale(z,z);ctx.drawImage(sprite('sombra-ceu',800,286,sky),R(w/z/2)-352,0);
+   smoke(w/z/2+58,126,t,.91);smoke(w/z/2-99,141,t,1.05);ctx.restore();
+   if(t>24)text('SHIBUYA',w/2,h*.74,sun,2,'c');
+   vign(w,h,.58,'24,7,32')
+  },{z:1,fade:8});
+  await until(()=>loaded()||failed||CINE.t>=360)
+ }
  function disk(x,y,r,c){
   for(let j=-r;j<=r;j++){
    const h=R(Math.sqrt(r*r-j*j));px(x-h,y+j,2*h+1,1,c)
@@ -70,7 +85,13 @@ const Rescaldo=(()=>{
   function place(id,x,y,w){
    const b=CidadeArte.sprites[id];
    if(b){const h=R(w*b.height/b.width);ctx.drawImage(b,R(x-w/2),y-h,w,h)}
-   else px(x-w/2,y-60,w,60,'#51304a')
+   else if(id!=='pink'){
+    // Silhuetas de emergência caso o navegador esteja sem acesso aos atlas.
+    const h=51+x%34;
+    px(x-w/2,y-h,w-2,h,'#41213b');px(x-w/2,y-h,w-2,2,'#b44f49');
+    px(x-12,y-h-9,18,9,'#43203b');px(x-8,y-h-20,1,14,ink);
+    for(let a=4;a<w-8;a+=10)for(let j=6;j<h-6;j+=9)px(x-w/2+a,y-h+j,6,5,(a+j+x)%7?'#582840':'#fd8155')
+   }
   }
   px(0,151,800,41,'#602841');
   for(const [id,x,w] of buildings)place(id,x,177,w);
@@ -291,12 +312,14 @@ const Rescaldo=(()=>{
   return 'A rua da estação cedeu. Quem ainda estiver na margem norte deve seguir pela ponte.'
  }
  async function shock(){
+  if(!loaded())await skyline();
   cine((t,w,h)=>scene(t,w,h,false),{z:1,fade:6});
   await wait(30);sfx.rubble();if(!RM)shake(2,11);
   await wait(61);sfx.boom();if(!RM)shake(2,15);await wait(39)
  }
  async function panorama(sc){
   const hud=G.hud;sc.vista=true;G.hud=false;G.fade=0;
+  if(!loaded())await skyline();
   cine((t,w,h)=>scene(t,w,h,true),{z:1,fade:19});
   A.loop('siren');sfx.heli();await wait(82);sfx.static();await narr('Rádio de emergência. '+radio(shibuya()));
   if(CINE.t<209)await wait(209-CINE.t);

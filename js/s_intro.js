@@ -120,6 +120,7 @@ SCN.title={enter(){
     where==='duelo'?{phase:4,retry:true,vn:5}:{phase:2})
   };
   if(training==='etapa3'){
+   Rescaldo.prepare();
    const scenes=[['O BILHETE DE KURO','amigos'],['A QUEDA DE SHIBUYA','janela'],['A ÚLTIMA BUSCA','portao'],['O EXECUTOR','dragao'],['VOTO E DESPERTAR','despertar'],['CIDADE EM CINZAS','cinzas'],['A DESPEDIDA','desfecho']];
    openMenu({title:'SHIBUYA',sub:'CAPÍTULO 1 · TREINOS SEM SALVAR',training:true,back:true,
     items:[...scenes.map(([t,id])=>({t,fn:()=>launch(id)})),{t:'VOLTAR AO TÍTULO',fn:()=>go('title')}]});
