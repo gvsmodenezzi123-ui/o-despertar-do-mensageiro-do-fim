@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui{position:fixed;left:0;top:0;pointer-events:none;font-family:VT323,monospace;color:#f2ecff}
 #sa{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #ui{--bb:0px}#ui.bossOn{--bb:max(16px,calc(var(--s)*9))}
-#sub{position:absolute;left:calc(50% + (var(--dl) - var(--dr))/2);transform:translateX(-50%);bottom:calc(var(--sbt) + var(--bb) + max(6px,calc(var(--s)*3)));width:max-content;max-width:min(94%,calc(100% - var(--dl) - var(--dr) - 8px),900px);display:flex;align-items:center;gap:max(6px,calc(var(--s)*2.4));pointer-events:auto;cursor:pointer;
+#sub{box-sizing:border-box;position:absolute;left:calc(50% + (var(--dl) - var(--dr))/2);transform:translateX(-50%);bottom:calc(var(--sbt) + var(--bb) + max(6px,calc(var(--s)*3)));width:max-content;max-width:min(94%,calc(100% - var(--dl) - var(--dr) - 8px),900px);display:flex;align-items:center;gap:max(6px,calc(var(--s)*2.4));pointer-events:auto;cursor:pointer;
  background:linear-gradient(90deg,rgba(6,4,12,0),rgba(6,4,12,.86) 8%,rgba(6,4,12,.86) 92%,rgba(6,4,12,0));padding:max(3px,var(--s)) max(16px,calc(var(--s)*8))}
 #sub[hidden]{display:none}
 #spc{flex:none;width:max(28px,calc(var(--s)*16));height:max(28px,calc(var(--s)*16));image-rendering:pixelated;background:#1a1430;box-shadow:0 0 0 max(1px,calc(var(--s)*.6)) #6a5a96}
@@ -311,7 +311,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  color:#fff6e3;border:0;border-left:2px solid #ffce7a;background:linear-gradient(90deg,#10172de8,#10172d96);
  padding:clamp(4px,var(--s),8px) clamp(7px,calc(var(--s)*2.4),15px)}
 #ui.tour #obj::before{display:none}
-#ui.tour #sub.narr #stx{width:100%;min-width:0}
+/* A lembrança é passiva. Um toque nas bordas continua chegando ao analógico. */
+#ui:not(.reading) #sub:not(.narr){pointer-events:none}
+#ui:has(#sub:not([hidden]):not(.narr)) #hud{display:none}
+/* A medição da próxima fala não deve herdar a largura da anterior. */
+#ui #sub.narr #stx{width:100%;min-width:0}
+#ui #sub.narr #smore{position:absolute;right:3%;bottom:15%}
 #ui.tour.reading :is(#toast,#obj,#hint){visibility:hidden}
 #ui.tour #hint{bottom:calc(4% + var(--sbt));font:600 clamp(12px,calc(var(--s)*5),19px)/1.15 system-ui,sans-serif}
 #ui.tour #toast{bottom:15%;font-size:clamp(12px,calc(var(--s)*5),19px)}
@@ -366,10 +371,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/album.js?v=campanha9a55d7d"></script>
 <script src="js/lore.js?v=amanhecer1"></script>
 <script src="js/prog.js?v=jornada2"></script>
-<script src="js/s_intro.js?v=meiryo4"></script>
+<script src="js/s_intro.js?v=fenda1"></script>
 <script src="js/s_city.js?v=rotas3"></script>
 <script src="js/s_fight.js?v=meiryo3"></script>
-<script src="js/s_end.js?v=meiryo3"></script>
+<script src="js/s_end.js?v=fenda1"></script>
 <script src="js/s_school.js?v=meiryo3"></script>
 <script src="js/c1_env.js?v=fcd08dd"></script>
 <script src="js/c2_art.js?v=fcd08dd"></script>
@@ -407,6 +412,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/cerco.js?v=brasas2"></script>
 <script src="js/regalia.js?v=meiryo3"></script>
 <script src="js/quadra.js?v=meiryo3"></script>
+<script src="js/fenda.js?v=fenda1"></script>
 <script src="js/combate_meiryo.js?v=meiryo3"></script>
 <script src="js/despertar.js?v=meiryo3"></script>
 <script src="js/jornada.js?v=meiryo3"></script>

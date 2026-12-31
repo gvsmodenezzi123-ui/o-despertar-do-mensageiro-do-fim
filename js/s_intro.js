@@ -88,7 +88,7 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
- if(['etapa2','dragao','despertar','desfecho','janela'].includes(training)){
+ if(['etapa2','dragao','despertar','desfecho','janela','fenda'].includes(training)){
   G.skipTraining=true;
   const launch=where=>{
    G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
@@ -98,9 +98,9 @@ SCN.title={enter(){
    if(where==='janela'){
     P.weapon=false;P.ten=0;go('classroom',{ruptura:true,windowTest:true});return
    }
-   if(where==='desfecho'){
+   if(where==='desfecho'||where==='fenda'){
     Object.assign(s,{helped2B:true,drill:true,children:true,roof:'dream',circuit:'lamp'});
-    c1Rescue('st1');c1Rescue('st2');go('epi',{});return
+    c1Rescue('st1');c1Rescue('st2');go('epi',{fenda:where==='fenda'});return
    }
    if(where==='corredor'){
     G.prog.haruExit=false;P.weapon=false;go('corridor',{});return

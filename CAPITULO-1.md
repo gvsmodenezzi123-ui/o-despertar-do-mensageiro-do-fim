@@ -1,6 +1,6 @@
 # Shibuya · O início do fim
 
-Versão de teste em `etapa-2-cidade`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A passagem ao Capítulo 2 permanece a da campanha original. A integração na main aguarda aprovação.
+Versão de teste em `etapa-2-cidade`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A fenda na quadra encerra a despedida e mantém a chegada à Nação Psicopomba no Capítulo 2. A integração na main aguarda aprovação.
 
 ## A vida antes do fim
 
@@ -33,6 +33,16 @@ Abra `index.html?treino=etapa2` para escolher entre sete cenas. O treino usa um 
 - Em `?treino=dragao`, acompanhe a luta desde a chegada à quadra. Durante uma esquiva, ajuste a direção no fim da passada. Depois de uma esquiva perfeita, pressione Golpe enquanto a barra verde estiver acesa. Acertar o contra-ataque recupera Tensão Vital e reduz o risco.
 - Em `?treino=despertar`, pratique as nove batidas do Voto e entre no duelo com o multiplicador que conquistou.
 - Em `?treino=desfecho`, mova o personagem para levantar. Neste exemplo, Shin ajudou Yui e salvou Ren e Nao. Na campanha, os reencontros dependem da evacuação. O jogo registra a busca nas ruínas e as conversas concluídas. Lúcios pede confirmação antes da partida. Segure Golpe ao lado de Haru e caminhe até a fenda.
+
+## Travessia da fenda
+
+Abra `index.html?treino=fenda` para começar logo após a despedida de Haru, sem gravar na campanha. Para iniciar no reencontro com os colegas, use `?treino=desfecho`.
+
+1. Avance as falas com **Z** ou toque na legenda. Jinichi faz o corte e Lúcios firma a outra margem. Confira se os dois ficam voltados para a abertura e se é possível ver as ilhas entre as bordas.
+2. Espere Lúcios entrar. Ao recuperar o controle de Shin, caminhe para a direita passando abaixo da cratera. Soltar o direcional interrompe a caminhada.
+3. Depois do chamado de Haru, aproxime-se do ponto em que a fenda toca o piso. Shin cruza e Jinichi passa por último. O treino volta ao título. Na campanha, a passagem continua para o Capítulo 2.
+
+Use `node tests/etapa2.cjs` para verificar a pausa, as travessias por ordem, a posição de Shin em repouso, o ponto salvo na campanha e o isolamento do treino em três formatos de tela. O teste de desempenho descrito em [ETAPA-2.md](ETAPA-2.md) também mede a praça da cidade aberta e a espera diante da fenda, em `cidade` e `epi`.
 
 ## Treino e gráficos
 

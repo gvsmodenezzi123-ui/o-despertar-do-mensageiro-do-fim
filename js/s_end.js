@@ -8,13 +8,19 @@ PN.clock=(t,w,h)=>{grad(w,h,'#1a1420','#0a0810');const cx=w/2,cy=h/2,r=Math.min(
  ctx.fillStyle='rgba(40,30,30,.35)';ctx.fillRect(cx-r,cy+r*.2,r*2,r*.8);text('07:03',cx,cy+r+10,'#e8e2d0',1,'c');vign(w,h,.6)};
 PN.monster=(t,w,h)=>{grad(w,h,'#1a0208','#000');if(!PN.monster.img)PN.monster.img=bigText('MONSTRO.',3,RMP('#ffd8e0','#ff4a6a','#a01a34','#4a0a14'));const im=PN.monster.img,sc=Math.max(1,Math.floor(w*.8/im.width)),x=Math.round(w/2-im.width*sc/2),y=Math.round(h/2-im.height*sc/2);ctx.drawImage(im,x+(t<10?rnd(-2,2):0),y,im.width*sc,im.height*sc);
  const k=Math.min(1,Math.max(0,(t-16)/20));if(k>0){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;const cx=w/2+6,cy=h/2;for(let i=0;i<9;i++){const a=i*.7+.3;ctx.beginPath();ctx.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=4;s++){px+=Math.cos(a+(s%2?.3:-.25))*w*.08*k;py+=Math.sin(a+(s%2?.3:-.25))*w*.05*k;ctx.lineTo(px,py)}ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(cx)-1,Math.round(cy)-1,3,3)}vign(w,h,.6)};
-/* a fenda de Jinichi abre no meio do pátio, longe dos armários */
-const RFX=380,RFY=200;
 SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reunion);sc.reunion=a.reunion;sc.yui=null;sc.tear=null;sc.exhaustion=0;sc.focus=null;sc.noBack=false;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[{x:217,y:143,w:126,h:43},{x:244,y:186,w:72,h:8}];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
   P.eyesV=true;P.pose='fist';P.dirty=true;P.x=280;P.y=262;P.face='d';P.hpMax=100;P.hp=Math.max(P.hp,30);P.weapon=false;
   sc.haru=mk('haru',104,228,{pose:'crouch',v:'f'});sc.lu=mk('lucios',-24,320);sc.ji=mk('jinichi',440,224,{lie:true});sc.actors=[P,sc.haru,sc.lu,sc.ji];sc.props=arenaProps();
   sc.clock={x:420,y:216,seen:!!shibuya().sawClock};sc.page={x:150,y:300,got:G.col.pages.includes(4)};sc.heli=[{x:-80,y:30,v:.5},{x:600,y:12,v:-.35}];sc.smoke=1;
-  sc.dark=0;sc.touchK=0;G.hud=true;camSnap(sc,280,230);sc.run()},
+  sc.fenda=null;sc.touchK=0;sc.baseHint='';sc.depart=false;G.hud=true;camSnap(sc,280,230);
+  if(a.fenda&&G.practice){
+   Object.assign(P,{x:81,y:214,pose:null,eyesV:false,necro:true,hp:32,hpMax:45,ten:0});
+   Object.assign(sc.haru,{x:62,y:214,v:'c',shiver:true});
+   Object.assign(sc.lu,{x:187,y:221});sc.ji.lie=false;sc.depart=true;sc.smoke=.25;
+   sc.ints=[];c1Aftermath(sc);sc.ints=null;camSnap(sc,sc.lu.x,196);G.fade=0;MUS.state('sad',2);A.loop('siren');
+   sc.leave();return
+  }
+  sc.run()},
  async run(){const sc=this;G.cut=true;if(!sc.back){await wait(50);
   P.pose=null;setFacing(P,-1,0);sfx.heart();await wait(18);
   await say('haru','— Shin?','worry');
@@ -106,18 +112,21 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   await narr('Ele sorriu. Sem vida.');
   await say('hakkai','— Fica viva.','sadsmile');
   await wait(34);P.pose=null;await zoomReset(16);h.pose='crouch';h.v='c';
-  await walkTo(sc.ji,RFX+24,RFY-6,1.3);sc.ji.face='l';sc.ji.flip=true;sc.ji.pose='raise';await wait(14);sfx.rift();for(let i=0;i<50;i++){sc.dark=i/50;await wait(1)}sc.ji.pose=null;walkTo(sc.lu,RFX-34,RFY+46,1.1);
-  G.cut=false;obj('Caminhe até a fenda');sc.noBack=true;sc.speedMul=.32;sc.sobT=0;
+  await sc.leave()
+ },
+ async leave(){
+  const sc=this,h=sc.haru;
+  await Fenda.open(sc);
+  G.cut=false;obj('Siga para a direita até a fenda');sc.noBack=true;sc.speedMul=.37;sc.sobT=0;
   const echoes=[['haru','— Depois da aula você vai me contar desse sonho.'],['kuro','— Opa! Guarda um espaço pro seu melhor amigo aqui!'],['haru','— Vocês dois são impossíveis.']];let ei=0;
-  await until(()=>{if(ei<echoes.length&&P.x>296+ei*22){bark(echoes[ei][0],echoes[ei][1],190);ei++}return P.x>=346});
-  G.cut=true;sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;obj('Caminhe até a fenda');
-  sc.noBack=false;obj('Chegue perto da fenda luminosa');
-  await until(()=>dist(P.x,P.y,RFX,RFY)<24);G.cut=true;obj('');
-  await zoomTo(3,P.x,P.y-30,24,.8,'10,0,20');sc.tear=0;await wait(20);await narr('Uma lágrima cortou a poeira.');await wait(30);await zoomReset(16);
+  await until(()=>{if(ei<echoes.length&&P.x>132+ei*80){bark(echoes[ei][0],echoes[ei][1],134);ei++}return P.x>=346});
+  G.cut=true;obj('');sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;sc.noBack=false;obj('Aproxime-se da base da fenda');
+  await until(()=>dist(P.x,P.y,Fenda.x,Fenda.y)<24);G.cut=true;obj('');
+  setFacing(P,1,0);
+  await zoomTo(3,P.x,P.y-23,24,.75,'10,0,20');sc.tear=0;await wait(14);await narr('Uma lágrima cortou a poeira.');await wait(30);await zoomReset(16);
 
-  await narr('A beirada. O vácuo puxava suas roupas.');
-  await zoomTo(2,RFX,RFY-6,20,.6,'20,0,40');await walkTo(P,RFX+2,RFY+2,.68);P.fadeOut=1;await narr('Ele cruzou a fronteira.');await wait(70);sfx.snap();flash('#ffffff',.9);shake(3,12);await wait(40);
-  P.hidden=true;P.fadeOut=0;P.alpha=null;sc.lu.hidden=true;sc.ji.hidden=true;sc.dark=0;await zoomReset(6);await wait(30);sc.focus={x:h.x,y:h.y};await zoomTo(3,h.x,h.y-16,40,.8,'10,0,20');await wait(40);await say('haru','— ...Depois da aula.','cry');await wait(40);await zoomReset(30);G.hud=false;A.stop('siren');sc.siren=0;await fadeTo(1,60);
+  await Fenda.finish(sc);
+  sc.focus={x:h.x,y:h.y};await zoomTo(3,h.x,h.y-16,40,.8,'10,0,20');await wait(40);await say('haru','— ...Depois da aula.','cry');await wait(40);await zoomReset(30);G.hud=false;A.stop('siren');sc.siren=0;await fadeTo(1,60);
   await banner('Shin Hakkai deixou de existir em Shibuya.',190);
   await banner('Agora, restava apenas a guerra.',190,true);c1ToC2()},
  remember(){
@@ -125,20 +134,30 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
  },
  async seeClock(){this.clock.seen=true;shibuya().sawClock=true;this.focus=this.clock;await zoomTo(3,this.clock.x,this.clock.y,20,.6);await narr('O relógio do colégio. Parado.');await narr('Os ponteiros pararam antes da primeira aula.');await zoomReset(14);this.focus=null},
  async takePage(){this.ints[1].off=true;this.page.got=true;await narr('Outra página do livro de contos.');gotPage(4)},
- onBack(){if(++this.sobT%80===1){sfx.sob();hint('NÃO OLHE PARA TRÁS.')}},
- update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.08);
-  if(P.fadeOut)P.alpha=Math.max(0,(P.alpha==null?1:P.alpha)-.012);if(sc.tear!=null&&sc.tear<70){sc.tear++;const tx=P.x+(P.flip?-2:2),ty=P.y-35+Math.min(8,sc.tear*.25);if(sc.tear<32)part({x:tx,y:ty,vx:0,vy:0,l:2,L:2,c:'#bfe9ff',s:1,g:0});else if(sc.tear===32)part({x:tx,y:ty,vx:0,vy:.4,l:30,L:30,c:'#bfe9ff',s:1,g:.05,gy:P.y,b:0})}
+ onBack(){if(++this.sobT%80===1)sfx.sob()},
+ update(){const sc=this;updPlayer(sc);updActors(sc);
+  if(sc.fenda?.hold){setFacing(sc.lu,1,0);setFacing(sc.ji,-1,0)}
+  updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.08);
+  if(sc.tear!=null&&sc.tear<62)sc.tear++;
+  if(sc.noBack&&!G.cut&&inp.h('left'))hint('NÃO OLHE PARA TRÁS.');
+  if(sc.noBack&&!G.cut&&P.x>195&&P.x<322&&P.y<197)hint('Desça para contornar a cratera');
   if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&!G.cut&&!P.stun&&++sc.exhaustion>=255){sc.exhaustion=0;P.stun=14;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
   for(const hl of sc.heli){hl.x+=hl.v;if(hl.x>720)hl.x=-120;if(hl.x<-140)hl.x=700}if(G.t%50===0&&sc.siren)sfx.heli();
-  sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.dark>0&&G.t%2===0)part({x:RFX+rnd(-24,24),y:RFY+4+rnd(-40,30),vx:-.5,vy:0,l:30,L:30,c:pick(['#5e2370','#1c1922','#9fe8ff']),s:1,g:0,add:1});if(sc.noBack&&G.t%140===0)sfx.sob()},
- draw(){const sc=this;worldBegin();drawArena(sc);if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');if(sc.dark)rift(RFX,RFY,90,sc.dark,'#3a1450','#7d22c0',true,5);
+  sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.noBack&&G.t%140===0)sfx.sob()},
+ draw(){const sc=this;worldBegin();drawArena(sc);if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');Fenda.draw(sc.fenda);
   ctx.save();ctx.translate(sc.clock.x,sc.clock.y);ctx.rotate(-.35);ctx.fillStyle='#3a3440';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.fillStyle='#d8d2c0';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.strokeStyle='#1a1a1a';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(2,-4);ctx.moveTo(0,0);ctx.lineTo(1,-6);ctx.stroke();ctx.restore();
   if(!sc.page.got){ctx.drawImage(P2.page,sc.page.x-7,sc.page.y-14);ctx.globalCompositeOperation='lighter';glow(sc.page.x,sc.page.y-8,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
-  sortDraw(sc.actors.concat(sc.props));c1Ruins(sc);
+  sortDraw(sc.actors,sc.props);Fenda.traveller(sc.fenda);c1Ruins(sc);
+  if(sc.tear!=null&&sc.tear<62){
+   const t=sc.tear,u=Math.max(0,t-37),x=Math.round(P.x)+3+Math.min(2,Math.floor(t/15));
+   const y=Math.round(P.y)-21+((G.t>>5)&1)+Math.min(4,Math.floor(t/9))+Math.min(17,Math.round(u*u*.036));
+   LUZ.px(x,y-1,1,2,'#9bdfff');LUZ.px(x,y,1,1,'#f8fffe');
+   if(t>28&&t<39)glow(x,y,4,'#bbffff',.43)
+  }
   if(sc.free&&sc.yui&&!shibuya().yuiTalk)c1Cue(sc.yui.x,sc.yui.y-47);
   if(sc.free&&!G.cut)Missoes.marker(sc.lu,'!');
   drawPts();
-  const L=[{x:280,y:252,r:110,a:.7,c:'#7d22c0',ca:.15},{x:P.x,y:P.y-20,r:60,a:.5}];if(P.necro)L.push({x:P.x,y:P.y-20,r:30,a:.6,c:'#b45cff',ca:.25});if(sc.dark)L.push({x:RFX,y:RFY,r:100*sc.dark,a:.9,c:'#7d22c0',ca:.3});
+  const L=[{x:280,y:252,r:110,a:.7,c:'#7d22c0',ca:.15}];if(!P.hidden)L.push({x:P.x,y:P.y-20,r:60,a:.5});if(P.necro&&!P.hidden)L.push({x:P.x,y:P.y-20,r:30,a:.6,c:'#b45cff',ca:.25});Fenda.lights(sc.fenda,L);
   for(const hl of sc.heli){const bx=hl.x+Math.sin(G.t*.02+hl.y)*60;L.push({x:bx,y:240,r:40,a:.7,c:'#e8f0ff',ca:.12})}
   lighting('rgba(14,8,30,.55)',L);
   for(const hl of sc.heli){const x=Math.round(hl.x),y=hl.y;ctx.fillStyle='#0a0810';ctx.fillRect(x-8,y,16,5);ctx.fillRect(x+6,y+1,10,2);ctx.fillRect(x-12,y-2,24,1);ctx.fillStyle=(G.t>>3)&1?'#ff3b2f':'#2a0a0a';ctx.fillRect(x-8,y+5,1,1);const bx=hl.x+Math.sin(G.t*.02+hl.y)*60;ctx.globalAlpha=.07;ctx.fillStyle='#e8f0ff';ctx.beginPath();ctx.moveTo(x-2,y+5);ctx.lineTo(x+2,y+5);ctx.lineTo(bx+30,250);ctx.lineTo(bx-30,250);ctx.fill();ctx.globalAlpha=1}
