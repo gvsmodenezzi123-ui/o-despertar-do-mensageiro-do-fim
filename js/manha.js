@@ -35,68 +35,6 @@ const Manha=(()=>{
   }ctx.globalAlpha=1
  }
  // Laços de família. Lâmpada de papel, chuva no vidro e o livro no colo.
- function night(t,w,h){
-  const x=R(w/2),y=R(h*.54);if(RM)t=15;
-  grad(w,h,'#161326','#432331');
-  ctx.save();ctx.translate(x,y);
-  for(let i=-150;i<=150;i+=30){px(i,-100,2,150,'#130f20');px(i+2,-90,1,124,'#604036')}
-  px(-41,-58,82,60,'#120f20');px(-38,-55,76,52,'#313658');
-  const rand=prng(189);for(let i=-38;i<37;i+=6){let H=R(rand()*23)+5;px(i,-4-H,6,H,'#20213c');for(let j=-H;j<-7;j+=4)if(rand()<.5)px(i+1,j,2,1,'#ffd6a2')}
-  for(let i=0;i<27;i++)line(i*11%69-36,-54+(i*27+t*.33)%43,i*11%69-38,-47+(i*27+t*.33)%43,1,'#989bc4',.4);
-  for(let i=-20;i<=20;i+=20)px(i,-56,2,55,'#140e1c');px(-38,-35,76,3,'#140e1c');
-  for(let i=0;i<22;i++){px(-160,4+i*5,320,5,['#543135','#482935','#613c38'][i%3]);px(-160,4+i*5,320,1,'#301c2b')}
-  for(const j of [-1,1]){
-   const b=j*58;px(b-13,-23,26,29,'#251627');
-   for(let i=0;i<9;i++)px(b-12+i*3,-21+i%4,2,19-i%4,['#955439','#4d3d4c','#735d52'][i%3]);
-   px(b-14,-25,28,3,'#794339')
-  }
-  px(33,-96,1,51,'#191321');px(27,-46,12,22,'#bd6439');px(25,-43,16,16,'#ffbb61');
-  for(let j=-43;j<-24;j+=3)px(25,j,16,1,'#ffdf86');
-  glow(32,-35,44,'#ff9c3d',.55+.06*sin(t*.1));
-  for(let i=-1;i<=1;i++){px(i*24-13,6,26,7,'#2c192a');px(i*24-12,6,24,3,'#ad5846')}
-  actor('npc2',-22,10,'s','lean');actor('npc1',22,10,'s',t%160<95?'reach':'lean',true);
-  actor('hakkai_pj',0,11,'d',t%100>60?'lean':'idle',false,.7);
-  for(let i=-12;i<=12;i++){let b=R(Math.abs(i)*.22);px(i,1-b,1,10,'#69243c');px(i,1-b,1,7,'#dab173');px(i,1-b,1,1,'#fff4c3')}
-  px(0,1,1,10,'#935533');px(-4,7,1,6,'#e64d39');
-  ctx.globalCompositeOperation='lighter';glow(0,2,39,'#ffad46',.47);ctx.globalCompositeOperation='source-over';
-  dust(t,-38,-32,79,45,26,'#fff6cc');ctx.restore();vign(w,h,.59)
- }
- function dream(t,w,h){
-  const x=R(w/2),y=R(h*.47),pulse=RM?.6:Math.pow(Math.max(0,sin(t*.115)),6);
-  grad(w,h,'#09091c','#25112d');glow(x,y,58,'#733391',.4);
-  const f=charFrame('hakkai_pj','d','hurt',0,'v');ctx.drawImage(silhouette(f,'#080715'),x-32,y-46,64,96);
-  const u=RM?0:t;
-  for(let i=0;i<10;i++){
-   const a=i*.628+u*.002;let X=x,Y=y;
-   for(let j=1;j<=9;j++){
-    const r=j*j*.76,ang=a+.12*sin(j*53+i*7),xx=x+cos(ang)*r,yy=y+sin(ang)*r;
-    line(X,Y,xx,yy,j<4?1.6:.8,j<4?'#ffe1be':'#ff486a',(.94-j*.08)*(.56+pulse*.42));X=xx;Y=yy
-   }
-  }
-  for(let j=0;j<3;j++){const d=(u+j*21)%63;ring(x,y,d+5,.87,'#f45a8c',.54*(1-d/63))}
-  glow(x,y,26+pulse*13,'#ff4278',.95);glow(x,y,11,'#ffce6f',.98);
-  for(let j=-4;j<=4;j++)px(x-R(3-Math.abs(j)*.7),y+j,1+R(3-Math.abs(j)*.7)*2,1,'#fff6dc');
-  dust(u,x-46,y-53,90,112,52,'#ff9175');vign(w,h,.65)
- }
- async function story(sc){
-  cine(night,{fade:18});await fadeTo(0,22);
-  await say('npc2:TIO','— Hoje eu paro na página do dragão. Combinado?');
-  await say('hakkai_pj:HAKKAI','— Só se você fizer a voz dele.');
-  await say('npc1:TIA','— Então senta aqui. Vou fazer a parte da Entidade.');
-  await cineEnd(8);cine((t,w,h)=>{if(BOOK.pg)BOOK.t++;bookPanel(t,w,h)},{fade:10});
-  await sc.page(PRO.tear,[]);sfx.rift();await say('npc1:TIA','— Cansei de falar sozinha!');await say('npc2:TIO','— E ela arrancou um pedaço de si. Da ferida nasceu Chūmon.');
-  await sc.page(PRO.nations,[]);await say('npc2:TIO','— Cinco nações, um céu só. E cada uma queria o céu inteiro.');
-  await sc.page(PRO.war,[]);sfx.crack();await say('npc2:TIO','— SAIAM DAS TOCAS, HUMANOS!');
-  await say('hakkai_pj:HAKKAI','— Eu não saía. Ficava quietinho lá embaixo.');
-  await sc.page(PRO.fracture,[]);await say('npc1:TIA','— Deu certo. Vocês aguentaram até a Entidade separar os mundos.');
-  await sc.page(PRO.earth,[]);gotPage(0);
-  await say('hakkai_pj:HAKKAI','— Tio... e se um deles achar o caminho de volta?');
-  await cineEnd(14);cine(night,{fade:10});await wait(30);
-  await say('npc2:TIO','— Aí você chama a gente.');
-  await cineEnd(20);cine(dream,{fade:15});
-  for(let i=0;i<2;i++){A.tone(87,.6,'sine',.12,34);await wait(13);sfx.crack();await wait(41)}
-  await cineEnd(10)
- }
  async function phone(s){
   if(!s.phone){
    P.face='u';P.pose='reach';
@@ -142,7 +80,7 @@ const Manha=(()=>{
   }
   for(let i=0;i<2;i++)line(262+i*7,59,277+i*7,33,i?2:5,'#e1ffff',.2);ctx.restore()
  }
- return {active,enter,advance,time,save,actor,dust,story,phone,uniform,home,night,dream}
+ return {active,enter,advance,time,save,actor,dust,phone,uniform,home}
 })();
 
 const MeiryoDay=(()=>{

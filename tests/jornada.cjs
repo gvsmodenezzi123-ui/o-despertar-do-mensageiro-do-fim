@@ -66,7 +66,14 @@ if(typeof G==='undefined'){
  pressed.skip=true;step();check(G.menu&&G.name==='title'&&!G.paused,'sair sem iniciar');
  menuPick();pressed.atk=true;step();await frames(31);check(G.name==='yard'&&G.scene.phase===4&&G.prog.vow===3.2,'voltar ao duelo');
  const initial=G.t;held.guard=true;loseFocus();step();check(G.paused&&G.t===initial&&!held.guard,'troca de aba');
- menuPick();await frames(2);
+ check(G.menu.rest&&G.menu.items.map(it=>it.t).join('|')==='CONFIGURAÇÕES|COLEÇÃO|BOLSA','três opções da pausa');
+ menuPick();check(G.menu.title==='CONFIGURAÇÕES','ajustes da pausa');
+ pressed.skip=true;step();check(G.menu.rest,'ajustes → pausa');
+ G.menu.sel=1;menuPick();check(G.menu.title==='COLEÇÃO','coleção');
+ pressed.skip=true;step();check(G.menu.rest,'coleção → pausa');
+ G.menu.sel=2;menuPick();check(INV.on&&G.paused,'atalho da bolsa');
+ pressed.skip=true;step();check(!INV.on&&G.menu.rest&&G.t===initial,'bolsa → pausa sem retomar o combate');
+ pressed.skip=true;step();check(!G.menu&&!G.paused,'retomar com Esc');await frames(2);
  reset();devA();level(28);devGo('a3route',{skip:1});await frames(20);
  tutBox('LEITURA',['Leia a <b>mensagem inteira</b>.',['GUARDA','Protege.']]);
  const rain=G.scene.t,hp=P.hp;await frames(866);check(G.paused&&G.scene.t===rain&&P.hp===hp&&G.menu.text[0].x==='Leia a mensagem inteira.','chuva pausada');

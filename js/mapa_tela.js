@@ -361,5 +361,5 @@ const MapaTela=(()=>{
   panel(v,g,tick,age);
   for(let i=0;i<v.buttons.length;i++)button(g,v.buttons[i],v.sel===i,v,tick)
  }
- return {measure,paint,move,sky,button,brackets,diamond}
+ return {measure,paint,move,sky,button,brackets,diamond,drawCity}
 })();

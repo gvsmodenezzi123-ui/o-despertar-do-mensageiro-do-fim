@@ -117,10 +117,10 @@ if(typeof G==='undefined'){
   ensure(first.subarray(fixed).every((a,i)=>a===last[i+fixed]),'raiz da árvore em movimento');
   ensure(first.some((a,i)=>a!==last[i]),'galhos parados');
   Object.assign(P,oldP);Object.assign(cam,oldCam);G.t=anchor;
-  pause();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER ANOITECER');menuPick();
+  pause();Pausa.map();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER ANOITECER');menuPick();
   for(let i=0;i<105;i++)step();
   ensure(CidadeLuz.night===1&&G.name==='cidade','iluminação noturna');
-  render();pause();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER FIM DE TARDE');menuPick();
+  render();pause();Pausa.map();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER FIM DE TARDE');menuPick();
   for(let i=0;i<105;i++)step();
   ensure(CidadeLuz.night===0,'restaurar o sol');
   console.log('Quadro 240 × 160, vento, água e luz OK',fountain,lake,stream,blocks);
@@ -154,7 +154,7 @@ if(typeof G==='undefined'){
    Object.assign(P,{x:point(id).x,y:point(id).y});await interact(id)
   }
   ensure(quest.power===31&&quest.moves===4,'sirenes');
-  pause();G.menu.sel=G.menu.items.length-2;menuPick();
+  pause();Pausa.map();G.menu.sel=G.menu.items.length-2;menuPick();
   ensure(G.name==='title'&&VIEW.w!==240&&!G.practice&&G.prog===before&&localStorage.getItem(MORNING_SAVE)===save,'campanha alterada');
   console.log(process.argv[2],'OK · 39 pontos, 14 visitas, travessias, cidade e campanha');
   process.exit(0)

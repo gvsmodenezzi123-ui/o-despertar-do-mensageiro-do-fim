@@ -66,21 +66,30 @@ let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');if(el.t
 let OBJ='',HINT='',QTE=null;const obj=t=>OBJ=t||'',hint=t=>HINT=t||'',qte=(a,b)=>QTE=a==null?null:{a,b:b||''};
 
 /* ---------- menus ---------- */
-function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);el.classList.toggle('phone',!!m.phone);el.classList.toggle('atlas',!!m.atlas);el.classList.toggle('training',!!m.training);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
+function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('sheet',!!m.sheet);el.classList.toggle('rest',!!m.rest);el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);el.classList.toggle('phone',!!m.phone);el.classList.toggle('atlas',!!m.atlas);el.classList.toggle('training',!!m.training);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
  const dl=$('mstats');dl.innerHTML='';if(m.stats)for(const[k,v]of m.stats){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
- const tx=$('mtext');tx.innerHTML='';if(m.text)for(const blk of m.text){const h=document.createElement('h3');h.textContent=blk.t;const p=document.createElement('p');p.textContent=blk.x;tx.append(h,p)}tx.hidden=!m.text;
- const it=$('mitems');it.innerHTML='';m.items.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(!G.menu)return;G.menu.sel=i;menuPick()});it.appendChild(b)});
+ const tx=$('mtext');tx.innerHTML='';tx.scrollTop=0;if(m.text)for(const blk of m.text){const h=document.createElement('h3');h.textContent=blk.t;const p=document.createElement('p');p.textContent=blk.x;tx.append(h,p)}tx.hidden=!m.text;
+ const it=$('mitems');it.innerHTML='';m.items.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.t;
+  if(m.rest||m.titleScreen||m.sheet)b.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='mouse'&&G.menu?.items===m.items&&G.menu.sel!==i){G.menu.sel=i;markMenu()}
+  });
+  b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>{if(!G.menu)return;G.menu.sel=i;menuPick()});it.appendChild(b)});
  $('mhelp').textContent=m.help||'';it.classList.toggle('c2',m.items.length>6);it.classList.toggle('c3',m.items.length>14);markMenu();sfx.menu();fitMenu()}
 function fitMenu(){const el=$('menu');let w=$('mwrap');if(!w){w=document.createElement('div');w.id='mwrap';while(el.firstChild)w.appendChild(el.firstChild);el.appendChild(w)}
  if(G.menu?.atlas){G.menu.atlas.resize();return}
- if(el.classList.contains('title')){w.style.transform='';return}const r=el.getBoundingClientRect();
+ if(G.menu?.rest||G.menu?.sheet||el.classList.contains('title')){w.style.transform='';return}const r=el.getBoundingClientRect();
  if(G.menu?.training){fitBox(w,r.width*.99,r.height*.93,r);return}
  fitBox(w,r.width*.94,r.height*.92)}
 addEventListener('resize',()=>{if(G.menu)fitMenu();if(INV.on)renderInv()});
 function markMenu(){if(!G.menu)return;[...$('mitems').children].forEach((b,i)=>b.classList.toggle('on',i===G.menu.sel))}
 function menuTap(){}
-function menuPick(){const m=G.menu;if(!m)return;const it=m.items[m.sel];G.menu=null;$('menu').hidden=true;sfx.ok();it.fn()}
+function menuPick(){const m=G.menu;if(!m)return;const it=m.items[m.sel];document.activeElement?.blur?.();if(m.titleScreen)Limiar.hide();G.menu=null;$('menu').hidden=true;sfx.ok();it.fn()}
 function updMenu(){const m=G.menu;if(!m)return;
+ if(m.cancel&&inp.p('skip')){inp.eat('skip');m.cancel();return}
+ if(m.rest){
+  if(inp.p('skip')||inp.p('dash')){Pausa.resume();return}
+  if(inp.p('pulse')){inp.eat('pulse');Pausa.map();return}
+ }
  if(m.atlas){
   if(inp.p('dash')){inp.eat('dash');m.atlas.back();return}
   if(inp.p('pulse')){inp.eat('pulse');m.atlas.zoom();return}
@@ -94,10 +103,12 @@ function updMenu(){const m=G.menu;if(!m)return;
    m.sel=(m.sel+step+m.items.length)%m.items.length;markMenu();sfx.menu();return
   }
  }
- if(m.guide&&(inp.p('left')||inp.p('right'))){m.shift(inp.p('left')?-1:1);return}if(inp.p('up')){m.sel=(m.sel+m.items.length-1)%m.items.length;markMenu();sfx.menu()}if(inp.p('down')){m.sel=(m.sel+1)%m.items.length;markMenu();sfx.menu()}if(inp.p('atk')){inp.eat('atk');menuPick()}if(inp.p('skip')&&m.back){inp.eat('skip');menuPick.call(null,m.sel=m.title==='PAUSA'?0:m.items.length-1)}}
+ if(m.guide&&(inp.p('left')||inp.p('right'))){m.shift(inp.p('left')?-1:1);return}if(inp.p('up')){m.sel=(m.sel+m.items.length-1)%m.items.length;markMenu();sfx.menu()}if(inp.p('down')){m.sel=(m.sel+1)%m.items.length;markMenu();sfx.menu()}if(inp.p('atk')){inp.eat('atk');menuPick()}if(inp.p('skip')&&m.back){inp.eat('skip');menuPick.call(null,m.sel=m.items.length-1)}}
 function closeMenu(){G.menu=null;$('menu').hidden=true}
-function gallery(back){const text=[];MEMS.forEach((m,i)=>text.push(G.col.mem.includes(i)?{t:'Memória · '+Promessa.lembranca(i).t,x:Promessa.lembranca(i).x}:{t:'Memória · ???',x:'Ainda não encontrada.'}));CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
- openMenu({title:'MEMÓRIAS E CÓDICE',sub:'',text,items:[{t:'VOLTAR',fn:back}],back:true})}
+function gallery(back){const text=[];MEMS.forEach((m,i)=>{if(G.col.mem.includes(i))text.push({t:'Memória · '+Promessa.lembranca(i).t,x:Promessa.lembranca(i).x})});
+ if(text.length<MEMS.length)text.unshift({t:'Memórias · '+text.length+' de '+MEMS.length,x:'Examine objetos e converse com as pessoas para recuperar as lembranças de Shin.'});
+ CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
+ openMenu({sheet:true,title:'MEMÓRIAS E CÓDICE',sub:'',text,items:[{t:'VOLTAR',fn:back}],back:true})}
 function shibuyaJournal(){
  if(Manha.active())return Guia.missions();
  const p=G.prog,t=p.talked,s=shibuya();
@@ -142,12 +153,12 @@ function shibuyaJournal(){
  }
  openMenu({title:'SHIBUYA',text:notes,items:[{t:'VOLTAR',fn:pause}],back:true})
 }
-function pause(){if(G.name==='cidade'||G.name==='visita')return Cidade.map();if(G.tutDone||INV.on||G.menu||G.name==='title'||G.name==='prologue')return;G.paused=true;openMenu({title:'PAUSA',sub:'',items:[{t:'CONTINUAR',fn:()=>{G.paused=false}},...(!G.cut&&(Manha.active()&&!G.scene.blackout&&!G.scene.escape2B||G.scene.crise)?[{t:'MAPA',fn:()=>Guia.open()}]:[]),...(!G.cut&&['apt','river','campus','dogen','arcade','scramble','street','school','classroom','studio','corridor','schoolLoop','yard','epi'].includes(G.name)||(!G.cut&&G.name==='room'&&G.scene.R?.from)?[{t:'MISSÕES',fn:shibuyaJournal}]:[]),...(G.scene?.trilha&&!G.cut?[{t:'MAPA DA REGIÃO',fn:()=>ROTAS.open(G.scene)},{t:'MISSÕES',fn:()=>ROTAS.journal(G.scene)}]:[]),...(G.cut||dlg.on||['a3kaiser','a3estein'].includes(G.name)?[]:[{t:'INVENTÁRIO',fn:()=>{G.paused=false;openInv()}}]),{t:'MEMÓRIAS E CÓDICE',fn:()=>gallery(()=>{G.paused=false;pause()})},{t:'SOM: '+(A.on?'LIGADO':'DESLIGADO'),fn:()=>{A.mute();G.paused=false;pause()}},{t:'GRÁFICOS',fn:()=>qualMenu(()=>{G.paused=false;pause()})},{t:'TÍTULO',fn:()=>{G.paused=false;go('title')}}],back:true})}
 
 /* ---------- HUD (DOM) ---------- */
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
 function hideOverlay(){
+ if(G.menu?.rest||G.menu?.sheet)return true;
  const sc=G.scene;
  if(Casos.measuring)return false;
  if(G.name==='campus'&&sc.game||G.name==='school'&&sc.bread)return false;
@@ -246,7 +257,7 @@ function step(){if(!G.paused)G.t++;captureActions();if(!G.paused)updDlg();updMen
  if(G.slow>0){G.slow--;if(G.slow&1){updFxPts();inp.clear();return}}
  for(let i=0;i<waiters.length;i++){const w=waiters[i];let done=false;if(w.c)done=w.c();else{w.tick&&w.tick();done=--w.t<=0}if(done){waiters.splice(i--,1);w.r()}}
  G.scene&&G.scene.update();MeiryoVida.tick();stepDepartures(G.scene);updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
-function render(){if(G.menu?.atlas){G.menu.atlas.frame();return}POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
+function render(){if(Limiar.paint()){MUS.update(false);return}if(G.menu?.atlas){G.menu.atlas.frame();return}POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
  if(!G.scene?.vista||!CINE||CINE.t<CINE.fade||CINE.outT){
   G.scene&&G.scene.draw();MeiryoVida.draw();
   if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);
@@ -276,7 +287,7 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  buildIcons();$('pf').addEventListener('click',()=>openInv());
  POST.setQ(QL,true);texInit();propsInit();buildRoom();buildStreet();buildAlley();buildArena();buildWorld2();dragonInit();carsInit();enemySprites();for(const v of Object.values(ESPR))if(Array.isArray(v))v.forEach(ART.relief);newPlayer();G.stats=newStats();c1UseEnv();prewarm();
  const hot=window.claude&&window.claude.hot;if(hot){try{hot.snapshot(()=>({ck:G.ck}))}catch(e){}}
- const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
+ const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');$('boot-sky').hidden=true;requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
 /* ===== controles de toque no mesmo desenho do HUD (placas chanfradas, aro dourado) ===== */
 const CTLA={atk:'#ff6a5a',dash:'#6ac8ff',pulse:'#c08aff',guard:'#c8ccd8'};
 function octo(m,c,r){const k=r*.42;m.poly([[c-k,c-r],[c+k,c-r],[c+r,c-k],[c+r,c+k],[c+k,c+r],[c-k,c+r],[c-r,c+k],[c-r,c-k]])}

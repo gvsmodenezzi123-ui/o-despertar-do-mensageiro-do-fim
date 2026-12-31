@@ -93,7 +93,7 @@ if(typeof G==='undefined'){
   if(i===6||i===7){
    const room=G.scene,r=room.trilha;
    check(ROTAS.route(room).to===r.end,'principal');
-   pause();select('MISSÕES');select('MARCAR OPCIONAL');
+   pause();select('COLEÇÃO');select('MISSÕES');select('MARCAR OPCIONAL');
    const q=ROTAS.route(room);check(q.to===(i===6?12:22),'destino opcional');
    for(let j=1;j<q.points.length;j++){
     const x=q.points[j-1],y=q.points[j];

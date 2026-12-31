@@ -79,8 +79,8 @@ if(typeof G==='undefined'){
   const guest=sc.peds.find(v=>!v.door);
   place(guest.a);await key();await settle();check(shibuya().met?.[guest.a.resident],'conversa na rua');
   place(point('clinic'));await key();await settle();check(Missoes.state().ticks>0,'iniciar entrega');
-  pause();menu('ADIAR ENTREGA');check(!Missoes.state().ticks&&Missoes.state().leg===0,'adiar entrega');
-  pause();menu('DIÁRIO');check(G.menu.phone,'diário');menu('PRÓXIMA');menu('PRÓXIMA');menu('TRAÇAR ROTA');
+  pause();Pausa.map();menu('ADIAR ENTREGA');check(!Missoes.state().ticks&&Missoes.state().leg===0,'adiar entrega');
+  pause();Pausa.map();menu('DIÁRIO');check(G.menu.phone,'diário');menu('PRÓXIMA');menu('PRÓXIMA');menu('TRAÇAR ROTA');
   check(sc.target?.id==='vizinha','diário não marcou destino');
   await doJob('film');await doJob('film');await resume();
   check(G.scene.door.id==='book'&&Casos.data().film===2,'retomar após a livraria');
@@ -120,10 +120,10 @@ if(typeof G==='undefined'){
   console.log('Barca OK');
   for(let i=0;i<3;i++)await doJob('bus');
   check(!sc.target,'mapa entregou a resposta');
-  pause();menu('DIÁRIO');menu('IR AO VÃO LESTE');check(sc.target.id==='vao1264','escolha de passagem');
+  pause();Pausa.map();menu('DIÁRIO');menu('IR AO VÃO LESTE');check(sc.target.id==='vao1264','escolha de passagem');
   place(point('vao1264'));await key();await settle();check(!Casos.escort,'passagem leste');
   await doJob('bus');check(Casos.escort,'início da escolta');
-  pause();menu('ADIAR ESCOLTA');for(let i=0;i<12;i++)step();
+  pause();Pausa.map();menu('ADIAR ESCOLTA');for(let i=0;i<12;i++)step();
   check(!Casos.escort&&Casos.data().bus===3,'adiar busca');
   await doJob('bus');held.dash=true;Object.assign(stickV,{on:true,x:0,y:1});
   for(let i=0;i<185;i++)step();

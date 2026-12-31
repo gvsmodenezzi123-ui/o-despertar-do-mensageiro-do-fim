@@ -78,13 +78,13 @@ if(typeof G==='undefined'){
  ok(G.t===time&&localStorage.getItem(MORNING_SAVE)===saved,'o guia interferiu na partida');
  pick('LOCAIS');pick('PRÓXIMA');pick('PRÓXIMA');pick('Clínica');pick('MARCAR');
  ok(!G.menu&&!G.paused&&G.scene.target.id==='clinic','confirmar destino');
- pause();checkBounds();pick('SÓ MISSÕES');
+ pause();Pausa.map();checkBounds();pick('SÓ MISSÕES');
  for(let i=0;i<12;i++){G.menu.shift(1);ok(view().pins[view().points[view().selected].id],'filtro ignorado')}
  key('pulse');ok(view().level===2,'ampliar');key('pulse');ok(view().level===4,'aproximar');
  const original=view().selected;pick('REVER GUIA');pick('FECHAR GUIA');
  ok(view().selected===original&&view().level===4&&view().only,'rever guia alterou filtro, foco ou zoom');
  key('dash');ok(!G.menu&&!G.paused&&G.scene.target.id==='clinic','sair sem mudar a rota');
- pause();pick('VOLTAR AO TÍTULO');ok(localStorage.getItem(MORNING_SAVE)===saved,'treino alterou save');
+ pause();Pausa.map();pick('VOLTAR AO TÍTULO');ok(localStorage.getItem(MORNING_SAVE)===saved,'treino alterou save');
  console.log(process.argv[2],'OK · guia, 39 ícones e rotas, filtro, zoom e salvamento');
  process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -55,7 +55,8 @@ function openInv(){
  G.paused=true;INV.host.hidden=false;sfx.menu();renderInv()
 }
 function closeInv(){
- if(!INV.on)return;INV.on=false;INV.host.hidden=true;G.paused=false;releaseControls();sfx.menu()
+ if(!INV.on)return;INV.on=false;INV.host.hidden=true;G.paused=false;releaseControls();sfx.menu();
+ if(INV.fromPause){INV.fromPause=false;pause(2)}
 }
 function invSelect(i,tab=INV.tab){
  INV.tab=(tab+4)%4;const count=Math.max(1,invEntries().length);INV.sel=(i%count+count)%count;
@@ -88,6 +89,7 @@ function updInv(){
 addEventListener('keydown',e=>{
  if(e.repeat||INV.resume)return;
  const k=e.key.toLowerCase();
+ if(k==='i'&&G.menu?.rest){Pausa.bag();return}
  if(k==='i')INV.on?closeInv():openInv();
  if(!INV.on)return;
  if(k==='e'||k==='q')invSelect(0,INV.tab+(k==='e'?1:-1));

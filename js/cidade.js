@@ -413,5 +413,5 @@ const Cidade=(()=>{
    close:back,diary:(route,returnMap)=>Celular.journal(Casos.page,route,returnMap),
    follow:d=>Passagens.route(d.id)})
  }
- return {start,lesson,campaign,map,plan,groups,get points(){return city?.points||[]},atDoor,onStairs,district}
+ return {start,lesson,campaign,map,plan,groups,get world(){return city},get points(){return city?.points||[]},atDoor,onStairs,district}
 })();

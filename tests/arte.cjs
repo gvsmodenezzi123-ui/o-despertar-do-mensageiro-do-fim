@@ -760,7 +760,7 @@ for(const road of eco.trilha.routes)for(let i=1;i<road.length;i++){
  const [x,y]=eco.trilha.nodes[road[i-1]],[X,Y]=eco.trilha.nodes[road[i]]
  for(let t=0;t<=500;t++)if(blocked(x+(X-x)*t/500,y+(Y-y)*t/500,eco))throw Error('Ecos · passagem '+road[i])
 }
-pause();G.menu.sel=G.menu.items.findIndex(o=>o.t==='MAPA DA REGIÃO');menuPick()
+pause();pressed.pulse=true;await ticks(1)
 if(G.menu.title!==eco.trilha.title)throw Error('Mapa')
 menuPick();menuPick()
 const lootAt=i=>eco.ints.find(it=>it.x===eco.trilha.nodes[i][0]&&it.y===eco.trilha.nodes[i][1]+10)
