@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07050d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mensageiro"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>O Despertar do Mensageiro do Fim — Capítulo 1</title>
 <meta name="claude:search" content="O Despertar do Mensageiro do Fim: Action RPG em pixel art 16-bit no estilo dos jogos de Game Boy Advance, adaptando o Capítulo 1 da light novel Chūmon. O jogador acorda em Shibuya, atravessa a cidade enevoada, enfrenta um dragão dourado colossal e vive o despertar de um poder violeta, com cutscenes em close, retratos e controles de toque em pixel art. Ocupa a tela inteira no celular e no computador.">
-<link rel="preload" as="image" href="cinema/limiar.webp">
+<link rel="preload" as="image" href="cinema/contos/ceu.webp">
 <link rel="preload" as="font" href="cinema/cinzel.woff2" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="cinema/retorno.webp" fetchpriority="low">
+<link rel="preload" as="image" href="cinema/contos/corrida.webp">
 <style>
 :root{color-scheme:dark;--s:3px;--dl:0px;--dr:0px}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -335,7 +335,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #menu.atlas #mitems button{pointer-events:auto;position:absolute;box-sizing:border-box;min-height:0;min-width:0;opacity:0;padding:0;margin:0;border:0;touch-action:manipulation}
 #ui:has(#menu.atlas:not([hidden]))>:not(#menu){visibility:hidden}
 </style>
-<link rel="stylesheet" href="limiar.css?v=limiar1">
+<link rel="stylesheet" href="limiar.css?v=contos2">
 </head>
 <body>
 <div id="boot-sky" role="status" aria-label="Carregando o jogo"><i></i></div>
@@ -345,7 +345,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  <div id="film-veil"></div>
  <div id="film-words" aria-live="polite" aria-atomic="true"><b id="film-name"></b><span id="film-line"></span></div>
  <button id="skip-film" type="button" aria-label="Pular introdução">Pular <svg viewBox="0 0 18 14" width="16" height="14"><path fill="currentColor" d="M1 1l8 6-8 6zm7 0 8 6-8 6zm8 0h2v12h-2z"/></svg></button>
- <div id="film-progress"></div>
+ <span id="film-next" hidden>Avançar  ◇</span><div id="film-progress"></div>
 </section>
 <div id="ui">
  <canvas id="speaker" width="248" height="248" hidden aria-hidden="true"></canvas>
@@ -365,7 +365,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="caps"></div>
 <div id="sbtn"><button type="button" id="bmenu" hidden title="Menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><span>MENU</span></button><button type="button" id="binv" hidden title="Bolsa (I)"><svg viewBox="0 0 16 16"><path d="M6 1h4v2h3l1 2v9H2V5l1-2h3zm1 2h2V2H7zM4 7v2h8V7z"/></svg><span>BOLSA</span></button><button type="button" id="bfull" hidden title="Tela cheia"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button><button type="button" id="bdev" hidden title="Modo dev"><svg viewBox="0 0 16 16"><path d="M5 3 0 8l5 5 1.4-1.4L2.8 8l3.6-3.6zm6 0-1.4 1.4L13.2 8l-3.6 3.6L11 13l5-5z"/></svg><span>DEV</span></button><button type="button" id="bskip" hidden>PULAR ▸</button></div>
 <div id="sa"></div>
-<script src="js/core.js?v=meiryo6"></script>
+<script src="js/core.js?v=contos2"></script>
 <script src="js/art.js?v=mundo2"></script>
 <script src="js/relics.js?v=brasa17"></script>
 <script src="js/scenery.js?v=brasa17"></script>
@@ -445,8 +445,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/promessa.js?v=meiryo5"></script>
 <script src="js/meiryo_vida.js?v=meiryo5"></script>
 <script src="js/retirada.js?v=meiryo5"></script>
-<script src="js/limiar.js?v=limiar1"></script>
-<script src="js/pausa.js?v=limiar1"></script>
+<script src="js/travessia.js?v=contos2"></script>
+<script src="js/contos.js?v=contos2"></script>
+<script src="js/fabula.js?v=contos2"></script>
+<script src="js/limiar.js?v=contos2"></script>
+<script src="js/pausa.js?v=contos2"></script>
 <script src="js/main.js?v=limiar1"></script>
 </body>
 </html>

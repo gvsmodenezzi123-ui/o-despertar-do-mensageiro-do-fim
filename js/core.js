@@ -5,7 +5,12 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv');let ctx=cv.getContext('2d');const MAINCTX=ctx;
 const TOUCH=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function preference(key,initial){
+ try{const v=localStorage.getItem('chumon_'+key);return v===null||v===undefined?initial:v==='1'}
+ catch{return initial}
+}
+function rememberOption(key,on){try{localStorage.setItem('chumon_'+key,on?'1':'0')}catch{}}
+let RM=preference('reducao',matchMedia('(prefers-reduced-motion: reduce)').matches);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b,c,d)=>Math.hypot(a-c,b-d),pick=a=>a[(Math.random()*a.length)|0],lerp=(a,b,t)=>a+(b-a)*t;
 function prng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -104,7 +109,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 
 /* ---------- áudio ---------- */
-const A={ac:null,m:null,on:true,loops:{},nb:null,
+const A={ac:null,m:null,on:preference('som',true),loops:{},nb:null,
  init(){if(this.ac)return;try{this.ac=new(window.AudioContext||window.webkitAudioContext)();this.m=this.ac.createGain();this.m.gain.value=this.on?.32:0;this.m.connect(this.ac.destination);this.fx=this.ac.createGain();this.fx.gain.value=1;this.fx.connect(this.m);this.amb=this.ac.createGain();this.amb.gain.value=.85;this.amb.connect(this.m);const n=this.ac.createBuffer(1,this.ac.sampleRate*2,this.ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=n;setTimeout(()=>{if(typeof MUS!=='undefined')MUS.resume()},0)}catch(e){this.ac=null}},
  tone(f,d,type='square',v=.2,slide=0,delay=0){const ac=this.ac;if(!ac)return;try{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(this.fx||this.m);o.start(t);o.stop(t+d+.05)}catch(e){}},
  noise(d,v=.3,f=1200,delay=0){const ac=this.ac;if(!ac)return;try{const t=ac.currentTime+delay,s=ac.createBufferSource(),bq=ac.createBiquadFilter(),g=ac.createGain();s.buffer=this.nb;bq.type='lowpass';bq.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bq);bq.connect(g);g.connect(this.fx||this.m);s.start(t,Math.random());s.stop(t+d+.05)}catch(e){}},
@@ -129,7 +134,7 @@ const A={ac:null,m:null,on:true,loops:{},nb:null,
   g.gain.linearRampToValueAtTime(v,ac.currentTime+1.2);this.loops[name]={g,ns}}catch(e){}},
  stop(name){const l=this.loops[name];if(!l)return;delete this.loops[name];try{l.g.gain.cancelScheduledValues(this.ac.currentTime);l.g.gain.setValueAtTime(l.g.gain.value,this.ac.currentTime);l.g.gain.linearRampToValueAtTime(0,this.ac.currentTime+.6)}catch(e){}setTimeout(()=>l.ns.forEach(n=>{try{n.stop()}catch(e){}}),800)},
  stopAll(){for(const k in this.loops)this.stop(k)},
- mute(){this.init();this.on=!this.on;if(this.m)this.m.gain.value=this.on?.32:0}};
+ mute(){this.init();this.on=!this.on;rememberOption('som',this.on);if(this.m)this.m.gain.value=this.on?.32:0}};
 const sfx={
  blip:()=>A.tone(700,.04,'square',.05),step:()=>A.noise(.04,.05,500),
  swing:()=>A.noise(.07,.09,3500),hit:()=>{A.noise(.07,.28,2400);A.tone(230,.08,'square',.12,-120)},

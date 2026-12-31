@@ -193,7 +193,10 @@ async function morningPaths(){
  const ck=()=>JSON.parse(localStorage.getItem(MORNING_SAVE));
  const resume=async()=>{start(ck());await ticks(45);check(!G.cut&&!dlg.on,'continuar em '+G.name)};
  start();
- for(let i=0;i<3200&&(G.name==='prologue'||G.cut);i++){
+ const filmLength=Contos.shots.reduce((sum,shot)=>sum+shot.len,0);
+ check(filmLength>3600&&filmLength<8100&&new Set(Contos.shots.map(s=>s.key)).size>=24,'cenas do passado');
+ check(Contos.shots.every(s=>!['limiar','retorno','leitura'].includes(s.atlas)&&!/dragão/i.test(s.line)),'prólogo sem antecipar o chefe');
+ for(let i=0;i<filmLength+600&&(G.name==='prologue'||G.cut);i++){
   if(i%19===0&&dlg.on)pressed.atk=true;
   await ticks(1);if(i%19===0)render()
  }

@@ -20,14 +20,20 @@ const Pausa=(()=>{
   if(!INV.on)pause(2)
  }
  function settings(sel=0){
-  openMenu({sheet:true,title:'CONFIGURAÇÕES',sel,back:true,items:[
-   {t:A.on?'SOM LIGADO':'SOM DESLIGADO',fn:()=>{A.mute();settings()}},
-   {t:'GRÁFICOS',fn:()=>qualMenu(()=>settings(1))},
-   {t:'VOLTAR AO TÍTULO',fn:()=>openMenu({sheet:true,title:'VOLTAR AO TÍTULO?',sub:'Você voltará ao último ponto salvo quando continuar.',items:[
+  const atTitle=G.name==='title',items=[
+   {t:A.on?'Som ligado':'Som desligado',fn:()=>{A.mute();settings()}},
+   {t:'Gráficos',fn:()=>qualMenu(()=>settings(1))},
+   {t:'Movimento · '+(RM?'reduzido':'completo'),fn:()=>{RM=!RM;rememberOption('reducao',RM);settings(2)}}
+  ];
+  if(atTitle){
+   items.push({t:'Prólogo · '+(Limiar.manual?'avançar ao toque':'automático'),fn:()=>{Limiar.toggle();settings(3)}})
+  }else{
+   items.push({t:'VOLTAR AO TÍTULO',fn:()=>openMenu({sheet:true,title:'VOLTAR AO TÍTULO?',sub:'Você voltará ao último ponto salvo quando continuar.',items:[
     {t:'SAIR',fn:()=>{if(city()&&!G.cut)Missoes.save();resume();G.skipTraining=true;go('title')}},
-    {t:'CANCELAR',fn:()=>settings(2)}],back:true,sel:1})},
-   {t:'VOLTAR',fn:()=>pause(0)}
-  ]})
+    {t:'CANCELAR',fn:()=>settings(3)}],back:true,sel:1})})
+  }
+  items.push({t:'VOLTAR',fn:()=>atTitle?Limiar.title(G.scene.ck,'Configurações'):pause(0)});
+  openMenu({sheet:true,title:'CONFIGURAÇÕES',sel,back:true,items})
  }
  function collection(){
   const journal=G.scene.trilha?()=>ROTAS.journal(G.scene):
@@ -116,6 +122,6 @@ const Pausa=(()=>{
    }
   })
  }
- return {open,resume,bag,map}
+ return {open,resume,bag,map,settings}
 })();
 function pause(sel){Pausa.open(sel)}
