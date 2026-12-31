@@ -143,7 +143,7 @@ const Missoes=(()=>{
    marker(p,a[p.id][0])
   }
   if(q.ticks){
-   const x=Math.round(cam.x)+120,y=Math.round(cam.y)+5;
+   const x=Math.round(cam.x+VIEW.w/2),y=Math.round(cam.y)+5;
    ctx.fillStyle='#12172ce0';ctx.fillRect(x-72,y,144,13);
    text(Math.ceil(q.ticks/60)+'s  '+labels[q.leg],x,y+4,q.ticks<300?'#ff9881':'#fff1ce',1,'c')
   }

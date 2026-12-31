@@ -266,8 +266,8 @@ function kTutorial(){return new Promise(r=>{G.paused=true;sfx.menu();const el=do
  <ul><li><i class="b">⟳</i><span>Toque no painel (ou no ⟳) para trocar a habilidade marcada${TOUCH?'':' · tecla V'}.</span></li><li><i class="b p">◉</i><span>O botão roxo de PULSO usa a habilidade marcada${TOUCH?'':' · tecla C'}.</span></li>
  <li><img src="${ICO.sk_corte}" alt=""><span><b>Corte Sombrio</b> · 20 · avança cortando, invulnerável.</span></li><li><img src="${ICO.sk_lua}" alt=""><span><b>Lua Negra</b> · 15 · meia-lua de chamas à distância.</span></li></ul>
  <button type="button">ENTENDI</button></div>`;$('ui').appendChild(el);G.hud=true;kHud(true);if(KH){KH.hidden=false;KH.classList.add('tut')}
- const done=()=>{el.remove();G.paused=false;if(KH)setTimeout(()=>KH.classList.remove('tut'),3500);r()};el.querySelector('button').onclick=done;el.addEventListener('pointerdown',e=>e.stopPropagation());
- const kd=e=>{const k=e.key.toLowerCase();if(k==='z'||k==='enter'||k===' '){removeEventListener('keydown',kd,true);e.preventDefault();done()}};addEventListener('keydown',kd,true)})}
+ const done=()=>{removeEventListener('keydown',kd,true);el.remove();G.paused=false;if(KH)setTimeout(()=>KH.classList.remove('tut'),3500);r()};el.querySelector('button').onclick=done;el.addEventListener('pointerdown',e=>e.stopPropagation());
+ const kd=e=>{const k=e.key.toLowerCase();if(k==='z'||k==='enter'||k===' '){e.preventDefault();e.stopImmediatePropagation();done()}};addEventListener('keydown',kd,true)})}
 
 /* =====================================================================
    DESPERTAR (Equilíbrio de Tensão): 15 s. Depois do Julios, a Lâmina do

@@ -95,8 +95,10 @@ addEventListener('keydown',e=>{
  if(k==='e'||k==='q')invSelect(0,INV.tab+(k==='e'?1:-1));
  if(k==='f')invUse(true)
 });
-INV.canvas.addEventListener('pointerdown',ev=>{
- if(!INV.on||ev.isPrimary===false)return;
+// Finalizar o gesto no próprio canvas impede o clique de cair no botão
+// que passar a ocupar o mesmo lugar após fechar a bolsa ou a revisão do save.
+INV.canvas.addEventListener('click',ev=>{
+ if(!INV.on)return;
  ev.preventDefault();const c=INV.canvas,r=c.getBoundingClientRect(),x=(ev.clientX-r.left)*c.width/r.width,y=(ev.clientY-r.top)*c.height/r.height;
  INV.actions.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)?.run()
 });

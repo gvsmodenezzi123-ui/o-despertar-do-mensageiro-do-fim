@@ -51,6 +51,5 @@ function devTools(){const pr=G.prog||newProg();openMenu({title:'DEV · FERRAMENT
  {t:'Mostrar FPS',fn:()=>{PERF.on=!PERF.on;if(PERF.el)PERF.el.hidden=!PERF.on;devTools()}},
  {t:'VOLTAR',fn:devMenu}],back:true})}
 /* 3 cliques na logo (parte de cima da tela inicial) em até 1,2 s */
-addEventListener('pointerdown',e=>{if(G.name!=='title')return;const r=cv.getBoundingClientRect(),vy=(e.clientY-r.top)/r.height*H-VIEW.y,vx=(e.clientX-r.left)/r.width*W-VIEW.x;
- if(vy<0||vy>VIEW.h*.42||Math.abs(vx-VIEW.w/2)>VIEW.w*.45)return;const now=performance.now();DEV.clicks=DEV.clicks.filter(t=>now-t<1200);DEV.clicks.push(now);
+addEventListener('pointerdown',e=>{if(!G.menu?.titleScreen||!$('mt').contains(e.target))return;const now=performance.now();DEV.clicks=DEV.clicks.filter(t=>now-t<1200);DEV.clicks.push(now);
  if(DEV.clicks.length>=3){DEV.clicks=[];DEV.on=true;sfx.ok();A.tone&&A.tone(880,.08,'square',.06);toast('MODO DEV ATIVADO');$('bdev').hidden=false;closeMenu();devMenu()}},true);

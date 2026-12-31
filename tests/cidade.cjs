@@ -9,13 +9,14 @@ if(typeof G==='undefined'){
   await Cidade.start();const sc=G.scene;
   ensure(G.name==='cidade'&&sc.bg.width===1900&&sc.bg.height===2200,'planta');
   ensure(!G.cut&&sc.points.length===39&&sc.doors.length===14,'locais');
-  ensure(VIEW.w===240&&VIEW.h===160&&VIEW.w/CITY_FRAME.tile===15&&VIEW.h/CITY_FRAME.tile===10,'grade 3:2');
-  ensure(VIEW.x*2+VIEW.w===W&&VIEW.y+VIEW.h<=H,'limites da câmera');
-  ensure(Math.abs(P.x-cam.x-120)<1&&Math.abs(P.y-cam.y-97)<1,'foco em Hakkai');
-  if(PANEL?.mode==='lateral'){
-   ensure(CTRL.stick.cx+CTRL.stick.r<=VIEW.x&&CTRL.btns.every(b=>b.x-b.r>=VIEW.x+VIEW.w),'controles laterais')
+  ensure(CITY_FRAME.cols*CITY_FRAME.tile===240&&CITY_FRAME.rows*CITY_FRAME.tile===160,'grade base de 15 × 10 tiles');
+  ensure(VIEW.w>=240&&VIEW.h>=160&&VIEW.w===W&&VIEW.h+(PANEL?.mode==='panel'?PANEL.h:0)===H,'área da câmera');
+  ensure(Math.abs(P.x-cam.x-VIEW.w/2)<1&&Math.abs(P.y-cam.y-VIEW.h/2-17)<1,'foco em Hakkai');
+  ensure(parseFloat(cv.style.width)===innerWidth&&parseFloat(cv.style.height)===innerHeight,'preenchimento da janela');
+  if(PANEL){
+   ensure(CTRL.btns.some(b=>b.a==='pulse'),'atalho para o mapa');
+   ensure(CTRL.btns.every(b=>b.x+b.r<=W&&b.y+b.r<=H&&b.x-b.r>=0&&b.y-b.r>=(PANEL.mode==='panel'?VIEW.h:0)),'controles dentro da tela')
   }
-  if(PANEL?.mode==='panel')ensure(CTRL.btns.every(b=>b.y-b.r>=160),'controles verticais');
   const start={x:P.x,y:P.y};
   function walk(x,y,X,Y){
    ensure(!blocked(x,y,sc),'origem bloqueada '+[x,y]);
@@ -65,7 +66,7 @@ if(typeof G==='undefined'){
   const residents=sc.actors.slice(1);
   for(const d of sc.doors){
    Object.assign(P,{x:d.x,y:d.land});pressed.atk=true;step();
-   ensure(G.name==='visita'&&G.scene.door===d&&VIEW.w===240&&VIEW.h===160,'entrada '+d.name);
+   ensure(G.name==='visita'&&G.scene.door===d&&VIEW.w<=G.scene.mapW&&VIEW.h<=G.scene.mapH&&VIEW.w===W,'entrada '+d.name);
    residents.push(...G.scene.actors.slice(1));
    ensure(G.scene.actors.every(a=>!blocked(a.x,a.y,G.scene)),'interior '+d.name);
    step();render();pressed.atk=true;step();
@@ -94,7 +95,8 @@ if(typeof G==='undefined'){
     worldBegin();CidadeLuz.ground(sc);ctx.drawImage(sc.bg,0,0);
     CidadeAgua.surface(sc,false);CidadeAgua.surface(sc,true)
    }else sc.draw();
-   return ctx.getImageData(VIEW.x,VIEW.y,VIEW.w,VIEW.h).data
+   // Compara a mesma região do mundo em qualquer proporção de tela.
+   return ctx.getImageData(Math.round(x-cam.x)-120,Math.round(y-cam.y)-97,240,160).data
   }
   function diff(a,b,x,y,w,h){
    let n=0;
@@ -123,7 +125,7 @@ if(typeof G==='undefined'){
   render();pause();Pausa.map();G.menu.sel=G.menu.items.findIndex(item=>item.t==='VER FIM DE TARDE');menuPick();
   for(let i=0;i<105;i++)step();
   ensure(CidadeLuz.night===0,'restaurar o sol');
-  console.log('Quadro 240 × 160, vento, água e luz OK',fountain,lake,stream,blocks);
+  console.log('Quadro adaptativo, região central 240 × 160, vento, água e luz OK',fountain,lake,stream,blocks);
   pressed.pulse=true;step();ensure(G.paused&&G.menu?.cityGuide,'guia');
   G.menu.shift(19);menuPick();step();ensure(sc.target&&sc.route.length,'trajeto no guia');
   const point=id=>sc.points.find(d=>d.id===id);

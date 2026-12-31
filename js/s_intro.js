@@ -20,7 +20,10 @@ function go(name,arg){
  const close=cityView(name)||!!G.prog?.shibuya?.openCity&&(
   (name==='campus'&&(!arg?.period||arg.period==='day'))||name==='school'||name==='classroom'||name==='room'&&ROOMS[arg?.id]?.from==='school');
  const changeView=!!G.closeView!==close;G.closeView=close;
- G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout()}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});if(G.name!==name)return;autoSolids(G.scene);
+ G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout(false)}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});if(G.name!==name)return;
+ // A sala define suas dimensões em enter. Recalcular aqui também cobre
+ // duas salas consecutivas de tamanhos diferentes usando o mesmo tipo de câmera.
+ layout();autoSolids(G.scene);
  if(P&&Manha.active()&&arg?.ret?.face){
   const d=arg.ret;setFacing(P,d.face==='s'?(d.flip?-1:1):0,d.face==='u'?-1:d.face==='d'?1:0)
  }

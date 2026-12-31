@@ -98,7 +98,7 @@ const POST={on:false,ok:false,cv:null,gl:null,pr:null,u:{},ts:null,tm:null,buf:n
    /* qualidade adaptativa: só se o jogador não escolheu manualmente */
    if(!QMAN&&QL>0&&this.dtE>24&&document.visibilityState==='visible'){if(++this.slow>240){this.slow=0;this.setQ(QL-1)}}else this.slow=0}
   if(!this.on)return false;const gl=this.gl,u=this.u,r=QUAL[QL].res;
-  if(this.cv.width!==W*r||this.cv.height!==H*r||cv.style.width!==this.cv.style.width||cv.style.left!==this.cv.style.left||cv.style.top!==this.cv.style.top)this.resize();
+  if(this.cv.width!==W*r||this.cv.height!==H*r||cv.style.width!==this.cv.style.width||cv.style.height!==this.cv.style.height||cv.style.left!==this.cv.style.left||cv.style.top!==this.cv.style.top)this.resize();
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.ts);
   if(this.W!==W||this.H!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);this.W=W;this.H=H;TELE.size()}
   else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,cv);

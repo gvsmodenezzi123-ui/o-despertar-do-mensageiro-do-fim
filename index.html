@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 .row[hidden]{display:none}
 #ui.climax #pfw,#ui.climax #obj,#ui.climax #hint,#ui.climax #qte,#ui.climax #npc,#ui.climax #toast{display:none!important}
 #ui.climax #hud{border-image:none;background:none;border-color:transparent}#ui.climax .bars{width:max(120px,calc(var(--s)*78))}
-#tut{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,2,10,.55);pointer-events:auto;z-index:5}#tut[hidden]{display:none}
+#tut{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,2,10,.55);pointer-events:auto;z-index:5}#tut[hidden]{display:none}
 #tut .tc{max-width:min(92%,620px);border:max(8px,calc(var(--s)*5)) solid transparent;border-image:var(--frameG) 6 fill / max(8px,calc(var(--s)*5)) stretch;padding:max(4px,var(--s)) max(8px,calc(var(--s)*3))}
 #tut .tc>p:first-child{margin:0}#tut h3{margin:0 0 max(6px,calc(var(--s)*2));font:max(10px,calc(var(--s)*3.6)) "Press Start 2P",monospace;color:#ffe08a;text-align:center}
 #tut .tr{display:flex;gap:max(8px,calc(var(--s)*3));align-items:center;margin:max(4px,calc(var(--s)*1.4)) 0}#tut .tr .ico{width:max(22px,calc(var(--s)*9));height:max(20px,calc(var(--s)*8.4))}
@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #qte p{margin:0;font:max(11px,calc(var(--s)*5))/1.4 "Press Start 2P",monospace;color:#fff;text-shadow:max(1px,var(--s)) max(1px,var(--s)) 0 #000}
 #qte b{display:block;margin-top:max(6px,calc(var(--s)*3));font:max(18px,calc(var(--s)*9))/1.2 "Press Start 2P",monospace;color:#e9c4ff;text-shadow:max(2px,var(--s)) max(2px,var(--s)) 0 #000,0 0 12px #8b2fd6;overflow-wrap:anywhere}
 @keyframes qp{50%{transform:scale(1.04)}}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:max(8px,calc(var(--s)*3));padding:6%;text-align:center;pointer-events:auto;background:rgba(6,4,10,.74);overflow:auto}
+#menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:max(8px,calc(var(--s)*3));padding:6%;text-align:center;pointer-events:auto;background:rgba(6,4,10,.74);overflow:auto}
 #menu.title{background:none;justify-content:flex-end;padding-bottom:4%}
 #menu h1{margin:0;font:max(13px,calc(var(--s)*6))/1.3 "Press Start 2P",monospace;color:#ffe08a;text-shadow:max(1px,var(--s)) max(1px,var(--s)) 0 #000}
 #menu h2{margin:0;font:max(16px,calc(var(--s)*8))/1.25 "Press Start 2P",monospace;color:#e9c4ff;text-shadow:max(2px,var(--s)) max(2px,var(--s)) 0 #000,0 0 10px #8b2fd6}
@@ -138,8 +138,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
  #menu.city-guide #mitems{width:100%;gap:6px}
  #menu.city-guide #mitems button{min-height:35px}
 }
-#menu.city-guide #mitems.c2{width:min(94%,680px);grid-template-columns:repeat(2,minmax(0,1fr))}
-#menu.city-guide #mitems.c2 button{font:700 clamp(10px,1.75vw,14px)/1.18 monospace;white-space:normal;min-height:39px}
+#menu.city-guide.phone #mitems.c2{width:min(94%,680px);grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu.city-guide.phone #mitems.c2 button{font:700 clamp(10px,1.75vw,14px)/1.18 monospace;white-space:normal;min-height:39px}
 #menu.city-guide.phone #mtext{width:min(94%,465px);max-width:100%;box-sizing:border-box;padding:6px 8px 10px;border:none;background:#11182c;box-shadow:0 0 0 2px #5d637e}
 #menu.city-guide.phone #mtext canvas{width:100%;height:auto!important;image-rendering:pixelated;display:block}
 #menu.city-guide.phone #mtext p{font:500 clamp(15px,2.4vw,18px)/1.35 system-ui;color:#fff5e4;margin:6px 5px}
@@ -210,7 +210,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #mitems.c2 button,#mitems.c3 button{font-size:max(9px,calc(var(--s)*3.4));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu:not(.sheet,.rest,.atlas) #mtext{max-height:none!important;overflow:visible!important}
 #menu.training{position:fixed;inset:0;z-index:12;background:rgba(7,6,19,.92);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-#ui:has(#menu.training:not([hidden])) ~ #sbtn,#ui:has(#menu.training:not([hidden])) ~ #caps{visibility:hidden}
+#ui:has(#menu:not([hidden]),#shop:not([hidden]),#tut:not([hidden]),#ktut) ~ :is(#sbtn,#caps){visibility:hidden}
+#ui:not(.inspecting,.watching,.reading) #pf{pointer-events:auto;cursor:pointer}
+#menu:not(.sheet,.title,.rest,.atlas) #mwrap{flex-shrink:0}
+#menu:not(.sheet,.title,.rest,.atlas,.training){padding:2%}
+#shop .sp,#ktut .kt,#tut .tc{box-sizing:border-box}
+#ktut .kt,#tut .tc{max-height:96dvh;overflow:auto;touch-action:pan-y}
+#ui.tour #obj{left:calc(var(--sl,0px) + 2.1%)}
+@media (pointer:coarse) and (orientation:landscape){
+ #ui.tour #obj:not(.wide),#ui.tour #obj.wide{max-width:56%}
+ #ui.tour #hint:not(:empty){max-width:50%}
+ #ui.tour ~ #sbtn span{display:none}
+}
 #menu.training #mwrap{flex-shrink:0;gap:clamp(7px,2dvh,14px)}
 #menu.training #mt::before,#menu.training #mt::after{content:"";display:inline-block;width:2em;height:2px;background:#98682f;vertical-align:middle;margin:0 .8em;box-shadow:0 2px #412541}
 #menu.training #mt{font-size:clamp(15px,2.3vw,24px)}
@@ -229,7 +240,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #hbf{display:flex;gap:max(3px,var(--s))}
 #hbf em{font:normal max(6px,calc(var(--s)*1.9)) "Press Start 2P",monospace;color:#0c0816;background:var(--c);padding:max(1px,calc(var(--s)*.4)) max(3px,var(--s));clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
 /* ===== loja ===== */
-#shop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;z-index:6;background:radial-gradient(ellipse at 30% 20%,rgba(90,50,20,.5),rgba(4,2,12,.92) 70%)}
+#shop{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;z-index:6;background:radial-gradient(ellipse at 30% 20%,rgba(90,50,20,.5),rgba(4,2,12,.92) 70%)}
 #shop[hidden]{display:none}
 #shop .sp{width:min(94vw,720px);background:linear-gradient(160deg,#1e1428,#0c0818 60%,#1a1020);box-shadow:inset 0 0 0 1px rgba(243,201,107,.6),0 0 0 3px #07050d,0 10px 40px rgba(0,0,0,.6);padding:14px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);color:#efe8ff}
 #shop header{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(243,201,107,.3);margin-bottom:10px}
@@ -238,7 +249,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #sgr{margin:4px 0 0;font:18px VT323,monospace;color:#cbb8ff}
 #scn{margin-left:auto;display:flex;align-items:center;gap:6px;font:22px VT323,monospace;color:#ffe7a0;background:#0a0716;padding:2px 10px;box-shadow:inset 0 0 0 1px rgba(243,201,107,.4)}
 #scn i,#sdp i{display:inline-block;width:12px;height:12px;background:var(--ico-coin) center/contain no-repeat;image-rendering:pixelated}
-#sclose{font:12px "Press Start 2P",monospace;color:var(--gold);background:linear-gradient(#22183a,#120c22);border:none;box-shadow:inset 0 0 0 1px rgba(243,201,107,.55);width:34px;height:34px;cursor:pointer}
+#sclose{flex:none;font:12px "Press Start 2P",monospace;color:var(--gold);background:linear-gradient(#22183a,#120c22);border:none;box-shadow:inset 0 0 0 1px rgba(243,201,107,.55);width:34px;height:34px;cursor:pointer}
+@media (max-width:480px){
+ #shop header{display:grid;grid-template-columns:44px minmax(0,1fr) auto 36px;gap:4px 7px}
+ #shop header>div{display:contents}
+ #spf{grid-area:1/1/3/2;width:44px;height:44px}
+ #snm2{grid-area:1/2;font-size:clamp(8px,2.8vw,11px);overflow-wrap:anywhere}
+ #sgr{grid-area:2/2/3/4;margin:0}
+ #scn{grid-area:1/3;gap:4px;padding:2px 5px;font-size:19px}
+ #sclose{grid-area:1/4/3/5;width:36px;height:36px}
+}
 #shop .sb{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
 #sls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 #sls li{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(90deg,#1a1230,#0f0a1e);box-shadow:inset 0 0 0 1px rgba(183,124,255,.25);font:19px VT323,monospace;cursor:pointer}
@@ -279,7 +299,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #hsk.tut{animation:kglow .5s steps(2) infinite}@keyframes kglow{50%{filter:drop-shadow(0 0 6px #f3c96b) brightness(1.3)}}
 #ktut i.b.p{color:#e8c4ff;background:radial-gradient(#7a3ac8,#2a0e50);box-shadow:inset 0 0 0 1px #b77cff;border-radius:50%}
 /* ===== tutorial rápido das habilidades ===== */
-#ktut{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,2,12,.55);pointer-events:auto;z-index:7}
+#ktut{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,2,12,.55);pointer-events:auto;z-index:7}
 #ktut .kt{width:min(92%,520px);padding:14px 16px;background:linear-gradient(160deg,#1e1428,#0c0818 60%,#1a1020);box-shadow:inset 0 0 0 1px rgba(243,201,107,.6),0 0 0 3px #07050d;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);color:#efe8ff;text-align:left}
 #ktut h3{margin:0 0 6px;font:11px "Press Start 2P",monospace;color:var(--gold);letter-spacing:.06em}
 #ktut p{margin:0 0 8px;font:18px/1.05 VT323,monospace;color:#cbb8ff}
@@ -306,8 +326,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #satchel[hidden]{display:none}
 #satchel canvas{image-rendering:pixelated;touch-action:none;cursor:pointer;max-width:100%;max-height:100%;display:block}
 
-/* O quadro 3:2 fica livre entre os controles. */
-#ui.tour #obj{left:2.1%;right:auto;top:calc(2.8% + var(--st,0px));max-width:72%;text-align:left;
+/* A área de jogo se adapta à janela e aos recortes da tela. */
+#ui.tour #obj{right:auto;top:calc(2.8% + var(--st,0px));max-width:72%;text-align:left;
  font:600 clamp(11px,calc(var(--s)*5),19px)/1.1 system-ui,sans-serif;
  color:#fff6e3;border:0;border-left:2px solid #ffce7a;background:linear-gradient(90deg,#10172de8,#10172d96);
  padding:clamp(4px,var(--s),8px) clamp(7px,calc(var(--s)*2.4),15px)}
@@ -323,12 +343,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui.tour #toast{bottom:15%;font-size:clamp(12px,calc(var(--s)*5),19px)}
 #ui.tour~#caps span{font:600 clamp(10px,calc(var(--s)*4),15px)/1.1 system-ui;letter-spacing:.04em;color:#ffdda7}
 #ui.tour~#sbtn button{min-width:30px;min-height:30px}
+@media (pointer:coarse){
+ #sbtn button{justify-content:center;min-width:32px;min-height:32px}
+ #ui.tour~#sbtn button{min-width:32px;min-height:32px}
+}
 @media (pointer:coarse) and (min-aspect-ratio: 148/100){#ui.tour~#sbtn span{display:none}}
 </style>
 <style id="mapa">
 #menu.city-guide.atlas:not([hidden]){inset:0;position:fixed;padding:0;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%;background:#101026;z-index:16}
 #menu.atlas #mwrap{display:block;position:relative;width:var(--mapa-w);height:var(--mapa-h);left:var(--mapa-x);top:var(--mapa-y);transform:none!important;margin:0;padding:0;flex:none}
 #menu.atlas #mtext,#menu.atlas #mitems{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:0;border:none;background:none}
+/* O desenho e os botões precisam compartilhar o mesmo retângulo. */
+#menu.atlas #mtext{max-height:none;overflow:hidden}
 #menu.atlas #mtext canvas{display:block;image-rendering:pixelated;width:100%!important;height:100%!important;touch-action:none;cursor:crosshair}
 #menu.atlas :is(#mt,#ms,#mhelp,#mstats){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #menu.atlas #mitems{pointer-events:none}
@@ -363,9 +389,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="menu" hidden><h1 id="mt"></h1><h2 id="ms"></h2><dl id="mstats"></dl><div id="mtext" hidden></div><div id="mitems"></div><div id="mhelp"></div></div>
 </div>
 <div id="caps"></div>
-<div id="sbtn"><button type="button" id="bmenu" hidden title="Menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><span>MENU</span></button><button type="button" id="binv" hidden title="Bolsa (I)"><svg viewBox="0 0 16 16"><path d="M6 1h4v2h3l1 2v9H2V5l1-2h3zm1 2h2V2H7zM4 7v2h8V7z"/></svg><span>BOLSA</span></button><button type="button" id="bfull" hidden title="Tela cheia"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button><button type="button" id="bdev" hidden title="Modo dev"><svg viewBox="0 0 16 16"><path d="M5 3 0 8l5 5 1.4-1.4L2.8 8l3.6-3.6zm6 0-1.4 1.4L13.2 8l-3.6 3.6L11 13l5-5z"/></svg><span>DEV</span></button><button type="button" id="bskip" hidden>PULAR ▸</button></div>
+<div id="sbtn"><button type="button" id="bmenu" hidden title="Menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><span>MENU</span></button><button type="button" id="binv" hidden title="Bolsa (I)"><svg viewBox="0 0 16 16"><path d="M6 1h4v2h3l1 2v9H2V5l1-2h3zm1 2h2V2H7zM4 7v2h8V7z"/></svg><span>BOLSA</span></button><button type="button" id="bfull" hidden aria-label="Alternar tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button><button type="button" id="bdev" hidden title="Modo dev"><svg viewBox="0 0 16 16"><path d="M5 3 0 8l5 5 1.4-1.4L2.8 8l3.6-3.6zm6 0-1.4 1.4L13.2 8l-3.6 3.6L11 13l5-5z"/></svg><span>DEV</span></button><button type="button" id="bskip" hidden>PULAR ▸</button></div>
 <div id="sa"></div>
-<script src="js/core.js?v=contos2"></script>
+<script src="js/core.js?v=tela1"></script>
 <script src="js/art.js?v=mundo2"></script>
 <script src="js/relics.js?v=brasa17"></script>
 <script src="js/scenery.js?v=brasa17"></script>
@@ -381,7 +407,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/album.js?v=meiryo6"></script>
 <script src="js/lore.js?v=meiryo5"></script>
 <script src="js/prog.js?v=jornada2"></script>
-<script src="js/s_intro.js?v=limiar1"></script>
+<script src="js/s_intro.js?v=tela1"></script>
 <script src="js/s_city.js?v=rotas3"></script>
 <script src="js/s_fight.js?v=meiryo6"></script>
 <script src="js/s_end.js?v=meiryo6"></script>
@@ -390,7 +416,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/c2_art.js?v=fcd08dd"></script>
 <script src="js/c2_env.js?v=fcd08dd"></script>
 <script src="js/c2_psico.js?v=mundo2"></script>
-<script src="js/c2_belt.js?v=mundo2"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=bairro1"></script><script src="js/c2_julios.js?v=jornada2"></script>
+<script src="js/c2_belt.js?v=mundo2"></script><script src="js/econ.js?v=jornada1"></script><script src="js/c2_lay.js?v=fcd08dd"></script><script src="js/c2_hunt.js?v=bairro1"></script><script src="js/c2_julios.js?v=tela1"></script>
 <script src="js/c3_env.js?v=fcd08dd"></script>
 <script src="js/ecos.js?v=jornada2"></script>
 <script src="js/rotas.js?v=mundo2"></script>
@@ -401,8 +427,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/kaiser.js?v=jornada2"></script>
 <script src="js/c3_askad.js?v=jornada2"></script>
 <script src="js/edges.js?v=fcd08dd"></script>
-<script src="js/post.js?v=limiar1"></script>
-<script src="js/dev.js?v=fulgor1"></script>
+<script src="js/post.js?v=tela1"></script>
+<script src="js/dev.js?v=tela1"></script>
 <script src="js/bolsa_art.js?v=mundo2"></script>
 <script src="js/portraits.js?v=mundo2"></script>
 <script src="js/s_routes.js?v=meiryo6"></script>
@@ -426,15 +452,15 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/combate_meiryo.js?v=meiryo6"></script>
 <script src="js/despertar.js?v=meiryo6"></script>
 <script src="js/jornada.js?v=meiryo3"></script>
-<script src="js/bolsa.js?v=limiar1"></script>
+<script src="js/bolsa.js?v=tela1"></script>
 <script src="js/cidade_arte.js?v=shibuya4"></script>
 <script src="js/cidade_luz.js?v=luz"></script>
 <script src="js/cidade_agua.js?v=bairro1"></script>
 <script src="js/moradores.js"></script>
 <script src="js/vida.js?v=bairro1"></script>
 <script src="js/celular.js?v=bairro1"></script>
-<script src="js/casos.js?v=bairro1"></script>
-<script src="js/missoes.js?v=meiryo2"></script>
+<script src="js/casos.js?v=tela1"></script>
+<script src="js/missoes.js?v=tela1"></script>
 <script src="js/mapa_arte.js?v=meiryo2"></script>
 <script src="js/mapa_tela.js?v=limiar1"></script>
 <script src="js/mapa.js?v=mapa2"></script>
@@ -450,6 +476,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/fabula.js?v=contos2"></script>
 <script src="js/limiar.js?v=contos2"></script>
 <script src="js/pausa.js?v=contos2"></script>
-<script src="js/main.js?v=limiar1"></script>
+<script src="js/main.js?v=tela1"></script>
 </body>
 </html>

@@ -196,7 +196,7 @@ const Casos=(()=>{
   const w=water;if(!w)return;
   const x=Math.round(P.x),y=Math.round(P.y-20);
   const ok=Math.abs(w.t-w.period*.67)<=w.tol;
-  ctx.save();ctx.fillStyle='#0b15316e';ctx.fillRect(cam.x,cam.y,240,160);
+  ctx.save();ctx.fillStyle='#0b15316e';ctx.fillRect(cam.x,cam.y,VIEW.w,VIEW.h);
   function circle(r,color,l){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=l;ctx.stroke()}
   circle(23,'#ffc66574',92*w.tol/w.period);circle(23,'#ffe091',1.5);
   circle(23+46*(.67-w.t/w.period),ok?'#98ffdd':'#afeaff',2);
@@ -316,7 +316,7 @@ const Casos=(()=>{
  function draw(sc,entries){
   if(water){rings();return}
   if(escort&&!escort.returning){
-   const x=Math.round(cam.x+120),y=Math.round(cam.y+5),t=escort.t%205;
+   const x=Math.round(cam.x+VIEW.w/2),y=Math.round(cam.y+5),t=escort.t%205;
    ctx.fillStyle='#121729';ctx.fillRect(x-56,y,112,17);
    text(t>=160?'PARE':t>=134?'ATENÇÃO':escort.trust<50?'ESPERE':'HIBIKI',x,y+3,t>=160?'#ff8888':'#fff0bd',1,'c');
    ctx.fillStyle=t>=160?'#ff8589':'#89eed0';ctx.fillRect(x-51,y+11,Math.round(102*escort.trust/100),3)
