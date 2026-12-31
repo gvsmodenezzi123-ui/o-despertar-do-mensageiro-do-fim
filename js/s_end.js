@@ -94,7 +94,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   if(c===0&&s.yuiTalk)await say('lucios','— A menina que te ajudou com a bolsa chegou à ambulância. Ela está com a professora.','n');
   else if(c===0)await say('lucios',progView().saved?'— Os que saíram com vida precisam que você suma daqui.':'— Não dá mais pra voltar àquele corredor.','cold');
   else await say('lucios','— Um instante. Eu vigio a entrada.','n');
-  if(s.farewell==='haru'&&s.roof==='dream'){
+  if(s.farewell==='haru'&&s.roof==='dream'&&!s.bilhete){
    sfx.thud(.4);await wait(16);sfx.thud(.4);await narr('Dois apertos. Mesmo tremendo, Haru ainda lembrava do sinal.')
   }else if(s.children&&s.farewell==='friends')await narr('Do outro lado do portão, Mei e Riku esperavam juntos na faixa.');
   else await narr('Shin respirou fundo. Ainda precisava se despedir.');
@@ -107,8 +107,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   await say('hakkai','— Desculpa, Haru.','sadsmile');await say('hakkai','— Eu te amo. Sempre amei.','sadsmile');
   MUS.state('sad',2);await narr('A mão dela tocou a dele. Uma última vez.');
   await say('haru','— Shin... não vai...','cry');
-  if(G.prog.talked.afterClass)await say('hakkai','— Guarda meu lugar na janela, tá?','sadsmile');
-  await narr(shibuya().roof==='photo'?'“Manda assim mesmo.”':shibuya().roof==='dream'?'“Então aperta duas vezes.”':'“Depois da aula você vai me contar desse sonho.”');
+  await Promessa.despedida(s);
   await narr('Ele sorriu. Sem vida.');
   await say('hakkai','— Fica viva.','sadsmile');
   await wait(34);P.pose=null;await zoomReset(16);h.pose='crouch';h.v='c';
@@ -118,7 +117,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   const sc=this,h=sc.haru;
   await Fenda.open(sc);
   G.cut=false;obj('Siga para a direita até a fenda');sc.noBack=true;sc.speedMul=.37;sc.sobT=0;
-  const echoes=[['haru','— Depois da aula você vai me contar desse sonho.'],['kuro','— Opa! Guarda um espaço pro seu melhor amigo aqui!'],['haru','— Vocês dois são impossíveis.']];let ei=0;
+  const echoes=Promessa.ecos(shibuya());let ei=0;
   await until(()=>{if(ei<echoes.length&&P.x>132+ei*80){bark(echoes[ei][0],echoes[ei][1],134);ei++}return P.x>=346});
   G.cut=true;obj('');sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;sc.noBack=false;obj('Aproxime-se da base da fenda');
   await until(()=>dist(P.x,P.y,Fenda.x,Fenda.y)<24);G.cut=true;obj('');

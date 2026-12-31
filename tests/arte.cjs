@@ -211,7 +211,7 @@ async function morningPaths(){
  check(G.scene.target.id==='school'&&ck().name==='cidade','escola como rota inicial');
  await resume();check(G.name==='cidade','continuar em Shibuya');
  const school=G.scene.doors.find(d=>d.id==='school');
- P.x=school.x;P.y=school.land;pressed.atk=true;await ticks(720,true);
+ P.x=school.x;P.y=school.land;pressed.atk=true;await ticks(1200,true);
  check(G.name==='campus'&&shibuya().metPair&&!G.cut,'apresentação no colégio');
  await visit('Voltar a Shibuya','cidade',130);
  check(P.x===school.x&&P.y===school.land,'retorno ao portão');
@@ -663,7 +663,7 @@ await walk(921,117);
 await play(440,i=>{if(!G.cut&&!G.prog.haruExit){held.up=true;if(P.atkT<=4)pressed.atk=true}});
 clear();if(!G.prog.haruExit)throw Error('Haru');
 await walk(960,180);await use();await walk(62,225);await walk(780,225);await walk(781,110);await use();
-await walk(476,225);await walk(464,171);await use(260);if(G.name!=='yard')throw Error('gym');
+await walk(476,225);await walk(464,171);pressed.atk=true;await play(265,()=>{if(dlg.ch&&dlg.ch.opts[dlg.ch.sel]!=='Entrar com Haru')pressed.down=true});if(G.name!=='yard')throw Error('gym');
 check(s.tank===1&&G.stats.hits>0&&G.stats.brasas>=2&&G.prog.haruExit,'percurso a leste');
  console.log('Do corredor à escada por comandos OK',G.stats.brasas,'inimigos,',G.stats.taken,'de dano recebido');
  go('title');closeMenu()
@@ -948,7 +948,9 @@ econHud=oldEcon;G.prog.haruExit=true;G.prog.lv=3;G.prog.xp=XPN[2];G.cut=false;
 const gymDoor=G.scene.ints.find(i=>i.exit==='ginasio_selado');
 P.x=gymDoor.x;P.y=gymDoor.y;pressed.atk=true;await ticks(4);
 check(G.room==='patio_interno'&&!G.cut,'bloqueio do ginásio')
-gainXP(XPN[3]-G.prog.xp);pressed.atk=true;await ticks(50);check(G.scene.stairs&&G.cut,'subida com Haru');await ticks(194);check(G.zone==='ARENA_BOSS','arena')
+gainXP(XPN[3]-G.prog.xp);pressed.atk=true;await ticks(2);
+check(dlg.ch&&dlg.ch.opts.includes('Entrar com Haru'),'confirmar fim dos resgates');
+pickChoice(dlg.ch.opts.indexOf('Entrar com Haru'));await ticks(50);check(G.scene.stairs&&G.cut,'subida com Haru');await ticks(194);check(G.zone==='ARENA_BOSS','arena')
 devA();devGo('a3zaman',{stage:0})
 for(let k=0;k<900&&G.cut;k++){if(dlg.on&&k%22===0)pressed.atk=true;step();await Promise.resolve()}
 const jumping=G.scene.allies, peaks=new Map(),launches=new Set()

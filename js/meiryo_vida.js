@@ -123,6 +123,7 @@ const MeiryoVida=(()=>{
   if(!d||sc.blackout||sc.escape2B||G.cine)return;
   const s=shibuya(),{label,box,mint,dark,white,cream,red}=MapaArte;
   ctx.save();worldBegin();
+  if(d.id==='lobby')Promessa.draw(sc);
   if(d.id==='service'){
    const on=!!s.circuit;
    box(ctx,383,120,44,26,'#201f37','#ffc36f');

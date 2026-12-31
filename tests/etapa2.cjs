@@ -22,6 +22,12 @@ if(typeof G==='undefined'){
   Object.assign(shibuya(),{openCity:true,metPair:true,helped2B:true,left2B:true});
   P.hpMax=P.hp=hpBase();P.weapon=true
  }
+ fresh();c1Rescue('st1');c1Rescue('st2');shibuya().children=true;
+ go('schoolLoop',{room:'patio_interno',from:'ala_b'});await frames(25);
+ at(464,179);pressed.atk=true;await frames(3,false);
+ check(dlg.ch?.opts[0]==='Voltar ao pátio'&&dlg.full.includes('Souta'),'aviso de resgate');
+ pressed.atk=true;await frames(6);
+ check(!G.cut&&readCampaign().name==='schoolLoop','manter resgates abertos');
  fresh();saveCk('apt',{});
  const old=localStorage.getItem(MORNING_SAVE),search=location.search;
  check(old,'save de referência');

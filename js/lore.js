@@ -12,7 +12,7 @@ const MEMS=[
  {t:'A mesa do canto',x:'O café da galeria. Haru estudando de verdade, Kuro roubando batata, Hakkai fingindo que lia.'},
  {t:'O desenho',x:'No clube de artes, um desenho de Haru. Três amigos junto à janela do café. Ninguém tinha visto ainda.'}];
 function gotPage(i){if(!G.col.pages.includes(i)){G.col.pages.push(i);gainXP(10);const v=progView();toast('Conto de Ninar · '+v.pages+'/'+v.pagesT+' · no Códice');sfx.ok()}}
-function gotMem(i){if(!G.col.mem.includes(i)){G.col.mem.push(i);gainXP(10);const v=progView();toast('Memória · '+MEMS[i].t+' · '+v.mem+'/'+v.memT);sfx.ok()}}
+function gotMem(i){if(!G.col.mem.includes(i)){G.col.mem.push(i);gainXP(10);const v=progView();toast('Memória · '+Promessa.lembranca(i).t+' · '+v.mem+'/'+v.memT);sfx.ok()}}
 
 /* Códice: o lore das Nações que saiu do prólogo. Sempre aberto; cada Conto de Ninar
    encontrado acrescenta a versão "de criança" daquela entrada. */

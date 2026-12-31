@@ -412,8 +412,8 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   A.stopAll();MUS.hush(2000,false);await sc.shot(P.x,P.y-14,2,16,.7,'0,0,0');
   for(let i=0;i<26;i++){sc.gray=i/26;await wait(1)}
   for(const g of[19,27]){sfx.heart();shake(.6,6,0,1);await wait(g)}
-  sc.echo={id:'haru',ex:'smile',x:P.x-24,y:P.y-2,t:0};flash('#ffffff',RM?.08:.33);await say('haru',shibuya().roof==='dream'?'— Aperta duas vezes. Eu vou saber que você tá aqui.':shibuya().roof==='photo'?'— Manda assim mesmo. Dá pra ouvir a gente rindo.':'— Depois da aula você vai me contar desse sonho.','smile');
-  sc.echo={id:'kuro',ex:'grin',x:P.x+24,y:P.y,t:0};flash('#ffffff',RM?.08:.33);await say('kuro',shibuya().children&&shibuya().breakfast?'— Pedi pra ele me levar. E ele foi todo orgulhoso.':shibuya().volley?'— Nem preciso olhar pra saber que você vai pegar.':'— Ninguém foge do café depois da aula.','grin');
+  sc.echo={id:'haru',ex:'smile',x:P.x-24,y:P.y-2,t:0};flash('#ffffff',RM?.08:.33);await say('haru',Promessa.haruEco(shibuya()),'smile');
+  sc.echo={id:'kuro',ex:'grin',x:P.x+24,y:P.y,t:0};flash('#ffffff',RM?.08:.33);await say('kuro',Promessa.kuroEco(shibuya()),'grin');
   if(shibuya().given){
    sc.echo={id:'st1',ex:'smile',x:P.x-22,y:P.y,t:0};sfx.thud(.45);await wait(14);sfx.thud(.45);
    await narr(shibuya().saved.includes('st1')?'Duas batidas. Ren ainda ia levar o pássaro pra casa.':'Duas batidas. Ele ainda ouvia as duas batidas.');

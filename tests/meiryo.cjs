@@ -11,6 +11,7 @@ if(typeof G==='undefined'){
  const shot=name=>{render();saveFrame(name,cv)};
  async function frames(n,choice=0){
   for(let i=0;i<n;i++){
+   if(!alt&&G.scene.paper?.u>.60)pressed.atk=true;
    if(dlg.on){if(dlg.ch)dlg.ch.sel=choice;pressed.atk=true}
    if((G.tutDone&&G.tutT>40)||G.scene.drill?.t===51)pressed.atk=true;
    step();await Promise.resolve()
@@ -42,6 +43,8 @@ if(typeof G==='undefined'){
  const alt=process.argv[2]==='phone';
  await Cidade.campaign();const s=shibuya();
  await street('school',600);check(s.metPair&&G.scene.id==='lobby','chegada');
+ check(s.bilhete?.pegou===!alt&&s.bilhete.plano==='mesa','avião de Kuro');
+ check(readCampaign().prog.shibuya.bilhete.pegou===!alt,'bilhete salvo');
  shot('chegada');pressed.pulse=true;await frames(1);inspect(false);
  pick('Shibuya');await frames(5);check(G.menu?.atlas.view.city&&G.paused,'abrir mapa externo');
  pick('CONTINUAR');check(G.menu.atlas.view.campus,'voltar ao mapa local');pick('Fechar');
@@ -72,6 +75,7 @@ if(typeof G==='undefined'){
  await use(alt?'Destravar a porta':'Proteger os colegas',1290);
  check(G.scene.escape2B&&readCampaign()?.arg.broken,'controle na 2-B');check(!G.scene.escape2B.girl.hidden&&G.scene.escape2B.girl.x===268,'Yui no centro');shot('escape');
  await use('Ajudar Yui a levantar',101);check(G.scene.escape2B.following,'resgate');
+ shibuyaJournal();check(G.menu.text[0].x===Guia.hud(),'orientação da Yui');closeMenu();
  start(readCampaign());await frames(32);
  check(G.scene.escape2B?.following&&shibuya().circuit===s.circuit,'retomar com Yui');
  for(let i=0;i<530&&dist(P.x,P.y,210,281)>4;i++){

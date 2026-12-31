@@ -96,7 +96,7 @@ function updMenu(){const m=G.menu;if(!m)return;
  }
  if(m.guide&&(inp.p('left')||inp.p('right'))){m.shift(inp.p('left')?-1:1);return}if(inp.p('up')){m.sel=(m.sel+m.items.length-1)%m.items.length;markMenu();sfx.menu()}if(inp.p('down')){m.sel=(m.sel+1)%m.items.length;markMenu();sfx.menu()}if(inp.p('atk')){inp.eat('atk');menuPick()}if(inp.p('skip')&&m.back){inp.eat('skip');menuPick.call(null,m.sel=m.title==='PAUSA'?0:m.items.length-1)}}
 function closeMenu(){G.menu=null;$('menu').hidden=true}
-function gallery(back){const text=[];MEMS.forEach((m,i)=>text.push(G.col.mem.includes(i)?{t:'Memória · '+m.t,x:m.x}:{t:'Memória · ???',x:'Ainda não encontrada.'}));CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
+function gallery(back){const text=[];MEMS.forEach((m,i)=>text.push(G.col.mem.includes(i)?{t:'Memória · '+Promessa.lembranca(i).t,x:Promessa.lembranca(i).x}:{t:'Memória · ???',x:'Ainda não encontrada.'}));CODEX.filter(c=>!c.req||(G.prog&&G.prog[c.req])).forEach(c=>{const g=c.pg!=null&&G.col.pages.includes(c.pg);text.push({t:'Códice · '+c.t,x:c.x+(g?' — Conto de Ninar: '+PAGES[c.pg].x:'')})});
  openMenu({title:'MEMÓRIAS E CÓDICE',sub:'',text,items:[{t:'VOLTAR',fn:back}],back:true})}
 function shibuyaJournal(){
  if(Manha.active())return Guia.missions();
@@ -120,6 +120,7 @@ function shibuyaJournal(){
  const notes=[{t:'O início do fim',x:G.name==='campus'?main.campus:main[key]}];
  if(['studio','corridor','schoolLoop','yard','epi'].includes(key)){
   notes.push({t:'Última chamada · '+s.saved.length+'/3',x:Object.entries(C1People).map(([id,n])=>n+' · '+(s.saved.includes(id)?'a salvo':key==='epi'||key==='yard'?'sem notícias':'preso')).join(' / ')});
+  if(s.left2B||s.children)notes.push({t:'Saída com os adultos',x:[s.left2B?(s.helped2B?'Acompanhei Yui até Mori.':'Mori voltou para ajudar Yui.'):'',s.children?'Mei e Riku saíram com Kuro.':''].filter(Boolean).join(' ')});
   if(key!=='epi')notes.push({t:'Atletismo',x:!s.gear?'Procure a bolsa na 2-B.':s.gear==='shoes'?'Tênis · recarga da esquiva 25% menor.':'Munhequeira · guarda absorve 75%.'});
   if(G.scene.crise){
    notes.push({t:'Caixa de água · Ala B',x:s.tank==null?'No painel entre o kit e a recepção, escolha entre a enfermaria e a 2-A. A reserva só dá para um lado.':s.tank?'A água protege a 2-A. Há menos um inimigo na porta.':'A água liberou a viga de Ren. Fique junto a ele para erguê-la.'});
@@ -180,7 +181,7 @@ function syncUI(){MUS.update(!!dlg.on);const side=syncSpeaker(),showHud=!side&&G
   setW($('brk').firstChild,P.risk/100);{const can=P.ten>=30&&combat&&!G.cut,nx=Math.min(100,P.risk+24),danger=can&&P.risk+24>=100||P.risk>=76,b=$('brk').querySelector('b');$('brk').classList.toggle('cost',can);$('brk').classList.toggle('danger',danger);if(can){b.style.left=P.risk+'%';b.style.width=(nx-P.risk)+'%'}else{b.style.width='0'}}}
  {const bb=!side&&G.bossBar&&!CINE&&G.fade<.5?G.bossBar():null;$('bossbar').hidden=!bb;if(bb){setT('bbn',bb.n);setW($('bbb').querySelector('i'),Math.max(0,bb.hp/bb.max));{const k=Math.max(0,bb.hp/bb.max);UIc.bg=UIc.bg==null||k>UIc.bg?k:(UIc.bgD>0?(UIc.bgD--,UIc.bg):Math.max(k,UIc.bg-.008));if(k<UIc.bgK)UIc.bgD=20;UIc.bgK=k;$('bbg').style.width=(UIc.bg*100).toFixed(1)+'%'}$('bbb').classList.toggle('low',bb.hp/bb.max<.3)}}
  const nb=G.npcBar&&!CINE&&!cl?G.npcBar():null;$('npc').hidden=nb==null;if(nb!=null){$('npc').style.top=($('hud').offsetHeight+($('hud').offsetTop||0)+8)+'px';setW($('npc').querySelector('i'),nb/100)}
- const o=CINE||G.menu||cl?'':Manha.active()&&!G.cut?Guia.hud():G.scene?.crise?Guia.fireHud():OBJ;setT('obj',o);const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
+ const o=CINE||G.menu||cl||G.scene?.paper?'':Manha.active()&&!G.cut?Guia.hud():G.scene?.crise?Guia.fireHud():OBJ;setT('obj',o);const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
  if(narrow&&showHud){
   const hudEnd=$('hud').offsetTop+$('hud').offsetHeight+6;
   const extra=Math.max($('npc').hidden?0:$('npc').offsetHeight+6,skill?.offsetHeight?skill.offsetHeight+4:0);

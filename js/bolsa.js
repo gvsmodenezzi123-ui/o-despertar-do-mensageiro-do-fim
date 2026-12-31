@@ -44,7 +44,7 @@ function invEntries(){
   return l
  }
  if(INV.tab===2)return Guia.memories().filter(m=>m.got).map(m=>({...m,k:'mem'}))
-  .concat(MEMS.flatMap((m,i)=>G.col.mem.includes(i)?[{n:m.t,d:m.x,k:'mem'}]:[]));
+  .concat(MEMS.flatMap((m,i)=>G.col.mem.includes(i)?[{n:Promessa.lembranca(i).t,d:Promessa.lembranca(i).x,k:'mem'}]:[]));
  return CODEX.filter(e=>!e.req||pr[e.req]).map(e=>({n:e.t,d:e.x,k:"page"}))
   .concat(PAGES.flatMap((e,i)=>G.col.pages.includes(i)?[{n:e.t,d:e.x,k:"mem"}]:[]))
 }

@@ -27,7 +27,16 @@ async function schoolDoor(room,from,way){
  if(room==='ginasio_selado'&&progView().lv<accessLv.gym){
   toast('Ginásio · nível '+accessLv.gym+' · treine no pátio');return
  }
- if(room==='ginasio_selado'){await Queda.threshold(G.scene);A.stop('fire');go('yard',{phase:2});return}
+ if(room==='ginasio_selado'){
+  const s=shibuya(),pending=Object.entries(C1People).filter(([id])=>!s.saved.includes(id)).map(([,name])=>name);
+  if(!s.children)pending.push('Mei e Riku');
+  const aviso=pending.length?'Faltam '+pending.join(', ')+'. ':'Todos saíram. ';
+  const voltar='Voltar ao pátio',entrar='Entrar com Haru';
+  const choices=pending.length?[voltar,entrar]:[entrar,voltar];
+  const n=await choose(choices,aviso+'O jogo salva aqui e encerra os resgates.');
+  if(choices[n]!==entrar)return;
+  await Queda.threshold(G.scene);A.stop('fire');go('yard',{phase:2});return
+ }
  else c1Save();
  const [x,y,dx,dy]=way;
  await walkTo(P,x+dx,y+dy,2);sfx.door();await fadeTo(1,12);

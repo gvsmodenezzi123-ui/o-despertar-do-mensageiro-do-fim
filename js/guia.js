@@ -171,7 +171,7 @@ const Guia=(()=>{
    ['Páginas esquecidas',p.col.pages.length+'/5 · '+(!p.col.pages.includes(0)?'Estante de casa.':!p.col.pages.includes(1)?'Procure nas oferendas do santuário.':!p.col.pages.includes(2)?'Banco no cruzamento ou biblioteca.':'As últimas duas ficam para depois da aula.'),p.col.pages.length>=5]
   ];
   const notes=entries.slice(page*3,page*3+3).map(([t,x,done])=>({t:t+(done?' · OK':''),x}));
-  const goal=G.scene.escape2B?'Encontre a saída da 2-B. A colega junto à última janela ainda precisa de ajuda.':G.scene.blackout?'Ajude Mori, proteja seus colegas ou observe a luz na janela.':G.name==='apt'?OBJ:hereGoal();
+  const goal=G.scene.escape2B?Retirada.goal(G.scene):G.scene.blackout?'Ajude Mori, proteja seus colegas ou observe a luz na janela.':G.name==='apt'?OBJ:hereGoal();
   function hereGoal(){return locationId()==='classroom'?'Sente na carteira junto da janela para começar.':heading(path(locationId(),'classroom'))}
   notes.unshift({t:'A vida antes do fim · '+Manha.time(),x:goal});
   if(s.openCity&&page===0&&s.metPair)notes.push({t:'Preparação para o alarme',x:(s.drill?'Ensaio concluído. ':'Lúcios espera no saguão. ')+(s.circuit?'Bateria ligada à '+(s.circuit==='lamp'?'iluminação.':'rádio escolar.'):'Visite Jinichi na manutenção.')});
@@ -181,7 +181,7 @@ const Guia=(()=>{
  function memories(){
   const p=G.prog,s=p.shibuya;if(!s)return [];
   const l=[],add=(n,d)=>l.push({n,d,ico:'mem',got:true});
-  if(s.home?.phone)add('Ligação da Haru',s.home.reply==='dream'?'Contei a Haru que sonhei com meus tios.':s.home.reply==='silent'?'Fiquei sem responder a Haru.':'Mandei um bom dia para Haru.');
+  if(s.home?.phone)add('Ligação da Haru',s.home.reply==='dream'?'Contei a Haru que sonhei com meus tios.':s.home.reply==='silent'?'Fiquei sem responder a Haru.':'Disse a Haru que só tinha dormido mal.');
   if(s.casos){
    for(const e of Casos.entries())if(e.done)add(e.title,e.note);
    if(s.casos.seam)add('Costura de domingo','O alfaiate de Belt repetiu o ponto do casaco do meu tio.');

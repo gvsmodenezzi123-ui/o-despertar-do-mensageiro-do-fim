@@ -71,10 +71,11 @@ const Retirada=(()=>{
   P.dirty=true;P.pose=null;G.cut=false;G.hud=false;sc.baseHint='';hint('');
   A.loop('fire');Passos.settle(sc);updateGoal(sc)
  }
- function updateGoal(sc){
-  const d=sc.escape2B;
-  obj(d.following?'Acompanhe Yui · saída ao sul':shibuya().call==='window'?'Yui no meio da sala · saída ao sul':'Yui a nordeste · saída ao sul')
+ function goal(sc){
+  if(sc.escape2B.following)return 'Acompanhe Yui · saída ao sul';
+  return shibuya().call==='window'?'Yui no meio da sala · saída ao sul':'Yui a nordeste · saída ao sul'
  }
+ function updateGoal(sc){obj(goal(sc))}
  // As duas quedas são antecipadas em posições fixas. O entulho baixo só atrasa a passagem.
  const points=[[305,166],[122,225]];
  function tick(sc){
@@ -164,5 +165,5 @@ const Retirada=(()=>{
   }
  }
  function Ftime(t,i){return Math.floor(t*(.35+.12*(i%5)))}
- return {tick,begin,resume,save,floor,air,lights}
+ return {tick,begin,resume,save,floor,air,lights,goal}
 })();

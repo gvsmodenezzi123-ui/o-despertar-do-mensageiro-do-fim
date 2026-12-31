@@ -299,7 +299,9 @@ const Campus=(()=>{
     task(sc,k.x,k.y,'Sentar ao lado de Kuro',async()=>{
      await say('kuro',s.children?'— O menor não largava a minha mão. Disse que tava com medo de eu me perder.':'— A Mori continuou voltando lá dentro. Eu só conseguia segurar a porta.');
      await say('hakkai','— E quantos passaram por ela, Kuro?');await wait(35);
-     await say('kuro','— Dezenove passaram pela recepção. Eu contei.');s.kuBye=true
+     await say('kuro','— Dezenove passaram pela recepção. Eu contei.');
+     if(s.bilhete)await say('kuro',s.bilhete.plano==='pao'?'— Separei um pão pra gente. Tá na cantina. Se esfriou, a culpa é sua.':'— O ás tá na minha manga, Shin. Era pra você achar.');
+     s.kuBye=true
     })
    }
   }
@@ -386,7 +388,7 @@ const Campus=(()=>{
    if(id==='court'){sc.bounds.y=134;sc.bounds.h=184;
     fountainBase(sc);
     sc.solids.push({x:23,y:143,w:48,h:12},{x:336,y:143,w:48,h:12})}
-   if(id==='lobby'&&!sc.ruin)Object.assign(G.prog.seen,{inSchool:1,friends:1,promise:1,hunters:1,meiryo:1});
+   if(id==='lobby'&&!sc.ruin)Object.assign(G.prog.seen,{inSchool:1,friends:1,hunters:1,meiryo:1});
    doors(sc);
    if(sc.ruin){
     if(period==='fire'){c1Attach(sc);A.loop('fire')}else A.loop('siren');
@@ -399,7 +401,7 @@ const Campus=(()=>{
    if(!sc.ruin&&id==='lobby'&&s.openCity){
     MeiryoVida.welcome(sc);
     if(!s.metPair){
-     sc.haruMorning=npcObj(sc,'haru',245,266,{face:'s'});sc.kuroMorning=npcObj(sc,'kuro',315,272,{face:'s',flip:true});
+     sc.paper=null;sc.haruMorning=npcObj(sc,'haru',245,266,{face:'s'});sc.kuroMorning=npcObj(sc,'kuro',315,272,{face:'s',flip:true});
      G.cut=true;
      (async()=>{
       await wait(18);
@@ -412,6 +414,7 @@ const Campus=(()=>{
       if(s.casos?.channel==='school')await say('kuro','— A Chie avisou pelo rádio. Se o piso acender, sai de baixo da viga!');
       if(s.casos?.pond===4)await say('haru','— A Suzu ligou. O corredor já tem água de novo.');
       await say('hakkai','— Shin Hakkai. Minha turma fica no segundo andar. Eu aviso o pessoal.');
+      await Promessa.encontro(sc,s);
       await say('haru','— Eu vou com você. A escada é aquela ali no meio.');
       gotMem(2);s.metPair=true;s.arrived=true;G.cut=false;MeiryoVida.depart(sc);Manha.save()
      })()
