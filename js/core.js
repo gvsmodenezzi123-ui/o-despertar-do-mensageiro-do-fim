@@ -32,7 +32,10 @@ function cityLayout(vw,vh){
  }else S=Math.min(vw/w,vh/h);
  Object.assign(VIEW,{x:(W-w)/2,y:0,w,h})
 }
+let portraitLayout=null;
 function layout(){readSafe();const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1.05;
+ if(TOUCH&&portraitLayout!==null&&portraitLayout!==portrait)releaseControls();
+ portraitLayout=portrait;
  const close=G.closeView??cityView(G.name);
  if(close)cityLayout(vw,vh);
  else if(TOUCH&&portrait){S=vw/208;W=Math.round(vw/S);H=Math.round(vh/S);const ph=Math.round(clamp(H*.34,116,156)+SA.b/S);Object.assign(VIEW,{x:0,y:0,w:W,h:H-ph});PANEL={x:0,y:H-ph,w:W,h:ph,mode:'panel'}}
@@ -74,10 +77,11 @@ function takeBuffered(a,ready){
 }
 function loseFocus(){
  releaseControls();
- if(!G.paused&&!G.menu&&G.scene?.combat&&!G.cut&&!dlg.on&&!P?.dead)pause()
+ if(!G.paused&&!G.menu&&(G.scene?.combat||G.scene?.escape2B)&&!G.cut&&!dlg.on&&!P?.dead)pause()
 }
 addEventListener('blur',loseFocus);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
+addEventListener('pagehide',loseFocus);
 const inp={h:a=>!!held[a],p:a=>!!pressed[a],eat:a=>{pending.delete(a);pressed[a]=false},clear(){for(const k in pressed)pressed[k]=false}};
 function press(a){if(!held[a])pressed[a]=true;held[a]=true;A.init()}
 function release(a){held[a]=false}
@@ -97,7 +101,7 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p&&p.k===
 const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);if(p.k==='s')stickEnd();else release(p.a)};
 cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('lostpointercapture',ptrUp);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('blur',()=>{for(const k in held)held[k]=false;stickEnd()});
+
 
 /* ---------- áudio ---------- */
 const A={ac:null,m:null,on:true,loops:{},nb:null,

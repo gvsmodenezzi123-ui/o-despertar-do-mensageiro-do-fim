@@ -127,8 +127,31 @@ SCN.corridor={enter(a){
 
 /* Ginásio de Meiryo */
 const COVERS=[[96,130,'p'],[448,128,'p'],[250,196,'c'],[372,250,'c']];
+// Uma entrada por objeto. A vida e a oclusão continuam ligadas ao objeto físico.
+function yardLayers(sc){
+ sc.debris=sc.solids.filter(s=>s.rub).map(s=>({
+  y:s.y+s.h,
+  get hide(){return s.hp<=0},
+  draw(){
+   if(D.alive&&dist(s.ix,s.iy,D.hx,D.hy)<60)return;
+   ctx.drawImage(SCENERY.prop(s.img,'rubble'),s.ix,s.iy);
+   if(s.hp<3){ctx.fillStyle='#2a2826';ctx.fillRect(s.ix+s.img.width/2,s.iy+3,1,s.img.height-8)}
+  }
+ }));
+ sc.shelters=sc.covers.map(c=>({
+  y:c.base,x:c.x,
+  get hide(){return c.dead},
+  draw(){
+   const y=c.base-c.im.height;
+   const head=D.alive&&Math.abs(D.hx-c.x-c.w/2)<c.w/2+18&&D.hy>y-18&&D.hy<c.base+26;
+   ctx.globalAlpha=head?.23:behind(c.x,y,c.w,c.im.height,c.base)?.5:1;
+   ctx.drawImage(SCENERY.prop(c.im,'cover'),c.x,y);ctx.globalAlpha=1;
+   if(c.hp<2){ctx.fillStyle='#2a2826';ctx.fillRect(c.x+c.w/2,y+6,1,c.im.height-10)}
+  }
+ }))
+}
 SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};
-  resetDragon();Despertar.init(sc);sc.noPulse=false;sc.speedMul=1;sc.ints=null;sc.baseHint='';sc.enraged=false;sc.jaw=0;sc.dome=0;sc.domeHit=0;sc.flinch=0;
+  resetDragon();Despertar.init(sc);Rescaldo.prepare();sc.noPulse=false;sc.speedMul=1;sc.ints=null;sc.baseHint='';sc.enraged=false;sc.jaw=0;sc.dome=0;sc.domeHit=0;sc.flinch=0;
   if(!a.retry||a.phase===2)shibuya().scars=[];sc.opening=0;sc.focus=null;sc.sphere=null;sc.finaleOn=0;sc.hz=[];sc.rings=[];sc.trail=[];sc.vn=0;sc.callT=null;sc.en=[];sc.ep=[];sc.crack=1;sc.bar={hp:100,on:false,y:262,x2:204};sc.voto=null;sc.crater=false;sc.inClimax=0;sc.gray=0;sc.crk=0;sc.lift=[];sc.col=0;sc.imp=0;
   sc.haru=mk('haru',P.x,P.y,{v:'f'});sc.lu=mk('lucios',-30,290);sc.ji=mk('jinichi',-30,300);sc.lu.hidden=sc.ji.hidden=true;sc.actors=[P,sc.haru,sc.lu,sc.ji];
   sc.covers=COVERS.map(([x,y,k])=>{const im=k==='p'?PROP.pillar:Rupture.bench();return{x,y,k,im,hp:2,base:k==='p'?y+56:y+38,w:im.width}});
@@ -139,6 +162,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   Object.assign(P,{guard:false,iframe:0,pdCd:0,comboWin:0,dashCd:0,combo:0,lieR:null,passiva:false});
   Object.assign(sc,{ball:null,rescue:null,restart:null,scales:0,age:0,chain:0,lostSide:0});
   if(a.stage)sc.restore(a.stage);
+  yardLayers(sc);
   if(sc.phase===2)sc.intro2();
   else if(a.vow||a.rescue){
    sc.recovering=true;sc.setup3(true);sc.recovering=false;sc.scales=3;sc.inClimax=1;sc.bar.on=false;G.cut=true;
@@ -156,8 +180,9 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   Object.assign(this.lu,{x:22,y:196,hidden:false,lie:true,raise:false,pose:null});
   Object.assign(this.ji,{x:440,y:224,hidden:false,lie:true,static:false,pose:null})
  },
- snapshot(){return {hp:this.covers.map(c=>c.hp),rubble:this.solids.filter(s=>s.rub).map(s=>s.ix),scars:JSON.parse(JSON.stringify(shibuya().scars||[]))}},
+ snapshot(){return {rupture:this.rupture?[this.rupture.x,this.rupture.y]:null,hp:this.covers.map(c=>c.hp),rubble:this.solids.filter(s=>s.rub).map(s=>s.ix),scars:JSON.parse(JSON.stringify(shibuya().scars||[]))}},
  restore(stage){
+  if(stage.rupture)this.rupture={x:stage.rupture[0],y:stage.rupture[1],t:G.t-120};
   for(let i=0;i<this.covers.length;i++){const c=this.covers[i];c.hp=stage.hp[i];c.dead=c.hp<=0}
   this.solids=this.solids.filter(s=>s.rub?stage.rubble.includes(s.ix):!s.cover?.dead);
   shibuya().scars=stage.scars.map(a=>a.slice())
@@ -426,7 +451,10 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   }
   await Despertar.wake(sc);
   await say('lucios','— Esse brilho... Ele está gastando a própria Tensão Vital!','shock');
-  await narr('Golpeie para manter a Tensão. Rebata as esferas ou golpeie a garra três vezes. Quando a cabeça baixar, lance a Esfera com '+(TOUCH?'o botão de poder':'C')+'. Custa 50 de Tensão Vital.');
+  await say('jinichi','— Shin! A sua mão... Você ainda sente os dedos?');
+  P.pose='fist';await wait(14);P.pose=null;
+  await say('hakkai','— Ainda consigo fechar a mão.');
+  await narr('Golpes recuperam Tensão. Rebata o fogo ou acerte a garra três vezes. Quando a cabeça baixar, lance a Esfera com '+(TOUCH?'o botão de poder':'C')+'. Custa 50 de Tensão Vital.');
   sc.start4(n)
  },
  start4(n){
@@ -461,7 +489,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   D.fly=false;D.alive=false;G.hitstop=5;POST.wave(D.x,D.y+24,2.1);
   flash('#ffe094',RM?.08:.38);sfx.explode();A.sweep(-.9,.9,.76,1250,.27);
   for(let j=0;j<28;j++){sc.crack=.52*(1-j/28);await wait(1)}
-  sc.crack=0;sc.crater=true;sc.en=[];sc.covers=[];sc.solids=[];
+  sc.crack=0;sc.crater=true;sc.en=[];sc.covers=[];sc.solids=[];sc.debris=[];sc.shelters=[];
   POST.wave(280,161,2);sfx.snap();sfx.crack();sfx.boom();shake(5,23,0,-1);
   for(let i=0;i<7;i++)chunks(280+rnd(-84,84),165,12);
   A.stopAll();MUS.stop(.5);P.pose=null;sc.focus=P;
@@ -472,11 +500,11 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   await sc.shot(P.x,P.y-24,2,28,.58,'20,0,40');sfx.heart();await wait(24);
   await sc.shot(P.x,P.y-31,3,24,.65,'20,0,40');sfx.violet(1);
   await banner('NÚCLEO EXPONENCIAL',108,true);await zoomReset(20);
-  G.climax=false;go(G.practice&&!shibuya().demo?'title':'epi',{})
+  G.climax=false;go(G.practice&&!shibuya().demo?'title':'epi',{panorama:!!shibuya().openCity})
  },
 
  draw(){const sc=this;worldBegin();drawArena(sc);
-  Despertar.dust(sc);
+  Despertar.floor(sc);Despertar.dust(sc);
   if(D.alive){Regalia.beast(sc);Despertar.breath(sc)}
   Despertar.scaleBits(sc);Despertar.burstArt(sc);
   TELE.mark(yardTele,sc);
@@ -494,7 +522,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
     LUZ.ring(P.x,P.y-5,23+u*8,.59,i%2?'#140a1e':'#db173e',.92,a,a+.85,i%2?4:2)
    }
   }
-  const objs=sc.actors.concat(sc.props,enemyObjs(sc),sc.solids.filter(s=>s.rub).map(s=>({y:s.y+s.h,draw(){if(D.alive&&dist(s.ix,s.iy,D.hx,D.hy)<60)return;ctx.drawImage(SCENERY.prop(s.img,'rubble'),s.ix,s.iy);if(s.hp<3){ctx.fillStyle='#2a2826';ctx.fillRect(s.ix+s.img.width/2,s.iy+3,1,s.img.height-8)}}})),sc.covers.filter(c=>!c.dead).map(c=>({y:c.base,x:c.x,draw(){ctx.globalAlpha=D.alive&&Math.abs(D.hx-c.x-c.w/2)<c.w/2+18&&D.hy>c.base-c.im.height-18&&D.hy<c.base+26?.23:behind(c.x,c.base-c.im.height,c.w,c.im.height,c.base)?.5:1;ctx.drawImage(SCENERY.prop(c.im,'cover'),c.x,c.base-c.im.height);ctx.globalAlpha=1;if(c.hp<2){ctx.fillStyle='#2a2826';ctx.fillRect(c.x+c.w/2,c.base-c.im.height+6,1,c.im.height-10)}}})));sortDraw(objs);
+  sortDraw(sc.actors,sc.props,enemyObjs(sc),sc.debris,sc.shelters);
   /* Voto: a cúpula violeta segura a garra acima do corpo de Hakkai */
   if(D.armTop&&D.arm){if(sc.dome){const pu=.5+.5*Math.sin(G.t*.3),hit=sc.domeHit>0?sc.domeHit/8:0;ctx.globalCompositeOperation='lighter';glow(P.x,P.y-16,34,'#7d22c0',.35+pu*.15+hit*.4);ctx.globalCompositeOperation='source-over';
     ctx.strokeStyle=hit?'#ffffff':'#d690ff';ctx.globalAlpha=.55+pu*.25+hit*.3;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(P.x,P.y-4,30,28,0,Math.PI,0);ctx.stroke();ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(P.x,P.y-4,26,24,0,Math.PI,0);ctx.stroke();ctx.globalAlpha=1;

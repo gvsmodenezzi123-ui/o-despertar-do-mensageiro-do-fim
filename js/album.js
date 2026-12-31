@@ -89,9 +89,23 @@ const MUS=(()=>{
   if(current&&A.ac.currentTime>=current.end-.65)playPart((current.index+1)%selection.length,.65)
  }
  addEventListener('online',()=>{retryAt=0;if(selection)load()});
+ // Uma única linha do tempo. Ao voltar da tela bloqueada, a faixa continua do mesmo ponto.
+ let resuming=null,stopping=null,hidden=false;
  function unlock(){
-  if(A.ac&&['suspended','interrupted'].includes(A.ac.state))A.ac.resume().catch(()=>{})
+  const ac=A.ac;
+  if(hidden||resuming||stopping||!ac||!['suspended','interrupted'].includes(ac.state))return;
+  resuming=ac.resume().catch(()=>{}).finally(()=>{resuming=null})
  }
+ function visibility(hide){
+  hidden=hide;
+  const ac=A.ac;if(!ac)return;
+  if(!hide){unlock();return}
+  if(stopping||!ac.suspend||ac.state==='closed')return;
+  stopping=ac.suspend().catch(()=>{}).finally(()=>{stopping=null;if(!hidden)unlock()})
+ }
+ addEventListener('visibilitychange',()=>visibility(document.hidden));
+ addEventListener('pagehide',()=>visibility(true));
+ addEventListener('pageshow',()=>visibility(document.hidden));
  for(const e of ['pointerdown','keydown','touchend'])addEventListener(e,unlock,{passive:true});
  const api={scene,state,update,cur:null,resume(){unlock();if(selection)load()},
   play(name){state(({apt:'explore',city:'explore',hunt:'tension',haru:'warm',boss:'combat'})[name]||name)},

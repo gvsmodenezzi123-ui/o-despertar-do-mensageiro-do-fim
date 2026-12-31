@@ -333,7 +333,13 @@ function c1Aftermath(sc){
   const relic=['receita dobrada','estojo de pincéis','caderno de física'][i];
   const it={x,y,r:24,a,label:alive?'Falar com '+name:'Examinar '+relic,fn:async()=>{
    if(alive)await say(id+':'+name.toUpperCase(),dialogue);
-   else await narr('Um '+(i===0?'papel com o nome de Ren. A receita está dobrada em quatro.':relic+' com o nome de '+name+'. Não há ninguém por perto.'));
+   else{
+    await narr(['A receita de Ren está dobrada em quatro. Ele tinha sublinhado a hora da próxima dose.',
+     'O estojo de Nao. A tinta da ponta dos pincéis ainda não secou.',
+     'O caderno de física de Souta. Na última página, uma lista com os nomes da turma.'][i]);
+    if(id==='st2'&&s.sketch)await narr('Na contracapa, um esboço do pátio. Desta vez, com Shin no meio da turma.');
+    if(id==='st3'&&s.radio)await narr('Ao lado do nome de Shin, três palavras. “Foi buscar Haru.”')
+   }
    if(id==='st1'&&s.given&&!alive)await narr('O pássaro ainda estava ali. Shin bateu duas vezes no concreto. Esperou.');
    if(!s.visited.includes(id))s.visited.push(id)
   }};

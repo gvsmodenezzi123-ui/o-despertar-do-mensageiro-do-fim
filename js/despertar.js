@@ -12,7 +12,7 @@ const Despertar=(()=>{
   Regalia.poly(shine,x-dx,y-dy,x+u,y+v,x+dx,y+dy)
  }
  function init(sc){
-  sc.surge=sc.roarStart=sc.shatter=0;sc.fragments=[];sc.release=null;sc.breath=0
+  sc.surge=sc.roarStart=sc.shatter=0;sc.fragments=[];sc.release=null;sc.breath=0;sc.rupture=null;sc.strain=0;sc.lowTV=false
  }
  // As frestas do teto soltam poeira antes da bola quicar no chão.
  function dust(sc){
@@ -77,6 +77,7 @@ const Despertar=(()=>{
    if(i===47){P.pose='reach';sfx.crack()}
    await wait(1)
   }
+  A.stop('core');MUS.hush(250,false);await wait(16);MUS.unhush(.31);
   sc.surge=G.t;sc.dome=0;sc.col=1;sfx.violet(1.22);sfx.heavy();MUS.sting();
   flash('#efd1ff',RM?.06:.29);shake(RM?.4:3,14,0,1);
   if(D.arm)for(let i=0;i<12;i++){
@@ -88,7 +89,7 @@ const Despertar=(()=>{
   await sc.shot(P.x,P.y-22,2.1,14,.49,'32,0,54');
   P.pose='lean';await wait(10);
   P.pose='fist';sfx.scream();A.stop('core');A.sweep(0,-.9,.77,1720,.23);A.sweep(0,.9,.77,1720,.23);
-  sc.release={x:P.x,y:P.y,t:G.t};POST.wave(P.x,P.y-14,1.83);
+  sc.release={x:P.x,y:P.y,t:G.t};sc.rupture=sc.release;POST.wave(P.x,P.y-14,1.83);
   for(let i=0;i<3;i++)sc.rings.push({x:P.x,y:P.y-3,r:7+8*i,max:159,c:i===0?'#e6faff':'#ce86ff'});
   for(const c of sc.covers)if(!c.dead&&c.k==='c'){c.hp=1;sc.hitCover(c)}
   await wait(24);Object.assign(sc.haru,{lie:false,pose:'crouch',shiver:true,hidden:false});
@@ -96,6 +97,32 @@ const Despertar=(()=>{
   await Promise.all([zoomReset(27),walkTo(P,174,287,2.78)]);
   sc.release=null;sc.surge=0;P.face='u';P.fx=0;P.fy=-1;
   if(s.helped2B)await say('haru','— Shin... na sala você esperou a Yui na porta. Lembra? Dessa vez eu espero você.','worry')
+ }
+ // O Voto fica gravado no ponto de impacto, inclusive ao retomar o duelo.
+ function floor(sc){
+  const a=sc.rupture;if(!a||sc.crater)return;
+  const life=G.t-a.t,k=clamp(life/27,0,1),w=158,h=72;
+  const draw=light=>{
+   const rnd=prng(720);
+   for(let j=0;j<10;j++){
+    const angle=(j+rnd()*.6)*TAU/10,reach=32+rnd()*42;
+    let x=79,y=36;
+    for(let i=1;i<7;i++){
+     const b=angle+rnd()*.29-.14;
+     const X=R(79+cos(b)*reach*i/6),Y=R(36+sin(b)*reach*i/13);
+     if(!light)line(x,y+1,X,Y+1,2,'#e5937280');
+     line(x,y,X,Y,light?1:i<4?3:2,light?'#e1a7ff':'#1e102a');
+     if(i===4)line(x,y,x+R(12*cos(b+.62)),y+R(6*sin(b+.62)),1,light?'#e1a7ff':'#1e102a');
+     x=X;y=Y
+    }
+   }
+  };
+  ctx.save();ctx.translate(R(a.x)-79,R(a.y)-36);
+  if(k<1){ctx.beginPath();ctx.ellipse(79,36,k*85,k*41,0,0,TAU);ctx.clip()}
+  ctx.drawImage(Regalia.sprite('voto-piso',w,h,()=>draw(false)),0,0);
+  ctx.globalAlpha=RM?.23:.13+.64*Math.max(0,1-life/92)+.08*sin(life*.055);
+  ctx.drawImage(Regalia.sprite('voto-luz',w,h,()=>draw(true)),0,0);
+  ctx.restore()
  }
  function current(sc){
   const x=R(P.x),y=R(P.y),t=sc.surge?G.t-sc.surge:0;
@@ -160,5 +187,5 @@ const Despertar=(()=>{
    shard(xx,yy,size,a+t*.17,'#a7411d',j%3?'#ffd464':ice)
   }
  }
- return {init,dust,breath,scaleBits,splinter,wake,current,burstArt}
+ return {init,dust,breath,scaleBits,splinter,wake,current,burstArt,floor}
 })();

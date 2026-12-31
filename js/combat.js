@@ -60,7 +60,9 @@ function shoveTo(x,y,T=12){P.shv={sx:P.x,sy:P.y,x,y,t:0,T};P.stun=Math.max(P.stu
 async function dashTo(a,x,y,n=8){const sx=a.x,sy=a.y;setFacing(a,x-sx,y-sy);for(let i=1;i<=n;i++){const k=ease(i/n);a.x=sx+(x-sx)*k;a.y=sy+(y-sy)*k;ghost(a);await wait(1)}}
 function stepGoal(a){Passos.step(a)}
 function updActors(sc){for(const a of sc.actors)if(a!==P){if(a.goal)stepGoal(a);else if(!a.keepMoving)a.moving=false;if(a.fly){const f=a.fly;f.t++;const k=f.t/f.T;a.x=f.sx+(f.tx-f.sx)*k;a.y=f.sy+(f.ty-f.sy)*k;a.z=Math.sin(k*Math.PI)*f.h;if(f.t>=f.T){a.fly=null;a.z=0;a.lie=true;burst(a.x,a.y,12,['#8d8a94','#6c6873'],1.2)}}}}
-function vOf(a){if(a!==P)return a.v||'';return(P.eyesV?'v':'')+(P.necro?((G.t>>4)&1?'nq':'n'):'')+(P.dirty?'d':'')+(P.cry?'c':'')}
+function vOf(a){if(a!==P)return a.v||'';
+ const desgaste=G.name==='yard'&&P.eyesV&&G.scene.strain?'w'+G.scene.strain:'';
+ return desgaste+(P.eyesV?'v':'')+(P.necro?((G.t>>4)&1?'nq':'n'):'')+(P.dirty?'d':'')+(P.cry?'c':'')}
 function handPoint(a){
  const [dx,dy]=frameOf(a).grip||[4,-14],q=a.sq||0;
  return {x:Math.round(a.x+dx*(a.flip?-1:1)*(1+.14*q)),y:Math.round(a.y-(a.z||0)+dy*(1-.1*q))}

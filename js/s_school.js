@@ -126,6 +126,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   for(let r=0;r<4;r++)for(let c=0;c<5;c++){const x=46+c*72,y=130+r*42;sc.props.push(propObj(PROP.desk[(r+c)&1],x,y-18));sc.seats.push({x:x+12,y:y+12})}
   const S=sc.seats;sc.hseat=S[15];sc.haru=npcObj(sc,'haru',S[10].x,S[10].y,{face:'u'});sc.kuro=npcObj(sc,'kuro',S[16].x+21,S[16].y,{face:'s',flip:true});
   sc.cls=[npcObj(sc,'st1',S[2].x,S[2].y,{face:'u'}),npcObj(sc,'st2',S[7].x,S[7].y,{face:'u'}),npcObj(sc,'st3',S[13].x,S[13].y,{face:'u'}),npcObj(sc,'npc2',S[4].x,S[4].y,{face:'u'}),npcObj(sc,'npc3',S[18].x,S[18].y,{face:'u'})];
+  if(shibuya().openCity)Rescaldo.prepare();
   sc.escape2B=null;sc.speedMul=1;sc.chuva=0;sc.flight=0;sc.tint=0;sc.flick=0;sc.flyover=0;sc.panGlass=false;sc.blackout=false;sc.talks=0;
   sc.ints=[{a:sc.haru,r:28,label:'Falar com Haru',fn:async()=>{await say('haru','— Senta logo, Shin. A professora Mori tá de mau humor hoje.','smile');await say('hakkai','— Ela tá sempre de mau humor.','half');await say('haru','— Por sua causa.','smile');await narr('Ela riu baixinho. O peso no peito sumiu.');if(talkOnce('cl_haru',8))sc.talks++}},
    {a:sc.kuro,r:28,label:'Falar com Kuro',fn:async()=>{await say('kuro','— Eu aposto meu almoço que a Mori vai pedir a lição de ontem.','grin');await say('hakkai','— Você fez a lição?','half');await say('kuro','— Quer apostar ou não?','grin');if(talkOnce('cl_kuro',8))sc.talks++}},

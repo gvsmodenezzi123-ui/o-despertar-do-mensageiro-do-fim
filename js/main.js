@@ -121,6 +121,7 @@ function shibuyaJournal(){
  if(['studio','corridor','schoolLoop','yard','epi'].includes(key)){
   notes.push({t:'Última chamada · '+s.saved.length+'/3',x:Object.entries(C1People).map(([id,n])=>n+' · '+(s.saved.includes(id)?'a salvo':key==='epi'||key==='yard'?'sem notícias':'preso')).join(' / ')});
   if(s.left2B||s.children)notes.push({t:'Saída com os adultos',x:[s.left2B?(s.helped2B?'Acompanhei Yui até Mori.':'Mori voltou para ajudar Yui.'):'',s.children?'Mei e Riku saíram com Kuro.':''].filter(Boolean).join(' ')});
+  if(key==='epi'&&s.visited.length)notes.push({t:'Nas ruínas',x:s.visited.map(id=>s.saved.includes(id)?'Falei com '+C1People[id]+'.':'Encontrei '+({st1:'a receita de Ren',st2:'o estojo de Nao',st3:'o caderno de Souta'})[id]+'.').join(' ')});
   if(key!=='epi')notes.push({t:'Atletismo',x:!s.gear?'Procure a bolsa na 2-B.':s.gear==='shoes'?'Tênis · recarga da esquiva 25% menor.':'Munhequeira · guarda absorve 75%.'});
   if(G.scene.crise){
    notes.push({t:'Caixa de água · Ala B',x:s.tank==null?'No painel entre o kit e a recepção, escolha entre a enfermaria e a 2-A. A reserva só dá para um lado.':s.tank?'A água protege a 2-A. Há menos um inimigo na porta.':'A água liberou a viga de Ren. Fique junto a ele para erguê-la.'});
@@ -246,12 +247,19 @@ function step(){if(!G.paused)G.t++;captureActions();if(!G.paused)updDlg();updMen
  for(let i=0;i<waiters.length;i++){const w=waiters[i];let done=false;if(w.c)done=w.c();else{w.tick&&w.tick();done=--w.t<=0}if(done){waiters.splice(i--,1);w.r()}}
  G.scene&&G.scene.update();MeiryoVida.tick();stepDepartures(G.scene);updCine();zoomStep();updFxPts();if(G.sh.t>0)G.sh.t--;if(G.flash){G.flash.a*=.9;if(G.flash.a<.02)G.flash=null}inp.clear()}
 function render(){if(G.menu?.atlas){G.menu.atlas.frame();return}POST.begin();screenBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(VIEW.x,VIEW.y,VIEW.w,VIEW.h);ctx.clip();
- G.scene&&G.scene.draw();MeiryoVida.draw();if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);RELICS.border(G.scene);applyZoom();renderCine();ART.finish();STAGE.framing();viewBegin();if(G.name==='yard')Quadra.overlay(G.scene);if(G.name==='a3kaiser'&&G.scene.result!=='complete')COROA.overlay(G.scene);if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
+ if(!G.scene?.vista||!CINE||CINE.t<CINE.fade||CINE.outT){
+  G.scene&&G.scene.draw();MeiryoVida.draw();
+  if(G.scene&&!G.scene.ownBlack&&!G.scene.noBlack&&!ART.hasCliffs(G.scene))blackOut(G.scene);
+  RELICS.border(G.scene);applyZoom()
+ }
+ renderCine();ART.finish();STAGE.framing();viewBegin();if(G.name==='yard')Quadra.overlay(G.scene);if(G.name==='a3kaiser'&&G.scene.result!=='complete')COROA.overlay(G.scene);if(inBedroomIntro())G.scene.eyelids();if(G.slow>0){ctx.fillStyle='rgba(120,200,255,.06)';ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.flash){ctx.globalAlpha=G.flash.a;ctx.fillStyle=G.flash.c;ctx.fillRect(0,0,VIEW.w,VIEW.h)}if(G.fade>0){ctx.globalAlpha=clamp(G.fade,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.globalAlpha=1;
  ctx.restore();Lente.finish();PERF.volumes();POST.frame();drawControls();syncUI();updCaps();PERF.draw()}
 let last=performance.now(),acc=0;
 const TICK_MS=1000/60;
 let frameMs=TICK_MS;
+document.addEventListener('visibilitychange',()=>{acc=0;last=performance.now()});
 function frame(now){
+ if(document.hidden){last=now;acc=0;requestAnimationFrame(frame);return}
  frameMs=Math.max(0,now-last);last=now;
  acc=Math.min(TICK_MS*4-1e-6,acc+Math.min(50,frameMs));
  const draw=acc+1e-9>=TICK_MS||!G.t;

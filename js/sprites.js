@@ -220,6 +220,7 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
  const ex=p.ex||(v.includes('c')?'cry':v.includes('f')?'fear':v.includes('p')?'pain':v.includes('h')?'half':sp.ex);
  if(p.crouch)return buildCrouch(sp,B,dir,ex,v);
  const hip=FY-B.leg,top=hip-B.tor+p.bob,ln=p.lean,hcx=cx+ln*1.2,hcy=top-B.r-.4+(p.hy||0);
+ const strain=id==='hakkai'&&vio&&v.includes('w')?Number(v[v.indexOf('w')+1]):0;
  const armR=necro?SKN:sp.out==='tank'?sp.skin:sp.top;
  const fL=side?[cx-.5+p.L[0],FY+p.L[1]]:[cx-3+p.L[0],FY+p.L[1]],fR=side?[cx+.5+p.R[0],FY+p.R[1]]:[cx+3+p.R[0],FY+p.R[1]];
  const hL=side?[cx-.6,hip]:[cx-2.4,hip],hR=side?[cx+.6,hip]:[cx+2.4,hip];
@@ -235,7 +236,15 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
   else if(necro){const vc=PK(v.includes('q')?'#ffffff':'#f4c4ff');for(let t=.12;t<1;t+=.18){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a+((t*10|0)%2?.5:-.5),P1[1]+(P2[1]-P1[1])*a,vc)}const st=M();st.ell(s[0],s[1]-.2,B.ar*1.3,B.ar*.9);st.cut((x,y)=>y>s[1]+.6&&((x|0)%2));fabric(pb,st,far?dkR(sp.top||UNI.top):sp.top||UNI.top)}
   else if(sp.out!=='tank'&&sp.out!=='tactical'&&!band){pb.set(h[0]-.5,h[1]-1.6,sp.shirt[1])}
   if(sp.out==='tactical'){const b=M();b.cap(lerp(el[0],h[0],.35),lerp(el[1],h[1],.35),lerp(el[0],h[0],.85),lerp(el[1],h[1],.85),B.ar*1.08);fabric(pb,b,far?dkR(sp.cloth):sp.cloth)}
-  const hm=M();hm.ell(h[0],h[1],1.6*B.ar/1.9,1.6*B.ar/1.9);fabric(pb,hm,id==='jinichi'?RMP('#6a5a4c','#43382e','#2c241e','#16110d'):necro?SKN:far?dkR(sp.skin):sp.skin,{nohi:true})};
+  // O desgaste começa nos dedos, sobe ao pulso e alcança o cotovelo.
+  if(strain>1){
+   const k=strain===2?.52:0,x=lerp(el[0],h[0],k),y=lerp(el[1],h[1],k),u=M();
+   u.cap(x,y,h[0],h[1],B.ar,B.ar*.82);fabric(pb,u,far?dkR(SKN):SKN,{cast:SEP});
+   lineP(pb,x,y,h[0],h[1],PK('#ffdfff'));
+   if(strain===3)pb.set(lerp(x,s[0],.43),lerp(y,s[1],.43),PK('#db8dfa'))
+  }
+  const hm=M();hm.ell(h[0],h[1],1.6*B.ar/1.9,1.6*B.ar/1.9);fabric(pb,hm,id==='jinichi'?RMP('#6a5a4c','#43382e','#2c241e','#16110d'):necro||strain?SKN:far?dkR(sp.skin):sp.skin,{nohi:true});
+  if(strain)pb.set(h[0],h[1],PK('#ffe5ff'))};
  const torso=()=>{const m=M();if(side){m.poly([[cx-3.6+ln,top],[cx+3.4+ln,top],[cx+3+ln*.4,hip+1],[cx-3.2+ln*.4,hip+1]]);m.ell(cx+ln,top+1.6,3.7,2.2);if(sp.out==='coat')m.poly([[cx-3.4,hip],[cx+3.2,hip],[cx+3.4,hip+4],[cx-3.6,hip+4]])}
   else{m.poly([[cx-B.sh+ln,top+.4],[cx+B.sh+ln,top+.4],[cx+B.wa,hip+1],[cx-B.wa,hip+1]]);m.ell(cx-B.sh+1.6+ln,top+1.6,1.9,1.7);m.ell(cx+B.sh-1.6+ln,top+1.6,1.9,1.7);if(sp.out==='coat')m.poly([[cx-B.wa,hip],[cx+B.wa,hip],[cx+B.wa+1,hip+4],[cx-B.wa-1,hip+4]])}
   fabric(pb,m,sp.top,{cast:SEP});tailor(pb,sp,B,cx+ln,top,hip,dir,m)};

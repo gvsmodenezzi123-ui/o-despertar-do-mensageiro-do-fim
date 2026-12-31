@@ -317,6 +317,7 @@ const Campus=(()=>{
   }
   if(sc.id==='roof'){
    prop(sc,PROP.crate,475,166);prop(sc,PROP.bags,290,160);
+   if(after){Rescaldo.prepare();task(sc,201,162,'Olhar a cidade',()=>Rescaldo.panorama(sc))}
    task(sc,290,168,after?'Recuperar o celular':'Ouvir a transmissão',async()=>{
     if(after){
      await narr(s.roof==='photo'?'A última foto está fora de foco. Haru ria. O reflexo de Shin ainda tem os dois braços levantados.':s.roof?'Uma gravação de quatro segundos. O vento no microfone. Duas batidas.':'Na tela rachada, um lembrete para depois da aula. Café, três lugares.');

@@ -28,6 +28,23 @@ if(typeof G==='undefined'){
  check(dlg.ch?.opts[0]==='Voltar ao pátio'&&dlg.full.includes('Souta'),'aviso de resgate');
  pressed.atk=true;await frames(6);
  check(!G.cut&&readCampaign().name==='schoolLoop','manter resgates abertos');
+ at(464,179);pressed.atk=true;await frames(3,false);
+ check(dlg.ch&&dlg.full.startsWith('Falta Souta.'),'só Souta ficou para trás');
+ await frames(6,true,1);await arrive(()=>G.name==='yard','confirmar ginásio');
+ check(readCampaign().name==='yard'&&shibuya().saved.length===2,'gravar só após confirmar');
+ for(const all of [true,false]){
+  fresh();const s=shibuya();s.children=true;s.helped2B=all;
+  c1Rescue('st1');c1Rescue('st3');if(all)c1Rescue('st2');
+  go('epi',{back:true});await frames(30);
+  const w=G.scene.witnesses;
+  check(w.filter(a=>a.a).length===(all?3:2)&&!!G.scene.yui,'última chamada e Yui');
+  check(w[1].label===(all?'Falar com Nao':'Examinar estojo de pincéis'),'colega ou objeto');
+  const act=w[1].fn();await frames(20);await act;
+  check(s.visited.includes('st2'),'pista registrada');
+  const talk=G.scene.ints.find(a=>a.label==='Falar com Yui').fn();
+  check(dlg.chunks.join(' ').includes(all?'esperou':'Mori voltou'),'responsável por Yui');
+  await frames(32);await talk;check(s.yuiTalk,'ajuda com a bolsa')
+ }
  fresh();saveCk('apt',{});
  const old=localStorage.getItem(MORNING_SAVE),search=location.search;
  check(old,'save de referência');
@@ -82,9 +99,20 @@ if(typeof G==='undefined'){
   if(G.scene.surge&&G.t-G.scene.surge===23)shot('despertar')
  }
  check(G.scene.phase===4&&G.scene.vn===9&&readCampaign().arg.phase===4,'duelo após nove acertos');
- await frames(30);D.hp=1;P.ten=100;pressed.pulse=true;
+ const ck4=readCampaign(),mark=ck4.arg.stage.rupture;
+ check(mark&&mark[0]===G.scene.rupture.x,'origem da rachadura');
+ start(ck4);await frames(30);check(G.scene.rupture.x===mark[0]&&G.scene.rupture.y===mark[1]&&P.x!==mark[0],'rachadura fixa ao retomar');
+ const armFrames=new Set();
+ for(const n of [0,1,2,3]){
+  G.scene.strain=n;
+  const img=charFrame('hakkai','s','reach',0,vOf(P));
+  armFrames.add(img.toBuffer('image/png').toString('base64'));saveFrame('braco-'+n,img)
+ }
+ check(armFrames.size===4,'marcas nos braços de Shin');
+ G.scene.strain=0;D.hp=1;P.ten=100;pressed.pulse=true;
  await arrive(()=>G.scene.shatter,'queda do Executor');await frames(17);shot('fim');
- await arrive(()=>G.name==='epi','ruínas');held.right=true;await arrive(()=>G.scene.free,'levantar');
+ await arrive(()=>G.name==='epi','ruínas');await arrive(()=>G.scene.vista,'panorama após o duelo');await frames(65);shot('ponte');
+ held.right=true;await arrive(()=>G.scene.free,'levantar');
  held.right=false;await frames(210);
  check(G.scene.yui,'Yui nas ruínas');at(188,255);await frames(3);pressed.atk=true;await frames(175);
  check(shibuya().yuiTalk&&readCampaign().prog.shibuya.yuiTalk,'salvar Yui');
@@ -126,6 +154,22 @@ if(typeof G==='undefined'){
  check(G.practice&&!P.hidden&&!P.goal&&G.scene.lu.hidden,'treino/reentrada');
  held.right=true;await arrive(()=>G.name==='title','fim do treino',3200);held.right=false;
  check(!G.practice&&G.ck===ck2&&localStorage.getItem(MORNING_SAVE)===slot,'treino alterou a campanha');
+ for(const [i,name] of ['campus','classroom','schoolLoop','yard','yard','epi','epi'].entries()){
+  location.search='?treino=etapa3';G.skipTraining=false;go('title');
+  check(G.menu.items.length===8,'atalhos');G.menu.sel=i;menuPick();
+  check(G.practice&&G.name===name,'treino '+i);
+  if(i===0){
+   await arrive(()=>G.scene.paper?.u>.53,'aeroplano');pressed.atk=true;await frames();
+   await arrive(()=>dlg.ch,'promessa');await frames(130,true,1);
+   const s=shibuya();check(s.bilhete.pegou&&s.bilhete.plano==='pao'&&Promessa.kuroEco(s).includes('pão'),'segunda promessa')
+  }
+  if(i===5){
+   await arrive(()=>G.scene.vista&&CINE.t>60,'vista do rio');shot('cinzas');
+   check(Rescaldo.radio(shibuya()).includes('sirenes'),'sirenes do bairro');
+   await arrive(()=>dlg.on&&dlg.full.includes('mesa da janela'),'mesa vazia');shot('mesa')
+  }
+  go('title');check(!G.practice&&localStorage.getItem(MORNING_SAVE)===slot,'treino sobrescreveu campanha')
+ }
  location.search=search;
  console.log(process.argv[2],'OK · janela, esquiva, chuva, Voto, desfecho, retomada, fenda e transição');
  process.exit(0)

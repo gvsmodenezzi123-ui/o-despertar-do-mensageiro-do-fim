@@ -29,10 +29,11 @@ async function schoolDoor(room,from,way){
  }
  if(room==='ginasio_selado'){
   const s=shibuya(),pending=Object.entries(C1People).filter(([id])=>!s.saved.includes(id)).map(([,name])=>name);
-  if(!s.children)pending.push('Mei e Riku');
-  const aviso=pending.length?'Faltam '+pending.join(', ')+'. ':'Todos saíram. ';
+  if(!s.children)pending.push('Mei','Riku');
+  const last=pending.pop();
+  const aviso=last?(pending.length?'Faltam ':'Falta ')+(pending.length?pending.join(', ')+' e ':'')+last+'. ':'Todos saíram. ';
   const voltar='Voltar ao pátio',entrar='Entrar com Haru';
-  const choices=pending.length?[voltar,entrar]:[entrar,voltar];
+  const choices=last?[voltar,entrar]:[entrar,voltar];
   const n=await choose(choices,aviso+'O jogo salva aqui e encerra os resgates.');
   if(choices[n]!==entrar)return;
   await Queda.threshold(G.scene);A.stop('fire');go('yard',{phase:2});return

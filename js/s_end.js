@@ -20,8 +20,10 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
    sc.ints=[];c1Aftermath(sc);sc.ints=null;camSnap(sc,sc.lu.x,196);G.fade=0;MUS.state('sad',2);A.loop('siren');
    sc.leave();return
   }
-  sc.run()},
- async run(){const sc=this;G.cut=true;if(!sc.back){await wait(50);
+  sc.vista=false;sc.run(a.panorama)},
+ async run(panorama){const sc=this;G.cut=true;if(!sc.back){
+  if(panorama){Rescaldo.prepare();G.fade=1;await wait(15);await Rescaldo.panorama(sc)}
+  await wait(50);
   P.pose=null;setFacing(P,-1,0);sfx.heart();await wait(18);
   await say('haru','— Shin?','worry');
   sfx.thud();P.pose='reach';await wait(20);
@@ -53,7 +55,11 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
     await say(sc.yui.id+':YUI',s.helped2B?'— Você me esperou na porta, mesmo com a sala caindo.':'— A Mori voltou por mim. Ela disse que você avisou.');
     await say(sc.yui.id+':YUI','— Shin, olha a sua mão... Posso fechar o zíper da sua bolsa?');
     await narr('Yui fechou a bolsa e prendeu a alça no ombro dele.');
-    s.yuiTalk=true
+    s.yuiTalk=true;sc.exhaustion=0;
+    if(s.helped2B){
+     await say(sc.yui.id+':YUI','— Passei a alça por baixo do seu outro braço. Assim ela não escorrega.');
+     toast('Bolsa ajustada · menos tropeços')
+    }
    }})
   }
   sc.remember();
@@ -140,7 +146,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   if(sc.tear!=null&&sc.tear<62)sc.tear++;
   if(sc.noBack&&!G.cut&&inp.h('left'))hint('NÃO OLHE PARA TRÁS.');
   if(sc.noBack&&!G.cut&&P.x>195&&P.x<322&&P.y<197)hint('Desça para contornar a cratera');
-  if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&!G.cut&&!P.stun&&++sc.exhaustion>=255){sc.exhaustion=0;P.stun=14;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
+  if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&!G.cut&&!P.stun&&++sc.exhaustion>=(shibuya().yuiTalk&&shibuya().helped2B?420:255)){sc.exhaustion=0;P.stun=14;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
   for(const hl of sc.heli){hl.x+=hl.v;if(hl.x>720)hl.x=-120;if(hl.x<-140)hl.x=700}if(G.t%50===0&&sc.siren)sfx.heli();
   sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.noBack&&G.t%140===0)sfx.sob()},
  draw(){const sc=this;worldBegin();drawArena(sc);if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');Fenda.draw(sc.fenda);

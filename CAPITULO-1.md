@@ -2,6 +2,18 @@
 
 Versão de teste em `etapa-2-cidade`. A adaptação usa o roteiro do jogo na revisão ee74bfe. Ren, Nao, Souta e as histórias opcionais são propostas para o jogo, sem conferência com o manuscrito de Chūmon. A revisão Meiryo reconstrói o conjunto escolar e acrescenta a escadaria do santuário ao bairro. A fenda na quadra encerra a despedida e mantém a chegada à Nação Psicopomba no Capítulo 2. A integração na main aguarda aprovação.
 
+## A promessa e o retorno a Meiryo
+
+Em `index.html?treino=etapa3`, escolha um dos sete trechos. O menu de treino preserva a campanha. Para testar as consequências das próprias escolhas, inicie a campanha sem parâmetros.
+
+- **O bilhete de Kuro**. Aperte Z ou Ação quando o avião entrar no círculo. Se Shin errar, Haru pega o bilhete. A promessa do pão ou da mesa fica na Bolsa e volta na hora do Voto e da despedida.
+- **A queda de Shibuya**. Observe a torre antes de sair da 2-B. Proteja Yui ou peça ajuda à professora. O diário distingue as duas saídas.
+- **A última busca**. A entrada do ginásio encerra os resgates. Se faltar alguém, a primeira opção oferece o retorno ao pátio. Confirmar a entrada grava o início da escolta.
+- **O Executor**. A Chuva de Ouro cai nas posições marcadas, em ordem numérica. Uma esquiva perfeita no impacto prolonga a abertura da última escama. A Esfera usa 50 de Tensão Vital. Carregue-a com esquivas perfeitas ou rebatidas e faça o impacto coincidir com a abertura.
+- **Voto e Despertar**. A rachadura permanece onde Shin despertou, inclusive ao retomar o duelo. As marcas nos braços progridem com o uso da Esfera.
+- **Cidade em cinzas**. A transmissão de emergência muda com as missões do bairro. A vista também fica disponível no terraço depois da batalha.
+- **A despedida**. Compare os objetos das ruínas com uma partida em que os três colegas saíram. Se Shin acompanhou Yui, fale com ela. O ajuste da alça da bolsa dá mais tempo entre os tropeços.
+
 ## A vida antes do fim
 
 A etapa começa com Hakkai criança e termina na ruptura do céu. O capítulo continua jogável após o apagão.
@@ -73,5 +85,9 @@ Use **Pausa → Gráficos**. A qualidade baixa mantém luz, gradação de cor e 
 11. Nas ruínas, use o direcional para levantar. Procure os colegas que saíram ou seus objetos antes de falar com Lúcios. A ausência de alguém não confirma sua morte. O acesso lateral leva à fonte. De lá, procure a tela de Nao, Kuro na recepção, a marmita na cantina e o celular no terraço. A escada do ginásio dá acesso a Lúcios.
 
 ## Validação
+
+`node tests/meiryo.cjs` cobre a manhã e a evacuação. `node tests/etapa2.cjs` inclui o aviso do ginásio, os sete atalhos, os reencontros, o piso após recarregar o duelo e a passagem ao Capítulo 2. `node tests/audio.cjs` inclui o retorno de dois eventos simultâneos de visibilidade.
+
+Para repetir a comparação de combate use `BALANCO_C1=1 ONLY_C1=1 node tests/arte.cjs desktop`. São 42 partidas controladas no nível 4, combinando 127 ou 85 de vida na entrada, três preparações e três a nove acertos no Voto. Cada linha informa vida inicial, equipamento, acertos, resultado, quadros sob controle no duelo, Esferas, dano total recebido e rebatidas. A estratégia usa os mesmos critérios de reação em todas as partidas, sem usar itens. O experimento mede a resposta a esses comandos. A compreensão dos avisos por alguém jogando pela primeira vez exige observação humana.
 
 Execute `node tests/arte.cjs` com Node 22+ e @napi-rs/canvas. Para testar só Shibuya use `ONLY_C1=1 node tests/arte.cjs desktop`. A suíte controla a posição e os comandos, simula o DOM, encerra inimigos para isolar transições e verifica consequências, repetição, checkpoints e combate. Um teste adicional percorre o caminho do cano ao ginásio pela Ala B, usando o direcional, ações e a seleção de água. O teste do Executor também percorre da escolta ao epílogo por comandos, sem reposicionar o personagem ou editar os pontos de vida. Não mede o equilíbrio de uma partida humana. Em aparelho físico, conferir toques simultâneos, leitura dos avisos, áudio e retomada do save. Em saves antigos sem identidade dos resgatados, o total é preservado e atribuído pela ordem das portas.

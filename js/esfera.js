@@ -10,6 +10,7 @@ const Esfera=(()=>{
    sfx.fizzle();addWord('ESFERA · '+cost+' TV',P.x,P.y-50,'#f7c3dd');return
   }
   const n=sc.chain;
+  sc.strain=Math.min(3,(sc.strain||0)+1);
   P.ten-=cost;P.skillCd=68;G.stats.pulses++;sc.chain=0;
   sc.sphere={x:P.x,y:P.y-29,n,age:0,r:2,flight:0,impact:0,trail:new Float32Array(12),power:P.awakeMul};
   sfx.violet(.72);P.sq=.35
@@ -20,7 +21,9 @@ const Esfera=(()=>{
   POST.wave(o.x,o.y,1.15+.22*o.n);
   burst(o.x,o.y,22+o.n*5,['#fffbea','#d7f5ff','#f097ff','#ac63ff'],3.4,23,2,.064);
   for(let i=0;i<2;i++)sc.rings.push({x:o.x,y:o.y,r:5+9*i,max:65+o.n*9,c:i?'#e9b7ff':'#b6fcff'});
-  dmgDragon(R((21+9*o.n)*o.power),o.x,o.y,true)
+  // O bônus exige tanto uma defesa bem-sucedida quanto acertar na abertura.
+  const bonus=sc.opening&&o.n?2:0;
+  dmgDragon(R((21+9*o.n+bonus)*o.power),o.x,o.y,true)
  }
  function tick(sc){
   const o=sc.sphere;if(!o)return;
@@ -52,6 +55,10 @@ const Esfera=(()=>{
   // imunidade a ataques, nem encerra uma vitória antes da colisão.
   if(!cast||!sc.sphere)P.ten=Math.max(0,P.ten-.068);
   tick(sc);
+  if(P.ten>22)sc.lowTV=false;
+  if(!sc.lowTV&&P.ten>0&&P.ten<=12&&D.hp>0&&!sc.finaleOn){
+   sc.lowTV=true;addWord('GOLPEIE · POUCA TENSÃO',P.x,P.y-52,'#ffd69b');sfx.heart()
+  }
   if(P.ten<=0&&(!sc.sphere||sc.sphere.impact)&&!P.dead&&D.hp>0&&!sc.finaleOn){
    addWord('O FLUXO APAGOU',P.x,P.y-56,'#ff8aa0');hurt(9999,P.x,P.y,{force:true})
   }

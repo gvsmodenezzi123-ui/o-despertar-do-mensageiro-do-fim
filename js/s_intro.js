@@ -88,19 +88,30 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
- if(['etapa2','dragao','despertar','desfecho','janela','fenda'].includes(training)){
+ if(['etapa3','amigos','cinzas','portao','etapa2','dragao','despertar','desfecho','janela','fenda'].includes(training)){
   G.skipTraining=true;
   const launch=where=>{
    G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
    Journey.init();Object.assign(G.prog,{tut:true,haruExit:true,lv:4,xp:XPN[3]});
    const s=shibuya();Object.assign(s,{openCity:true,metPair:true,learned:true,demo:true});
    P.hp=P.hpMax=hpBase();P.weapon=true;P.ten=45;
+   if(where==='amigos'){
+    P.weapon=false;P.ten=0;G.prog.lv=1;G.prog.xp=10;P.hp=P.hpMax=hpBase();
+    Object.assign(s,{metPair:false,home:{uni:true,phone:true,reply:'silent'},hour:3});
+    Campus.goTo('lobby',Campus.south);return
+   }
+   s.bilhete={pegou:true,plano:'mesa'};
+   if(where==='portao'){
+    Object.assign(s,{pipe:true,helped2B:true,left2B:true,children:true});c1Rescue('st1');c1Rescue('st2');
+    go('schoolLoop',{room:'patio_interno',from:'ala_b'});return
+   }
    if(where==='janela'){
     P.weapon=false;P.ten=0;go('classroom',{ruptura:true,windowTest:true});return
    }
-   if(where==='desfecho'||where==='fenda'){
+   if(where==='desfecho'||where==='fenda'||where==='cinzas'){
     Object.assign(s,{helped2B:true,drill:true,children:true,roof:'dream',circuit:'lamp'});
-    c1Rescue('st1');c1Rescue('st2');go('epi',{fenda:where==='fenda'});return
+    c1Rescue('st1');c1Rescue('st2');if(where==='cinzas')s.bairro={power:31,leg:4};
+    go('epi',{fenda:where==='fenda',panorama:where==='cinzas'});return
    }
    if(where==='corredor'){
     G.prog.haruExit=false;P.weapon=false;go('corridor',{});return
@@ -108,6 +119,12 @@ SCN.title={enter(){
    go('yard',where==='despertar'?{phase:3,vow:true,retry:true}:where==='defesa'?{phase:3,retry:true}:
     where==='duelo'?{phase:4,retry:true,vn:5}:{phase:2})
   };
+  if(training==='etapa3'){
+   const scenes=[['O BILHETE DE KURO','amigos'],['A QUEDA DE SHIBUYA','janela'],['A ÚLTIMA BUSCA','portao'],['O EXECUTOR','dragao'],['VOTO E DESPERTAR','despertar'],['CIDADE EM CINZAS','cinzas'],['A DESPEDIDA','desfecho']];
+   openMenu({title:'SHIBUYA',sub:'CAPÍTULO 1 · TREINOS SEM SALVAR',training:true,back:true,
+    items:[...scenes.map(([t,id])=>({t,fn:()=>launch(id)})),{t:'VOLTAR AO TÍTULO',fn:()=>go('title')}]});
+   return
+  }
   if(training!=='etapa2')return launch(training);
   openMenu({title:'MEIRYO',sub:'TREINO · NÍVEL 4 · SEM SALVAR',training:true,back:true,items:[
    {t:'JANELAS DA 2-B',fn:()=>launch('janela')},

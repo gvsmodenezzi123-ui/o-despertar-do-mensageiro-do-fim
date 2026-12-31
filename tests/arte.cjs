@@ -493,11 +493,20 @@ async function executorPaths(){
  check(G.scene.protecting,'resgate de treino');
  go('title');G.menu.sel=4;menuPick();location.search=search;
  check(!G.practice&&G.ck===saved&&localStorage.getItem(MORNING_SAVE)===storage,'treino isolado');
- // Do início da escolta ao epílogo, só comandos. Não alterar posições ou vida.
- for(const beats of [9,3]){
+ // Os cenários mudam só a preparação. Da escolta ao epílogo, apenas comandos.
+ const cases=[{beats:9},{beats:3}];
+ if(process.env.BALANCO_C1){
+  for(const hp of [127,85])for(const gear of [null,'guard','shoes'])for(let beats=3;beats<=9;beats++)cases.push({hp,gear,beats})
+ }
+ for(const {beats,hp,gear} of cases){
  resetTestSeed();G.prog=newProg();G.stats=newStats();newPlayer();closeMenu();G.prog.tut=true;
  G.prog.lv=4;G.prog.xp=XPN[3];G.prog.haruExit=1;P.weapon=true;
- go('yard',{phase:2,retry:true});
+ if(hp){
+  Object.assign(shibuya(),{openCity:true,metPair:true,gear});
+  if(gear)Object.assign(shibuya(),{drill:true,helped2B:true,children:true});
+  P.hp=hp;P.hpMax=hpBase()
+ }
+ go('yard',{phase:2,retry:!hp});
  const sc=G.scene;
 let timer=0,awake=0,rage=false,broken=false;
 for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
@@ -544,6 +553,12 @@ for(let i=0;i<8400&&G.name==='yard'&&!P.dead;i++){
 }
 for(const k of ['left','right','up','down','guard','atk'])held[k]=false;
 check(broken&&G.stats.deflect>0,'contra-ataque na barreira');
+if(hp){
+ check(sc.vn===beats&&G.stats.pulses>0&&(P.dead||G.name==='epi'),'simulação incompleta');
+ console.log('Balanço',hp,gear||'direto',beats,G.name==='epi'?'vitória':'derrota',awake,G.stats.pulses,G.stats.taken,G.stats.deflect);
+ if(hp===hpBase())check(G.name==='epi','duelo com vida cheia');
+ continue
+}
 check(rage&&awake>600&&sc.vn===beats,'Voto e reação do Executor');
 check(!P.dead&&D.hp===0&&G.name==='epi','duelo até o epílogo');
 check(!D.alive&&!D.fly&&G.scene.crater,'fuga e continuidade do ginásio');

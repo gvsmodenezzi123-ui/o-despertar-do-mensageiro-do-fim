@@ -85,6 +85,7 @@ const CombateMeiryo=(()=>{
    const w=R(Math.sqrt(Math.max(0,r*r-i*i/.3969)));
    px(x-w,y+i,w*2,2,dt<15?'#ff54265a':'#ea46262e')
   }
+  ring(x,y,r,.63,'#1d122c',.97,0,PI*2,5);
   ring(x,y,r,.63,warn,.98,0,PI*2,2);
   const inner=r*dt/tele;
   ring(x,y,inner,.63,'#fff4c0',.91);
@@ -93,11 +94,26 @@ const CombateMeiryo=(()=>{
    px(x+cos(a)*r-2,y+sin(a)*r*.63-1,5,3,warn)
   }
  }
+ function number(h){
+  const dt=h.tele-h.t,x=clamp(h.x,cam.x+16,cam.x+VIEW.w-16);
+  // No modo retrato a área seguinte pode estar além da borda. A seta indica o lado.
+  const Y=h.y+11,edge=dt<=14?'#fffad9':'#ffba55';
+  px(x-8,Y-6,17,13,'#1e0d23');px(x-7,Y-5,15,11,edge);px(x-6,Y-4,13,9,'#36142c');
+  text(String(h.i+1),x,Y-3,'#fff8d9',1,'c');
+  if(h.x!==x){
+   const side=Math.sign(h.x-x);
+   for(let j=0;j<5;j++)px(x+(9+j)*side,Y+j-4,1,9-2*j,edge)
+  }else if(dt<=14)for(let j=0;j<3;j++){
+   px(x-14+j,Y+j-2,2,5-j*2,edge);px(x+13-j,Y+j-2,2,5-j*2,edge)
+  }
+ }
  function falling(sc){
   for(const h of sc.hz){
    if(h.k!=='scale')continue;
    const dt=h.tele-h.t;
-   if(dt<0||dt>46)continue;
+   if(dt<0)continue;
+   TELE.mark(number,h);
+   if(dt>46)continue;
    const k=1-dt/46,x=R(h.x+(1-k)*32),y=R(h.y-9-(1-k*k)*247);
    if(y<cam.y-40)continue;
    if(!RM)for(let j=0;j<6;j++)line(x-5+j*2,y-5,x+j*2-2,y-17-(j*17%31),2,j%2?'#ffba37':'#e8501c',.55);
