@@ -167,7 +167,7 @@ function drawPlayerFx(x,y){const p=P;if(p.blade&&!p.lie){const s=p.flip?-1:1,sw=
  if(p.pose==='fist'&&G.t%3===0)part({x:x+rnd(-1,2),y:y-50,vx:rnd(-.2,.2),vy:rnd(-.6,-.2),l:30,L:30,c:pick(['#b45cff','#d690ff','#6c6873']),s:1,g:0});
  if(p.eyesV&&!p.lie){ctx.globalCompositeOperation='lighter';glow(x,y-30,8,'#c77dff',.29);ctx.globalCompositeOperation='source-over'}
  /* Risco de Ruptura lido no corpo: aura cresce, veias acendem, vapor sobe; perto de romper a aura fica rubra e o coração bate */
- const rk=clamp(p.risk/100,0,1);if((rk>.08||G.riskShow)&&!p.necro){const hot=rk>=.76,warn=p.ten>=30&&p.risk+24>=100&&G.scene&&G.scene.combat&&!G.cut,pu=hot?.7+.3*Math.sin(G.t*.45):1;
+ const rk=clamp(p.risk/100,0,1);if((rk>.08||G.riskShow)&&!p.necro){const hot=rk>=.76,warn=p.ten>=30&&p.risk+pulseRisk(p)>=100&&G.scene?.combat&&!G.scene.noPulse&&skillReady(p),pu=hot?.7+.3*Math.sin(G.t*.45):1;
   ctx.globalCompositeOperation='lighter';glow(x,y-18,10+rk*18,hot?'#ff4a8a':'#b45cff',(.1+rk*.38)*pu);ctx.globalCompositeOperation='source-over';
   if(!p.lie){const nV=Math.round(rk*12);for(let i=0;i<nV;i++){const vx=Math.round(x+((i*37+(G.t>>(hot?1:3)))%13)-6),vy=Math.round(y-6-((i*53)%32));ctx.fillStyle=(G.t+i*3)%8<4?'#f0d0ff':(hot?'#ff6aa0':'#b45cff');ctx.fillRect(vx,vy,1,2)}}
   if(G.t%Math.max(2,Math.round(10-rk*8))===0)part({x:x+rnd(-6,6),y:y-rnd(8,34),vx:rnd(-.2,.2),vy:-rnd(.3,.8),l:20,L:20,c:hot?pick(['#ff8aa0','#ffffff']):pick(['#b45cff','#e5b8ff']),s:1,g:0,add:1});
@@ -177,6 +177,8 @@ function drawActors(sc,extra){sortDraw(sc.actors,extra)}
 
 /* ---------- jogador ---------- */
 /* Uma ação de cada vez. As janelas contam só os quadros de controle. */
+// A prévia de Ruptura e o golpe consomem o mesmo valor antes de limpar follow.
+function pulseRisk(p){return p.follow>0?12:24}
 const Manoeuvre=(()=>{
  const times=['skillCd','iframe','dashCd','stun','hurtT','pdCd','riposte','parryCd','comboWin','follow','stepWindow','turnFlash'];
  const rollSpeed=[0,2.2,2.7,3.4,4.2,4.4,4.9,5.4,6,6.4];
@@ -292,7 +294,7 @@ const Manoeuvre=(()=>{
  function pulse(p,sc){
   if(p.ten<30){sfx.fizzle();addWord('SEM TENSÃO',p.x,p.y-48,'#bbb');return}
   const linked=p.follow>0,radius=linked?66:52;
-  p.follow=0;p.skillCd=24;p.shockStart=G.t;p.ten-=30;p.risk+=linked?12:24;
+  p.risk+=pulseRisk(p);p.follow=0;p.skillCd=24;p.shockStart=G.t;p.ten-=30;
   G.stats.pulses++;sc.rings?.push({x:p.x,y:p.y-10,r:6,max:radius,c:linked?'#80ffd7':'#e0ccff'});
   sfx.violet(1);shake(2,8);G.hitstop=Math.max(G.hitstop,4);POST.wave(p.x,p.y-10,1.4);p.sq=1;
   burst(p.x,p.y-12,22,['#d690ff','#ffffff','#9fe8ff'],2.8,20,1);

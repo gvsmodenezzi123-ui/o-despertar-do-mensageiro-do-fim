@@ -134,7 +134,9 @@ const Limiar=(()=>{
    }
   }
   const fadeOut=wait||s.i!==story.length-1?1:clamp((len-f)/35,0,1);
-  $('film-veil').style.opacity=box.ready?1-fadeOut:.64;
+  const first=s.i===0&&!RM?clamp(f/20,0,1):1;
+  const exposure=Math.min(first,fadeOut);
+  $('film-veil').style.opacity=box.ready?1-exposure*exposure*(3-2*exposure):.64;
   $('film-words').style.opacity=clamp((f-7)/11,0,1)*(wait?1:clamp((len-f)/10,0,1))*fadeOut;
   $('film-progress').style.transform='scaleX('+((s.i+Math.min(f/len,1))/story.length)+')';
   return true

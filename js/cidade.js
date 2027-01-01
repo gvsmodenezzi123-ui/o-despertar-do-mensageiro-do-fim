@@ -214,7 +214,8 @@ const Cidade=(()=>{
    if(first&&target!==null&&shibuya().openCity)this.target=this.points.find(p=>p.id===(target||shibuya().destination||'school'))||null;
    if(!room)Missoes.save();
    if(door){sfx.door();this.route=null}
-   if(first&&!TOUCH)toast('C abre o mapa · Segure X para correr')
+   this.arrival=first?G.t+210:0;
+   if(first)toast(TOUCH?'Segure o botão de corrida':'C abre o mapa · Segure X para correr')
   },
   update(){
    if(this.shot){Passagens.shoot(this);return}

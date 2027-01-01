@@ -66,9 +66,10 @@ const Contos=(()=>{
   }
   if(i===17&&(f===32||f===106)){sfx.heavy();A.sweep(.82,.38,.32,4400,.08)}
   if(i===22&&f===77)sfx.crack();
-  if((i===26||i===30)&&(f===55||f===79)){
-   A.noise(.066,.29,510);A.tone(125,.148,'sine',.29,-53);A.tone(206,.117,'sine',.085,-81)
-  }
+  if((i===26||i===30)&&(f===55||f===79))knock()
  }
- return {shots,cue,beat}
+ function knock(){
+   A.noise(.066,.29,510);A.tone(125,.148,'sine',.29,-53);A.tone(206,.117,'sine',.085,-81)
+ }
+ return {shots,cue,beat,knock}
 })();

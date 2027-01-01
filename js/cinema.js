@@ -11,11 +11,20 @@ function cineEnd(f=8){if(!CINE)return wait(0);CINE.out=f;CINE.outT=f;return wait
 async function shot(draw,frames,o){cine(draw,o);await wait(frames)}
 function updCine(){if(CINE){CINE.t++;if(CINE.out>0)CINE.out--}}
 function renderCine(){if(!CINE)return;const z=CINE.z,w=Math.ceil(VIEW.w/z),h=Math.ceil(VIEW.h/z);if(CC.width!==w||CC.height!==h){CC.width=w;CC.height=h;ccx=CC.getContext('2d')}
- const main=ctx;ccx.setTransform(1,0,0,1,0,0);ccx.imageSmoothingEnabled=false;ccx.clearRect(0,0,w,h);ctx=ccx;
+ const main=ctx;ccx.setTransform(1,0,0,1,0,0);ccx.imageSmoothingEnabled=false;ccx.clearRect(0,0,w,h);
+ if(!CINE.world){ccx.fillStyle='#000';ccx.fillRect(0,0,w,h)}
+ ctx=ccx;
  if(CINE.world&&G.scene&&G.scene.draw){const sc=G.scene,wv=typeof CINE.world==='function'?CINE.world():CINE.world,sv={x:VIEW.x,y:VIEW.y,w:VIEW.w,h:VIEW.h},sc0={x:cam.x,y:cam.y},push=1+Math.min(1,CINE.t/240)*.0;
   VIEW.x=0;VIEW.y=0;VIEW.w=w;VIEW.h=h;cam.x=clamp(wv.x-w/2,0,Math.max(0,(sc.mapW||w)-w));cam.y=clamp(wv.y-h/2,0,Math.max(0,(sc.mapH||h)-h));CW.x=cam.x;CW.y=cam.y;const wasCine=G.cine;try{sc.draw()}catch(e){console.error(e)}VIEW.x=sv.x;VIEW.y=sv.y;VIEW.w=sv.w;VIEW.h=sv.h;cam.x=sc0.x;cam.y=sc0.y;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';CBG=true}
  try{CINE.draw(CINE.t,w,h)}catch(e){console.error(e)}CBG=false;ctx=main;
- let a=Math.min(1,CINE.t/Math.max(1,CINE.fade));if(CINE.outT)a*=CINE.out/CINE.outT;viewBegin();ctx.globalAlpha=a;const s=G.sh;let ox=0,oy=0;if(s.t>0){const k=s.t/s.T;ox=rnd(-1,1)*s.m*k;oy=rnd(-1,1)*s.m*k}if(!CINE.world){ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h)}ctx.drawImage(CC,Math.round(ox),Math.round(oy),w*z,h*z);ctx.globalAlpha=1;
+ // Uma só composição de opacidade mantém a luz da cena durante a passagem.
+ let a=Math.min(1,CINE.t/Math.max(1,CINE.fade));
+ if(CINE.outT)a*=CINE.out/CINE.outT;
+ a=a*a*(3-2*a);viewBegin();ctx.globalAlpha=a;
+ const s=G.sh;let ox=0,oy=0;
+ if(s.t>0){const k=s.t/s.T;ox=rnd(-1,1)*s.m*k;oy=rnd(-1,1)*s.m*k}
+ const dx=RM?0:Math.round(ox),dy=RM?0:Math.round(oy);
+ ctx.drawImage(CC,dx,dy,w*z,h*z);ctx.globalAlpha=1;
  if(CINE.bars){const bh=Math.round(VIEW.h*.085*Math.min(1,CINE.t/12)*a);ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,bh);ctx.fillRect(0,VIEW.h-bh,VIEW.w,bh)}}
 
 /* ---------- utilidades de painel ---------- */

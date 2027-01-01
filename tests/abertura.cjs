@@ -75,6 +75,9 @@ async function test(browser,width,height,touch){
  }else await click('#skip-film');
  await ticks(120);
  await is('G.name==="apt"&&!G.cut&&G.col.pages.filter(n=>n===0).length===1&&!G.scene.st.phone');
+ await is('!blocked(P.x,P.y,G.scene)&&P.x>62&&P.z===0');
+ await page.keyboard.down('ArrowUp');await ticks(20);await page.keyboard.up('ArrowUp');await ticks(1);
+ await is('G.scene.near===G.scene.ints[0]');
  await click('#bmenu');await is('G.paused&&G.menu.rest&&G.menu.items.length===3');
  await pick(1);await is('G.menu.title==="CONFIGURAÇÕES"');await press('Escape');
  await pick(2);await is('G.menu.title==="COLEÇÃO"');await press('Escape');

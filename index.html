@@ -100,7 +100,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #sbtn button{font-size:max(9px,calc(var(--s)*3.2));border-width:max(6px,calc(var(--s)*4));border-image:var(--frameD) 6 fill / max(6px,calc(var(--s)*4)) stretch;padding:0 max(2px,var(--s))}
 #sbtn button[hidden]{display:none}
 #caps{position:fixed;inset:0;pointer-events:none;z-index:2}
-#caps span{position:absolute;transform:translateX(-50%);font:max(15px,calc(var(--s)*6))/1 VT323,monospace;color:#cfc6e8;text-shadow:1px 1px 0 #000;white-space:nowrap}
 
 #sub:not(.narr){
  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
@@ -277,8 +276,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #sbuy:disabled{filter:grayscale(1) brightness(.6);cursor:default}
 #sown{font:15px VT323,monospace;color:#8a7aa8}
 @media (max-aspect-ratio:1/1){#shop .sb{grid-template-columns:1fr}.sd{flex-direction:row;flex-wrap:wrap;text-align:left}#sdd{flex-basis:100%}}
-/* ===== legendas dos botões de toque ===== */
-#caps span{font:max(6px,calc(var(--s)*2)) "Press Start 2P",monospace!important;color:var(--gold)!important;letter-spacing:.08em;text-shadow:1px 1px 0 #000!important}
 </style>
 <style id="ui4">
 /* ===== painel de habilidades da Lâmina (sob o retrato): grande e só para trocar ===== */
@@ -341,7 +338,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui.tour.reading :is(#toast,#obj,#hint){visibility:hidden}
 #ui.tour #hint{bottom:calc(4% + var(--sbt));font:600 clamp(12px,calc(var(--s)*5),19px)/1.15 system-ui,sans-serif}
 #ui.tour #toast{bottom:15%;font-size:clamp(12px,calc(var(--s)*5),19px)}
-#ui.tour~#caps span{font:600 clamp(10px,calc(var(--s)*4),15px)/1.1 system-ui;letter-spacing:.04em;color:#ffdda7}
 #ui.tour~#sbtn button{min-width:30px;min-height:30px}
 @media (pointer:coarse){
  #sbtn button{justify-content:center;min-width:32px;min-height:32px}
@@ -362,6 +358,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #ui:has(#menu.atlas:not([hidden]))>:not(#menu){visibility:hidden}
 </style>
 <link rel="stylesheet" href="limiar.css?v=contos2">
+<link rel="stylesheet" href="interface.css?v=aurora1">
 </head>
 <body>
 <div id="boot-sky" role="status" aria-label="Carregando o jogo"><i></i></div>
@@ -375,9 +372,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 </section>
 <div id="ui">
  <canvas id="speaker" width="248" height="248" hidden aria-hidden="true"></canvas>
- <div id="hud" hidden><div id="pfw"><div class="pfr"><canvas id="pf" width="192" height="192"></canvas></div><span id="hlv">NV 1</span></div><div class="bars"><div class="hnm"><b>SHIN HAKKAI</b><span id="hhpn"></span></div><div class="row" id="rhp"><div class="bar" id="bhp"><s id="bhpg"></s><i></i></div></div><div class="row" id="rten"><span class="tg">TENSÃO</span><div class="bar" id="bten"><i></i></div><span id="lten"></span></div><div class="row" id="rrk"><span class="tg">RISCO</span><div class="bar" id="brk"><i></i><b></b></div></div><div class="xpb"><i id="bxp"></i></div></div></div>
+ <div id="hud" hidden><div id="pfw"><div class="pfr"><canvas id="pf" title="Abrir a bolsa" width="192" height="192"></canvas></div><span id="hlv">NV 1</span></div><div class="bars"><div class="hnm"><b>SHIN HAKKAI</b><span id="hhpn"></span></div><div class="row" id="rhp"><div class="bar" id="bhp"><s id="bhpg"></s><i></i></div></div><div class="row" id="rten"><span class="tg">TENSÃO</span><div class="bar" id="bten"><i></i></div><span id="lten"></span></div><div class="row" id="rrk"><span class="tg">RISCO</span><div class="bar" id="brk"><i></i><b></b></div><span id="lrisk"></span></div><div class="xpb"><i id="bxp"></i></div></div></div>
  <div id="bossbar" hidden><div class="bbh"><i class="orn"></i><span id="bbn"></span><i class="orn"></i></div><div class="bar" id="bbb"><s id="bbg"></s><i></i></div></div>
- <div id="tut" hidden><div class="tc"><div class="tr"><span class="ico ih"></span><p><b>VIDA</b> · Abra a Bolsa para usar provisões.</p></div><div class="tr"><span class="ico it"></span><p><b>TENSÃO VITAL</b> · Pulso custa 30. Use após o terceiro golpe.</p></div><div class="tr"><span class="ico ir"></span><p><b>RISCO</b> · Aos 100, ocorre a Ruptura.</p></div><p><b>GUARDA</b> · Apare no impacto e contra-ataque. Solte para recuperar a guarda.</p><p id="tutk"></p><p class="tg">▸ GOLPE para continuar</p></div></div>
+ <div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="tc">
+   <h3 id="tutTitle">Primeiro combate</h3>
+   <div id="tutk"></div>
+   <div class="tr"><span class="ico ih"></span><p><b>Vida</b> · Use provisões na bolsa.</p></div>
+   <div class="tr"><span class="ico it"></span><p><b>Tensão Vital</b> · O Pulso custa 30.</p></div>
+   <div class="tr"><span class="ico ir"></span><p><b>Risco</b> · As listras antecipam o custo. Aos 100, ocorre a Ruptura.</p></div>
+   <button type="button" class="tg" id="goFight">Continuar</button>
+  </div>
+ </div>
  <div id="npc" hidden><div class="lab">BARREIRA DE LÚCIOS</div><div class="bar"><i></i></div></div>
  <div id="obj"></div>
  <div id="qte" hidden><p id="qte-a"></p><b id="qte-b"></b></div>
@@ -391,23 +397,23 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <div id="caps"></div>
 <div id="sbtn"><button type="button" id="bmenu" hidden title="Menu"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg><span>MENU</span></button><button type="button" id="binv" hidden title="Bolsa (I)"><svg viewBox="0 0 16 16"><path d="M6 1h4v2h3l1 2v9H2V5l1-2h3zm1 2h2V2H7zM4 7v2h8V7z"/></svg><span>BOLSA</span></button><button type="button" id="bfull" hidden aria-label="Alternar tela cheia" title="Tela cheia"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button><button type="button" id="bdev" hidden title="Modo dev"><svg viewBox="0 0 16 16"><path d="M5 3 0 8l5 5 1.4-1.4L2.8 8l3.6-3.6zm6 0-1.4 1.4L13.2 8l-3.6 3.6L11 13l5-5z"/></svg><span>DEV</span></button><button type="button" id="bskip" hidden>PULAR ▸</button></div>
 <div id="sa"></div>
-<script src="js/core.js?v=tela1"></script>
+<script src="js/core.js?v=aurora1"></script>
 <script src="js/art.js?v=mundo2"></script>
 <script src="js/relics.js?v=brasa17"></script>
 <script src="js/scenery.js?v=brasa17"></script>
-<script src="js/stage.js?v=meiryo3"></script>
+<script src="js/stage.js?v=aurora1"></script>
 <script src="js/pixel.js?v=fcd08dd"></script>
 <script src="js/sprites.js?v=meiryo6"></script>
 <script src="js/world.js?v=fcd08dd"></script>
 <script src="js/world2.js?v=fcd08dd"></script>
 <script src="js/passos.js?v=mundo2"></script>
-<script src="js/combat.js?v=meiryo6"></script>
-<script src="js/cinema.js?v=sala18"></script>
+<script src="js/combat.js?v=aurora1"></script>
+<script src="js/cinema.js?v=aurora1"></script>
 <script src="js/enemies.js?v=brasas2"></script>
 <script src="js/album.js?v=meiryo6"></script>
 <script src="js/lore.js?v=meiryo5"></script>
-<script src="js/prog.js?v=jornada2"></script>
-<script src="js/s_intro.js?v=tela1"></script>
+<script src="js/prog.js?v=aurora1"></script>
+<script src="js/s_intro.js?v=aurora1"></script>
 <script src="js/s_city.js?v=rotas3"></script>
 <script src="js/s_fight.js?v=meiryo6"></script>
 <script src="js/s_end.js?v=meiryo6"></script>
@@ -440,7 +446,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/efeitos.js?v=shibuya4"></script>
 <script src="js/esfera.js?v=meiryo6"></script>
 <script src="js/executor.js?v=meiryo3"></script>
-<script src="js/manha.js?v=limiar1"></script>
+<script src="js/manha.js?v=aurora1"></script>
 <script src="js/passeio.js?v=mundo2"></script>
 <script src="js/guia.js?v=meiryo5"></script>
 <script src="js/queda.js?v=meiryo6"></script>
@@ -464,7 +470,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/mapa_arte.js?v=meiryo2"></script>
 <script src="js/mapa_tela.js?v=limiar1"></script>
 <script src="js/mapa.js?v=mapa2"></script>
-<script src="js/cidade.js?v=limiar1"></script>
+<script src="js/cidade.js?v=aurora1"></script>
 <script src="js/passagens.js?v=meiryo2"></script>
 <script src="js/planta.js?v=meiryo2"></script>
 <script src="js/rescaldo.js?v=meiryo7"></script>
@@ -472,10 +478,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="js/meiryo_vida.js?v=meiryo5"></script>
 <script src="js/retirada.js?v=meiryo5"></script>
 <script src="js/travessia.js?v=contos2"></script>
-<script src="js/contos.js?v=contos2"></script>
+<script src="js/contos.js?v=aurora1"></script>
 <script src="js/fabula.js?v=contos2"></script>
-<script src="js/limiar.js?v=contos2"></script>
+<script src="js/limiar.js?v=aurora1"></script>
 <script src="js/pausa.js?v=contos2"></script>
-<script src="js/main.js?v=tela1"></script>
+<script src="js/transicao.js?v=aurora1"></script>
+<script src="js/comandos.js?v=aurora1"></script>
+<script src="js/main.js?v=aurora1"></script>
 </body>
 </html>

@@ -100,20 +100,44 @@ addEventListener('pagehide',loseFocus);
 const inp={h:a=>!!held[a],p:a=>!!pressed[a],eat:a=>{pending.delete(a);pressed[a]=false},clear(){for(const k in pressed)pressed[k]=false}};
 function press(a){if(!held[a])pressed[a]=true;held[a]=true;A.init()}
 function release(a){held[a]=false}
+// Ler uma fala só exige uma borda. Soltar por temporizador aqui poderia
+// perder um segundo toque ou soltar um golpe mantido após o diálogo.
+function advanceText(){if(dlg.on&&!dlg.ch){A.init();pressed.atk=true}}
 function tapKey(a){press(a);setTimeout(()=>release(a),60)}
 addEventListener('keydown',e=>{const a=keymap[e.code];if(!a)return;if(e.target?.tagName==='BUTTON'&&a==='atk'&&(e.code==='Enter'||e.code==='Space'))return;e.preventDefault();if(!e.repeat)press(a)});
 addEventListener('keyup',e=>{const a=keymap[e.code];if(a)release(a)});
-const stickV={x:0,y:0,on:false};const ptrs=new Map();
+const stickV={x:0,y:0,dx:0,dy:0,on:false};const ptrs=new Map();
 const toInt=e=>[e.clientX*W/innerWidth,e.clientY*H/innerHeight];
-function stickMove(x,y){const st=CTRL.stick;let dx=x-st.cx,dy=y-st.cy;const l=Math.hypot(dx,dy),m=st.r;if(l>m){dx*=m/l;dy*=m/l}stickV.x=dx/m;stickV.y=dy/m;stickV.on=true;const t=.34;for(const[a,on]of[['left',stickV.x<-t],['right',stickV.x>t],['up',stickV.y<-t],['down',stickV.y>t]])on?press(a):release(a)}
-function stickEnd(){stickV.on=false;stickV.x=stickV.y=0;['left','right','up','down'].forEach(release)}
+function stickMove(x,y){const st=CTRL.stick;let dx=x-st.cx-stickV.dx,dy=y-st.cy-stickV.dy;const l=Math.hypot(dx,dy),m=st.r;if(l>m){dx*=m/l;dy*=m/l}stickV.x=dx/m;stickV.y=dy/m;stickV.on=true;const t=.34;for(const[a,on]of[['left',stickV.x<-t],['right',stickV.x>t],['up',stickV.y<-t],['down',stickV.y>t]])on?press(a):release(a)}
+function stickEnd(){stickV.on=false;stickV.x=stickV.y=stickV.dx=stickV.dy=0;['left','right','up','down'].forEach(release)}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();A.init();const[x,y]=toInt(e);
- if(CTRL.stick&&!hideOverlay()){for(const b of CTRL.btns)if(controlActive(b.a)&&dist(x,y,b.x,b.y)<b.r+6){ptrs.set(e.pointerId,{k:'b',a:b.a});press(b.a);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
-  const zone=PANEL.mode==='panel'?(y>PANEL.y&&x<W*.5):(x<W*.45&&y>H*.34);
-  if(zone){ptrs.set(e.pointerId,{k:'s'});try{cv.setPointerCapture(e.pointerId)}catch(_){}stickMove(x,y);return}}
- if(dlg.on||G.tapAdvance)tapKey('atk')},{passive:false});
+ if(dlg.on){advanceText();return}
+ if(CTRL.stick&&!hideOverlay()&&!CINE&&!inBedroomIntro()){
+  // As margens generosas dos alvos podem se tocar. Escolha o centro mais próximo.
+  let target=null,d=Infinity;
+  for(const b of CTRL.btns){
+   if(!controlActive(b.a))continue;
+   const delta=dist(x,y,b.x,b.y);
+   if(delta<b.r+6&&delta<d){target=b;d=delta}
+  }
+  if(target){
+   target.downUntil=G.t+5;
+   ptrs.set(e.pointerId,{k:'b',a:target.a});press(target.a);
+   try{cv.setPointerCapture(e.pointerId)}catch{}return
+  }
+  const deck=PANEL.mode==='panel',zone=deck?y>PANEL.y&&x<W*.5:x<W*.45&&y>H*.34;
+  if(zone&&!stickV.on&&!G.scene?.tie&&!G.scene?.drill&&!Casos.measuring&&!(cityView(G.name)&&G.scene?.shot)){
+   const st=CTRL.stick;
+   // Na borda do disco, a direção é imediata. Fora dele, o primeiro
+   // contato vira a origem do arrasto, sem desviar o personagem.
+   if(dist(x,y,st.cx,st.cy)>st.r*1.1){stickV.dx=x-st.cx;stickV.dy=y-st.cy}
+   ptrs.set(e.pointerId,{k:'s'});try{cv.setPointerCapture(e.pointerId)}catch{}
+   stickMove(x,y);return
+  }
+ }
+ if(G.tapAdvance)tapKey('atk')},{passive:false});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p&&p.k==='s'){const[x,y]=toInt(e);stickMove(x,y)}});
-const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);if(p.k==='s')stickEnd();else release(p.a)};
+const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);if(p.k==='s')stickEnd();else if(![...ptrs.values()].some(q=>q.a===p.a))release(p.a)};
 cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('lostpointercapture',ptrUp);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 

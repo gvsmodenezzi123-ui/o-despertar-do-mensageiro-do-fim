@@ -63,9 +63,19 @@ function buildIcons(){
  document.documentElement.style.setProperty('--ico-hp',`url(${ICO.hp})`);document.documentElement.style.setProperty('--ico-ten',`url(${ICO.ten})`);document.documentElement.style.setProperty('--ico-risk',`url(${ICO.risk})`)}
 
 /* ---------- tutorial rápido do HUD ---------- */
-function hudTutorial(){if(G.prog.tut)return Promise.resolve();G.prog.tut=true;const el=$('tut');
- $('tutk').textContent=TOUCH?'Vermelho: golpe · Azul: esquiva · Roxo: pulso · Cinza: guarda':'Z golpe · X esquiva · C pulso · Shift guarda · I menu';
- el.hidden=false;G.paused=true;G.tutT=0;sfx.menu();return new Promise(r=>{let ok=false;const done=()=>{if(ok)return;ok=true;el.hidden=true;G.paused=false;G.tutDone=null;r()};el.onclick=done;G.tutDone=done})}
+function hudTutorial(){
+ if(G.prog.tut)return Promise.resolve();
+ G.prog.tut=true;
+ const el=$('tut'),button=$('goFight');Comandos.lesson();
+ el.hidden=false;G.paused=true;G.tutT=0;releaseControls();sfx.menu();
+ return new Promise(resolve=>{
+  const done=()=>{
+   button.onclick=null;el.hidden=true;G.paused=false;G.tutDone=null;
+   releaseControls();resolve()
+  };
+  button.onclick=G.tutDone=done
+ })
+}
 /* cartão de entrada do chefe (estilo Buu's Fury) */
 function bossCard(name,sub){$('bc1').textContent=name;$('bc2').textContent=sub;const el=$('bcard');el.classList.add('on');sfx.boom();setTimeout(()=>el.classList.remove('on'),3200)}
 /* nada rola: o painel encolhe por inteiro até caber na tela */

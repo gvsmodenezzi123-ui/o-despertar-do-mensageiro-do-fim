@@ -5,6 +5,7 @@
 const SCN={};
 const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function go(name,arg){
+ Transicao.enter(name,arg);
  if(G.name==='corridor')A.stop('tinnitus');
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
@@ -190,6 +191,7 @@ function apartmentLayout(){this.mapW=APT.W;this.mapH=APT.H;this.bounds={x:8,y:72
 }
 SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   const s=shibuya();this.st=s.home||(s.home={});if(a.uni)this.st.uni=this.st.phone=true;
+  this.started=false;this.near=null;this.baseHint='';this.echo=null;
   this.inBed=!a.retry;this.wakeT=0;this.tie=null;this.tieBad=!!this.st.tieBad;this.fridgeOpen=0;
   P.id=this.st.uni?'hakkai':'hakkai_pj';
   this.actors=[P];P.x=a.retry?70:64;P.y=a.retry?160:160;P.face='d';
@@ -200,7 +202,7 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
    {x:97,y:240,r:18,label:'Geladeira',fn:()=>this.fridge()},{x:44,y:240,r:22,label:'Pia',fn:()=>narr('Uma tigela, um copo, um par de hashis. Louça para uma pessoa só.')},
    {x:164,y:254,r:26,label:'Mesa',fn:()=>this.bills()},{x:256,y:240,r:20,label:'Altar dos tios',fn:()=>this.altar()},{x:368,y:238,r:22,label:'Sair',fn:()=>this.door(),keep:true}];
   G.fade=1;camSnap(this,P.x,P.y);MUS.stop();A.loop('wind');if(a.retry){fadeTo(0,30);this.setObj()}else this.intro(a.skipIntro)},
- setObj(){const S=this.st;obj(!S.phone?'Pegue o celular na mesa de cabeceira':!S.uni?'Vista o uniforme — guarda-roupa':'Saia pela porta da entrada')},
+ setObj(){const S=this.st;obj(!S.phone?'Pegue o celular ao lado da cama':!S.uni?'Vista o uniforme no guarda-roupa':'Saia pela porta da sala')},
  eyelids(){
   const t=this.wakeT,w=VIEW.w,h=VIEW.h;
   if(t>=96)return;
@@ -226,15 +228,34 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   G.cut=true;G.fade=0;
   if(!skip){
    if(!RM)await zoomTo(2,68,104,12,.4);
-   await wait(96,()=>{if(++this.wakeT===26)sfx.phone()});
+   await wait(96,()=>{
+    const t=++this.wakeT;
+    if(t===22||t===46){Contos.knock();this.echo={x:32,y:82,t:G.t}}
+    if(t===70)sfx.phone()
+   });
    await say('hakkai','— Tio…?','pain')
   }else{this.wakeT=96;sfx.phone()}
-  this.inBed=false;P.x=47;P.y=121;P.face='s';P.pose='slump';await wait(24);
-  P.pose='lean';await zoomReset(12);burst(49,126,6,['#d9dde6'],.7);sfx.step();
-  P.pose=null;await walkTo(P,73,137,1.2);P.face='u';MUS.play('apt');
-  G.cut=false;this.setObj();this.baseHint=TOUCH?'':'WASD / SETAS ▸ MOVER'},
+  // Sentado no colchão, os pés ainda não estão no piso. Tanto ao pular
+  // quanto ao assistir ao conto, só iniciar a caminhada após a descida.
+  this.inBed=false;P.x=47;P.y=121;P.z=4;P.face='s';P.flip=false;P.pose='slump';await wait(24);
+  P.pose='lean';const camera=zoomReset(16);let t=0;
+  await wait(16,()=>{
+   const u=++t/16,k=u*u*(3-2*u);
+   P.x=lerp(47,67,k);P.y=lerp(121,128,k);P.z=4*(1-k)+(RM?0:3*Math.sin(Math.PI*u))
+  });
+  await camera;P.z=0;P.pose=null;Passos.settle(this);sfx.step();
+  if(!RM)burst(P.x,P.y,5,['#d9dde6'],.6);
+  await walkTo(P,73,137,1.2);P.face='u';MUS.play('apt');
+  G.cut=false;this.setObj()},
  async usePhone(){await Manha.phone(this.st);this.setObj()},
- async shelf(){await narr('Um porta-retrato sem foto.');await narr('E o velho livro de contos de ninar.');gotPage(0)},
+ async shelf(){
+  P.face='u';await narr('Atrás do livro de contos, duas marcas na parede. Bem na altura de uma criança.');
+  for(let i=0;i<2;i++){
+   P.pose='reach';Contos.knock();this.echo={x:98+i*5,y:63,t:G.t};
+   await wait(9);P.pose=null;await wait(15)
+  }
+  await say('hakkai','— Eu ainda lembro do ritmo.','half');gotPage(0)
+ },
  async mirror(){
   P.face='u';P.pose='lean';await zoomTo(1.6,P.x,P.y-18,12,.2);
   if(!this.st.mirror){
@@ -255,11 +276,17 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   sfx.door();P.face='u';P.pose='reach';await wait(13);await Manha.uniform();
   P.id='hakkai';P.face='d';P.pose='guard';const st={x:0,n:0,res:[]};await zoomTo(1.45,P.x,P.y-18,14,.26);
   await say('hakkai','— Cruza, passa por baixo e puxa. Igual o tio fazia.');
-  this.tie=st;qte((TOUCH?'AÇÃO':'Z')+' ▸ NO VERDE');for(let i=0;i<3;i++){let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));P.pose=hit?'raise':'lean';st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
+  this.tie=st;
+  for(let i=0;i<3;i++){
+   qte((TOUCH?'AÇÃO':'Z')+' NO VERDE', ['1/3   CRUZAR','2/3   PASSAR','3/3   PUXAR'][i]);
+   let d=1,hit=null;await new Promise(r=>waiters.push({c:()=>{st.x+=d*.022*(1+i*.3);if(st.x>1){st.x=1;d=-1}if(st.x<0){st.x=0;d=1}if(inp.p('atk')){inp.eat('atk');hit=Math.abs(st.x-.5)<.1}return hit!==null},r}));P.pose=hit?'raise':'lean';st.res.push(hit);st.n++;hit?sfx.ok():sfx.hurt();await wait(14)}
   qte(null);this.tie=null;P.pose=null;await zoomReset(12);const good=st.res.filter(Boolean).length;this.tieBad=good<2;S.tieBad=G.tieBad=this.tieBad;st.ok=!this.tieBad;await narr(this.tieBad?'Ficou torta. Ninguém ia reparar mesmo.':'Reta. Pelo menos isso deu certo hoje.');S.uni=true;this.setObj()},
  async door(){const S=this.st;if(!S.phone||!S.uni){await narr(!S.phone?'Ele tateou o bolso vazio. O celular ficou no quarto.':'De pijama? Nem pensar.');G.cut=false;return}
-  sfx.door();await walkTo(P,368,232,1);P.face='u';await fadeTo(1,30);A.stop('wind');await Cidade.campaign()},
- update(){updPlayer(this);updActors(this);updInts(this);camFollow(this,P.x,P.y-20,.1)},
+  sfx.door();await walkTo(P,368,232,1);P.face='u';if(RM)await fadeTo(1,12);else await wait(8);A.stop('wind');await Cidade.campaign()},
+ update(){
+  updPlayer(this);updActors(this);this.baseHint=Manha.prompt(this);updInts(this);
+  camFollow(this,P.x,P.y-20,.1)
+ },
  draw(){worldBegin();SCENERY.draw(ENV.apt,'apt');const S=this.st;
   ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(180,200,255,.07)';ctx.beginPath();ctx.moveTo(121,50);ctx.lineTo(175,50);ctx.lineTo(214,160);ctx.lineTo(132,164);ctx.fill();ctx.globalCompositeOperation='source-over';
   for(let i=0;i<4;i++){ctx.globalAlpha=.5;ctx.fillStyle='#d8e0ec';ctx.fillRect(Math.round(122+((G.t*.1+i*13)%46)),12+i*9,9,2)}ctx.globalAlpha=1;
@@ -268,6 +295,11 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
   Manha.home(this);
   if(this.tie){
    const st=this.tie,x=Math.round(P.x)-36,y=Math.round(P.y)+10;
+   for(let i=0;i<3;i++){
+    const cx=x+26+i*10;
+    ctx.fillStyle='#151029';ctx.fillRect(cx-1,y+9,8,5);
+    ctx.fillStyle=i===st.n?'#ffe799':i>st.n?'#675076':st.res[i]?'#87ffcf':'#fc9178';ctx.fillRect(cx,y+10,6,3)
+   }
    ctx.fillStyle='#0c0c21';ctx.fillRect(x-2,y-2,76,9);
    ctx.fillStyle='#505171';ctx.fillRect(x,y,72,5);ctx.fillStyle='#4bdfab';ctx.fillRect(x+29,y,14,5);
    ctx.fillStyle='#fffbe6';ctx.fillRect(x+Math.round(st.x*71),y-2,2,9)

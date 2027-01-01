@@ -34,35 +34,105 @@ const Manha=(()=>{
    px(x+i*79%w+5*sin(i+t*.03),y+h-u*h,1+(i%6===0),1,c)
   }ctx.globalAlpha=1
  }
- // Laços de família. Lâmpada de papel, chuva no vidro e o livro no colo.
+ // O toque que o tio ensinou volta na mesa de cabeceira e na ligação.
  async function phone(s){
   if(!s.phone){
+   CidadeArte.load().catch(()=>{}); // a aula do mapa permite repetir a carga se a rede falhar
    P.face='u';P.pose='reach';
-   const st={buzz:10};cine(PN.phone(st),{fade:6});sfx.phone();await wait(104);
-   await narr('06:23  /  Haru está ligando');st.buzz=0;await cineEnd(9);
-   await say('haru','— Shin? Finalmente. Você me ligou às quatro. Só dava pra ouvir sua respiração.');
+   const st={buzz:true};cine(PN.phone(st),{fade:9,z:VIEW.h<225?1:2});sfx.phone();
+   await wait(32);
+   const incoming=narr(TOUCH?'Toque para atender':'Z  ·  Atender');
+   // A primeira ação aceita a ligação, inclusive quando a legenda acaba de aparecer.
+   dlg.i=dlg.full.length;$('stx').textContent=dlg.full;
+   await incoming;
+   st.buzz=false;sfx.blip();await cineEnd(13);
+   await say('haru','— Shin? Você me ligou às quatro. Ouvi duas batidinhas e depois só a sua respiração.','worry');
    const k=await choose(['Contar do sonho','Dizer que está bem','Ficar em silêncio'],'O que responder?');
    s.reply=['dream','ok','silent'][k];
-   if(k!==2)await say('hakkai',k?'— Tô bem. Só dormi mal.':'— Sonhei com meus tios de novo. Achei que liguei pra eles.');
-   await say('haru',k===2?'— Tudo bem. A gente conversa no colégio. Te espero na entrada, tá?':'— Ainda bem que atendeu. Te espero na entrada do Meiryo.');
+   if(k!==2)await say('hakkai',k?'— Bom dia pra você também. Tô bem, Haru.':'— Sonhei com meus tios. Quando eu batia duas vezes, eles vinham. Os dois.');
+   else await wait(22);
+   await say('haru',[
+    '— Se acontecer de novo, bate aqui no telefone. Eu vou ouvir. Te espero no Meiryo.',
+    '— Esse seu “bom dia” não me engana. Te espero na entrada do Meiryo.',
+    '— Pode ficar quietinho. Eu fico aqui com você até dar a hora de ir pro Meiryo.'
+   ][k],k===2?'worry':'smile');
    sfx.blip();P.pose=null;s.phone=true;G.scene.ints[0].label='Abrir o mapa'
   }
   await Cidade.lesson()
  }
+ // A porta do armário passa em primeiro plano. Cada quadro usa um
+ // sprite inteiro e a troca acontece quando a madeira cobre o corpo.
  async function uniform(){
   cine((t,w,h)=>{
-   const x=R(w/2),y=R(h*.43);
-   grad(w,h,'#544559','#171733');glow(x,y-32,77,'#ffc384',.42);
-   ctx.save();ctx.translate(x,y);ctx.scale(3,3);
-   const step=Math.min(3,Math.floor(t/14)),pose=['lean','raise','reach','guard'][step];
-   const im=charFrame('hakkai','d',pose,0);
-   ctx.drawImage(charFrame('hakkai_pj','d',pose,0),-16,-21);
-   const cut=step===0?0:step===1?14:step===2?21:32;
-   if(cut)ctx.drawImage(im,0,0,cut,48,-16,-21,cut,48);
-   ctx.restore();dust(t,x-60,y-65,119,100,33,'#ffeabe');vign(w,h,.62)
-  },{fade:5});
+   const x=R(w*.5),y=R(h*.52),k=clamp(t/56,0,1),z=Math.min(3.3,h/52,w/42);
+   const shift=RM?0:R(7*(1-k)),open=clamp((t-12)/30,0,1);
+   grad(w,h,'#735347','#30223b');
+   ctx.save();ctx.translate(x+shift,y);
+   ctx.scale(z,z);ctx.drawImage(ENV.apt,-200,-72);
+   ctx.drawImage(ENV.desk,-84,-14);ctx.drawImage(ENV.dlamp,-34,-28);
+   ctx.drawImage(ENV.wardrobe,-12,-58);
+   ctx.fillStyle='#2719337d';ctx.fillRect(-w,-h,2*w,2*h);
+   glow(-18,-10,35,'#ffdb86',.41);
+   const step=t<14?0:t<28?1:t<42?2:3;
+   actor(step<2?'hakkai_pj':'hakkai',0,21,'d',['lean','raise','reach','idle'][step]);
+   ctx.restore();
+   if(QL&&!RM)dust(t,x-w*.45,1,R(w*.9),h-2,19,'#fff6bf');
+   if(t>12&&t<42){
+    const a=RM?Math.min(1,(t-12)/12,(42-t)/12):1,sz=R(w*.84);
+    const off=RM?0:R(-sz+(w+sz)*open*open*(3-2*open));
+    ctx.save();ctx.globalAlpha=a;
+    if(RM)px(0,0,w,h,'#443249');
+    else{
+     px(off-3,0,sz+6,h,'#29192d');px(off,0,sz,h,'#654047');
+     for(let i=0;i<5;i++){
+      const u=off+R((i+.03)*sz/5);
+      px(u,0,R(sz*.18),h,'#513245');px(u+1,0,2,h,'#86524f')
+     }
+     px(off+3,0,1,h,'#fcc480');px(off+sz-5,0,2,h,'#dda267');
+     px(off+9,y-9,4,20,'#20192a');px(off+10,y-10,2,18,'#ffc17b')
+    }
+    ctx.restore()
+   }
+   vign(w,h,.46)
+  },{fade:7});
   for(let i=0;i<4;i++){A.noise(.15,.025,1100+i*170);await wait(14)}
-  await cineEnd(6)
+  await cineEnd(8)
+ }
+ function prompt(sc){
+  if(G.cut||sc.st.phone||sc.started)return '';
+  if(P.moving||sc.near){sc.started=true;return ''}
+  return TOUCH?'Arraste o direcional para andar':'WASD ou setas para andar'
+ }
+ // Indica a interação à altura do objeto. Nas curvas, aponta para a
+ // próxima passagem livre do apartamento, sem mover o jogador.
+ function guide(sc){
+  if(G.cut||G.menu||INV.on||dlg.on||G.fade>.1||sc.inBed)return;
+  const {phone,uni}=sc.st,goal=!phone?sc.ints[0]:!uni?sc.ints[1]:sc.ints.at(-1);
+  if(goal===sc.near)return;
+  const t=RM?0:G.t,beat=R(sin(t*.098)*1.4),c=!phone?'#9ffcf3':'#ffe194';
+  let X=goal.x,Y=!phone?59:!uni?39:195;
+  if(uni){
+   if(P.y<166&&P.x<230){X=168;Y=168}
+   else if(P.y<225&&P.x<230){X=168;Y=240}
+   else if(P.x<301){X=291;Y=261}
+  }
+  const dx=R(X-cam.x),dy=R(Y-cam.y),m=14;
+  let x=clamp(dx,m,VIEW.w-m),y=clamp(dy,m,VIEW.h-m);
+  const edge=x!==dx||y!==dy;
+  // Evita que um alvo fora da câmera fique atrás do texto ou da cruz de ação.
+  if(edge)y=clamp(y,R(VIEW.h*.28),R(VIEW.h*.47));
+  const angle=edge?Math.atan2(dy-y,dx-x)-Math.PI/2:0;
+  ctx.save();ctx.translate(x,y+beat);ctx.rotate(angle);
+  glow(0,0,11,c,.35);
+  for(let i=0;i<4;i++){px(-7+i,1+i,15-i*2,2,'#18162a');px(-5+i,1+i,11-i*2,1,c)}
+  if(!edge){
+   px(-1,-8,3,8,'#231833');px(0,-7,1,6,c);px(-3,-4,7,1,c);px(-1,-5,3,3,'#fffdee');
+   if(!phone&&!RM){
+    const u=t%72;
+    if(u<36)for(const a of [-.45,Math.PI-.45])ring(0,-3,7+u*.2,1,c,1-u/36,a,a+.9,1.3)
+   }
+  }
+  ctx.restore()
  }
  function home(sc){
   const t=RM?0:G.t,b=R(sin(t*.08)),on=!sc.st.phone;
@@ -71,6 +141,10 @@ const Manha=(()=>{
    px(xx,8+i,3,1,'#ede1d385');px(xx+1,8+i,1,1,'#fffcea8e')
   }
   if(QL)dust(t,123,40,62,98,32,'#fff7c6');
+  if(sc.echo&&!RM){
+   const u=(G.t-sc.echo.t)/22;
+   if(u<1)ring(sc.echo.x,sc.echo.y,3+u*14,.85,'#ffdfa0',.8*(1-u))
+  }
   if(on){glow(69,74,12+2*b,'#76dfff',.54);px(66+(t%96<27?Math.floor(t/2)%3-1:0),74,7,3,'#c8ffff')}
   px(263,32,33,31,'#372e41');px(264,33,31,29,'#bdb7b2');px(265,34,29,27,'#626880');
   ctx.save();ctx.beginPath();ctx.rect(265,34,29,27);ctx.clip();
@@ -80,7 +154,7 @@ const Manha=(()=>{
   }
   for(let i=0;i<2;i++)line(262+i*7,59,277+i*7,33,i?2:5,'#e1ffff',.2);ctx.restore()
  }
- return {active,enter,advance,time,save,actor,dust,phone,uniform,home}
+ return {active,enter,advance,time,save,actor,dust,phone,uniform,home,prompt,guide}
 })();
 
 const MeiryoDay=(()=>{
