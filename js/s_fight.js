@@ -280,7 +280,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
    }
    if(sc.trail.length>100)sc.trail.splice(0,sc.trail.length-60)
   }
-  if(h.down&&!G.cut){h.moving=false;const near=dist(P.x,P.y,h.x,h.y)<24;if(!WP||WP.o!==h)wprompt('atk',h,'SEGURE');if(near&&inp.h('atk')){h.lift+=1/50;if(h.lift>=1){h.down=false;h.safeUntil=G.t+145;P.chg=0;h.pose=null;WP=null;sc.trail=[];sfx.ok();bark('haru','— T-tô bem... vai!',90)}}}else if(WP&&WP.o===h)WP=null;
+  if(h.down&&!G.cut){h.moving=false;const near=dist(P.x,P.y,h.x,h.y)<24;if(!WP||WP.o!==h)wprompt('atk',h,'SEGURE');WP.progress=h.lift||0;if(near&&inp.h('atk')){h.lift+=1/50;if(h.lift>=1){h.down=false;h.safeUntil=G.t+145;P.chg=0;h.pose=null;WP=null;sc.trail=[];sfx.ok();bark('haru','— T-tô bem... vai!',90)}}}else if(WP&&WP.o===h)WP=null;
   if(!G.cut&&sc.phase===2&&P.x<70&&P.y>264){if(h.down||dist(P.x,P.y,h.x,h.y)>60){if(!sc.callT||G.t-sc.callT>200){sc.callT=G.t;bark('hakkai','— Haru! Comigo!',100)}}else sc.cut3()}
   if(!G.cut&&sc.phase===3){for(const z of sc.hz)if(z.k==='fb'&&z.init&&!z.ref&&!sc.taught.fb&&dist(z.x,z.y,P.x,P.y-12)<80){sc.taught.fb=1;sc.orbCue=z;wprompt('atk',()=>({x:z.x+25,y:z.y+29}),'REBATA')}if(sc.taught.fb===1&&WP&&!sc.hz.includes(sc.orbCue)){WP=null;sc.taught.fb=0}
    if(sc.bar.on&&!sc.taught.half&&sc.bar.hp<50){sc.taught.half=1;bark('lucios','— Não vou aguentar muito!',110)}}
@@ -328,7 +328,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   sc.lu.pose='raise';sc.lu.raise=true;sc.bar.on=true;sfx.pulse();POST.wave(60,262,1);
   await sc.shot(sc.lu.x,sc.lu.y-20,2,16,.5,'0,20,30');
   await say('lucios','— Jinichi, tira a garota da linha de fogo. Eu seguro a barreira!','angry');
-  await zoomReset(12);sc.focus=null;await say('lucios','— Shin! Rebata o fogo contra as escamas da testa. Se ele erguer a garra, acerte três golpes nela.');
+  await zoomReset(12);sc.focus=null;await say('lucios','— Shin! Devolva o fogo com '+(TOUCH?'GOLPE':'Z')+' pra quebrar as escamas da testa. Se ele erguer a garra, bata nela três vezes!');
   sc.setup3(false);bark('haru','— Olha a luz na barreira! Ele vai acertar ali!',102)
  },
  setup3(fresh){const sc=this;sc.phase=3;
@@ -414,7 +414,7 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   }
   G.climaxBar='ten';G.riskShow=true;P.risk=Math.max(P.risk,40);sfx.violet(.8);MUS.state('ruin',1.2);
   await sc.shot(P.x,P.y-12,2,16,.6,'30,0,50');
-  await narr(TOUCH?'Quando os anéis se encontrarem, toque em GOLPE ou PULSO. Acerte 3 das 9 batidas.':'Quando os anéis se encontrarem, pressione Z ou C. Acerte 3 das 9 batidas.');
+  await narr('Quando os anéis se encontrarem, '+(TOUCH?'toque em GOLPE ou PULSO.':'pressione Z ou C.')+' Acerte pelo menos 3 das 9 batidas. Cada acerto fortalece o Voto.');
   A.loop('core');sc.voto={n:0,beat:0,t:0,per:66,r:56,res:[],done:false,flash:0,judge:null};
   await until(()=>sc.voto.done);
   if(sc.voto.n<3){
@@ -427,9 +427,9 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
  updVoto(){const v=this.voto,N=9;v.t++;if(v.flash>0)v.flash--;const bt=Math.round(v.per*.8),q=Math.round(v.per*.24);v.bt=bt;
   D.arm.lift=Math.max(62,62+24*(1-(v.beat+v.t/v.per)/N))+(v.t===bt?-3:0);if(v.t===bt){this.domeHit=8;burst(P.x,P.y-28,7,['#e188ff','#ffffff','#8f4df6'],1.7,15,1)};v.r=Math.max(2,24+(bt-v.t)*(32/bt));v.win=Math.abs(v.t-bt)<=6;
   if(v.t===bt-2*q||v.t===bt-q)sfx.metro(false);if(v.t===bt){sfx.heart();sfx.metro(true);v.flash=8;ZM.vig=Math.min(.95,ZM.vig+.3);shake(.6+v.n*.25,6,0,1)}
-  P.ten=Math.min(100,v.n/N*100);P.risk=Math.min(100,40+(v.beat+v.t/v.per)/N*60);G.tenLabel='×'+(2+v.n*.4).toFixed(1);
+  P.ten=Math.min(100,v.n/N*100);P.risk=Math.min(100,40+(v.beat+v.t/v.per)/N*60);G.tenLabel='×'+(2+v.n*.4).toFixed(1).replace('.',',');
   if(!v.pressed&&(inp.p('pulse')||inp.p('atk'))){inp.eat('atk');inp.eat('pulse');v.pressed=true;const dt=v.t-bt,ad=Math.abs(dt),ok=ad<=6;v.res[v.beat]=ok;v.judge={s:ad<=2?'PERFEITO':ok?'BOM':dt<0?'CEDO':'TARDE',t:34,ok};
-   if(ok){v.n++;sfx.beat(v.n);sfx.violet(1+v.n*.08);sfx.judge(true);shake(.5+v.n*.35,8,0,1);burst(P.x,P.y-10,8+v.n*2,['#d690ff','#ffffff','#7d22c0'],1+v.n*.25,22,1);G.hitstop=ad<=2?5:3;P.sq=-.8;G.tenLabel='×'+(2+v.n*.4).toFixed(1)}else sfx.judge(false)}
+   if(ok){v.n++;sfx.beat(v.n);sfx.violet(1+v.n*.08);sfx.judge(true);shake(.5+v.n*.35,8,0,1);burst(P.x,P.y-10,8+v.n*2,['#d690ff','#ffffff','#7d22c0'],1+v.n*.25,22,1);G.hitstop=ad<=2?5:3;P.sq=-.8;G.tenLabel='×'+(2+v.n*.4).toFixed(1).replace('.',',')}else sfx.judge(false)}
   if(!v.pressed&&v.t===bt+7){v.pressed=true;v.res[v.beat]=false;v.judge={s:'TARDE',t:34,ok:false};sfx.judge(false)}
   if(v.judge&&--v.judge.t<=0)v.judge=null;
   if(v.t>=v.per){v.beat++;v.t=0;v.pressed=false;v.per=Math.max(38,66-v.beat*3);if(v.beat>=N){v.done=true;A.stop('core');G.riskShow=false}}},
@@ -454,14 +454,14 @@ SCN.yard={enter(a){resetPlayerFlags();const sc=this;sc.combat=true;sc.mapW=AR.W;
   await say('jinichi','— Shin! A sua mão... Você ainda sente os dedos?');
   P.pose='fist';await wait(14);P.pose=null;
   await say('hakkai','— Ainda consigo fechar a mão.');
-  await narr('Golpes recuperam Tensão. Rebata o fogo ou acerte a garra três vezes. Quando a cabeça baixar, lance a Esfera com '+(TOUCH?'o botão de poder':'C')+'. Custa 50 de Tensão Vital.');
+  await narr('Golpes recuperam Tensão Vital. Quando ele baixar a cabeça, '+(TOUCH?'toque em ESFERA':'aperte C para lançar a Esfera')+'. Cada disparo custa '+Esfera.cost+' de Tensão.');
   sc.start4(n)
  },
  start4(n){
   const sc=this;sc.phase=4;G.hud=true;sc.comboTurn=0;sc.vn=n;P.eyesV=true;G.prog.vow=P.awakeMul=2+n*.4;P.ten=100;
   Object.assign(P,{lie:false,lieR:null,pose:null,dead:false,weapon:false,atkT:0,dashT:0,guard:false,chg:0,risk:0});
   sc.covers.filter(c=>c.k==='c').forEach(c=>{c.dead=true;c.hp=0});sc.solids=sc.solids.filter(s=>!s.cover?.dead);
-  G.climax=true;G.climaxBar='ten';G.tenLabel='×'+P.awakeMul.toFixed(1);sc.hz=[];sc.finaleOn=0;
+  G.climax=true;G.climaxBar='ten';G.tenLabel='×'+P.awakeMul.toFixed(1).replace('.',',');sc.hz=[];sc.finaleOn=0;
   Executor.begin(sc,4);sc.checkpoint({phase:4,vn:n});
   MUS.state('combat',.3);MUS.sting();G.cut=false
  },

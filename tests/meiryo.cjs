@@ -9,10 +9,16 @@ if(typeof G==='undefined'){
   const m=G.menu;m.sel=m.items.findIndex(i=>i.t.startsWith(t));check(m.sel>=0,'falta '+t);menuPick()
  };
  const shot=name=>{render();saveFrame(name,cv)};
+ const heard=[];let sawYui=false;
  async function frames(n,choice=0){
   for(let i=0;i<n;i++){
+   const girl=G.scene.rescueFocus;
+   if(girl&&girl.shiver){
+    check(G.cut&&!G.scene.escape2B&&girl.x>cam.x+8&&girl.x<cam.x+VIEW.w-8&&girl.y>cam.y+30&&girl.y<cam.y+VIEW.h,'enquadrar Yui antes de devolver o controle');
+    sawYui=true
+   }
    if(!alt&&G.scene.paper?.u>.60)pressed.atk=true;
-   if(dlg.on){if(dlg.ch)dlg.ch.sel=choice;pressed.atk=true}
+   if(dlg.on){if(heard.at(-1)!==dlg.full)heard.push(dlg.full);if(dlg.ch)dlg.ch.sel=choice;pressed.atk=true}
    if((G.tutDone&&G.tutT>40)||G.scene.drill?.t===51)pressed.atk=true;
    step();await Promise.resolve()
   }
@@ -42,7 +48,14 @@ if(typeof G==='undefined'){
  }
  const alt=process.argv[2]==='phone';
  await Cidade.campaign();const s=shibuya();
+ s.home={phone:true,uni:true,reply:alt?'silent':'ok'};
+ await frames(2);check(!HINT,'sem convite para voltar de costas para a porta');
+ held.up=true;await frames(2);held.up=false;check(HINT.includes('Apartamento'),'virar para a porta');
+ held.down=true;await frames(90);held.down=false;
+ check(s.heardMori&&!s.radio&&!G.cut&&G.scene.signal>0&&readCampaign().prog.shibuya.heardMori,'pista na travessia');
+ const tick=G.scene.signal;await frames(tick+1);check(!G.scene.signal,'fim da transmissão');
  await street('school',600);check(s.metPair&&G.scene.id==='lobby','chegada');
+ check(heard.some(x=>x.includes('um sonho com os meus tios'))!==alt,'respeitar o silêncio da ligação');
  check(s.bilhete?.pegou===!alt&&s.bilhete.plano==='mesa','avião de Kuro');
  check(readCampaign().prog.shibuya.bilhete.pegou===!alt,'bilhete salvo');
  shot('chegada');pressed.pulse=true;await frames(1);inspect(false);
@@ -73,6 +86,7 @@ if(typeof G==='undefined'){
  check(G.name==='school','escada');await use('Entrar na sala 2-B',220);
  await use('Sentar na sua carteira',670);check(s.call==='window','aviso antes do impacto');check(G.scene.blackout,'apagão');
  await use(alt?'Destravar a porta':'Proteger os colegas',1290);
+ check(sawYui&&!G.scene.rescueFocus,'o foco volta para Shin');
  check(G.scene.escape2B&&readCampaign()?.arg.broken,'controle na 2-B');check(!G.scene.escape2B.girl.hidden&&G.scene.escape2B.girl.x===268,'Yui no centro');shot('escape');
  await use('Ajudar Yui a levantar',101);check(G.scene.escape2B.following,'resgate');
  shibuyaJournal();check(G.menu.text[0].x===Guia.hud(),'orientação da Yui');closeMenu();

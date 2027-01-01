@@ -23,7 +23,8 @@ const Transicao=(()=>{
  }
  function keep(){
   if(G.menu||CINE||G.fade>0||dlg.on||G.paused)return;
-  if(cityView(G.name)?!HINT:G.name!=='apt'||!G.scene.st.uni||!G.scene.near?.keep)return;
+  // A porta do apartamento já funciona antes da dica de retorno.
+  if(cityView(G.name)?!HINT&&!G.scene.leavingHome:G.name!=='apt'||!G.scene.st.uni||!G.scene.near?.keep)return;
   const {x,y,w,h}=VIEW;
   if(!layer||layer[0].width!==w||layer[0].height!==h)layer=mkC(w,h);
   layer[1].drawImage(cv,x,y,w,h,0,0,w,h);

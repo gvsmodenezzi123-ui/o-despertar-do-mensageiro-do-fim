@@ -28,18 +28,31 @@ const Retirada=(()=>{
   const souta=sc.cls[2];souta.pose=null;
   walkTo(souta,372,169,2.25).then(()=>souta.hidden=true);
   walkTo(sc.teacher,193,277,2.35);
-  const girl=sc.cls[3];girl.pose='crouch';girl.dirty=true;
+  const girl=sc.cls[3];Object.assign(girl,position(s));girl.hidden=false;girl.pose='crouch';girl.dirty=true;
   await say('st3:SOUTA',s.call==='window'?'— Vou cortar a corrente! A Yui ficou presa na fileira do meio!':'— Vou cortar a corrente! A Yui ficou junto à janela da direita!');
   if(s.circuit==='voice')await say('jinichi','— A 2-A ainda está ocupada! Quando o teto estalar, saiam de baixo da luz.');
   if(s.circuit==='lamp')await say('hakkai','— A faixa do Jinichi acendeu. Ela leva até a Mori!');
-  await wait(18);setup(sc,{});save(sc)
+  // O tempo das quedas só corre depois de o jogador retomar o controle.
+  obj('');hint('');
+  if(!RM){
+   // O zoom recorta somente o chão já desenhado. Primeiro traga a
+   // carteira para a câmera, mesmo quando a janela fica fora da tela.
+   sc.rescueFocus=girl;await wait(11);
+   await zoomTo(1.5,girl.x,girl.y-17,15,.36);
+   setFacing(girl,P.x-girl.x,P.y-girl.y);
+   girl.shiver=true;await wait(22);girl.shiver=false;
+   sc.rescueFocus=null;await zoomReset(14);await wait(10)
+  }else await wait(18);
+  setup(sc,{});save(sc)
  }
+ function position(s){return s.call==='window'?{x:268,y:193}:east}
  function setup(sc,a){
   const girl=sc.cls[3];
   sc.escape2B={girl,t:a.t||0,following:!!a.following,fallen:a.fallen||0,stun:0};
-  const warned=shibuya().call==='window';
-  girl.hidden=false;girl.x=a.gx??(warned?268:east.x);girl.y=a.gy??(warned?193:east.y);
+  const start=position(shibuya());
+  girl.hidden=false;girl.x=a.gx??start.x;girl.y=a.gy??start.y;
   girl.pose=a.following?null:'crouch';girl.dirty=true;
+  if(!a.following)setFacing(girl,P.x-girl.x,P.y-girl.y);
   sc.ints=[];sc.blackout=false;sc.campusLife=null;
   const help=Campus.task(sc,girl.x,girl.y,'Ajudar Yui a levantar',async()=>{
    await say(girl.id+':YUI','— Eu tentei levantar, mas a alça da mochila prendeu no pé da mesa.');

@@ -127,7 +127,7 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   const S=sc.seats;sc.hseat=S[15];sc.haru=npcObj(sc,'haru',S[10].x,S[10].y,{face:'u'});sc.kuro=npcObj(sc,'kuro',S[16].x+21,S[16].y,{face:'s',flip:true});
   sc.cls=[npcObj(sc,'st1',S[2].x,S[2].y,{face:'u'}),npcObj(sc,'st2',S[7].x,S[7].y,{face:'u'}),npcObj(sc,'st3',S[13].x,S[13].y,{face:'u'}),npcObj(sc,'npc2',S[4].x,S[4].y,{face:'u'}),npcObj(sc,'npc3',S[18].x,S[18].y,{face:'u'})];
   if(shibuya().openCity)Rescaldo.prepare();
-  sc.escape2B=null;sc.speedMul=1;sc.chuva=0;sc.flight=0;sc.tint=0;sc.flick=0;sc.flyover=0;sc.panGlass=false;sc.blackout=false;sc.talks=0;
+  sc.escape2B=null;sc.rescueFocus=null;sc.speedMul=1;sc.chuva=0;sc.flight=0;sc.tint=0;sc.flick=0;sc.flyover=0;sc.panGlass=false;sc.blackout=false;sc.talks=0;
   sc.ints=[{a:sc.haru,r:28,label:'Falar com Haru',fn:async()=>{await say('haru','— Senta logo, Shin. A professora Mori tá de mau humor hoje.','smile');await say('hakkai','— Ela tá sempre de mau humor.','half');await say('haru','— Por sua causa.','smile');await narr('Ela riu baixinho. O peso no peito sumiu.');if(talkOnce('cl_haru',8))sc.talks++}},
    {a:sc.kuro,r:28,label:'Falar com Kuro',fn:async()=>{await say('kuro','— Eu aposto meu almoço que a Mori vai pedir a lição de ontem.','grin');await say('hakkai','— Você fez a lição?','half');await say('kuro','— Quer apostar ou não?','grin');if(talkOnce('cl_kuro',8))sc.talks++}},
    {a:sc.cls[0],r:24,label:'Falar com Ren',fn:async()=>{if(shibuya().given)return say('st1:REN','— Duas batidas. Eu não esqueci.');await say('st1:REN','— Meu celular tá esquentando sozinho desde as sete. Vê o seu.');talkOnce('cl_a')}},
@@ -169,7 +169,11 @@ SCN.classroom={enter(a){resetPlayerFlags();const sc=this;roomProps();if(!SR.cls)
   for(const s of sc.cls)if(!s.hidden)s.face='u';await say('st2:NAO','— Gente... olha o céu.','shock');
   if(shibuya().side==='light')await walkTo(P,60,84,1);P.face='u';for(let i=0;i<90;i++){sc.tint=.25+i/90*.45;await wait(1)}
   await Queda.impact(sc)},
- update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);if(sc.panGlass)camFollow(sc,118,51,RM?1:.103);else camFollow(sc,P.x,P.y-40,.1);Retirada.tick(sc);if(sc.flyover)sc.flyover++;if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
+ update(){const sc=this;updPlayer(sc);updActors(sc);updInts(sc);
+  if(sc.panGlass)camFollow(sc,118,51,RM?1:.103);
+  else if(sc.rescueFocus)camFollow(sc,sc.rescueFocus.x,sc.rescueFocus.y-17,.21);
+  else camFollow(sc,P.x,P.y-40,.1);
+  Retirada.tick(sc);if(sc.flyover)sc.flyover++;if(!G.cut&&sc.talks>=2&&!sc.hinted){sc.hinted=1;hint('')}},
  draw(){const sc=this,w=VIEW.w,h=VIEW.h;worldBegin();SCENERY.draw(SR.cls,'classroom');
   if(sc.panGlass)Rupture.panes(sc);else if(sc.tint>0)Queda.windows(sc);Retirada.floor(sc);
   drawAccess(sc);sortDraw(sc.props.concat(sc.actors));if(sc.chuva){Queda.glass(sc);Retirada.air(sc)}else if(!sc.panGlass)MeiryoDay.birds(sc);drawPts();const L=[{x:210,y:120,r:200,a:sc.flick?.1:.7,c:'#fff8e0',ca:.06}];for(const wx of[42,96,322,376])L.push({x:wx,y:40,r:70,a:.7-.64*Rupture.cover(sc.flyover,wx-20),c:sc.tint>.2?'#ff9748':'#dfe8ff',ca:.1+sc.tint*.2});

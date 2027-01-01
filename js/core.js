@@ -34,7 +34,11 @@ function layout(bounds=true){
  const maxW=fit?sc.mapW:Infinity,maxH=fit?sc.mapH:Infinity;
  const oldW=VIEW.w,oldH=VIEW.h;
  const baseW=close?CITY_FRAME.cols*CITY_FRAME.tile:480,baseH=close?CITY_FRAME.rows*CITY_FRAME.tile:270;
- const ph=panel?Math.round(Math.min(vh*.40,Math.max(vh*.32,vw*.52)+SA.b)):0;
+ // Na exploração o direcional e o botão principal continuam ao alcance.
+ // O painel maior de quatro comandos só é necessário durante as lutas.
+ const quiet=G.name==='apt'||G.name==='epi'||close&&!sc?.combat;
+ const deck=quiet?Math.min(vh*.34,Math.max(Math.min(164,vh*.30),vh*.249,vw*.39)):Math.min(vh*.40,Math.max(vh*.32,vw*.52));
+ const ph=panel?Math.round(Math.min(vh*.40,deck+SA.b)):0;
  const available=vh-ph;
  const base=panel?vw/(close?baseW:208):Math.min(vw/baseW,available/baseH);
  S=Math.max(base,vw/maxW,available/maxH);
@@ -59,7 +63,7 @@ function layout(bounds=true){
  let dl=0,dr=0;
  if(panel){
   const usable=H-play-sb,cy=Math.round(play+.57*usable);
-  const r=Math.round(Math.min(usable*.275,W*.16)),d=Math.round(Math.min(usable*.246,W*.15)),br=Math.round(d*.58);
+  const r=Math.round(Math.min(usable*(quiet?.289:.275),W*.16)),d=Math.round(Math.min(usable*.246,W*.15)),br=Math.round(Math.max(quiet?22/S:0,d*.58));
   CTRL.stick={cx:Math.round(W*.24),cy,r};
   const bx=Math.round(W*.72),by=cy-3;
   CTRL.btns=[{a:'atk',x:bx+d,y:by,r:br},{a:'dash',x:bx,y:by+d,r:br},{a:'pulse',x:bx,y:by-d,r:br},{a:'guard',x:bx-d,y:by,r:br}]
@@ -126,7 +130,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();A.init();const[x,y]=toI
    try{cv.setPointerCapture(e.pointerId)}catch{}return
   }
   const deck=PANEL.mode==='panel',zone=deck?y>PANEL.y&&x<W*.5:x<W*.45&&y>H*.34;
-  if(zone&&!stickV.on&&!G.scene?.tie&&!G.scene?.drill&&!Casos.measuring&&!(cityView(G.name)&&G.scene?.shot)){
+  if(zone&&!stickV.on&&stickActive()){
    const st=CTRL.stick;
    // Na borda do disco, a direção é imediata. Fora dele, o primeiro
    // contato vira a origem do arrasto, sem desviar o personagem.
@@ -254,10 +258,30 @@ function applyZoom(){const z=ZM.z;ZM.on=0;let fx=VIEW.x+(ZM.x-cam.x),fy=VIEW.y+(
 /* ---------- aviso de botão ancorado no mundo (substitui caixas de QTE no clímax) ---------- */
 let WP=null;const wprompt=(act,o,label)=>{WP=act?{act,o,label:label||'',t:0}:null};
 const KEYCAP={atk:'Z',dash:'X',pulse:'C',guard:'SH'};
-function drawWP(){if(!WP)return;WP.t++;const o=typeof WP.o==='function'?WP.o():WP.o;if(!o)return;const x=Math.round(o.x),y=Math.round(o.y-58+Math.sin(WP.t*.2)*1.5),pul=(WP.t>>3)&1;
- ctx.fillStyle='#0a0612';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle=pul?'#fff6c8':'#ffd23a';ctx.fillRect(x-6,y-6,12,12);ctx.fillStyle='#0a0612';ctx.fillRect(x-5,y-5,10,10);
- if(TOUCH){const c=({atk:'#d8324a',dash:'#3a7ad8',pulse:'#9a4ae0',guard:'#6a6a82'})[WP.act];ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,4,0,6.3);ctx.fill()}else text(KEYCAP[WP.act]||'?',x,y-3,'#ffffff',1,'c');
- if(WP.label)text(WP.label,x,y+9,pul?'#ffffff':'#ffe08a',1,'c');ctx.strokeStyle='rgba(255,210,58,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,9+(WP.t%20)*.5,0,6.3);ctx.globalAlpha=1-(WP.t%20)/20;ctx.stroke();ctx.globalAlpha=1}
+function drawWP(){
+ if(!WP)return;
+ const o=typeof WP.o==='function'?WP.o():WP.o;if(!o)return;
+ const act=WP.act,progress=WP.progress,hold=progress!=null;
+ const x=Math.round(o.x),y=Math.round(o.y-55+(RM?0:Math.sin(G.t*.095)));
+ const gold='#ffe49d';
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#151027';ctx.beginPath();ctx.arc(0,0,8,0,6.29);ctx.fill();
+ ctx.lineWidth=1.2;ctx.strokeStyle=hold&&progress?'#887456':gold;ctx.stroke();
+ if(hold&&progress){
+  ctx.strokeStyle='#9dffdc';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,8,-Math.PI/2,Math.PI*(progress*2-.5));ctx.stroke()
+ }
+ if(TOUCH){
+  const kind=act==='atk'?(G.scene?.combat?'golpe':'acao'):act==='pulse'?'pulso':act==='guard'?'guarda':'esquiva';
+  Comandos.symbol(kind)
+ }else text(KEYCAP[act]||'?',0,-3,'#ffffff',1,'c');
+ if(WP.label){
+  const w=textW(WP.label)+6;
+  ctx.fillStyle='#171026e6';ctx.fillRect(-Math.ceil(w/2),10,w,9);
+  text(WP.label,0,12,gold,1,'c')
+ }
+ ctx.restore()
+}
 /* ---------- partículas e textos flutuantes ---------- */
 /* ---------- partículas em pool: nenhum objeto novo por partícula; orçamento por estado (post.js define PCAP) ---------- */
 class ObjectPool {
@@ -311,7 +335,7 @@ const addWord=(s,x,y,c)=>feedback('w',s,x,y,c,1);
 function updFxPts(){for(let i=pts.length;i--;){const q=pts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;q.vx*=.98;if(q.gy!==null&&q.y>q.gy&&q.vy>0){q.y=q.gy;q.vy*=-(q.b||.35);q.vx*=.6;if(Math.abs(q.vy)<.4){q.vy=0;q.g=0}}if(--q.l<=0){const last=pts.pop();if(last!==q)pts[i]=last;PFREE.push(q)}}
  for(let i=fx.length;i--;){const f=fx[i];f.t++;f.y-=f.k==='w'?.3:.45;if(f.t>(f.big?120:55)){fx.splice(i,1);FFREE.push(f)}}if(typeof POST!=="undefined")POST.tick()}
 function drawPts(){const x0=cam.x-8,x1=cam.x+VIEW.w+8,y0=cam.y-8,y1=cam.y+VIEW.h+8;for(let i=0;i<pts.length;i++){const q=pts[i];if(q.x<x0||q.x>x1||q.y<y0||q.y>y1)continue;ctx.globalAlpha=clamp(q.l/q.L,0,1);if(q.img){ctx.globalAlpha*=.42;if(q.flip){ctx.save();ctx.translate(Math.round(q.x),0);ctx.scale(-1,1);ctx.drawImage(q.img,-16,Math.round(q.y)-FY);ctx.restore()}else ctx.drawImage(q.img,Math.round(q.x)-16,Math.round(q.y)-FY)}else{if(q.add)ctx.globalCompositeOperation='lighter';ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s);ctx.globalCompositeOperation='source-over'}}ctx.globalAlpha=1;
- for(const f of fx){if(f.t<3&&!f.big)continue;const a=f.t>40&&!f.big?1-(f.t-40)/15:1;ctx.globalAlpha=clamp(a,0,1);text(f.s,f.x,f.y,f.c,(f.sc||1)*US,'c');ctx.globalAlpha=1}drawWP()}
+ for(const f of fx){if(f.t<3&&!f.big)continue;const a=f.t>40&&!f.big?1-(f.t-40)/15:1;ctx.globalAlpha=clamp(a,0,1);text(f.s,f.x,f.y,f.c,(f.sc||1)*US,'c');ctx.globalAlpha=1}if(G.name!=='epi'||!G.scene.goodbye)drawWP()}
 
 /* ---------- luz ---------- */
 /* brilho radial pré-renderizado: um sprite por (cor, raio) em vez de um gradiente novo a cada chamada */

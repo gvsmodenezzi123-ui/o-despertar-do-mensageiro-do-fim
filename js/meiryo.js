@@ -187,8 +187,7 @@ const Campus=(()=>{
       await say('hakkai','— Saiu tremida.');await say('haru','— Manda assim mesmo. Dá pra ouvir a gente rindo só de olhar.','smile')
      }else{
       await say('hakkai','— Eu gritava seu nome. Você continuava andando. Acordei com a mão doendo.');
-      sc.friend.face='s';sc.friend.flip=true;sc.friend.pose='reach';sfx.thud(.4);await wait(20);sfx.thud(.4);
-      await say('haru','— Então aperta duas vezes. Assim eu sei que você tá aí, mesmo se eu não ouvir.');sc.friend.pose=null
+      await Promessa.terrace(sc.friend)
      }
      talkOnce('onRoof',12)
     },{face:'u'});sc.friend=sc.actors.at(-1);break;
@@ -318,10 +317,20 @@ const Campus=(()=>{
   if(sc.id==='roof'){
    prop(sc,PROP.crate,475,166);prop(sc,PROP.bags,290,160);
    if(after){Rescaldo.prepare();task(sc,201,162,'Olhar a cidade',()=>Rescaldo.panorama(sc))}
-   task(sc,290,168,after?'Recuperar o celular':'Ouvir a transmissão',async()=>{
+   const reports=after?Rescaldo.bulletins(s):[];
+   const replay='Ouvir boletins no celular';
+   const phone=task(sc,290,168,after?s.phoneBack&&reports.length>1?replay:'Recuperar o celular':'Ouvir a transmissão',async()=>{
     if(after){
+     if(s.phoneBack&&reports.length>1){
+      for(let i=0;i<reports.length;i++){
+       sfx.static();await narr('Boletim '+(i+1)+' de '+reports.length+'. '+reports[i])
+      }
+      return
+     }
      await narr(s.roof==='photo'?'A última foto está fora de foco. Haru ria. O reflexo de Shin ainda tem os dois braços levantados.':s.roof?'Uma gravação de quatro segundos. O vento no microfone. Duas batidas.':'Na tela rachada, um lembrete para depois da aula. Café, três lugares.');
-     s.phoneBack=true;return
+     s.phoneBack=true;
+     if(reports.length>1){phone.label=replay;toast('Celular · '+reports.length+' boletins salvos')}
+     return
     }
     s.breakers=true;await say('st3:SOUTA','— Se alguém ouvir, tenta o painel da 2-B. Grave, médio e agudo. O teto tá cedendo!');
     toast('Painel da 2-B · sequência anotada')

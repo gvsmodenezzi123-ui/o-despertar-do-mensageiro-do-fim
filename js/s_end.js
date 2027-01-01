@@ -8,11 +8,59 @@ PN.clock=(t,w,h)=>{grad(w,h,'#1a1420','#0a0810');const cx=w/2,cy=h/2,r=Math.min(
  ctx.fillStyle='rgba(40,30,30,.35)';ctx.fillRect(cx-r,cy+r*.2,r*2,r*.8);text('07:03',cx,cy+r+10,'#e8e2d0',1,'c');vign(w,h,.6)};
 PN.monster=(t,w,h)=>{grad(w,h,'#1a0208','#000');if(!PN.monster.img)PN.monster.img=bigText('MONSTRO.',3,RMP('#ffd8e0','#ff4a6a','#a01a34','#4a0a14'));const im=PN.monster.img,sc=Math.max(1,Math.floor(w*.8/im.width)),x=Math.round(w/2-im.width*sc/2),y=Math.round(h/2-im.height*sc/2);ctx.drawImage(im,x+(t<10?rnd(-2,2):0),y,im.width*sc,im.height*sc);
  const k=Math.min(1,Math.max(0,(t-16)/20));if(k>0){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;const cx=w/2+6,cy=h/2;for(let i=0;i<9;i++){const a=i*.7+.3;ctx.beginPath();ctx.moveTo(cx,cy);let px=cx,py=cy;for(let s=1;s<=4;s++){px+=Math.cos(a+(s%2?.3:-.25))*w*.08*k;py+=Math.sin(a+(s%2?.3:-.25))*w*.05*k;ctx.lineTo(px,py)}ctx.stroke()}ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(cx)-1,Math.round(cy)-1,3,3)}vign(w,h,.6)};
+// O raio de interação permite iniciar o gesto de qualquer lado.
+// O contato termina no mesmo par de poses, espelhado conforme a aproximação.
+const Despedida=(()=>{
+ const frames=143;
+ function reset(sc){
+  sc.touchK=0;sc.approach=null;P.pose=null
+ }
+ function join(sc){
+  const h=sc.haru;
+  if(!sc.approach){
+   const side=P.x<h.x?-1:1;
+   sc.approach={x:P.x,y:P.y,side};
+   h.face=P.face='s';h.flip=side<0;P.flip=side>0;
+   P.stun=0;P.sq=0;P.moving=false
+  }
+  const a=sc.approach,k=++sc.touchK,u=clamp(k/64,0,1),f=u*u*(3-2*u);
+  P.x=lerp(a.x,h.x+16*a.side,f);P.y=lerp(a.y,h.y+1,f);
+  P.moving=k<64&&dist(P.x,P.y,h.x+16*a.side,h.y+1)>.8;
+  if(P.moving)P.anim++;
+  P.pose=k<65?null:'toque'+Math.round(9*clamp((k-65)/72,0,1));
+  h.pose=k>126?'repouso':'acolher';
+  if(k===48||k===108)sfx.heart();
+  if(k>66&&!RM&&k%24===0)shake(.38,4);
+  ZM.tx=(P.x+h.x)/2;ZM.ty=(P.y+h.y)/2-20;
+  WP.progress=k/frames;
+  return k>=frames
+ }
+ function gesture(sc){
+  const h=sc.haru,near=dist(P.x,P.y,h.x,h.y)<36;
+  if(!near){
+   if(WP){WP=null;reset(sc);zoomReset(12);obj('Vá até Haru')}
+   return false
+  }
+  if(!WP){
+   zoomTo(2,(P.x+h.x)/2,h.y-19,18,.55);
+   obj('');
+   wprompt('atk',()=>({x:(P.x+h.x)/2,y:Math.min(P.y,h.y)+2}),'SEGURE');WP.progress=0
+  }
+  if(inp.h('atk'))return join(sc);
+  if(sc.approach){
+   reset(sc);P.moving=false;h.pose='acolher';WP.progress=0
+  }
+  h.face='s';h.flip=P.x<h.x;
+  ZM.tx=(P.x+h.x)/2;ZM.ty=(P.y+h.y)/2-20;
+  return false
+ }
+ return {gesture}
+})();
 SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reunion);sc.reunion=a.reunion;sc.yui=null;sc.tear=null;sc.exhaustion=0;sc.focus=null;sc.noBack=false;sc.mapW=AR.W;sc.mapH=AR.H;sc.bounds={x:12,y:168,w:536,h:154};sc.solids=[{x:217,y:143,w:126,h:43},{x:244,y:186,w:72,h:8}];sc.crack=0;sc.free=false;sc.rising=false;sc.witnesses=[];sc.crater=true;sc.hz=[];sc.rings=[];
   P.eyesV=true;P.pose='fist';P.dirty=true;P.x=280;P.y=262;P.face='d';P.hpMax=100;P.hp=Math.max(P.hp,30);P.weapon=false;
   sc.haru=mk('haru',104,228,{pose:'crouch',v:'f'});sc.lu=mk('lucios',-24,320);sc.ji=mk('jinichi',440,224,{lie:true});sc.actors=[P,sc.haru,sc.lu,sc.ji];sc.props=arenaProps();
   sc.clock={x:420,y:216,seen:!!shibuya().sawClock};sc.page={x:150,y:300,got:G.col.pages.includes(4)};sc.heli=[{x:-80,y:30,v:.5},{x:600,y:12,v:-.35}];sc.smoke=1;
-  sc.fenda=null;sc.touchK=0;sc.baseHint='';sc.depart=false;G.hud=true;camSnap(sc,280,230);
+  sc.fenda=null;sc.touchK=0;sc.approach=null;sc.lastStep=false;sc.goodbye=false;sc.baseHint='';sc.depart=false;G.hud=true;camSnap(sc,280,230);
   if(a.fenda&&G.practice){
    Object.assign(P,{x:81,y:214,pose:null,eyesV:false,necro:true,hp:32,hpMax:45,ten:0});
    Object.assign(sc.haru,{x:62,y:214,v:'c',shiver:true});
@@ -100,23 +148,26 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   if(c===0&&s.yuiTalk)await say('lucios','— A menina que te ajudou com a bolsa chegou à ambulância. Ela está com a professora.','n');
   else if(c===0)await say('lucios',progView().saved?'— Os que saíram com vida precisam que você suma daqui.':'— Não dá mais pra voltar àquele corredor.','cold');
   else await say('lucios','— Um instante. Eu vigio a entrada.','n');
-  if(s.farewell==='haru'&&s.roof==='dream'&&!s.bilhete){
-   sfx.thud(.4);await wait(16);sfx.thud(.4);await narr('Dois apertos. Mesmo tremendo, Haru ainda lembrava do sinal.')
-  }else if(s.children&&s.farewell==='friends')await narr('Do outro lado do portão, Mei e Riku esperavam juntos na faixa.');
-  else await narr('Shin respirou fundo. Ainda precisava se despedir.');
-  P.dot=false;G.cut=false;obj('Vá até Haru');
-  let zin=false;
-  await until(()=>{const near=dist(P.x,P.y,h.x,h.y)<36;if(near){if(!zin){zin=true;zoomTo(2,(P.x+h.x)/2,h.y-18,18,.55);wprompt('atk',P,'SEGURE')}if(inp.h('atk')){sc.touchK+=.7;P.pose=sc.touchK>25?'reach':null;P.face='s';P.flip=h.x<P.x;P.risk=Math.min(100,P.risk+.2);if(G.t%6===0){shake(.8,6);sfx.heart()}}else{sc.touchK=Math.max(0,sc.touchK-.5);if(sc.touchK<25)P.pose=null}}else{if(zin){zin=false;zoomReset(12);WP=null}}return sc.touchK>=100});
-  WP=null;P.pose='reach';G.cut=true;obj('');zoomTo(3,(P.x+h.x)/2,h.y-20,20,.7,'20,0,30');
+  if(s.children&&s.farewell==='friends')await narr('Do outro lado do portão, Mei e Riku esperavam juntos na faixa.');
+  sc.focus={x:h.x+16,y:h.y};h.shiver=false;h.face='s';h.flip=P.x<h.x;
+  await zoomTo(1.8,h.x,h.y-16,18,.48);h.pose='slump';await wait(13);
+  h.pose='acolher';h.v='dc';await say('haru','— Shin… aqui.','cry');
+  await zoomReset(15);sc.focus=null;
+  P.dot=false;sc.goodbye=true;G.cut=false;obj('Vá até Haru');
+  await until(()=>Despedida.gesture(sc));
+  WP=null;sc.approach=null;sc.goodbye=false;G.cut=true;G.hud=false;obj('');
+  await zoomTo(3,(P.x+h.x)/2,h.y-19,20,.7,'20,0,30');
   await narr('Ela fechou os olhos.');await narr('Ele só tocou o rosto dela.');
 
   await say('hakkai','— Desculpa, Haru.','sadsmile');await say('hakkai','— Eu te amo. Sempre amei.','sadsmile');
-  MUS.state('sad',2);await narr('A mão dela tocou a dele. Uma última vez.');
+  MUS.state('sad',2);h.pose='segurar';await narr('A mão dela tocou a dele. Uma última vez.');
   await say('haru','— Shin... não vai...','cry');
   await Promessa.despedida(s);
   await narr('Ele sorriu. Sem vida.');
   await say('hakkai','— Fica viva.','sadsmile');
-  await wait(34);P.pose=null;await zoomReset(16);h.pose='crouch';h.v='c';
+  await wait(18);
+  for(let i=8;i>=0;i--){P.pose='toque'+i;if(i===5)h.pose='acolher';await wait(3)}
+  P.pose=null;await zoomReset(16);h.pose='crouch';h.v='c';
   await sc.leave()
  },
  async leave(){
@@ -125,8 +176,8 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   G.cut=false;obj('Siga para a direita até a fenda');sc.noBack=true;sc.speedMul=.37;sc.sobT=0;
   const echoes=Promessa.ecos(shibuya());let ei=0;
   await until(()=>{if(ei<echoes.length&&P.x>132+ei*80){bark(echoes[ei][0],echoes[ei][1],134);ei++}return P.x>=346});
-  G.cut=true;obj('');sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;sc.noBack=false;obj('Aproxime-se da base da fenda');
-  await until(()=>dist(P.x,P.y,Fenda.x,Fenda.y)<24);G.cut=true;obj('');
+  G.cut=true;obj('');sfx.sob();await wait(20);await say('haru','— SHIN!','cry');await wait(30);await narr('Ele parou.');await wait(50);await narr('Não se virou.');await wait(30);G.cut=false;sc.noBack=false;sc.lastStep=true;obj('Aproxime-se da luz no chão');
+  await until(()=>dist(P.x,P.y,Fenda.x,Fenda.y)<24);sc.lastStep=false;G.cut=true;obj('');
   setFacing(P,1,0);
   await zoomTo(3,P.x,P.y-23,24,.75,'10,0,20');sc.tear=0;await wait(14);await narr('Uma lágrima cortou a poeira.');await wait(30);await zoomReset(16);
 
@@ -140,7 +191,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
  async seeClock(){this.clock.seen=true;shibuya().sawClock=true;this.focus=this.clock;await zoomTo(3,this.clock.x,this.clock.y,20,.6);await narr('O relógio do colégio. Parado.');await narr('Os ponteiros pararam antes da primeira aula.');await zoomReset(14);this.focus=null},
  async takePage(){this.ints[1].off=true;this.page.got=true;await narr('Outra página do livro de contos.');gotPage(4)},
  onBack(){if(++this.sobT%80===1)sfx.sob()},
- update(){const sc=this;updPlayer(sc);updActors(sc);
+ update(){const sc=this;if(!sc.approach)updPlayer(sc);updActors(sc);
   if(sc.fenda?.hold){setFacing(sc.lu,1,0);setFacing(sc.ji,-1,0)}
   updInts(sc);const f=sc.focus||P;camFollow(sc,f.x,f.y-30,.08);
   if(sc.tear!=null&&sc.tear<62)sc.tear++;
@@ -149,7 +200,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   if(sc.free){if(inp.p('atk')&&!sc.near){addWord('OS BRAÇOS NÃO RESPONDEM',P.x,P.y-54,'#e5b8ff');sfx.fizzle();P.risk=Math.min(100,P.risk+2)}if(P.moving&&!G.cut&&!P.stun&&++sc.exhaustion>=(shibuya().yuiTalk&&shibuya().helped2B?420:255)){sc.exhaustion=0;P.stun=14;sfx.hurt();shake(1.5,8);addWord('TROPEÇOU',P.x,P.y-50,'#cfd6e4')}}
   for(const hl of sc.heli){hl.x+=hl.v;if(hl.x>720)hl.x=-120;if(hl.x<-140)hl.x=700}if(G.t%50===0&&sc.siren)sfx.heli();
   sc.smoke=Math.max(.25,sc.smoke-.0008);if(G.t%3===0)ash();if(sc.noBack&&G.t%140===0)sfx.sob()},
- draw(){const sc=this;worldBegin();drawArena(sc);if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');Fenda.draw(sc.fenda);
+ draw(){const sc=this;worldBegin();drawArena(sc);if(sc.lastStep)Fenda.guide();if(sc.free)drawAccess.side(sc,219,true,'PÁTIO');Fenda.draw(sc.fenda);
   ctx.save();ctx.translate(sc.clock.x,sc.clock.y);ctx.rotate(-.35);ctx.fillStyle='#3a3440';ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.fillStyle='#d8d2c0';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.strokeStyle='#1a1a1a';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(2,-4);ctx.moveTo(0,0);ctx.lineTo(1,-6);ctx.stroke();ctx.restore();
   if(!sc.page.got){ctx.drawImage(P2.page,sc.page.x-7,sc.page.y-14);ctx.globalCompositeOperation='lighter';glow(sc.page.x,sc.page.y-8,10,'#fff6c8',.4);ctx.globalCompositeOperation='source-over'}
   sortDraw(sc.actors,sc.props);Fenda.traveller(sc.fenda);c1Ruins(sc);
@@ -166,6 +217,7 @@ SCN.epi={enter(a={}){resetPlayerFlags();const sc=this;sc.back=!!(a.back||a.reuni
   for(const hl of sc.heli){const bx=hl.x+Math.sin(G.t*.02+hl.y)*60;L.push({x:bx,y:240,r:40,a:.7,c:'#e8f0ff',ca:.12})}
   lighting('rgba(14,8,30,.55)',L);
   for(const hl of sc.heli){const x=Math.round(hl.x),y=hl.y;ctx.fillStyle='#0a0810';ctx.fillRect(x-8,y,16,5);ctx.fillRect(x+6,y+1,10,2);ctx.fillRect(x-12,y-2,24,1);ctx.fillStyle=(G.t>>3)&1?'#ff3b2f':'#2a0a0a';ctx.fillRect(x-8,y+5,1,1);const bx=hl.x+Math.sin(G.t*.02+hl.y)*60;ctx.globalAlpha=.07;ctx.fillStyle='#e8f0ff';ctx.beginPath();ctx.moveTo(x-2,y+5);ctx.lineTo(x+2,y+5);ctx.lineTo(bx+30,250);ctx.lineTo(bx-30,250);ctx.fill();ctx.globalAlpha=1}
+  if(sc.goodbye&&WP)drawWP();
   viewBegin();if(sc.siren){ctx.globalAlpha=(.1+.06*Math.sin(G.t*.15))*sc.siren;ctx.fillStyle=(G.t>>4)%2?'#ff2a2a':'#2a6aff';ctx.fillRect(0,0,VIEW.w,VIEW.h);ctx.globalAlpha=1}fogLayer(G.t*.15,VIEW.h*.6,.18*sc.smoke+.05)}};
 
 /* fim do Capítulo 1: só o cartão do próximo capítulo, sem menu; o progresso segue */

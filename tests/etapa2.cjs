@@ -22,6 +22,9 @@ if(typeof G==='undefined'){
   Object.assign(shibuya(),{openCity:true,metPair:true,helped2B:true,left2B:true});
   P.hpMax=P.hp=hpBase();P.weapon=true
  }
+ const actions=()=>['atk','dash','pulse','guard'].filter(controlActive).join();
+ const news=Rescaldo.bulletins({bairro:{power:31,leg:4},casos:{bus:4,boat:4,shelter:'inn'}});
+ check(news.length===4&&['sirenes','Daigo','Hibiki','Mio'].every((name,i)=>news[i].includes(name)),'todos os boletins de Shibuya');
  fresh();c1Rescue('st1');c1Rescue('st2');shibuya().children=true;
  go('schoolLoop',{room:'patio_interno',from:'ala_b'});await frames(25);
  at(464,179);pressed.atk=true;await frames(3,false);
@@ -92,9 +95,10 @@ if(typeof G==='undefined'){
  await arrive(()=>G.scene.voto,'começo do Voto');shot('voto');
  const ck=readCampaign();check(ck.arg.vow,'salvar o Voto');start(ck);
  await arrive(()=>G.scene.voto,'retomar o Voto');
+ check(!stickActive()&&actions()==='atk,pulse','só as duas entradas do Voto');
  for(let n=0;n<1100&&G.scene.phase!==4;n++){
   const v=G.scene.voto;
-  if(v&&!v.done&&!G.hitstop&&v.t+1===Math.round(v.per*.8))pressed.atk=true;
+  if(v&&!v.done&&!G.hitstop&&v.t+1===Math.round(v.per*.8))pressed[v.beat%2?'pulse':'atk']=true;
   await frames();if(G.scene.crk>.54&&G.scene.crk<.56)shot('garra');
   if(G.scene.surge&&G.t-G.scene.surge===23)shot('despertar')
  }
@@ -114,6 +118,7 @@ if(typeof G==='undefined'){
  await arrive(()=>G.name==='epi','ruínas');await arrive(()=>G.scene.vista,'panorama após o duelo');await frames(65);shot('ponte');
  held.right=true;await arrive(()=>G.scene.free,'levantar');
  held.right=false;await frames(210);
+ check(actions()==='atk'&&stickActive(),'controles nas ruínas');
  check(G.scene.yui,'Yui nas ruínas');at(188,255);await frames(3);pressed.atk=true;await frames(175);
  check(shibuya().yuiTalk&&readCampaign().prog.shibuya.yuiTalk,'salvar Yui');
  const last=readCampaign();start(last);await frames(35);
@@ -123,7 +128,22 @@ if(typeof G==='undefined'){
  pressed.atk=true;await arrive(()=>G.scene.depart&&!G.cut&&!G.scene.free,'ouvir Lúcios');
  const h=G.scene.haru;at(h.x+16,h.y);
  await arrive(()=>!G.cut&&shibuya().farewell,'despedida');
- at(h.x+15,h.y);held.atk=true;
+ const ep=G.scene;
+ // Verifica o quadro de contato e solta o comando um quadro antes de
+ // confirmar. A próxima tentativa precisa começar do zero.
+ for(const [dx,dy] of [[0,-34.5],[0,34.5],[-34.5,0],[34.5,0],[23.21,25.67]]){
+  at(h.x+dx,h.y+dy);await frames(2,false);
+  check(actions()==='atk'&&WP?.progress===0&&h.pose==='acolher','pedido de Ação');
+  held.atk=true;await frames(141,false);
+  const hand=handPoint(P),side=dx<0?-1:1;
+  check(ep.touchK===141&&WP.progress>.98&&h.pose==='repouso'&&P.pose==='toque9','contato antes da fala');
+  check(dist(hand.x,hand.y,h.x+side*5,h.y-20)<2&&!P.moving&&P.flip!==h.flip,'mão no rosto '+dx+' '+dy);
+  held.atk=false;await frames(2,false);
+  check(!ep.approach&&!ep.touchK&&!G.cut&&WP.progress===0&&!P.pose,'soltar durante a ação')
+ }
+ at(h.x+23.21,h.y+25.67);held.atk=true;
+ await arrive(()=>dlg.on&&dlg.full.includes('rosto dela'),'narração depois do toque');
+ check(h.pose==='repouso'&&P.pose==='toque9'&&!G.hud,'toque em quadro e sem HUD');
  await arrive(()=>G.scene.fenda?.hold,'abertura da fenda');held.atk=false;
  const f=G.scene.fenda,epi=G.scene;
  await frames(12);const width=f.width;
@@ -134,6 +154,7 @@ if(typeof G==='undefined'){
  await arrive(()=>f.actor===epi.lu,'primeira travessia');shot('lucios-fenda');
  await arrive(()=>epi.noBack,'Hakkai recebe o controle');
  check(epi.lu.hidden&&!epi.ji.hidden&&!P.hidden&&!P.goal,'ordem da travessia');
+ check(!actions()&&stickActive(),'somente direção na caminhada final');
  const x0=P.x,y0=P.y;
  await frames(81);check(P.x===x0&&P.y===y0&&!G.cut,'não cruzar sozinho');
  held.right=true;await arrive(()=>G.cut,'chamado de Haru');held.right=false;
@@ -159,7 +180,12 @@ if(typeof G==='undefined'){
   check(G.menu.items.length===8,'atalhos');G.menu.sel=i;menuPick();
   check(G.practice&&G.name===name,'treino '+i);
   if(i===0){
-   await arrive(()=>G.scene.paper?.u>.53,'aeroplano');pressed.atk=true;await frames();
+   await arrive(()=>G.scene.paper,'lançamento do avião');
+   check(!G.scene.paper.ready&&QTE.a==='PREPARE-SE','aviso de lançamento');
+   await frames(11);pressed.atk=true;await frames(2);check(!G.scene.paper.hit,'muito cedo');
+   await arrive(()=>G.scene.paper?.ready,'aeroplano');
+   check(QTE.a.includes('PEGUE O AVIÃO')&&actions()==='atk'&&!stickActive(),'aviso no instante da recepção');
+   pressed.atk=true;await frames();
    await arrive(()=>dlg.ch,'promessa');await frames(130,true,1);
    const s=shibuya();check(s.bilhete.pegou&&s.bilhete.plano==='pao'&&Promessa.kuroEco(s).includes('pão'),'segunda promessa')
   }

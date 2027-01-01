@@ -194,7 +194,8 @@ async function morningPaths(){
  const resume=async()=>{start(ck());await ticks(45);check(!G.cut&&!dlg.on,'continuar em '+G.name)};
  start();
  const filmLength=Contos.shots.reduce((sum,shot)=>sum+shot.len,0);
- check(filmLength>3600&&filmLength<8100&&new Set(Contos.shots.map(s=>s.key)).size>=24,'cenas do passado');
+ check(Contos.shots.findIndex(s=>s.line.includes('capa vermelha'))<Contos.shots.findIndex(s=>s.atlas==='nacoes'),'Shin interrompe o conto antes dos povos');
+ check(filmLength>3600&&filmLength<6000&&new Set(Contos.shots.map(s=>s.key)).size>=24,'cenas do passado');
  check(Contos.shots.every(s=>!['limiar','retorno','leitura'].includes(s.atlas)&&!/dragão/i.test(s.line)),'prólogo sem antecipar o chefe');
  for(let i=0;i<filmLength+600&&(G.name==='prologue'||G.cut);i++){
   if(i%19===0&&dlg.on)pressed.atk=true;
@@ -203,6 +204,7 @@ async function morningPaths(){
  check(G.name==='apt'&&!G.cut&&!G.scene.st.phone&&P.id==='hakkai_pj'&&G.col.pages.includes(0),'livro e despertar');
  check(localStorage.getItem('chumon_ck3')===legacy&&readCampaign()?.name==='apt','campanha antiga preservada');
  await resume();check(!G.scene.st.phone,'não antecipar celular');
+ await visit('Estante','apt',290);check(!CINE&&!G.scene.st.phone&&G.col.pages.filter(i=>i===0).length===1,'as duas batidas na estante');
  await CidadeArte.load();await visit('Pegar o celular','apt',750);check(shibuya().learned,'tutorial interativo');await resume();
  check(G.scene.st.reply==='dream'&&G.scene.st.phone&&!G.scene.st.uni,'resposta a Haru');
  await visit('Geladeira','apt',160);await visit('Altar dos tios','apt',420);await visit('Espelho','apt',230);await resume();
@@ -347,7 +349,10 @@ async function meiryoPaths(){
  check(G.scene.witnesses.every(i=>i.a),'três sobreviventes');
  await visit('Voltar ao pátio','campus');check(P.necro&&G.scene.period==='ash','braços no epílogo');
  await visit('Examinar a tela rasgada','campus',180);
+ s.bairro={...s.bairro,power:31,leg:4};
  await visit('Subir ao terraço','campus');await visit('Recuperar o celular','campus',145);
+ await visit('Ouvir boletins no celular','campus',290);
+ check(Guia.memories().filter(item=>item.n.startsWith('Rádio de Shibuya')).length===Rescaldo.bulletins(s).length,'boletins guardados');
  await visit('Voltar à escada','campus');await visit('Voltar à recepção','campus');
  await visit('Sentar ao lado de Kuro','campus',250);await visit('Ir ao pátio','campus');
  await visit('Voltar a Lúcios','epi');

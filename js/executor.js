@@ -12,9 +12,21 @@ const Executor=(()=>{
   sc.baseHint='';
   G.bossBar=()=>{
    if(G.cut||D.fly||!D.alive)return null;
-   if(sc.phase===3)return {n:(sc.hz.some(h=>h.k==='slam')?'GARRA ×3':'REBATA')+' · ESCAMAS '+sc.scales+'/3',hp:sc.bar.hp,max:100};
-   if(sc.phase===2)return {n:sc.haru.down?'SEGURE GOLPE JUNTO DE HARU':'HARU · PORTA À ESQUERDA',hp:sc.haru.down?sc.haru.lift||0:clamp((500-sc.haru.x)/444,0,1),max:1};
-   return {n:sc.opening?'EXECUTOR · VULNERÁVEL':sc.chargeName||(sc.enraged?'EXECUTOR · FÚRIA':'EXECUTOR DE AETHERIA'),hp:D.hp,max:D.max}
+   const attack=TOUCH?'GOLPE':'Z';
+   if(sc.phase===3){
+    const claw=sc.hz.find(h=>h.k==='slam'&&h.t<h.tele);
+    const cue=claw?'GARRA '+claw.defl+'/3':'REBATA COM '+attack;
+    const sep=PANEL?.mode==='panel'?'\n':' · ';
+    return {n:cue+sep+'ESCAMAS '+sc.scales+'/3',hp:sc.bar.hp,max:100}
+   }
+   if(sc.phase===2)return {n:sc.haru.down?'SEGURE '+attack+' JUNTO DE HARU':'HARU · PORTA À ESQUERDA',hp:sc.haru.down?sc.haru.lift||0:clamp((500-sc.haru.x)/444,0,1),max:1};
+   let n=sc.chargeName||(sc.enraged?'EXECUTOR · FÚRIA':'EXECUTOR DE AETHERIA');
+   if(sc.opening){
+    if(P.ten<Esfera.cost)n=attack+' · RECUPERE TENSÃO';
+    else if(P.skillCd||sc.sphere)n='EXECUTOR · VULNERÁVEL';
+    else n=(TOUCH?'ESFERA':'C · ESFERA')+' · '+Esfera.cost+' TV'
+   }
+   return {n,hp:D.hp,max:D.max}
   }
  }
  function crack(sc){

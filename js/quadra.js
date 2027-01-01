@@ -145,14 +145,15 @@ const Quadra=(()=>{
     line(cx+cos(a)*20,cy+sin(a)*20,cx+cos(a)*28,cy+sin(a)*28,2,C)
    }
    if(v.flash)glow(cx,cy,36,'#df99ff',v.flash/13);
-   text(v.judge?v.judge.s:TOUCH?'GOLPE':'Z / C',cx,cy-3,v.judge&&!v.judge.ok?'#ff997d':C,1,'c');
+   text(v.judge?v.judge.s:TOUCH?(v.win?'TOQUE':'GOLPE'):'Z / C',cx,cy-3,v.judge&&!v.judge.ok?'#ff997d':C,1,'c');
+   if(TOUCH&&!v.judge&&!v.win)text('OU PULSO',cx,cy+5,C,1,'c');
    px(cx-52,cy+58,104,22,'#160b27d6');
    for(let i=0;i<9;i++){
     const x=cx-40+i*10,y=cy+65;
     const c=v.res[i]?'#acfff5':v.res[i]===false?'#c8596c':i===v.beat?'#fff0b4':'#594466';
     for(let j=-3;j<=3;j++)px(x-3+Math.abs(j),y+j,7-2*Math.abs(j),1,c)
    }
-   text(v.n<3?'VOTO  '+v.n+' / 3':v.n+' ACERTOS',cx,cy+71,C,1,'c');ctx.restore()
+   text(v.n<3?'VOTO  '+v.n+' / 3':v.n+' / 9    '+G.tenLabel,cx,cy+71,C,1,'c');ctx.restore()
   }
   if(sc.protecting){
    const h=sc.haru,d=dist(P.x,P.y,h.x,h.y),x=clamp(h.x-cam.x,25,VIEW.w-25),y=clamp(h.y-cam.y-51,68,VIEW.h-38);

@@ -194,8 +194,19 @@ function shibuyaJournal(){
 const UIc={};const setT=(id,t)=>{if(UIc[id]!==t){UIc[id]=t;$(id).textContent=t}};const setW=(el,v)=>{const k=el.id||el.parentNode.id;const w=(clamp(v,0,1)*100).toFixed(1)+'%';if(UIc['w'+k]!==w){UIc['w'+k]=w;el.style.width=w}};
 function inBedroomIntro(){return G.name==='apt'&&G.scene.inBed}
 // Aplicar a mesma regra ao desenho, à legenda e à área de toque.
+function voteActive(){
+ return G.name==='yard'&&!!G.scene?.voto&&!G.scene.voto.done
+}
+function stickActive(){
+ const sc=G.scene;
+ return !dlg.on&&!voteActive()&&!sc?.paper&&!sc?.tie&&!sc?.drill&&!Casos.measuring&&!(cityView(G.name)&&sc?.shot)
+}
 function controlActive(a){
  const sc=G.scene;
+ if(G.name==='epi')return a==='atk'&&(sc.free||sc.goodbye&&!!WP);
+ if(voteActive())return a==='atk'||a==='pulse';
+ if(G.name==='yard'&&sc.protecting)return a==='dash';
+ if(sc?.paper)return a==='atk';
  if(a==='atk')return true;
  if(sc?.drill||(cityView(G.name)&&sc?.shot)||Casos.measuring)return a==='dash';
  if(G.closeView&&!cityView(G.name)&&!sc?.combat)return a==='pulse'&&Planta.shortcut();
@@ -278,13 +289,13 @@ function hudBounds(){
  return UIc.bounds
 }
 function syncUI(){MUS.update(!!dlg.on);
- const side=syncSpeaker(),showHud=!!(!side&&G.hud&&!CINE&&G.fade<.5),cl=!!G.climax,ui=$('ui');
+ const side=syncSpeaker(),showHud=!!(!side&&!dlg.on&&G.hud&&!(G.name==='epi'&&G.scene.goodbye&&WP)&&!CINE&&G.fade<.5),cl=!!G.climax,ui=$('ui');
  if($('hud').hidden===showHud){$('hud').hidden=!showHud;UIc.bounds=null}
  ui.classList.toggle('climax',cl);
  if(UIc.scene!==G.scene){UIc.scene=G.scene;UIc.bhpgTrail=UIc.bbgTrail=null}
  if(SHOP.on)FACES.show($('spf'),SHOPS[SHOP.id].who,'smile');
  if(showHud){if(!cl){
-  FACES.show($('pf'),FACES.hero(),FACES.mood(),portraitV('hakkai'));
+  FACES.show($('pf'),FACES.hero(),'n','');
   const nb=document.querySelector('#hud .hnm b'),nm=P.id==='estein'?'ESTEIN':'SHIN HAKKAI';
   if(nb&&nb.textContent!==nm)nb.textContent=nm;
   setT('hlv',P.id==='estein'?'ZEUS':'NV '+progView().lv)
@@ -328,7 +339,7 @@ function onLayout(){
  $('ui').classList.toggle('decked',PANEL?.mode==='panel');
  if(PANEL)$('ui').style.setProperty('--deck',Math.round(PANEL.h*innerHeight/H-SA.b)+'px');
  const sx=innerWidth/W,sy=innerHeight/H;
- const sb=$('sbtn');if(PANEL&&PANEL.mode==='panel'){sb.style.left=PANEL.h*sy-SA.b<236?'34%':'50%';sb.style.transform='translateX(-50%)';sb.style.top=(PANEL.y*sy+7)+'px';sb.style.right='';sb.style.bottom=''}else{sb.style.left='';sb.style.transform='';sb.style.bottom='';sb.style.top=(4*sy+SA.t)+'px';sb.style.right=(4*sx+SA.r)+'px'}
+ const sb=$('sbtn');if(PANEL&&PANEL.mode==='panel'){sb.style.left=PANEL.h*sy-SA.b<236&&CTRL.btns.length>1&&G.name!=='epi'?'35%':'50%';sb.style.transform='translateX(-50%)';sb.style.top=(PANEL.y*sy+7)+'px';sb.style.right='';sb.style.bottom=''}else{sb.style.left='';sb.style.transform='';sb.style.bottom='';sb.style.top=(4*sy+SA.t)+'px';sb.style.right=(4*sx+SA.r)+'px'}
  document.documentElement.style.setProperty('--obt',PANEL&&PANEL.mode==='panel'?'0px':(sb.offsetHeight+6)+'px')}
 /* ---------- início ---------- */
 /* ---------- laço ---------- */

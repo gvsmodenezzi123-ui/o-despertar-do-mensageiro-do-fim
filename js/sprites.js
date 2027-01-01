@@ -53,6 +53,22 @@ function POSE(n,f,dir){const p={bob:0,L:[0,0],R:[0,0],hl:[0,0],hr:[0,0],lean:0,e
  else if(n==='hurt'){p.ex='pain';p.bob=1;if(side){p.lean=-2;p.hl=[-3,-7];p.hr=[-2,-6]}else{p.hl=[-1,-7];p.hr=[1,-7]}}
  else if(n==='guard'){if(side){p.hl=[5,-10];p.hr=[6,-9]}else{p.hl=[3.6,-10];p.hr=[-3.6,-10]}p.bob=1}
  else if(n==='fist'){p.hr=side?[1,-19]:[-1.5,-19]}
+ // A mão sobe em etapas, com o cotovelo abaixo do pulso. O apoio
+ // dos pés fica estável depois do último passo da despedida.
+ else if(n.startsWith('toque')){
+  const a=Number(n.slice(5))/9;
+  p.hr=[1+8*a,-2-10.5*a];p.lean=.45*a;p.ex='sadsmile';p.elbow=1.6*a
+ }
+ else if(n==='sinal'||n==='aperto'){
+  const firm=n==='aperto';p.hr=[6.8,firm?-6:-4.6];p.elbow=1.8;p.ex=firm?'closed':'half'
+ }
+ else if(n==='apertar'){
+  p.hr=[5.3,-10.8];p.elbow=1.2;p.ex='closed'
+ }
+ else if(n==='acolher'||n==='repouso'||n==='segurar'){
+  p.ex=n==='repouso'?'closed':n==='segurar'?'cry':'worry';
+  p.hr=n==='acolher'?[5,-4.5]:[6.7,-8.7];p.elbow=1.3
+ }
  else if(n==='reach'){p.hr=side?[9,-10]:[-2,-9];p.ex='cry'}
  else if(n==='raise'){p.hl=side?[6,-12]:[-2,-13];p.hr=side?[7,-11]:[2,-13]}
  else if(n==='slump'){p.bob=2;p.hl=[0,2];p.hr=[0,2];p.ex='pain'}
@@ -230,7 +246,7 @@ function buildChar(id,dir,pn,f,v){const sp=SPEC[id],B=BLD[sp.b],pb=new PB(FW,FH)
   if(sp.out==='girl'){m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.85);fabric(pb,m,far?dkR(sp.skin):sp.skin,{nohi:true});const s=M();s.cap(lerp(h[0],ank[0],.5),lerp(h[1],ank[1],.5),ank[0],ank[1],B.lr*.95,B.lr*.85);fabric(pb,s,far?dkR(sp.sock):sp.sock)}
   else{m.cap(h[0],h[1],ank[0],ank[1],B.lr,B.lr*.86);fabric(pb,m,far?dkR(sp.pants):sp.pants,{cast:far?null:SEP});if(!side)for(let y=Math.round(h[1]+2);y<ank[1]-1;y+=3)pb.set(ft[0]+(ft[0]<cx?1:-1),y,dk(sp.pants[1],.8))}
   const s=M();if(side)s.ell(ft[0]+1.3,ft[1]-.7,2.7,1.5);else s.ell(ft[0],ft[1]-.7,2.2,1.6);fabric(pb,s,far?dkR(sp.shoe):sp.shoe)};
- const arm=(s,h,far,sg)=>{const el=side?[(s[0]+h[0])/2-.8,(s[1]+h[1])/2+.6]:[(s[0]+h[0])/2+sg*.9,(s[1]+h[1])/2+.3];const m=M();m.cap(s[0],s[1],el[0],el[1],B.ar*1.05,B.ar);m.cap(el[0],el[1],h[0],h[1],B.ar,B.ar*.82);
+ const arm=(s,h,far,sg)=>{const el=side?[(s[0]+h[0])/2-.8,(s[1]+h[1])/2+.6+(p.elbow||0)]:[(s[0]+h[0])/2+sg*.9,(s[1]+h[1])/2+.3];const m=M();m.cap(s[0],s[1],el[0],el[1],B.ar*1.05,B.ar);m.cap(el[0],el[1],h[0],h[1],B.ar,B.ar*.82);
   fabric(pb,m,far?dkR(band?BAND:armR):band?BAND:armR,{cast:SEP});
   if(band){/* bandagens negras até os ombros, runas violeta que pulsam (B = acesas) */const rc=PK(v.includes('B')?'#f0d0ff':'#9a4ae0');for(let t=.1;t<1;t+=.22){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a,P1[1]+(P2[1]-P1[1])*a,rc)}m.each((x,y)=>{if((x+y*3)%7===0&&pb.get(x,y)>>>24)pb.set(x,y,BAND[2])})}
   else if(necro){const vc=PK(v.includes('q')?'#ffffff':'#f4c4ff');for(let t=.12;t<1;t+=.18){const a=t<.5?t*2:(t-.5)*2,P1=t<.5?s:el,P2=t<.5?el:h;pb.set(P1[0]+(P2[0]-P1[0])*a+((t*10|0)%2?.5:-.5),P1[1]+(P2[1]-P1[1])*a,vc)}const st=M();st.ell(s[0],s[1]-.2,B.ar*1.3,B.ar*.9);st.cut((x,y)=>y>s[1]+.6&&((x|0)%2));fabric(pb,st,far?dkR(sp.top||UNI.top):sp.top||UNI.top)}

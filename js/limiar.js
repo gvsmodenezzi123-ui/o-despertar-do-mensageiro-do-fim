@@ -80,7 +80,7 @@ const Limiar=(()=>{
   if(inp.p('atk')||inp.p('dash')){next(s);return}
   const shot=story[s.i];
   if(live&&!art[shot.atlas].complete&&s.lag++<195)return;
-  Contos.beat(s.i,++s.frame);
+  Contos.beat(shot.i,++s.frame);
   if(s.frame>=shot.len&&(!manual||!shot.who))next(s)
  }
  function show(mode){
@@ -123,7 +123,7 @@ const Limiar=(()=>{
   if(!film){menu(box,RM?4:Math.floor(G.t/2)*2);return true}
   const shot=story[s.i],len=shot.len,f=s.frame;
   const wait=manual&&!!shot.who;
-  if(box.frame!==s.i||!box.ready||(!RM&&box.time!==Math.floor(f/2))){
+  if(box.frame!==s.i||!box.ready||((!RM||shot.i===26)&&box.time!==Math.floor(f/2))){
    box.frame=s.i;box.time=Math.floor(f/2);
    const im=art[shot.atlas];
    box.ready=!!im?.naturalWidth;

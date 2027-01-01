@@ -35,7 +35,10 @@ async function run(browser,width,height,mobile=true){
  }
  await page.goto(url.href);
  await page.waitForFunction(()=>window.__G?.menu?.titleScreen,null,{polling:30});
- await tick(8);await tap('#mitems button:last-child');
+ await tick(8);
+ await ok('new Set(["fear","smile","cry"].map(e=>FACES.frame("haru",e))).size===3');
+ await ok('FACES.frame("hakkai","n")!==FACES.frame("hakkai","cry")');
+ await tap('#mitems button:last-child');
  await page.waitForFunction(()=>G.name==='cidade',null,{polling:45});
  await tick(50);await use('atk');await ok('G.name==="visita"&&Transicao.active()&&!G.cut');
  await page.keyboard.down('ArrowLeft');await tick(3);
@@ -44,6 +47,7 @@ async function run(browser,width,height,mobile=true){
  await read('RM=true');await use('atk');await ok('G.name==="cidade"&&!Transicao.active()');
  await read('RM=false;go("title");Limiar.hide();closeMenu();devBoot();Journey.init();go("apt",{skipIntro:true})');
  await tick(110);await ok('!G.cut&&!!HINT&&G.scene.started===false');
+ if(mobile&&height>width)await ok('PANEL.h/H<.30');
  if(mobile){
   const session=await page.context().newCDPSession(page);
   const drag=(type,points)=>session.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:points});
@@ -52,12 +56,16 @@ async function run(browser,width,height,mobile=true){
   await ok('stickV.on&&!P.moving&&!!stickV.dx&&P.y==='+pos);
   await drag('Move',[{x,y:y-48,id:1}]);await tick(4);
   await ok('P.moving&&P.y<'+pos+'&&G.scene.started&&!HINT');
-  await drag('Cancel',[]);await tick();await ok('!stickV.on&&!stickV.dx&&!P.moving&&!ptrs.size')
+  // O protocolo de toque pode confirmar o envio antes do pointercancel.
+  await read('window.cancelSeen=false;cv.addEventListener("pointercancel",()=>{window.cancelSeen=true},{once:true});void 0');
+  await drag('Cancel',[]);
+  await page.waitForFunction(()=>window.cancelSeen,null,{polling:15,timeout:2000});
+  await tick();await ok('!stickV.on&&!stickV.dx&&!P.moving&&!ptrs.size')
  }
  await ok('!blocked(P.x,P.y,G.scene)');
  await page.keyboard.down('ArrowUp');await tick(18);await page.keyboard.up('ArrowUp');await tick();
  await ok('G.scene.near===G.scene.ints[0]');
- if(mobile)await ok('document.querySelector("[data-role=atender]")!==null');
+ if(mobile)await ok('document.querySelector("[data-role=pegar]")!==null');
  await use('atk');await tick(49);await ok('!!CINE&&dlg.on&&dlg.i===dlg.full.length');
  await tap('#sub');await page.waitForTimeout(80);await tick(85);
  await ok('!CINE&&dlg.who==="haru"&&!$("sub").hidden');
@@ -94,6 +102,15 @@ async function run(browser,width,height,mobile=true){
  await read('closeDlg();G.cut=false;trainExecutor(4);P.ten=100');await tick(20);
  await use('pulse');await ok('G.scene.phase===4&&!!G.scene.sphere&&P.skillCd>0&&P.ten<50');
  if(mobile)await ok('!!document.querySelector("[data-role=esfera].charging")');
+ await read('trainExecutor(3);render()');
+ await tick(20);
+ await ok('G.bossBar().n.includes(TOUCH?"REBATA COM GOLPE":"REBATA COM Z")');
+ await read('G.scene.hz=[{k:"slam",t:12,tele:50,defl:2}]');
+ await ok('G.bossBar().n.startsWith("GARRA 2/3")');
+ await read('trainExecutor(4);G.scene.opening=88;P.ten=49;P.skillCd=0');
+ await ok('G.bossBar().n.includes("RECUPERE TENSÃO")');
+ await read('P.ten=50');
+ await ok('G.bossBar().n.includes("ESFERA · 50 TV")');
  assert.deepEqual(errors,[]);await page.close();
  console.log(width+'×'+height+' · passagem, controles, ligação, escolhas, risco e Esfera OK')
 }

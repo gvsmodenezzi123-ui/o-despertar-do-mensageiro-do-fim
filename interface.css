@@ -131,7 +131,7 @@
 #ui.climax #hud #lten{color:#decdff}
 #ui #bossbar{width:min(52vw,560px)}
 #ui #bbn{
- display:block;padding:3px 10px;background:linear-gradient(90deg,transparent,#120b1bdb 10% 90%,transparent);
+ display:block;white-space:pre-line;padding:3px 10px;background:linear-gradient(90deg,transparent,#120b1bdb 10% 90%,transparent);
  font:clamp(7px,calc(2.8 * var(--s)),11px)/1.3 "Press Start 2P",monospace;
  color:#ffe6b0;text-shadow:0 2px 1px #060715
 }
@@ -273,3 +273,18 @@
  #ui #tut p{font-size:16px}
  #ui #goFight{margin-top:7px!important}
 }
+
+/* Sinais contextuais nos desafios que tomam o lugar da luta. */
+#caps.glass:is(.beat,.catching,.reaching) .keycap b,
+#caps.glass .keycap[data-role=pegar] b {
+ display:block;top:83%;font-size:9px;padding:2px 4px;background:#171126ed;
+ letter-spacing:.04em
+}
+#caps.beat .keycap.ready::after,#caps.catching .keycap.ready::after{
+ box-shadow:0 0 0 2px #baffdf,0 0 14px #59efc0bb
+}
+#caps.reaching .keycap.charging .tempo{stroke:#95ffdb;stroke-width:4;opacity:1}
+#caps.reaching .keycap.charging::before{background:#241942}
+#caps.reaching .keycap.down .glifo{color:var(--ac)}
+#ui:not(.reduced) #sub:not(.narr,[hidden]) #spc{animation:entrada-retrato .18s ease-out}
+@keyframes entrada-retrato{from{opacity:.5;translate:-3px 2px}to{opacity:1;translate:0 0}}

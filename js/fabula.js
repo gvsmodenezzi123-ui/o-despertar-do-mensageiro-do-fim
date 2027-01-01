@@ -221,7 +221,7 @@ const Fabula=(()=>{
   else if(i===25||i===27){rain(g,t,154,0,155,128,53);light(g,781,68,114,'#ff853e',blink)}
   else if(i===26||i===30){
    const x=i===26?406:425,y=i===26?293:338;
-   for(const start of [55,79]){
+   if(i===30)for(const start of [55,79]){
     const v=unit((f-start)/37);
     if(v>0&&v<1){ring(g,x,y,v*103,'#ffdaa2',1-v,2);light(g,x,y,111,'#ff8e2d',1-v)}
    }
@@ -254,6 +254,91 @@ const Fabula=(()=>{
   }
   g.restore()
  }
+ // O mesmo detalhe da estante aparece duas vezes. Em ambos os planos,
+ // f=0 e f=24 são os quadros em que os nós dos dedos encostam na madeira.
+ let insert;
+ function knocks(g,w,h,f,morning=false){
+  const cn=insert||(insert=document.createElement('canvas'));
+  const width=Math.max(190,R(182*w/h));
+  if(cn.width!==width){cn.width=width;cn.height=182}
+  const c=cn.getContext('2d'),x=R(width*.435);
+  const hit=RM?0:Math.min(1,Math.abs(f)/6,Math.abs(f-24)/6);
+  const lean=ease(hit),open=RM?0:unit((-f-10)/18)+unit((f-36)/27);
+  const color=(a,b)=>morning?b:a;
+  const r=(a,b,d,e,col)=>rect(c,a,b,d,e,col);
+  c.save();c.translate(x,0);
+  const wall=c.createLinearGradient(-65,174,45,5);
+  [color('#341f32','#24203b'),color('#884036','#695064'),color('#d08148','#aa847e')].forEach((col,i)=>wall.addColorStop(.5*i,col));
+  r(-x,0,width,182,wall);
+  for(let i=-2;i<=3;i++){
+   const u=i*61-32;
+   r(u,0,3,182,'#240f264d');r(u+3,0,1,182,'#ffdda744');
+   for(let j=0;j<34;j++){
+    const y=R(frac(j*.786+i*.348)*223)-37;
+    r(u+4+R(54*frac(j*.3328+i*.78)),y,1+j%2,4+j%31,j%3?'#4a121717':'#ffd29d1c')
+   }
+  }
+  for(let i=0;i<3;i++){
+   const y=13+i*45;
+   polygon(c,color('#ffc35d24','#b8c9ff39'),[-x,y+44],[width,y-66],[width,y-37],[-x,y+73])
+  }
+  for(let i=0;i<2;i++){
+   const a=5*i-3,b=68+8*i;
+   r(a,b+2,5,2,'#ffd194');r(a-2,b,6,3,'#592634');r(a,b-1,3,2,'#703530')
+  }
+  // Livros em primeiro plano, com a lombada vermelha do conto.
+  r(-x,0,x-68,182,'#201127');r(-x,8,x-62,96,'#140e20');
+  for(let i=0;i<7;i++){
+   const u=-77-i*14,y=23+R(6*cos(i*2));
+   r(u,y,12,77,['#442038','#3f3048','#823233','#16243b'][i%4]);
+   r(u,y,10,2,'#ffc49b62');r(u+9,y,2,77,'#1b0b235e');
+   for(let j of [8,12,55])r(u,y+j,11,1,i===2?'#ecae62':'#e9887254');
+   if(i===2)star(c,u+5,y+30,4,'#fac97c')
+  }
+  r(-x,90,x-53,92,'#29152b');r(-x,90,x-53,3,'#cd8058');r(-x,93,x-53,9,'#623041');
+  r(-61,0,6,90,'#522538');r(-55,0,1,90,'#e38c54');
+  const dx=R(20*lean+35*open),dy=R(5*lean+40*open);
+  c.save();c.translate(dx-4,dy+6+dx*.48);c.globalAlpha=.46-lean*.16;
+  polygon(c,'#250d29',[-1,68],[14,53],[58,65],[136,113],[148,154],[51,117],[16,114],[-2,85]);
+  c.restore();
+  if(!RM)for(const a of [0,24]){
+   const u=unit((f-a)/20);
+   if(u>0&&u<1){ring(c,2,72,5+u*31,'#ffcc79',.7*(1-u),1);light(c,0,72,56,'#ffb44f',.67*(1-u))}
+  }
+  c.translate(dx,dy);c.rotate(.12*lean+.29*open);
+  // O polegar fica dobrado sobre o indicador.
+  const ink='#351629',dark='#883a37',mid=color('#d36540','#c36a5a'),skin=color('#f69656','#ee9c77'),edge=color('#ffdd8c','#ffdeae');
+  function fill(col,...p){polygon(c,col,...p)}
+  fill(ink,[-3,72],[-2,64],[4,57],[25,49],[40,51],[57,61],[76,82],[182,126],[195,198],[51,122],[24,117],[9,108],[6,101],[3,96],[3,89],[-1,83],[1,76]);
+  fill(dark,[0,72],[0,65],[5,59],[26,51],[42,54],[57,64],[76,84],[123,108],[100,137],[54,117],[28,115],[14,107],[9,98],[5,95],[6,88],[1,82],[3,75]);
+  fill(mid,[1,72],[1,64],[6,59],[28,51],[43,54],[56,64],[74,83],[94,91],[78,121],[51,112],[35,110],[26,105],[19,93],[19,76]);
+  fill(skin,[1,68],[4,61],[8,59],[29,52],[42,55],[53,62],[73,85],[86,89],[79,110],[59,103],[50,94],[45,76],[31,69],[17,68]);
+  fill(edge,[1,68],[1,64],[5,59],[26,51],[39,52],[48,57],[30,55],[14,59],[6,63]);
+  for(let i=0;i<3;i++){
+   c.save();c.translate([1,4,10][i],75+i*12);c.rotate(.035+i*.08);
+   fill(ink,[-1,1],[2,-3],[21,-5],[32,-2],[34,5],[30,10],[8,13],[1,9]);
+   fill(mid,[1,1],[4,-2],[22,-3],[30,-1],[32,4],[28,8],[8,11],[2,8]);
+   fill(skin,[1,1],[4,-2],[16,-2],[10,5],[3,7]);r(2,0,3,2,edge);
+   fill(dark,[22,1],[29,0],[31,4],[26,7],[18,7]);
+   c.restore()
+  }
+  fill(dark,[46,74],[34,88],[21,89],[15,84],[16,78],[31,65],[36,61]);
+  fill(ink,[45,75],[34,85],[21,87],[15,83],[16,76],[30,64],[36,62]);
+  fill(mid,[48,72],[33,83],[22,85],[17,81],[18,77],[33,64],[42,62]);
+  fill(skin,[51,70],[34,79],[23,81],[19,78],[33,65],[43,61]);
+  fill('#ffd29d',[19,78],[25,73],[31,78],[26,82],[21,82]);line(c,36,70,40,73,dark,1);
+  line(c,49,87,55,89,dark,1);line(c,57,105,63,103,dark,1);
+  fill(ink,[62,124],[69,97],[80,81],[95,88],[98,92],[width,129],[width,205],[125,200]);
+  fill('#332844',[65,123],[72,99],[81,84],[95,90],[94,95],[width,132],[width,205],[131,201]);
+  fill('#574163',[82,85],[94,90],[82,106],[73,120],[72,104]);
+  for(let i=0;i<4;i++)line(c,82+i*3,86+i*1.5,67+i*3,122+i,'#211d3e',1);
+  fill('#655075',[97,94],[163,123],[118,116],[98,111],[85,117]);
+  line(c,81,84,94,90,'#ffc487',2);line(c,98,94,153,118,'#c18283',2);
+  c.restore();
+  if(!RM)dust(c,(f+45)/82,'#ffcd78',48,-.52);
+  const span=Math.min(width,182*w/h);
+  g.save();g.imageSmoothingEnabled=false;g.drawImage(cn,(width-span)*.435,0,span,182,0,0,w,h);g.restore()
+ }
  function draw(box,im,s,frame){
   const {g,w,h,vertical}=box,{i,len,u,v}=s,reduce=RM;
   const f=reduce?54:frame,t=f/60,q=ease(unit(f/len));
@@ -275,6 +360,10 @@ const Fabula=(()=>{
   g.save();g.beginPath();g.rect(0,top,w,band);g.clip();
   g.drawImage(im,sx,sy,sw-6,sh-6,x,y,dw,dh);
   g.translate(x,y);g.scale(dw/832,dh/468);scene(g,s,t,f);g.restore();
+  if(i===26&&frame>74&&frame<174){
+   g.save();g.globalAlpha=reduce?1:ease(unit(Math.min(frame-74,174-frame)/11));
+   g.translate(0,top);knocks(g,w,band,frame-105);g.restore()
+  }
   const shade=g.createLinearGradient(0,top,0,top+band);
   for(const [p,c]of vertical?[[0,'#0b081b'],[.14,'#0b081b00'],[.69,'#0b081b00'],[1,'#0b081b']]:
    [[0,'#0704134d'],[.22,'#09061100'],[.54,'#09071600'],[.78,'#0b081b9a'],[.94,'#0b081be8'],[1,'#0b081b']])shade.addColorStop(p,c);
@@ -282,5 +371,5 @@ const Fabula=(()=>{
   if(vertical)dust(g,f/115,'#ffefae',26,-.47);
   if(page&&f<29)leaf(g,w,h,f/29)
  }
- return {draw}
+ return {draw,knocks}
 })();

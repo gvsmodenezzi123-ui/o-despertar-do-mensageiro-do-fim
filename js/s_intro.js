@@ -250,10 +250,12 @@ SCN.apt={enter(a){resetPlayerFlags();apartmentLayout.call(this);
  async usePhone(){await Manha.phone(this.st);this.setObj()},
  async shelf(){
   P.face='u';await narr('Atrás do livro de contos, duas marcas na parede. Bem na altura de uma criança.');
+  cine((t,w,h)=>Fabula.knocks(ctx,w,h,t-23,true),{z:1,fade:10});await wait(23);
   for(let i=0;i<2;i++){
    P.pose='reach';Contos.knock();this.echo={x:98+i*5,y:63,t:G.t};
    await wait(9);P.pose=null;await wait(15)
   }
+  await wait(5);await cineEnd(12);
   await say('hakkai','— Eu ainda lembro do ritmo.','half');gotPage(0)
  },
  async mirror(){

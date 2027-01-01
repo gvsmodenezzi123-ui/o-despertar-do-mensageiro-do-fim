@@ -276,7 +276,8 @@ const MeiryoDay=(()=>{
   for(let i=0;i<48;i++){sc.flick=RM?0:+(i<8||i>27);await wait(1)}
   sc.flick=1;A.noise(.1,.08,700);
   await say('teacher:PROF. MORI',message);
-  if(s.radio)await say('hakkai','— Era ela. Palavra por palavra.','worry')
+  if(s.radio)await say('hakkai','— Era ela. Palavra por palavra.','worry');
+  else if(s.heardMori)await say('hakkai','— Essa voz… Eu ouvi a professora na rua. Antes de chegar aqui.','worry')
  }
  async function split(sc){
   const s=shibuya(),a=sc.haru,b=sc.kuro;

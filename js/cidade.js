@@ -129,7 +129,7 @@ const Cidade=(()=>{
   Vida.setup(sc,paths)
  }
  function talk(sc,label,action){
-  hint((TOUCH?'Ação':'Z')+' · '+label);
+  hint(label?(TOUCH?'Ação':'Z')+' · '+label:'');
   if(inp.p('atk')){inp.eat('atk');action()}
  }
  function civilian(sc){
@@ -202,6 +202,30 @@ const Cidade=(()=>{
  function atDoor(sc){
   return sc.doors.find(d=>abs(P.x-d.x)<=22&&P.y>=d.y-8&&P.y<d.y+25&&Passos.clear(sc,P.x,P.y,d.x,d.y))
  }
+ // Na primeira rua, o celular capta um trecho da voz da professora.
+ // A escuta não abre um diálogo nem conclui o enigma dos três rádios.
+ function tune(sc){
+  if(sc.signal>0){sc.signal--;return}
+  if(!sc.listen||!P.moving||dist(P.x,P.y,231,290)<115||sc.shot||Casos.busy()||Missoes.state().ticks)return;
+  sc.listen=false;
+  const s=shibuya();
+  if(s.radio||s.heardMori||s.metPair)return;
+  sc.signal=177;s.heardMori=true;sfx.static();Missoes.save()
+ }
+ function frequency(sc){
+  if(!sc.signal||G.menu||G.cut||dlg.on||sc.shot)return;
+  const t=177-sc.signal,frame=RM?12:t,x=R(VIEW.w/2),y=R(VIEW.h*.24);
+  const {px}=LUZ;
+  ctx.save();viewBegin();ctx.globalAlpha=RM?1:clamp(Math.min(t,sc.signal)/12,0,1);
+  px(x-65,y,130,25,'#12132aeb');px(x-65,y,2,25,'#91f6df');
+  for(let j=0;j<11;j++){
+   const v=R(1+5*Math.abs(sin(j*.4)*cos(j*2.7+frame*.21)));
+   px(x-58+j*2,y+12-v,1,v*2,'#91f6df')
+  }
+  text('08:30  ·  '+(sc.signal<36?'SEM SINAL':'MEIRYO'),x+13,y+5,'#aeffee',1,'c');
+  text('...afastem as carteiras...',x+13,y+15,'#fff2cf',1,'c');
+  ctx.restore()
+ }
  SCN.cidade={
   enter({first,spot,door,x,y,target,room}){
    if(first||!this.bg){
@@ -211,6 +235,9 @@ const Cidade=(()=>{
    }
    const at=door?[door.x,door.land]:spot==='rio'?[1224,1394]:spot==='fonte'?[1401,427]:spot==='lago'?[1690,993]:spot==='ponte'?[470,1620]:[231,290];
    place(this,x??at[0],y??at[1],1);
+   this.leavingHome=first&&!door&&!spot&&dist(P.x,P.y,231,290)<3;
+   const s=shibuya();
+   this.signal=0;this.listen=s.openCity&&!s.heardMori&&!s.metPair&&!s.radio&&dist(P.x,P.y,231,290)<115;
    if(first&&target!==null&&shibuya().openCity)this.target=this.points.find(p=>p.id===(target||shibuya().destination||'school'))||null;
    if(!room)Missoes.save();
    if(door){sfx.door();this.route=null}
@@ -224,13 +251,15 @@ const Cidade=(()=>{
    Missoes.tick(this);CidadeLuz.tick();
    this.speedMul=(inp.h('dash')?1.92:1.21)*(onStairs(this)?.72:1);
    updPlayer(this);Vida.tick(this);Casos.follow(this);guide(this);camFollow(this,P.x,P.y-17,.22);
+   tune(this);
    const d=atDoor(this),mission=Missoes.near(this),job=Casos.near(this,Missoes.jobs());
+   if(this.leavingHome&&(d?.id!=='apt'||P.face==='u'))this.leavingHome=false;
    obj(Casos.busy()||Missoes.state().ticks?'':this.target?'› '+this.target.name:district(P.x,P.y));
    if(mission)return talk(this,Missoes.pins()[mission.id][1],()=>Missoes.act(this,mission.id));
    if(job)return talk(this,job.title,()=>Casos.act(this,job));
    if(Passagens.near(this,talk))return;
    if(!d)return civilian(this);
-   talk(this,d.name,()=>{
+   talk(this,this.leavingHome?'':d.name,()=>{
     if(shibuya().openCity&&d.id==='school'){
      if(Casos.busy())Casos.release(this);
      if(Missoes.state().ticks)Missoes.postpone(this);
@@ -245,7 +274,7 @@ const Cidade=(()=>{
   draw(){
    worldBegin();ctx.drawImage(this.bg,0,0);CidadeLuz.ground(this);
    CidadeAgua.surface(this,false);CidadeAgua.surface(this,true);
-   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs());Passagens.draw(this)
+   trail(this);sortDraw(this.actors,this.cityProps);air(this);drawPts();CidadeLuz.finish(this);Vida.bubble(this);Missoes.draw(this);Casos.draw(this,Missoes.jobs());Passagens.draw(this);frequency(this)
   }
  }
  // A ligação abre o mesmo mapa usado na rua e nos interiores.

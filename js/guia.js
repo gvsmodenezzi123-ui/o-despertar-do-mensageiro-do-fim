@@ -187,6 +187,7 @@ const Guia=(()=>{
    if(s.casos.seam)add('Costura de domingo','O alfaiate de Belt repetiu o ponto do casaco do meu tio.');
    if(s.casos.pouch)add('Bolsa do cais','Ainda tem sal de Shibuya no mosquetão.')
   }
+  if(s.phoneBack)for(const [i,news] of Rescaldo.bulletins(s).entries())add('Rádio de Shibuya · '+(i+1),news);
   if(s.drill)add('O sinal da turma','O primeiro ano ensaiou a saída com Lúcios e Shin.');
   if(s.circuit)add('Bateria de emergência',s.circuit==='lamp'?'Jinichi ligou a faixa de luz da Ala B.':'Jinichi alimentou os alto-falantes.');
   if(s.helped2B)add('A última carteira','Shin tirou uma colega dos escombros da 2-B.');

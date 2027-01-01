@@ -195,5 +195,17 @@ const Fenda=(()=>{
   sfx.snap();shake(2,8,1,0);sc.fenda=null;
   await wait(22);await zoomReset(12)
  }
- return {open,finish,draw,lights,traveller,x:X,y:Y}
+ // A luz das duas margens encontra o piso, dentro do raio de travessia.
+ function guide(){
+  const t=RM?0:G.t*.043,alpha=RM?.75:.71+.18*cos(t);
+  ctx.save();ctx.translate(X,Y);ctx.scale(1,.43);ctx.globalCompositeOperation='lighter';
+  glow(0,0,29,'#66e3d9',alpha*.7);
+  for(let i=0;i<3;i++){
+   const u=RM?i/3:(t*.23+i/3)%1;
+   ctx.beginPath();ctx.ellipse(0,0,6+u*17,6+u*17,0,0,2*PI);
+   ctx.strokeStyle='#abffee';ctx.globalAlpha=(1-u)*alpha;ctx.lineWidth=1.7;ctx.stroke()
+  }
+  ctx.restore()
+ }
+ return {open,finish,draw,guide,lights,traveller,x:X,y:Y}
 })();

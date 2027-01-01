@@ -301,16 +301,19 @@ const Rescaldo=(()=>{
   }
   ctx.restore();vign(w,h,.64,'24,7,32')
  }
- function radio(s){
-  if(s.bairro?.power===31)return 'As sirenes voltaram a tempo. O último grupo já saiu do túnel.';
-  if(s.casos?.channel==='school')return 'Aqui é a Chie. Recebemos o chamado do Meiryo. As equipes estão a caminho.';
-  if(s.casos?.channel==='all')return 'Aqui é a Chie. O bairro recebeu o aviso. A ponte está livre para pedestres.';
-  if(s.casos?.boat===4)return 'Daigo concluiu a travessia. Dezoito pessoas em segurança.';
-  if(s.casos?.bus===4)return 'Para a família do Hibiki. Ele está a salvo na '+(s.casos.shelter==='inn'?'pensão.':'estação.');
-  if(s.casos?.pond===4)return 'A pressão voltou. Os aspersores estão funcionando no Meiryo.';
-  if(s.bairro?.leg===4)return 'A irmã da Mio chegou ao abrigo. Estamos chamando as famílias.';
-  return 'A rua da estação cedeu. Quem ainda estiver na margem norte deve seguir pela ponte.'
+ function bulletins(s){
+  const notices=[];
+  if(s.bairro?.power===31)notices.push('As sirenes voltaram a tempo. O último grupo já saiu do túnel.');
+  if(s.casos?.channel==='school')notices.push('Aqui é a Chie. Recebemos o chamado do Meiryo. As equipes estão a caminho.');
+  if(s.casos?.channel==='all')notices.push('Aqui é a Chie. O bairro recebeu o aviso. A ponte está livre para pedestres.');
+  if(s.casos?.boat===4)notices.push('Daigo concluiu a travessia. Dezoito pessoas em segurança.');
+  if(s.casos?.bus===4)notices.push('Para a família do Hibiki. Ele está a salvo na '+(s.casos.shelter==='inn'?'pensão.':'estação.'));
+  if(s.casos?.pond===4)notices.push('A pressão voltou. Os aspersores estão funcionando no Meiryo.');
+  if(s.bairro?.leg===4)notices.push('A irmã da Mio chegou ao abrigo. Estamos chamando as famílias.');
+  if(!notices.length)notices.push('A rua da estação cedeu. Quem ainda estiver na margem norte deve seguir pela ponte.');
+  return notices
  }
+ function radio(s){return bulletins(s)[0]}
  async function shock(){
   if(!loaded())await skyline();
   cine((t,w,h)=>scene(t,w,h,false),{z:1,fade:6});
@@ -330,5 +333,5 @@ const Rescaldo=(()=>{
   }
   await wait(56);await cineEnd(18);sc.vista=false;G.hud=hud
  }
- return {prepare,shock,panorama,radio}
+ return {prepare,shock,panorama,radio,bulletins}
 })();

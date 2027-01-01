@@ -12,7 +12,7 @@ const Comandos=(()=>{
   esfera:['ESFERA','#93ffff','M47 32A15 15 0 1 1 17 32A15 15 0 1 1 47 32 M23 34Q24 21 37 23Q28 25 23 34 M8 30Q10 11 31 8L24 13Q14 18 12 28Z M56 34Q54 53 33 56L40 51Q50 46 52 36Z'],
   gelo:['GELO','#b0f5ff','M29 10H35V24L46 17 50 23 37 32 50 40 46 46 35 39V54H29V39L17 46 13 40 26 32 13 23 17 17 29 24Z'],
   sair:['SAIR','#ffd39d','M13 32L30 15 35 20 26 28H51V36H26L35 44 30 49Z'],
-  atender:['ATENDER','#a1ffcb','M13 18L22 12 30 24 24 30Q27 37 34 40L40 34 52 42 46 51Q35 54 22 42T13 18Z'],
+  pegar:['PEGAR','#a1ffcb','M13 18L22 12 30 24 24 30Q27 37 34 40L40 34 52 42 46 51Q35 54 22 42T13 18Z'],
   porta:['SAIR','#ffdf93','M13 13L34 9V55L13 51Z M25 32L28 35 31 32 28 29Z M37 14H49V27H44V19H37Z M37 30H46V25L55 33 46 41V36H37Z'],
   ler:['AVANÇAR','#ffe7aa','M17 17L36 32 17 47Z M38 17L55 32 38 47Z']
  };
@@ -46,7 +46,7 @@ const Comandos=(()=>{
   const sc=G.scene;
   if(dlg.on)return 'ler';
   if(G.name==='apt'&&!G.cut&&sc.near){
-   if(!sc.st.phone&&sc.near===sc.ints[0])return 'atender';
+   if(!sc.st.phone&&sc.near===sc.ints[0])return 'pegar';
    if(sc.st.phone&&sc.near===sc.ints[0])return 'mapa';
    if(sc.near.keep&&sc.st.uni)return 'porta'
   }
@@ -63,6 +63,9 @@ const Comandos=(()=>{
  // O arco mostra a recarga real. Antes do primeiro lançamento mostra
  // a fração do custo que já está disponível, inclusive na fase da Esfera.
  function charge(id){
+  if(voteActive())return 1;
+  if(id==='acao'&&G.name==='epi'&&WP?.progress!=null)return WP.progress||1;
+  if(id==='golpe'&&G.name==='yard'&&G.scene.haru?.down)return G.scene.haru.lift||1;
   const l=G.name==='a3kaiser'?G.scene.l:null;
   if(id==='esquiva')return l?1-l.cd/43:1-P.dashCd/(c1Gear()==='shoes'?18:24);
   if(id==='guarda'&&P.strain&&!l)return 1-P.strain/100;
@@ -93,7 +96,10 @@ const Comandos=(()=>{
   const sc=G.scene,player=G.name==='a3kaiser'?sc.l:P,st=CTRL.stick;
   const mode=G.name+(sc.combat?'!':'')+(dlg.on?'d':'')+(G.closeView?'m':'');
   if(mode!==prior){prior=mode;changed=G.t}
-  const fixed=dlg.on||G.scene?.tie||Casos.measuring||sc.drill||cityView(G.name)&&sc.shot;
+  const fixed=!stickActive(),vote=voteActive(),hand=G.name==='epi'&&!!WP;
+  $('caps').classList.toggle('beat',vote);
+  $('caps').classList.toggle('reaching',hand);
+  $('caps').classList.toggle('catching',!!sc.paper);
   if(pad.hidden!==!!fixed)pad.hidden=!!fixed;
   if(!fixed){
    const x=st.cx+stickV.dx,y=st.cy+stickV.dy;
@@ -118,7 +124,9 @@ const Comandos=(()=>{
    }
    const charged=id==='golpe'&&P.chg>=30;
    if(q.charged!==charged){q.charged=charged;el.classList.toggle('charged',charged)}
-   const ready=id==='atender'||id==='porta'||b.a==='atk'&&!!sc.near&&!dlg.on&&!G.cut;
+   const ready=vote?sc.voto.win&&!sc.voto.pressed:sc.paper?sc.paper.ready:
+    hand||id==='pegar'||id==='porta'||b.a==='atk'&&!!sc.near&&!dlg.on&&!G.cut||
+    id==='esfera'&&!!sc.opening&&f>=100||id==='golpe'&&WP?.act==='atk';
    if(q.ready!==ready){q.ready=ready;el.classList.toggle('ready',ready)}
    opacity(el,b.x,b.y,b.r,held,player)
   }
@@ -138,5 +146,24 @@ const Comandos=(()=>{
   }).join('');
   $('goFight').textContent=TOUCH?'Continuar':'Continuar  ·  Z'
  }
- return {layout,paint,lesson}
+ // Mesmo desenho no cenário e sob o polegar. Um Path2D por símbolo.
+ const paths=new Map();
+ function symbol(id){
+  const [,color,path]=icons[id];
+  // Na grade de 11 pixels, preserve as quatro pontas e o centro vazado.
+  if(id==='acao'){
+   ctx.save();ctx.fillStyle=color;
+   for(let i=-5;i<=5;i++){
+    const r=[5,3,2,1,0,0][Math.abs(i)];
+    ctx.fillRect(-r,i,r*2+1,1)
+   }
+   ctx.fillStyle='#302038';ctx.fillRect(-1,0,3,1);ctx.fillRect(0,-1,1,3);
+   ctx.fillStyle=color;ctx.fillRect(4,-5,1,3);ctx.fillRect(3,-4,3,1);
+   ctx.restore();return
+  }
+  if(!paths.has(id))paths.set(id,new Path2D(path));
+  ctx.save();ctx.scale(.204,.204);ctx.translate(-32,-32);
+  ctx.fillStyle=color;ctx.fill(paths.get(id),'evenodd');ctx.restore()
+ }
+ return {layout,paint,lesson,symbol}
 })();
