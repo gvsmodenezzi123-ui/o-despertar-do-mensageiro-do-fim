@@ -7,6 +7,7 @@ const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function go(name,arg){
  if(typeof document!=='undefined')document.title='O Despertar do Mensageiro do Fim'+(/^(belt|c2)/.test(name)?' — Capítulo 2':name.startsWith('a3')?' — Aetheria':'');
  Transicao.enter(name,arg);
+ if(G.name==='c2room'&&G.scene?.wild&&(name!=='c2room'||arg?.id!==G.scene.id))TerrenoPsico.release(G.scene.R);
  if(G.name==='corridor')A.stop('tinnitus');
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
  setZone(name,arg);
@@ -89,7 +90,7 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
- if(['psico','ecos','quimera','belt','cacada','corrente'].includes(training))return BeltWorld.practice(training);
+ if(['psico','galerias','mata','furnas','ecos','quimera','belt','cacada','corrente'].includes(training))return BeltWorld.practice(training);
  if(['etapa3','amigos','cinzas','portao','etapa2','dragao','despertar','desfecho','janela','fenda'].includes(training)){
   G.skipTraining=true;
   const launch=where=>{

@@ -29,6 +29,7 @@ function progView(){const pr=G.prog||newProg(),col=pr.col||{pages:[],mem:[]},max
  return{lv:pr.lv,xp:pr.xp,next:max?null:nx,xpK:max?1:(pr.xp-pv)/Math.max(1,nx-pv),pages:col.pages.length,pagesT:PAGES.length,mem:col.mem.length,memT:MEMS.length,saved:pr.saved||0,savedT:SAVED_T,awake:!!(pr.vow||pr.c1done)||!!(P&&(P.eyesV||P.necro))||!!(G.stats&&G.stats.voto)}}
 function hpBase(){return 100+((G.prog&&G.prog.lv)||1)*9-9}
 function areaLevel(sc){
+ if(G.name==='c2room'&&sc?.wild)return sc.wild.level;
  if(G.name==='a3malik'||G.name==='a3dune'||G.name==='a3zaman')return 28;
  if(G.name?.startsWith('a3'))return sc?.id==='d1'?20:sc?.id==='bacia'?22:25;
  if(['c2hall','c2reactor'].includes(G.name))return 20;

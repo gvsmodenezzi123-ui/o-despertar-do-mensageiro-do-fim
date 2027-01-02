@@ -31,16 +31,79 @@ if(typeof G==='undefined'){
   check(G.scene.rising&&stickActive(),'Levantar');held.right=true;await ticks(19);held.right=false;await ticks(130,true);
   check(!G.cut&&!P.lie,'Acordar');render();await key('pulse');check(G.menu?.atlas,'Mapa da gruta');click('Voltar');
   at(404,158);held.up=true;await ticks(32);held.up=false;await ticks(259,true);
-  check(G.name==='c2room'&&G.scene.id==='t1'&&!G.cut,'Primeira saída');
-  await enter({x:110,y:104});check(G.name==='c2cave'&&!blocked(P.x,P.y,G.scene),'Volta');
+  check(G.name==='c2room'&&G.scene.id==='galerias'&&!G.cut,'Primeira saída');
+  at(1480,36);held.up=true;await ticks(46);held.up=false;await ticks(285,true);
+  check(G.scene.id==='t1'&&!G.cut&&G.prog.seen.ledge,'Desabamento');
+  await enter({x:110,y:104});
+  check(G.scene.id==='galerias','Entrada norte da galeria');
+  at(424,1409);held.down=true;await ticks(52);held.down=false;
+  check(G.name==='c2cave'&&!blocked(P.x,P.y,G.scene),'Volta');
   held.up=true;await ticks(70);held.up=false;await ticks(25);
   check(G.name==='c2room'&&!G.cut&&!P.lie,'Segunda saída');
-  for(const [from,x,y,d,to]of [['t2',316,37,'up','ninho'],['ninho',240,235,'down','t2'],['t4',440,38,'up','fonte'],['fonte',210,228,'down','t4']]){
+  G.prog.seen.serpes=1;
+  for(const [from,x,y,d,to]of [
+   ['t1',535,184,'right','mata'],['mata',37,912,'left','t1'],
+   ['mata',2324,422,'right','t2'],['t2',28,186,'left','mata'],
+   ['t3',692,140,'right','furnas'],['furnas',38,1116,'left','t3'],
+   ['furnas',2082,442,'right','t4'],['t4',29,190,'left','furnas'],
+   ['t2',316,37,'up','ninho'],['ninho',240,235,'down','t2'],['t4',440,38,'up','fonte'],['fonte',210,228,'down','t4']]){
    go('c2room',{id:from,at:[x,y]});await ticks(16);
    held[d]=true;await ticks(80,false,()=>G.scene.id===to);held[d]=false;await ticks(15);
    check(G.scene.id===to&&!blocked(P.x,P.y,G.scene),'Ligação '+from+' / '+to)
   }
   console.log('Gruta, retorno, ninho e fonte OK');
+  const fauna=new Set();
+  for(const [id,d] of Object.entries(Regioes)){
+   go('c2room',{id});const a=G.scene;await ticks(47);render();
+   check(a.wild&&a.route.length,'Rota principal de '+id);
+   for(const p of [...a.places,...a.en]){
+    const route=a.nav.route(p,P);
+    check(!blocked(p.x,p.y,a)&&route.length,'Acesso a '+[p.id||p.k,p.x,p.y,id]);
+    let last=p;
+    for(const q of route){check(Passos.clear(a,last.x,last.y,q.x,q.y),'Atalho inválido em '+id);last=q}
+   }
+   for(const tree of a.R.grove.cityProps)check(!TerrenoPsico.liquid(d,tree.x,tree.y,.24*tree.sw),'Raiz sobre a água em '+id);
+   for(const [x,y]of d.ponds)check(blocked(x,y,a),'Poça em '+id);
+   if(d.river){
+    const x=d.river[0];
+    for(const y of d.river.slice(1)){
+     check(Passos.clear(a,x-104,y,x+104,y),'Travessia em '+id+' / '+y);
+     check(blocked(x,y-43,a)&&blocked(x,y+43,a),'Leito em '+id)
+    }
+   }
+   BeltWorld.map();check(G.menu?.atlas,'Atlas de '+id);click('Próximo');click('Traçar rota');
+   check(a.track?.id==='back','Marcador de retorno em '+id);
+   const point=k=>a.places.find(q=>q.id===k);
+   const use=async k=>{const p=point(k);at(p.x,p.y);await ticks(2);check(a.near?.id===k,'Interação '+k);await key('atk');await ticks(16)};
+   P.hp=P.hpMax-12;await use('well');check(P.hp===P.hpMax&&G.ck.arg.id===id,'Fonte de '+id);
+   await use('prize');check(!a.loot.prize,'Prêmio fechado');
+   await use('a0');check(!a.loot.a0,'Selo protegido');
+   for(let i=0;i<2;i++){
+    const e=a.wards[i];check(!!e,'Guardião '+i);
+    a.targets().find(t=>t.owner===e).hit(e.hp+1,true);
+    await use('a'+i);check(a.loot['a'+i],'Selo '+i)
+   }
+   await use('prize');await use('c0');
+   check(a.loot.prize&&a.loot.c0&&G.ck.prog.trilhas[id].c0,'Recompensas de '+id);
+   const ck=JSON.parse(JSON.stringify(G.ck));Journey.init(ck);go(ck.name,ck.arg);
+   check(!a.wards.some(Boolean)&&!a.ints.some(it=>it.id==='c0'||it.id==='prize'),'Sem duplicação após retomar');
+   await ticks(32);render();
+   for(const e of a.en){
+    if(fauna.has(e.k))continue;fauna.add(e.k);
+    const T=Fauna.types[e.k];a.casts.length=0;
+    const [u,v]=d.rooms[0];at(u,v);e.x=e.home[0]=u+34;e.y=e.home[1]=v;
+    e.st='idle';e.cd=0;Fauna.ai(a,e);
+    check(e.st==='prep','Aviso de '+e.k);
+    c2Hit(a,e,1,true);check(e.st==='rec','Interromper '+e.k);
+    e.st='idle';e.vx=e.vy=e.cd=0;Fauna.ai(a,e);
+    P.hp=P.hpMax;P.iframe=0;P.guard=false;
+    for(let j=0;j<T.prep+39;j++){Fauna.ai(a,e);Fauna.tick(a);if(j===6||j===T.prep+6)render()}
+    check(P.hp<P.hpMax,'Dano de '+e.k);
+    check(!blocked(e.x,e.y,a),'Recuo de '+e.k)
+   }
+   console.log(d.n+' · conexões, combate, saque, selos e retomada OK')
+  }
+  check(fauna.size===8,'Oito espécies');
   G.prog.c2boss=1;go('c2chain',{});await ticks(510,true);
   check(!G.cut&&controlActive('guard'),'Guarda na corrente');
   P.x=1496;P.y=chY(P.x);held.right=true;await ticks(12);held.right=false;await ticks(460,true);
@@ -84,6 +147,18 @@ if(typeof G==='undefined'){
    check(!blocked(P.x,P.y,sc)&&sc.nav.route(P,BeltWorld.target()).length,'Retomada v2 em '+xy)
   }
   console.log('169 rotas, 4 pontes, 3 escadarias, 20 moradores e retomadas OK');
+  const street=BeltWorld.street(),B=BeltArte;
+  const wet=(x,y)=>street.ponds.some(p=>((x-p.x)/p.rx)**2+((y-p.y)/p.ry)**2<=1)
+   ||y>=577&&y<=1055&&x>=B.west(y)&&x<=B.eastBank(y)
+   ||y>=B.coast(x)&&y<=B.south(x);
+  for(const p of street.grove.cityProps){
+   for(const j of [-1,-.5,0,.5,1])for(const k of [0,.05,.1])
+    check(!wet(p.x+j*.22*p.sw,p.y-k*p.sh),'Raiz de '+p.kind+' em '+p.x+','+p.y)
+  }
+  for(const [x,y,w,h]of street.falls)for(let j=0;j<=w;j++)check(wet(x+j,y+h),'Bica do jardim');
+  const mill=street.props.find(p=>p.kind==='usina');
+  for(const dx of [-81,-40,0])for(let j=-8;j<=8;j++)check(wet(mill.x+dx+j,mill.y+5),'Bica da usina');
+  console.log(street.grove.cityProps.length+' árvores e seis quedas dentro dos limites OK');
   const waterStart=sc.waterTime;
   await ticks(60);
   check(Math.abs(sc.waterTime-waterStart-1)<.001,'Ritmo básico da água');

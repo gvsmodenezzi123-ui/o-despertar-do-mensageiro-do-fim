@@ -5,12 +5,13 @@ const BeltWorld=(()=>{
  const {W,H,TAILOR,TAVERN,ALLEY,CLOCK,PORT,CAIS,FONT,VALVE}=BELT;
  const {rect,oval}=Psico;
  const {abs,round:R,sin,cos}=Math;
- const local=()=>G.name==='belt'||G.name==='c2cave';
+ const local=()=>G.name==='belt'||G.name==='c2cave'||!!G.scene?.wild;
  const X=[661,1440],Y=[520,1150];
  const districts=[['Jardins de Âmbar','Praça do Relógio','Distrito das Forjas'],
   ['Rua dos Alfaiates','Praça das Águas','Rua da Taverna'],
   ['Mercado das Velas','Cais dos Livros','Cais do Leste']];
- const area=()=>G.name==='c2cave'?'Gruta das Runas':districts[+(P.y>Y[0])+(P.y>Y[1])][+(P.x>X[0])+(P.x>X[1])];
+ const area=()=>G.scene?.wild?.n||areaName();
+ const areaName=()=>G.name==='c2cave'?'Gruta das Runas':districts[+(P.y>Y[0])+(P.y>Y[1])][+(P.x>X[0])+(P.x>X[1])];
  const relays=[[169,410,'Estufa'],[1942,437,'Caldeiras'],[1044,1518,'Arquivos']];
  const venues=[
   ['tailor','Alfaiataria',...TAILOR],['alley','Beco dos Potes',...ALLEY],['clock','Relógio',...CLOCK],
@@ -25,6 +26,7 @@ const BeltWorld=(()=>{
  const voidAt=(x,y)=>build().voidAt(x,y);
 
  function target(){
+  if(G.scene?.wild)return G.scene.places[0];
   const p=G.prog,i=p.c2inv||{};
   if(!p.c2outfit)return by('tailor');
   if(!p.c2b2||!p.c2roof)return by('alley');
@@ -45,9 +47,11 @@ const BeltWorld=(()=>{
  function save(at=[P.x,P.y]){saveCk('belt',{v:2,at})}
  function practice(k){
   G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
-  Journey.init();const lv=k==='psico'?6:k==='ecos'?8:10;
+  Journey.init();const lv=Regioes[k]?.level||levelOf(k);
+  function levelOf(k){return k==='psico'?6:k==='ecos'?8:10}
   Object.assign(G.prog,{c1done:1,c2:1,tut:true,lv,xp:XPN[lv-1],coins:55});
   P.hp=P.hpMax=hpBase();P.ten=45;P.weapon=true;
+  if(Regioes[k])return go('c2room',{id:k,at:Regioes[k].from.slice(0,2)});
   if(k==='psico')return startC2();
   if(k==='ecos')return go('c2room',{id:'ecos',at:[60,1060]});
   if(k==='quimera')return go('c2room',{id:'covil',at:[130,190]});
@@ -320,11 +324,13 @@ const BeltWorld=(()=>{
   }
  }
  function points(){
+  if(G.scene.wild)return G.scene.places;
   if(G.name==='c2cave')return [{id:'exit',x:405,y:147,label:'Escadaria'},{id:'camp',x:181,y:314,label:'Acampamento'},{id:'altar',x:681,y:295,label:'Inscrição'}];
   return venues.filter(q=>q.id!=='alley'||G.prog.c2outfit).map(q=>q.id==='cais'&&!G.scene.inf?{...q,label:'Cais do Leste'}:q)
  }
  // Para o atlas e a prévia da pausa existe uma única cópia reduzida do terreno.
  function base(){
+  if(G.scene.wild)return TerrenoPsico.mini(G.scene.R);
   if(G.name==='c2cave')return PsicoAtlas.cave[2];
   if(!cache.mini){
    const [c,g]=mkC(W>>1,H>>1);g.imageSmoothingEnabled=true;g.scale(.5,.5);g.drawImage(cache.bg,0,0);
@@ -334,7 +340,7 @@ const BeltWorld=(()=>{
   return cache.mini
  }
  function atlas(g,x,y,w,h,list,selected,mag=1,labels=false){
-  const sc=G.scene,p=list[selected],city=G.name==='belt';
+  const sc=G.scene,p=list[selected],city=G.name==='belt'||!!sc.wild;
   const sx=w*mag/sc.mapW,sy=h*mag/sc.mapH;
   const l=clamp(w*.5-p.x*sx,w*(1-mag),0),t=clamp(h*.5-p.y*sy,h*(1-mag),0);
   const U=a=>R(x+l+a*sx),V=a=>R(y+t+a*sy);
@@ -351,11 +357,11 @@ const BeltWorld=(()=>{
   const pos=list.map(q=>({x:U(q.x),y:V(q.y)}));
   for(let i=0;i<list.length;i++){
    const q=list[i],a=pos[i].x,b=pos[i].y,main=city?q.id===target().id:!i;
-   const star=['garden','forge','books'].indexOf(q.id),aligned=star>=0&&G.prog.beltStars&(1<<star);
+   const star=['garden','forge','books'].indexOf(q.id),aligned=q.done||star>=0&&G.prog.beltStars&(1<<star);
    const c=i===selected?'#ffe9a0':main?'#ff9646':aligned?'#86c9a0':'#8feae2',s=i===selected?11:8;
    oval(g,a,b,s+3,s+3,'#13142c');oval(g,a,b,s,s,c);oval(g,a,b,s-4,s-4,'#29203b');
    if(labels){
-    const label=(main?'! ':star>=0?aligned?'✓ ':'? ':'')+q.label.toUpperCase();g.font='bold 14px monospace';g.textAlign='center';
+    const label=(main?'! ':aligned?'✓ ':star>=0||sc.wild&&i>1?'? ':'')+q.label.toUpperCase();g.font='bold 14px monospace';g.textAlign='center';
     const ww=R(g.measureText(label).width+12),xx=clamp(a,x+ww/2+1,x+w-ww/2-1),yy=b>y+h-30?b-23:b+23;
     rect(g,xx-ww/2,yy-11,ww,21,'#12142def');g.fillStyle=c;g.fillText(label,xx,yy+5)
    }
@@ -369,14 +375,14 @@ const BeltWorld=(()=>{
  }
  function map(){
   releaseControls();G.paused=true;
-  const sc=G.scene,city=G.name==='belt',list=points(),[cv,g]=mkC(2,2);
+  const sc=G.scene,city=G.name==='belt'||!!sc.wild,list=points(),[cv,g]=mkC(2,2);
   let focus=Math.max(0,list.findIndex(q=>q.id===(sc.track||target()).id)),mag=1,boxes,pins,last;
   const back=()=>{closeMenu();G.paused=false;releaseControls()};
   const zoom=()=>{mag=mag===1?2:1;frame(true)};
   const shift=n=>{focus=(focus+n+list.length)%list.length;frame(true);sfx.menu()};
   const choose=()=>{if(city){sc.track=list[focus].id===target().id?null:list[focus];sc.aim=null}back()};
   const primary=()=>{if(city){sc.track=null;sc.aim=null}back()};
-  const light=city&&(!sc.night||G.practice);
+  const light=G.name==='belt'&&(!sc.night||G.practice);
   function toggleLight(){
    sc.evening=!sc.evening;G.prog.beltDusk=sc.evening;back();save()
   }
@@ -411,10 +417,13 @@ const BeltWorld=(()=>{
    rect(g,0,0,W,H,'#121328');rect(g,11,18,w+10,h+10,'#74566b');rect(g,13,20,w+6,h+6,'#e4bc7a');
    pins=atlas(g,16,23,w,h,list,focus,mag,true);
    const y=wide?42:h+60;
-   print(city?'BELT':'GRUTA DAS RUNAS',x,y,28,'#ffda8c');
-   print(list[focus].label.toUpperCase(),x,y+41,24,'#fffcf0');
+   print(sc.wild?sc.wild.n.toUpperCase():city?'BELT':'GRUTA DAS RUNAS',x,y,sc.wild?22:28,'#ffda8c');
+   print(list[focus].label.toUpperCase(),x,y+41,Math.min(24,Math.floor(445/list[focus].label.length)),'#fffcf0');
    print(city?'Rota dourada  ·  Você em azul':'Você em azul',x,y+76,16,'#95d4d7');
-   if(city){
+   if(sc.wild){
+    const n=+!!sc.loot.a0 + +!!sc.loot.a1;
+    print('Selos '+n+'/2   Baús '+sc.wild.chests.filter((_,i)=>sc.loot['c'+i]).length+'/'+sc.wild.chests.length,x+(wide?0:305),y+106,16,'#ffe3a3')
+   }else if(city){
     const n=relays.filter((_,i)=>G.prog.beltStars&(1<<i)).length;
     print('Astrolábios '+n+'/3',x+(wide?0:305),y+106,16,'#ffe3a3')
    }
@@ -435,7 +444,7 @@ const BeltWorld=(()=>{
   }
   open(city?3:2)
  }
- return {street:build,enter,update,draw,area,local,map,preview,shortcut,practice,spawn,save,ready,target,venues,voidAt}
+ return {street:build,drawPath,enter,update,draw,area,local,map,preview,shortcut,practice,spawn,save,ready,target,venues,voidAt}
 })();
 
 /* A perseguição reaproveita o perfil dos prédios e as calçadas da cidade.

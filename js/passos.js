@@ -104,5 +104,5 @@ const Passos=(()=>{
   const g=a.goal;
   if(toward(G.scene,a,g.x,g.y,g.sp,true)){a.goal=null;a.moving=false;g.r()}
  }
- return {settle,near,toward,step,clear}
+ return {settle,near,toward,step,clear,plan}
 })();
