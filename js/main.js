@@ -399,7 +399,10 @@ window.__G=G;window.__go=go;window.__P=()=>P;window.__D=D;window.__step=step;win
  buildIcons();$('pf').addEventListener('click',()=>openInv());
  POST.setQ(QL,true);texInit();propsInit();buildRoom();buildStreet();buildAlley();buildArena();buildWorld2();dragonInit();carsInit();enemySprites();for(const v of Object.values(ESPR))if(Array.isArray(v))v.forEach(ART.relief);newPlayer();G.stats=newStats();c1UseEnv();prewarm();
  const hot=window.claude&&window.claude.hot;if(hot){try{hot.snapshot(()=>({ck:G.ck}))}catch(e){}}
- const go0=d=>{if(d&&d.ck)G.hotCk=d.ck;go('title');$('boot-sky').hidden=true;requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
+ const go0=async d=>{
+  // Quem entra diretamente em Psico pode chegar antes da decodificação dos mapas.
+  if(['psico','ecos','quimera','belt','cacada','corrente'].includes(new URLSearchParams(location.search).get('treino')))await CenariosPsico.pronto;
+  if(d&&d.ck)G.hotCk=d.ck;go('title');$('boot-sky').hidden=true;requestAnimationFrame(frame)};hot&&hot.ready?hot.ready(go0):go0(hot&&hot.data||{})})();
 function drawControls(){screenBegin();if(!PANEL)return;
  if(PANEL.mode==='panel'){const{y,h}=PANEL;const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#140c26');g.addColorStop(.5,'#0c0818');g.addColorStop(1,'#07050d');ctx.fillStyle=g;ctx.fillRect(0,y,W,h);
   const gl=ctx.createLinearGradient(0,0,W,0);gl.addColorStop(0,'rgba(243,201,107,0)');gl.addColorStop(.5,'#f3c96b');gl.addColorStop(1,'rgba(243,201,107,0)');ctx.fillStyle=gl;ctx.fillRect(0,y,W,1);

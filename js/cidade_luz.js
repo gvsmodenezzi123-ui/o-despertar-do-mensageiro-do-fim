@@ -23,7 +23,9 @@ const CidadeLuz=(()=>{
  // Uma faixa de sobreposição de três pixels mantém a copa fechada.
  function crown(key,img){
   const w=img.width,h=img.height,lean=key==='sakura';
-  const seeds=lean?[[32,74],[22,95],[55,55],[89,40],[136,56],[103,69],[118,26],[83,21]]:
+  const seeds=key==='psico'?
+   [[.16,.48],[.32,.26],[.52,.41],[.83,.49],[.62,.23],[.86,.34],[.52,.11],[.72,.51],[.15,.31]]
+    .map(([x,y])=>[R(x*w),R(y*h)]):lean?[[32,74],[22,95],[55,55],[89,40],[136,56],[103,69],[118,26],[83,21]]:
    [[21,84],[47,65],[89,71],[128,88],[65,39],[112,48],[76,17],[132,61],[27,47]];
   const base=mkC(w,h),buffer=base[1];buffer.drawImage(img,0,0);
   const frame=buffer.getImageData(0,0,w,h),data=frame.data;
@@ -41,7 +43,7 @@ const CidadeLuz=(()=>{
    if(y>h*.54&&bark)continue;
    let best=1e5;
    for(let k=0;k<branches.length;k++){
-    const b=branches[k],d=Math.hypot(x-b.sx,(y-b.sy)*1.24)+random()*1.7;
+    const b=branches[k],dx=x-b.sx,dy=(y-b.sy)*1.24,d=Math.sqrt(dx*dx+dy*dy)+random()*1.7;
     dist[k]=d;best=min(best,d)
    }
    for(let k=0;k<branches.length;k++){
@@ -131,7 +133,7 @@ const CidadeLuz=(()=>{
    else ctx.drawImage(im,p.px,p.py,p.sw,p.sh)
   }else ctx.drawImage(p.img,p.px,p.py,p.sw,p.sh)
  }
- function ground(sc){
+ function ground(sc,shadeLevel=night){
   clock=RM?0:G.t/60;
   const l=cam.x,r=l+VIEW.w,t=cam.y,b=t+VIEW.h;
   ctx.save();
@@ -145,7 +147,8 @@ const CidadeLuz=(()=>{
    const drift=tree?bend*.018:0;
    ctx.translate(p.root,p.y-3);
    ctx.transform(1,0,-.59-drift,-.34,0,0);
-   ctx.globalAlpha=(tree?.32:.28)*(1-night*.64);
+   ctx.globalAlpha=(tree?.32:.28)*(1-shadeLevel*.64);
+   if(p.flip)ctx.scale(-1,1);
    if(tree){
     ctx.drawImage(p.pose.shadow,p.px-p.root-5,-p.sh-4,p.sw+10,p.sh+8);
    }else ctx.drawImage(p.cast,p.px-p.root,-p.sh,p.sw,p.sh);
@@ -224,5 +227,5 @@ const CidadeLuz=(()=>{
   }
   ctx.restore()
  }
- return {prepare,ground,object,finish,halo,star,wind,set,tick,get night(){return night},get target(){return target},get t(){return clock}}
+ return {prepare,ground,object,finish,crown,windowMask,halo,star,wind,set,tick,get night(){return night},get target(){return target},get t(){return clock}}
 })();

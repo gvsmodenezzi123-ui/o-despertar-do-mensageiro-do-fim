@@ -25,20 +25,20 @@ const CidadeAgua=(()=>{
   }
   margem=bank(0,1300,1900,284);lago=bank(1528,735,324,150);
   const seed=prng(48319);
-  // Padrão periódico com filetes de luz, fundo escuro e cristas fragmentadas.
-  function waves(calm){
-   const [im,g]=mkC(384,224);
-   for(let i=0;i<(calm?610:1580);i++){
-    const x=F(seed()*384),y=F(seed()*224),w=R(2+seed()**2*26),d=seed();
-    g.fillStyle=d<.42?'#043653':d<.94?'#9bf4ec':'#fff5cf';
-    g.globalAlpha=(d<.94?.13:.48)*(.4+seed()*.6);
-    for(let k=-1;k<=0;k++){
-     g.fillRect(x+k*384,y,w,1);g.fillRect(x+k*384-2,y+1,R(w*.44),1)
-    }
+  flow=waves(false,seed);pondLight=waves(true,seed)
+ }
+ // Padrão periódico com filetes de luz, fundo escuro e cristas fragmentadas.
+ function waves(calm,seed=prng(48319)){
+  const [im,g]=mkC(384,224);
+  for(let i=0;i<(calm?610:1580);i++){
+   const x=F(seed()*384),y=F(seed()*224),w=R(2+seed()**2*26),d=seed();
+   g.fillStyle=d<.42?'#043653':d<.94?'#9bf4ec':'#fff5cf';
+   g.globalAlpha=(d<.94?.13:.48)*(.4+seed()*.6);
+   for(let k=-1;k<=0;k++){
+    g.fillRect(x+k*384,y,w,1);g.fillRect(x+k*384-2,y+1,R(w*.44),1)
    }
-   return im
   }
-  flow=waves(false);pondLight=waves(true)
+  return im
  }
  function ring(x,y,r,a,ratio=.33){
   if(a<=0||r<1)return;
@@ -84,13 +84,20 @@ const CidadeAgua=(()=>{
    ctx.restore()
   }
  }
- function fish(t){
+ function fish(t,cx=1690,cy=978,rx=78,ry=49,wave=null,impact=1){
   for(let i=0;i<10;i++){
    const s=i%2?1:-1,v=t*(.29+(i%4)*.044)+i*4.237;
-   const x=1690+s*(78+(22+i%3*4)*sin(v)),y=978+49*cos(v)+8*sin(v*1.36+i);
+   let x=cx+s*(rx+(22+i%3*4)*sin(v)*rx/78),y=cy+ry*cos(v)+8*sin(v*1.36+i);
+   let dx=s*(22+i%3*4)*cos(v)*rx/78,dy=-ry*sin(v)+11*cos(v*1.36+i);
+   if(wave&&impact<1){
+    const a=x-wave.x,b=y-wave.y,d=Math.hypot(a,b);
+    const push=max(0,1-d/90)*min(1,impact*5)*(1-impact)**2;
+    x+=a*push;y+=b*push;
+    dx+=a*push*2;dy+=b*push*2
+   }
    const kick=sin(6*t+i*2.33);
    ctx.save();ctx.translate(R(x),R(y));
-   ctx.rotate(Math.atan2(-49*sin(v)+11*cos(v*1.36+i),s*(22+i%3*4)*cos(v)));
+   ctx.rotate(Math.atan2(dy,dx));
    ctx.globalAlpha=.37;ctx.fillStyle='#072639';ctx.fillRect(-6,3,14,5);
    ctx.globalAlpha=.83;ctx.fillStyle=i%3?'#ff873d':'#fff4d8';
    ctx.fillRect(-6,-2,12,4);ctx.fillRect(-3,-3,7,6);
@@ -159,8 +166,7 @@ const CidadeAgua=(()=>{
   }
   ctx.restore()
  }
- function fountain(p){
-  const t=CidadeLuz.t;
+ function fountain(p,t=CidadeLuz.t){
   ctx.save();ctx.translate(p.px,p.py);
   const alpha=ctx.globalAlpha;
   // Cascata em três níveis. As gotas nascem no bocal, aceleram e terminam na bacia.
@@ -185,6 +191,18 @@ const CidadeAgua=(()=>{
     ctx.globalAlpha=(1-r)*alpha;ctx.fillStyle=white;
     ctx.fillRect(R(x+dx+(k%2?-1:1)*r*(5+k)),R(y+dy-13*r*(1-r)),1,2)
    }
+  }
+  if(p.kind==='fountain'){
+   // Na praça de Belt a água sai da concha sob a águia.
+   for(const side of [-1,1]){
+    jet(46+side*6,49,side*10,16,4,.35*side+1,6);
+    jet(46+side*18,67,side*3,13,2,.25*side+2,4);
+    jet(46+side*29,67,side*2,13,1,.55*side+3,4)
+   }
+   jet(46,49,0,16,1,.35,6);
+   const boost=G.scene.flow||0;
+   if(boost>0)for(const sign of [-1,1])jet(46+4*sign,49,25*sign,29,12*boost,.2*sign+3,7);
+   ctx.restore();return
   }
   for(const side of [-1,1]){
    jet(50,20,side*8,5,13+sin(t*2)*1.2,side*.3+1,4);
@@ -231,5 +249,5 @@ const CidadeAgua=(()=>{
    ctx.restore()
   }
  }
- return {prepare,surface,fountain,lanterns}
+ return {prepare,surface,fountain,lanterns,waves,glint,ring,fish}
 })();

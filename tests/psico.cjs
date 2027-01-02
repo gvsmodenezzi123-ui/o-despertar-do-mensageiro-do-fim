@@ -59,17 +59,69 @@ if(typeof G==='undefined'){
     }
    }
   }
-  for(const x of [654,1440]){
-   check(blocked(x,787,sc),'Canal vertical');
-   for(const y of [360,868,1430])check(Passos.clear(sc,x-67,y,x+67,y),'Ponte horizontal')
+  check((await CenariosPsico.pronto).every(Boolean),'Falha nos atlas de Psico');
+  check(PsicoAtlas.sedas[0]===285&&CenariosPsico.cenarios.covil.width===620,'Tamanho dos sprites');
+  for(const x of [342,1050,1770]){
+   const a=BeltArte.coast(x),b=BeltArte.south(x);
+   check(Passos.clear(sc,x,a-26,x,b+19),'Ponte em '+x);
+   for(const u of [x-76,x+76])check(blocked(u,a+64,sc),'Guarda-corpo '+u)
   }
-  for(const y of [554,1150]){
-   check(blocked(229,y,sc),'Canal horizontal');
-   for(const x of [342,1050,1770])check(Passos.clear(sc,x,y-67,x,y+67),'Ponte vertical')
+  check(Passos.clear(sc,1352,868,1530,868),'Ponte da usina');
+  for(const x of [572,1050,1896]){
+   check(Passos.clear(sc,x,444,x,608),'Escadaria em '+x);
+   for(const u of [x-70,x+70])check(blocked(u,502,sc),'Muralha em '+u)
   }
-  check(!blocked(149,511,sc)&&blocked(149,538,sc),'Limite do trapiche');
-  check(blocked(471,481,sc),'Margem curva');
-  console.log('144 rotas e 12 pontes OK');
+  for(const [x,y]of [[674,741],[229,564],[1440,784],[1465,1002],[471,481],[149,1130],[1186,1141],[1430,1171]]){
+   check(blocked(x,y,sc),'Margem ou parede '+x+','+y)
+  }
+  check(!blocked(120,1085,sc)&&blocked(120,1112,sc),'Limite do trapiche');
+  for(const p of sc.cit){
+   check(!blocked(p.x,p.y,sc),'Morador em '+p.x+','+p.y);
+   check(Passos.clear(sc,p.home,p.y,p.to,p.y),'Percurso do morador '+p.home+','+p.y)
+  }
+  for(const xy of [[1440,721],[335,706],[778,1142],[1800,525]]){
+   go('belt',{v:2,at:xy});await ticks(40);
+   check(!blocked(P.x,P.y,sc)&&sc.nav.route(P,BeltWorld.target()).length,'Retomada v2 em '+xy)
+  }
+  console.log('169 rotas, 4 pontes, 3 escadarias, 20 moradores e retomadas OK');
+  const waterStart=sc.waterTime;
+  await ticks(60);
+  check(Math.abs(sc.waterTime-waterStart-1)<.001,'Ritmo básico da água');
+  await enter(venue('mill'));
+  check(G.prog.beltFlow&&sc.flow===1,'Abertura da comporta');
+  const fast=sc.waterTime;
+  await ticks(60);
+  check(Math.abs(sc.waterTime-fast-2.65)<.001,'Aceleração da correnteza');
+  const valve=JSON.parse(JSON.stringify(G.ck));
+  Journey.init(valve);go(valve.name,valve.arg);await ticks(48);
+  check(G.prog.beltFlow&&sc.flow===1,'Retomada com comporta aberta');
+  P.ten=15;await enter(venue('water'));
+  check(P.ten===50&&!G.prog.beltReward,'Fonte ativa sem os astrolábios');
+  P.ten=81;await enter(venue('water'));
+  check(P.ten===81,'A fonte não pode reduzir a Tensão');
+  await enter(venue('mill'));
+  check(!G.prog.beltFlow&&sc.flow===0,'Redução da vazão');
+  P.ten=27;await enter(venue('water'));check(P.ten===27,'Fonte sem pressão');
+  await key('pulse');click('Ver noite');await ticks(100);
+  check(sc.light===1&&!sc.night&&!sc.inf&&!G.prog.c2roof,'Prévia da noite alterou a investigação');
+  await key('pulse');click('Ver dia');await ticks(100);
+  check(sc.light===0&&!G.prog.beltDusk,'Volta ao dia');
+  at(780,778);await ticks(20);render();
+  held.left=true;await ticks(6);held.left=false;
+  const ripple=sc.ripple;
+  check(ripple?.pond.x===674,'Sem reação na margem do lago');
+  await ticks(3);render();check(sc.ripple===ripple,'Centro da onda mudou');
+  const tree=sc.props.find(p=>p.kind==='ipe'&&p.x===758),pose=tree.pose;
+  check(pose?.shadow&&pose.img,'Copa ou sombra ausente');
+  for(let i=0;i<5&&tree.pose===pose;i++){await ticks(22);render()}
+  check(tree.pose!==pose&&tree.pose.shadow!==pose.shadow,'Copa ou sombra imóvel');
+  console.log('Vento, sombra, controle da vazão, persistência e ciclo de luz OK');
+  check(Passos.clear(sc,1545,645,1545,868),'Acesso à ponte da usina');
+  at(1545,645);held.down=true;await ticks(180,false,()=>P.y>=867);held.down=false;
+  held.left=true;await ticks(180,false,()=>P.x<=1310);held.left=false;
+  check(P.x<=1310&&P.y>=867,'Caminhada da usina à praça');
+  at(427,1545);await ticks(3);await key('atk');await ticks(2);
+  check(SHOP.on&&SHOP.id==='cais','Banca do mercado');closeShop();await ticks(4);
   await key('pulse');check(G.menu?.atlas,'Atalho do mapa');click('Próximo');click('Ampliar');click('Traçar rota');
   check(!G.paused&&sc.track,'Mapa não marcou');
   pause();await key('pulse');check(G.menu?.atlas,'Mapa pela pausa');click('Missão principal');check(!sc.track&&!G.paused,'Rota principal');
