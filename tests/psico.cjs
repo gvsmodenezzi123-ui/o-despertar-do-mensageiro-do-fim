@@ -32,7 +32,7 @@ if(typeof G==='undefined'){
   check(!G.cut&&!P.lie,'Acordar');render();await key('pulse');check(G.menu?.atlas,'Mapa da gruta');click('Voltar');
   at(404,158);held.up=true;await ticks(32);held.up=false;await ticks(259,true);
   check(G.name==='c2room'&&G.scene.id==='galerias'&&!G.cut,'Primeira saída');
-  at(1480,36);held.up=true;await ticks(46);held.up=false;await ticks(285,true);
+  at(1480,91);held.up=true;await ticks(46);held.up=false;await ticks(285,true);
   check(G.scene.id==='t1'&&!G.cut&&G.prog.seen.ledge,'Desabamento');
   await enter({x:110,y:104});
   check(G.scene.id==='galerias','Entrada norte da galeria');
@@ -71,7 +71,7 @@ if(typeof G==='undefined'){
      check(blocked(x,y-43,a)&&blocked(x,y+43,a),'Leito em '+id)
     }
    }
-   BeltWorld.map();check(G.menu?.atlas,'Atlas de '+id);click('Próximo');click('Traçar rota');
+   check(controlActive('guard'),'Guarda em '+id);pause();await key('pulse');check(G.menu?.atlas,'Atlas de '+id);click('Região');click('Mapa local');click('Próximo');click('Traçar rota');
    check(a.track?.id==='back','Marcador de retorno em '+id);
    const point=k=>a.places.find(q=>q.id===k);
    const use=async k=>{const p=point(k);at(p.x,p.y);await ticks(2);check(a.near?.id===k,'Interação '+k);await key('atk');await ticks(16)};
@@ -104,6 +104,33 @@ if(typeof G==='undefined'){
    console.log(d.n+' · conexões, combate, saque, selos e retomada OK')
   }
   check(fauna.size===8,'Oito espécies');
+  // Travessia inteira sem reposicionar o jogador ou desativar os inimigos.
+  // O teclado só permite oito direções. O analógico segue cada segmento.
+  for(const [id,d]of Object.entries(Regioes)){
+   G.prog.lv=d.level;G.prog.xp=XPN[d.level-1];P.hp=P.hpMax=hpBase();
+   go('c2room',{id});await ticks(20);
+   const scene=G.scene;let path=[];
+   for(let i=0;i<3400&&scene.id===id&&!P.dead;i++){
+    const [x,y]=d.to;
+    if(i%18===0||!path.length)path=scene.nav.route(P,scene.places[0]);
+    if(path.length&&dist(P.x,P.y,path[0].x,path[0].y)<(TOUCH?.87:4))path.shift();
+    const p=path[0]||{x,y};
+    let dx=p.x-P.x,dy=p.y-P.y;
+    if(id==='galerias'&&P.y<y+9&&Math.abs(P.x-x)<35){dx=0;dy=-28}
+    if(id!=='galerias'&&P.x>x-9&&Math.abs(P.y-y)<30){dx=28;dy=0}
+    const l=Math.hypot(dx,dy)||1;
+    if(TOUCH)Object.assign(stickV,{on:true,x:dx/l,y:dy/l});
+    else{
+     const u=Math.abs(dx)>1.5&&Math.abs(dx)>.46*Math.abs(dy)?Math.sign(dx):0;
+     const v=Math.abs(dy)>1.5&&Math.abs(dy)>.46*Math.abs(dx)?Math.sign(dy):0;
+     Object.assign(held,{right:u>0,left:u<0,up:v<0,down:v>0})
+    }
+    await ticks(1)
+   }
+   stickV.on=false;Object.assign(held,{right:false,left:false,up:false,down:false});
+   check(!P.dead&&scene.id===d.exits[1].to,'Travessia jogável de '+id)
+  }
+  console.log('Três percursos completos com '+(TOUCH?'analógico':'teclado')+' OK');
   G.prog.c2boss=1;go('c2chain',{});await ticks(510,true);
   check(!G.cut&&controlActive('guard'),'Guarda na corrente');
   P.x=1496;P.y=chY(P.x);held.right=true;await ticks(12);held.right=false;await ticks(460,true);

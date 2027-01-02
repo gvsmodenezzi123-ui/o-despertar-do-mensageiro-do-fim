@@ -159,7 +159,7 @@ const Fauna=(()=>{
    const v=y-z-h-5;
    Psico.rect(ctx,x-13,v,26,4,'#1a1128');
    Psico.rect(ctx,x-12,v+1,max(1,24*e.hp/e.max),2,e.ward?'#ffd669':'#ff7063');
-   if(e.ward)text('◆',x,v-10,'#ffd579',1,'c')
+   if(e.ward)text('GUARDIÃO',x,v-10,'#ffd579',1,'c')
   }
  }
  function circle(x,y,r,c,alpha,fill=false){

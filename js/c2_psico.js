@@ -434,7 +434,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;sc.wild=R.wild||nu
   if(!G.cut&&sc.id==='corrente'&&P.x>418&&!sc.gating){sc.gating=1;sc.gate().then(()=>{sc.gating=0})}
   /* saídas */
   if(!G.cut&&!sc.leaving){const R=sc.R;for(const ex of R.exits){if(ex.lock==='boss'&&!G.prog.c2boss)continue;if(sc.q&&!sc.q.dead&&sc.q.st!=='hide')continue;
-    const hit=ex.side==='e'?P.x>R.W-12:ex.side==='w'?P.x<12:ex.side==='n'?P.y<14&&Math.abs(P.x-ex.x)<ex.w/2:P.y>R.H-14&&Math.abs(P.x-ex.x)<ex.w/2;
+    const hit=ex.side==='e'?P.x>R.W-12:ex.side==='w'?P.x<12:ex.side==='n'?P.y<(sc.id==='galerias'?62:14)&&Math.abs(P.x-ex.x)<ex.w/2:P.y>R.H-14&&Math.abs(P.x-ex.x)<ex.w/2;
     if(hit&&sc.id==='ecos'&&ex.to==='t3'&&!G.prog.c2boss&&levelBarrier(sc,'Ponte de Corda',accessLv.bridge))break;
     if(hit&&ex.need==='boss'&&!G.prog.c2boss&&progView().lv<C2BOSS){sc.reject(ex);break}
     if(hit){sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);

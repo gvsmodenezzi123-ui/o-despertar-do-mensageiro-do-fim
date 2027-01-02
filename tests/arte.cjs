@@ -719,7 +719,7 @@ for(let m of [devC1,submenu,devC2,devBelt,devAeth,extra]){
  G.fade=0;render();if(depth!==0)throw Error('Canvas depth '+depth);saveFrame(m.name+iCase++,cv)
 
  }catch(e){console.error(t);throw e}}}
-if(iCase!==63)throw Error('Total inesperado de casos '+iCase)
+if(iCase!==66)throw Error('Total inesperado de casos '+iCase)
 G.tutDone=null;$('tut').hidden=true;devBoot();G.prog=newProg();G.stats=newStats();newPlayer()
 devB(5);G.prog.lv=19;G.prog.xp=XPN[18];devGo('c2canal',{});await ticks(30)
 const canal=G.scene

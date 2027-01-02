@@ -343,7 +343,7 @@ const ROTAS=(()=>{
   return c
  }
  function open(sc){
-  openMenu({title:sc.trilha.title||(sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA'),sub:'Destino · '+sc.trilha.nodes[target(sc)][2],text:[],items:[{t:'RETOMAR',fn:()=>{G.paused=false}},{t:'MISSÕES',fn:()=>journal(sc)},{t:'VOLTAR',fn:pause}],back:true});
+  openMenu({title:sc.trilha.title||(sc.trilha===bacia?'BACIA DAS TRÊS LUAS':'DUNAS DA FRONTEIRA'),sub:'Destino · '+sc.trilha.nodes[target(sc)][2],text:[],items:[{t:'RETOMAR',fn:()=>{G.paused=false}},{t:'MISSÕES',fn:()=>journal(sc)},...(G.name==='c2room'?[{t:'REGIÃO',fn:AtlasPsico.open}]:[]),{t:'VOLTAR',fn:pause}],back:true});
   const c=atlas(sc);
   c.style.width='min(78vw, 88vh, 580px)';c.style.display='block';c.style.imageRendering='pixelated';
   $('mtext').appendChild(c);fitMenu()

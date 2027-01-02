@@ -5,7 +5,7 @@ const BeltWorld=(()=>{
  const {W,H,TAILOR,TAVERN,ALLEY,CLOCK,PORT,CAIS,FONT,VALVE}=BELT;
  const {rect,oval}=Psico;
  const {abs,round:R,sin,cos}=Math;
- const local=()=>G.name==='belt'||G.name==='c2cave'||!!G.scene?.wild;
+ const local=()=>G.name==='belt'||G.name==='c2cave';
  const X=[661,1440],Y=[520,1150];
  const districts=[['Jardins de Âmbar','Praça do Relógio','Distrito das Forjas'],
   ['Rua dos Alfaiates','Praça das Águas','Rua da Taverna'],
@@ -47,11 +47,10 @@ const BeltWorld=(()=>{
  function save(at=[P.x,P.y]){saveCk('belt',{v:2,at})}
  function practice(k){
   G.skipTraining=true;G.practice={col:G.col,prog:G.prog,stats:G.stats,buff:G.buff};
-  Journey.init();const lv=Regioes[k]?.level||levelOf(k);
-  function levelOf(k){return k==='psico'?6:k==='ecos'?8:10}
+  Journey.init();const lv=Regioes[k]?.level||(k==='psico'?6:k==='ecos'?8:10);
   Object.assign(G.prog,{c1done:1,c2:1,tut:true,lv,xp:XPN[lv-1],coins:55});
   P.hp=P.hpMax=hpBase();P.ten=45;P.weapon=true;
-  if(Regioes[k])return go('c2room',{id:k,at:Regioes[k].from.slice(0,2)});
+  if(Regioes[k]){P.weapon=false;return go('c2room',{id:k,at:Regioes[k].from.slice(0,2)})}
   if(k==='psico')return startC2();
   if(k==='ecos')return go('c2room',{id:'ecos',at:[60,1060]});
   if(k==='quimera')return go('c2room',{id:'covil',at:[130,190]});
@@ -388,7 +387,8 @@ const BeltWorld=(()=>{
   }
   const buttons=[{t:'Anterior',fn:()=>shift(-1)},{t:'Próximo',fn:()=>shift(1)},{t:'Ampliar',fn:zoom},
    ...(city?[{t:'Traçar rota',fn:choose},{t:'Missão principal',fn:primary}]:[]),
-   ...(light?[{t:sc.evening?'Ver dia':'Ver noite',fn:toggleLight}]:[]),{t:'Voltar',fn:back}];
+   ...(light?[{t:sc.evening?'Ver dia':'Ver noite',fn:toggleLight}]:[]),
+   {t:'Região',fn:AtlasPsico.open},{t:'Voltar',fn:back}];
   const menuItems=buttons.map((a,i)=>({t:a.t,fn:()=>{if(i<=2){open(i);a.fn()}else a.fn()}}));
   function resize(){
    const sw=innerWidth-SA.l-SA.r,sh=innerHeight-SA.t-SA.b,wide=sw>sh*1.12;
@@ -399,8 +399,8 @@ const BeltWorld=(()=>{
    const x=wide?721:20,y=wide?157:620,bw=w-x-20;
    boxes=[[x,y,bw*.48,58],[x+bw*.52,y,bw*.48,58],[x,y+68,bw,55]];
    if(city)boxes.push([x,y+133,bw,55],[x,y+198,bw,55]);
-   if(light)boxes.push([x,h-66,bw*.52,50],[x+bw*.55,h-66,bw*.45,50]);
-   else boxes.push([x,h-66,bw,50]);
+   if(light)boxes.push([x,h-66,bw*.37,50],[x+bw*.39,h-66,bw*.29,50],[x+bw*.7,h-66,bw*.30,50]);
+   else boxes.push([x,h-66,bw*.49,50],[x+bw*.51,h-66,bw*.49,50]);
    Array.from($('mitems').children).forEach((b,i)=>{
     if(!boxes[i])return;
     const [left,top,width,height]=boxes[i];
@@ -430,7 +430,7 @@ const BeltWorld=(()=>{
    if(!wide)print('Toque para selecionar',x,y+108,18,'#cac6d8');
    boxes.forEach(([u,v,b,d],i)=>{
     const on=i===last;rect(g,u,v,b,d,on?'#ffe5a2':'#49445e');rect(g,u+2,v+2,b-4,d-4,on?'#835439':'#25243c');
-    print((i===2&&mag>1?'Reduzir':buttons[i].t).toUpperCase(),u+b/2,v+d/2+7,wide?19:22,on?'#fff7ce':'#fff','center')
+    print((i===2&&mag>1?'Reduzir':buttons[i].t).toUpperCase(),u+b/2,v+d/2+7,wide&&b<115?16:wide?19:22,on?'#fff7ce':'#fff','center')
    })
   }
   cv.onpointerup=e=>{

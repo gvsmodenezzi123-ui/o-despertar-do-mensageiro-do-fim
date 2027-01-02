@@ -1,12 +1,47 @@
 /* Exploração opcional entre as cenas da campanha. O progresso dos altares
    e baús pertence ao save, a posição dos inimigos pertence à visita. */
 const Explora=(()=>{
+ // Perto da trilha principal, o guia acompanha suas curvas e passa pelo
+ // centro das pontes. Ao explorar um desvio, a grade encontra o retorno.
+ function navigation(sc,d){
+  const grid=Cidade.grid(sc,d.W,d.H,8);
+  const trail=[d.from,...d.paths[0].slice(1,-1),d.to].map(([x,y])=>({x,y}));
+  const paths=[trail,[...trail].reverse()].map(way=>{
+   const nodes=[way[0]];
+   for(let i=1;i<way.length;i++){
+    const a=way[i-1],b=way[i];
+    if(Passos.clear(sc,a.x,a.y,b.x,b.y))nodes.push(b);
+    else nodes.push(...grid.route(a,b))
+   }
+   return nodes
+  });
+  function route(from,target){
+   const way=target.id==='exit'?paths[0]:target.id==='back'?paths[1]:null;
+   if(way){
+    let start=-1,near=103;
+    for(let i=1;i<way.length;i++){
+     const a=way[i-1],b=way[i],dx=b.x-a.x,dy=b.y-a.y;
+     const f=clamp(((from.x-a.x)*dx+(from.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+     const gap=dist(a.x+f*dx,a.y+f*dy,from.x,from.y);
+     if(gap<=near&&Passos.clear(sc,from.x,from.y,b.x,b.y)){
+      near=gap;start=i
+     }
+    }
+    if(start>0){
+     if(start+1<way.length&&dist(way[start].x,way[start].y,from.x,from.y)<14&&Passos.clear(sc,from.x,from.y,way[start+1].x,way[start+1].y))start++;
+     return way.slice(start)
+    }
+   }
+   return grid.route(from,target)
+  }
+  return {route}
+ }
  function enter(sc){
   const d=sc.wild;
   sc.loot=(G.prog.trilhas??={})[d.id]??={};
   const loot=sc.loot;
   Fauna.spawn(sc);
-  sc.nav=Cidade.grid(sc,d.W,d.H,8);sc.route=[];sc.aim=null;sc.track=null;
+  sc.nav=navigation(sc,d);sc.route=[];sc.aim=null;sc.track=null;
   sc.places=[];
   function point(id,[x,y,label],dy=0){
    const p={id,x,y:y+dy,label};sc.places.push(p);return p
@@ -79,7 +114,7 @@ const Explora=(()=>{
    const done=q.done,main=id==='exit',chest=id.startsWith('c');
    if(done&&chest)continue;
    const c=done?'#93ffbb':main?'#ffe58f':chest?'#ffd391':'#91f6ff';
-   const v=Math.max(14,Math.round(y-(main||id==='back'?20:chest?46:id==='prize'?113:85)+(RM?0:sinWave(x))));
+   const v=Math.max(14,Math.round(y-(main||id==='back'?54:chest?46:id==='prize'?113:85)+(RM?0:sinWave(x))));
    ctx.save();ctx.globalCompositeOperation='lighter';glow(x,v,19,c,.27);ctx.restore();
    if(done){Psico.oval(ctx,x,v,3,3,c);continue}
    Psico.oval(ctx,x,v,7,7,'#20152e');Psico.oval(ctx,x,v,6,6,c);

@@ -6,7 +6,7 @@
 const DEV={on:false,god:false,clicks:[]};
 function devBoot(){A.init();if(!G.prog)G.prog=newProg();if(!G.stats)G.stats=newStats();if(!P)newPlayer();P.hpMax=hpBase();P.hp=P.hpMax;P.dead=false;G.hud=true}
 function devGo(name,arg){closeMenu();G.paused=false;if(INV.on)closeInv();devBoot();if(name==='c2room'||name==='c2cave')G.prog.c1done=1;go(name,Object.assign({retry:true},arg||{}))}
-function devC2At(id){for(const k in C2R)for(const e of C2R[k].exits||[])if(e.to===id&&e.at)return e.at;return[120,190]}
+function devC2At(id){if(C2R[id]?.wild)return C2R[id].wild.from.slice(0,2);for(const k in C2R)for(const e of C2R[k].exits||[])if(e.to===id&&e.at)return e.at;return[120,190]}
 function devMenu(){G.paused=true;openMenu({title:'MODO DEV',sub:'Ir para qualquer ponto do jogo',items:[
  {t:'CAPÍTULO 1 ▸',fn:devC1},{t:'CAPÍTULO 2 ▸',fn:devC2},{t:'CAPÍTULO 3 ▸',fn:devAeth},{t:'FERRAMENTAS ▸',fn:devTools},{t:'FECHAR',fn:()=>{G.paused=false;if(G.name==='title')go('title')}}],back:true})}
 function devC1(){openMenu({title:'DEV · CAPÍTULO 1',sub:'',items:[

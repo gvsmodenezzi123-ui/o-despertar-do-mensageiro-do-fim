@@ -331,7 +331,7 @@ function syncUI(){MUS.update(!!dlg.on);
  $('obj').classList.toggle('destination',G.name==='cidade'&&!!G.scene.target);
  // Em Belt e na gruta o painel de vida continua visível durante a exploração.
  // Reserve também a margem dos botões antes de pôr o objetivo ao lado dele.
- const guide=$('obj'),alongside=showHud&&BeltWorld.local()&&VIEW.w>=300;
+ const guide=$('obj'),alongside=showHud&&(BeltWorld.local()||G.scene?.wild)&&VIEW.w>=300;
  const left=alongside?hudBounds().right+10:0;
  const room=innerWidth-SA.r-left-(TOUCH?140:218),row=alongside&&room>=210;
  const narrow=VIEW.w<300||alongside&&!row;
