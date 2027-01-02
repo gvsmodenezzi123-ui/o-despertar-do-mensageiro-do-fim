@@ -207,7 +207,9 @@ function controlActive(a){
  if(voteActive())return a==='atk'||a==='pulse';
  if(G.name==='yard'&&sc.protecting)return a==='dash';
  if(sc?.paper)return a==='atk';
+ if(G.name==='c2chain')return a==='guard';
  if(a==='atk')return true;
+ if(BeltWorld.local())return a==='dash'||a==='pulse';
  if(sc?.drill||(cityView(G.name)&&sc?.shot)||Casos.measuring)return a==='dash';
  if(G.closeView&&!cityView(G.name)&&!sc?.combat)return a==='pulse'&&Planta.shortcut();
  return true
@@ -216,7 +218,7 @@ function watchingScene(){
  const sc=G.scene;
  if(!G.cut||Casos.measuring||QTE||WP||G.menu||sc?.game||sc?.drill)return false;
  if(G.name==='yard'&&(sc.protecting||sc.voto&&!sc.voto.done))return false;
- if(G.name==='school'&&sc.bread||G.name==='epi'&&sc.rising)return false;
+ if(G.name==='school'&&sc.bread||(G.name==='epi'||G.name==='c2cave')&&sc.rising)return false;
  return G.name!=='prologue'&&G.name!=='title'
 }
 function hideOverlay(){
@@ -224,7 +226,7 @@ function hideOverlay(){
  const sc=G.scene;
  if(Casos.measuring)return false;
  if(G.name==='campus'&&(sc.game||sc.drill)||G.name==='school'&&sc.bread)return false;
- if(G.name==='yard'&&(sc.protecting||sc.voto&&!sc.voto.done)||G.name==='epi'&&sc.rising)return false;
+ if(G.name==='yard'&&(sc.protecting||sc.voto&&!sc.voto.done)||(G.name==='epi'||G.name==='c2cave')&&sc.rising)return false;
  return PANEL?.mode==='overlay'&&((G.cut&&!QTE&&!G.menu)||CINE&&!QTE||G.name==='a3epitafio'||G.name==='a3goldweek'||(G.name==='a3kaiser'&&G.cut)||inBedroomIntro()||!!STAGE.sideSpeaker())}
 function syncSpeaker(){
  const who=STAGE.sideSpeaker(),face=$('speaker'),ui=$('ui');

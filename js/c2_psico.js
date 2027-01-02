@@ -83,24 +83,26 @@ function blackFire(x,y,t){for(let i=0;i<5;i++){const f=Math.sin(t*.3+i*1.7)*3,hh
  ctx.globalCompositeOperation='lighter';glow(x,y-6,26+Math.sin(t*.4)*3,'#ffffff',.35);ctx.globalCompositeOperation='source-over';if(t%5===0)part({x:x+rnd(-5,5),y:y-10,vx:rnd(-.1,.1),vy:-.5,l:24,L:24,c:'#0a0812',s:1,g:0})}
 
 /* ---------- cena: CAVERNA ---------- */
-SCN.c2cave={enter(a){c2Init();resetPlayerFlags();const sc=this;sc.mapW=C2.caveW;sc.mapH=C2.caveH;sc.bounds={x:40,y:96,w:380,h:120};sc.solids=[{x:176,y:136,w:30,h:10},{x:130,y:166,w:40,h:6}];sc.actors=[P];
-  G.prog.c2=1;P.band=true;P.dirty=true;P.necro=false;P.eyesV=false;P.ten=0;P.risk=0;P.weapon=false;P.hpMax=hpBase();P.hp=Math.round(P.hpMax*.7);G.hud=true;
-  P.x=160;P.y=176;P.face='s';camSnap(sc,P.x,P.y);MUS.state('psico');A.loop('wind');
-  sc.ints=[{x:190,y:148,r:24,label:'Fogueira',fn:async()=>{await narr('Fogo negro. A luz branca machuca os olhos.')}},{x:150,y:172,r:18,label:'Saco de dormir',fn:async()=>{await narr('Alguém o deixou ali. E costurou as bandagens.')}}];
-  if(a.retry){G.cut=false;obj('Saia da caverna');return}
-  sc.intro()},
+SCN.c2cave={enter(a){
+  c2Init();resetPlayerFlags();G.prog.c2=1;P.band=true;P.dirty=true;P.necro=false;P.eyesV=false;
+  if(!a.back){P.ten=0;P.risk=0;P.weapon=false;P.hpMax=hpBase();P.hp=Math.round(P.hpMax*.7)}
+  G.hud=true;Psico.cave(this,a);
+  if(a.retry||a.back){G.cut=false;obj('Suba a escada entre as duas chamas');fadeTo(0,14);return}
+  this.intro()},
  async intro(){const sc=this;G.cut=true;P.lie=true;P.lieR=Math.PI/2;G.fade=1;await zoomTo(2,P.x,P.y-10,1,.6,'0,0,0');await fadeTo(0,24);
   await narr('Terra molhada. Sangue seco. Ozônio.');sfx.heart();
-  hint(TOUCH?'USE O ANALÓGICO PARA LEVANTAR':'MOVA-SE PARA LEVANTAR');let mv=0;await until(()=>{if(inp.h('left')||inp.h('right')||inp.h('up')||inp.h('down'))mv++;return mv>14});hint('');
+  sc.rising=true;hint(TOUCH?'USE O ANALÓGICO PARA LEVANTAR':'MOVA-SE PARA LEVANTAR');let mv=0;await until(()=>{if(Math.hypot(...Manoeuvre.direction())>.22)mv++;return mv>14});sc.rising=false;hint('');
   sfx.hurt();shake(2,12,0,1);P.band='hot';await zoomTo(3,P.x,P.y-12,14,.7,'30,0,40');await narr('Os braços, enfaixados até os ombros.');await narr('As runas pulsavam como um coração.');
-  await say('hakkai','— Mas que porra é essa...?','pain');P.band=true;P.lie=false;P.lieR=null;await zoomReset(16);G.cut=false;obj('Saia da caverna')},
+  await say('hakkai','— Mas que porra é essa...?','pain');P.band=true;P.lie=false;P.lieR=null;await zoomReset(16);G.cut=false;obj('Suba a escada entre as duas chamas')},
  onDeath(){},
- update(){const sc=this;updPlayer(sc);updInts(sc);camFollow(sc,P.x,P.y-30,.1);
+ update(){const sc=this;if(BeltWorld.shortcut())return;
+  sc.speedMul=inp.h('dash')?1.56:1;updPlayer(sc);updInts(sc);camFollow(sc,P.x,P.y-34,.1);
   if(!G.cut&&!sc.near&&inp.p('atk')){inp.eat('atk');P.band='hot';setTimeout(()=>{if(P.band==='hot')P.band=true},400);addWord('AS RUNAS APERTAM',P.x,P.y-52,'#e5b8ff');sfx.fizzle();shake(1,6)}
-  if(!G.cut&&P.x>404){G.cut=true;(async()=>{await fadeTo(1,10);go('c2room',{id:'t1',fall:true})})()}},
- draw(){const sc=this;c2UseEnv();viewBegin();ctx.fillStyle='#000';ctx.fillRect(0,0,VIEW.w,VIEW.h);worldBegin();SCENERY.draw(C2.cave,'cave');
-  sortDraw(sc.actors.concat([{y:146,draw(){blackFire(190,146,G.t)}}]));drawPts();
-  lighting('rgba(6,4,12,.7)',[{x:190,y:140,r:120,a:1,c:'#ffffff',ca:.18},{x:440,y:144,r:90,a:.8,c:'#6affc0',ca:.2},{x:P.x,y:P.y-20,r:40,a:.3}])}};
+  if(!G.cut&&P.y<145){G.cut=true;(async()=>{await fadeTo(1,12);
+   const again=G.prog.seen.ledge;G.prog.seen.ledge=1;
+   go('c2room',again?{id:'t1',at:[110,108]}:{id:'t1',fall:true})
+  })()}},
+ draw(){Psico.caveDraw(this)}};
 
 /* =====================================================================
    AS ILHAS — salas exploráveis com saídas, inimigos que voltam a cada
@@ -126,33 +128,11 @@ const C2R={
   exits:[{side:'w',to:'t4',at:[616,200]},{side:'e',to:'corrente',at:[24,190],lock:'boss'}]},
  corrente:{n:'A Corrente',lanterns:[[404,150],[404,238]],W:560,H:280,wall:[0,560,60],paths:[[[0,190],[440,190]],34],voids:[[[470,0],[560,0],[560,280],[470,280]],[[0,256],[470,252],[470,280],[0,280]]],chain:true,flowers:12,spawns:[['serpe',200,150],['carapaca',300,230]],
   exits:[{side:'w',to:'covil',at:[596,190]}]}};
-/* arte de cada sala: chão, paredes, trilha de paralelepípedos e o vazio recortado (transparente = céu) */
-/* arte gerada (c2_env.js): sala com a parte de baixo da ilha pendurada (R.ext px abaixo) e máscara de chão */
 function c2UseEnv(){if(C2.envNew||typeof C2ENV==='undefined'||C2ENVN<C2ENVT)return;C2.envNew=1;c2ApplyEnv();ATLAS.pack('cap2env',[C2.tree[0],C2.tree[1],C2.rock,C2.lantern,C2.column,C2.chest,C2.link])}
 function c2ApplyEnv(){C2.cave=C2ENV.cave;C2.caveW=460;C2.caveH=260;C2.far=C2ENV.far;C2.clouds=C2ENV.clouds;C2.cloudsHi=C2ENV.cloudsHi;
  C2.tree=[C2ENV.tree0,C2ENV.tree1];C2.rock=C2ENV.rock;C2.lantern=C2ENV.lantern;C2.column=C2ENV.column;C2.chest=C2ENV.chest;C2.link=C2ENV.link}
 for(const k in C2R)C2R[k].id=k;
-function c2RoomArt(R){if(R.id==='ecos')return;c2Init();c2UseEnv();if(R.cv&&!(R.old&&C2.envNew))return;const E=C2.envNew&&C2ENV[R.id],M=C2.envNew&&C2ENV[R.id+'_m'];
- if(E&&M){R.cv=E;R.ext=E.height-R.H;R.old=0;const d=M.getContext('2d').getImageData(0,0,R.W,R.H).data;R.alpha=new Uint8Array(R.W*R.H);for(let i=0;i<R.W*R.H;i++)R.alpha[i]=d[i*4]>127?1:0;R.st=null;return}
- R.old=1;const[c,g]=mkC(R.W,R.H),r=prng(R.W*7+R.H);
- g.fillStyle=g.createPattern(TX.grassP,'repeat');g.fillRect(0,0,R.W,R.H);for(let i=0;i<R.W*R.H/400;i++){g.fillStyle=['#24423c','#2a3a48','#33284a','#1a302c'][i%4];g.fillRect(r()*R.W|0,r()*R.H|0,2,1)}
- if(R.wall){const[x0,x1,h]=R.wall;g.fillStyle=g.createPattern(TX.rockP,'repeat');g.beginPath();g.moveTo(x0,0);g.lineTo(x1,0);for(let x=x1;x>=x0;x-=10)g.lineTo(x,h+Math.sin(x*.07)*4+r()*4);g.fill();for(let x=x0;x<x1;x+=6){g.fillStyle='rgba(16,10,24,.35)';g.fillRect(x,8+r()*20,1,10+r()*30)}g.fillStyle='#1a1622';for(let x=x0;x<x1;x+=10)g.fillRect(x,h+Math.sin(x*.07)*4,10,3);
-  if(R.gapN){g.fillStyle=g.createPattern(TX.dirt,'repeat');g.fillRect(R.gapN[0],0,R.gapN[1]-R.gapN[0],h+8)}}
- if(R.cave!=null){const cx=R.cave;g.fillStyle='#030206';g.beginPath();g.moveTo(cx-24,50);g.quadraticCurveTo(cx-26,8,cx,6);g.quadraticCurveTo(cx+26,8,cx+24,50);g.fill();g.fillStyle=g.createPattern(TX.ledge,'repeat');g.fillRect(cx-40,50,80,14);g.fillStyle='#1a1622';g.fillRect(cx-40,62,80,3)}
- for(const p of R.paths||[]){if(!Array.isArray(p[0]))continue}
- const P2=R.paths||[];for(let i=0;i<P2.length;i+=2){const pts=P2[i],w=P2[i+1];g.strokeStyle=g.createPattern(TX.cobble,'repeat');g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.strokeStyle='rgba(46,42,58,.8)';g.lineWidth=1;g.stroke()}
- if(R.bones){for(let i=0;i<26;i++){const x=40+r()*540,y=90+r()*190;g.fillStyle='#c8c0a8';g.fillRect(x,y,6+r()*6|0,2);g.fillStyle='#8a8270';g.fillRect(x+1,y+2,4,1)}g.fillStyle='rgba(60,10,14,.35)';for(let i=0;i<12;i++){g.beginPath();g.ellipse(80+r()*460,110+r()*160,6+r()*10,3+r()*4,0,0,7);g.fill()}}
- if(R.spring){const[x,y]=R.spring;g.fillStyle='#2a2436';g.beginPath();g.ellipse(x,y,46,20,0,0,7);g.fill();g.fillStyle='#3a8a9a';g.beginPath();g.ellipse(x,y,40,16,0,0,7);g.fill();g.fillStyle='#7ae8e8';g.beginPath();g.ellipse(x-8,y-4,18,5,0,0,7);g.fill()}
- if(R.chain){g.fillStyle='#4a4458';g.fillRect(440,160,34,60);g.fillStyle='#2a2436';g.fillRect(440,214,34,6)}
- /* o vazio: recorta a sala; abaixo dele, o céu */
- g.globalCompositeOperation='destination-out';
- if(R.voids==='bridge'){g.fillRect(0,0,R.W,R.H);g.globalCompositeOperation='source-over';const[[x0,y0],[x1,y1]]=R.bridge;g.fillStyle=g.createPattern(TX.ledge,'repeat');g.fillRect(0,y0-30,x0+20,y1-y0+80);g.fillRect(x1-20,y0-30,R.W-x1+20,y1-y0+80);
-  g.fillStyle='#4a3424';g.fillRect(x0,y0+8,x1-x0,y1-y0-16);for(let x=x0;x<x1;x+=7){g.fillStyle=(x/7|0)%2?'#6a4c34':'#5e4230';g.fillRect(x,y0+9,6,y1-y0-18)}g.fillStyle='#8a7a5a';g.fillRect(x0,y0+6,x1-x0,2);g.fillRect(x0,y1-8,x1-x0,2);for(let x=x0;x<=x1;x+=60){g.fillStyle='#3a2a1c';g.fillRect(x,y0+2,3,8);g.fillRect(x,y1-10,3,8)}}
- else{for(const v of R.voids||[]){g.beginPath();v.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()}g.globalCompositeOperation='source-over';
-  g.strokeStyle='#2a2436';g.lineWidth=5;for(const v of R.voids||[]){g.beginPath();v.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}g.strokeStyle='#4a4458';g.lineWidth=1;for(const v of R.voids||[]){g.beginPath();v.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}}
- g.globalCompositeOperation='source-over';R.cv=c;const d=g.getImageData(0,0,R.W,R.H).data;R.alpha=new Uint8Array(R.W*R.H);for(let i=0;i<R.W*R.H;i++)R.alpha[i]=d[i*4+3]>40?1:0}
-
-/* ---------- fauna corrompida: sprites procedurais em cache ---------- */
+function c2RoomArt(R){c2Init();Psico.island(R)}
 const C2S={};
 const C2N={serpe:'serpe',mae:'mae',cuspidora:'cusp',corvo:'corvo',carapaca:'cara'},C2SC={};
 /* quadro -> canvas resolvido uma vez (antes: objeto literal + concatenação de texto a cada quadro de cada inimigo) */
@@ -165,12 +145,12 @@ const C2E={serpe:{hp:5,r:9,dmg:7,xp:7},cuspidora:{hp:6,r:9,dmg:6,xp:10},corvo:{h
 const ENP=new ObjectPool(),EPP=new ObjectPool(),HZP=new ObjectPool();function C2EDRAW(){c2DrawE(this)}const NO=()=>false;function QDRAW(){drawQ(this)}
 function c2Static(sc,R){if(R.st)return R.st;const st={solids:[],props:[],flowers:[],ghosts:[]};
  if(R.wall){const h=R.wall[2]+2;if(R.gapN)st.solids.push({x:0,y:0,w:R.gapN[0],h},{x:R.gapN[1],y:0,w:R.W-R.gapN[1],h});else st.solids.push({x:0,y:0,w:R.W,h})}
- for(const[x,y]of R.trees||[]){st.solids.push({x:x-6,y:y-4,w:12,h:5});const k=(x+y)&1;st.props.push({x,y,cw:20,draw(){const t=SCENERY.prop(C2.tree[k],'tree'),w=t.width,h=t.height;ctx.globalAlpha=behind(x-w/2+4,y-h+2,w-8,h-2,y)?.45:1;blit(t,x-(w>>1),y-h+2);ctx.globalAlpha=1;if((G.t+x)%90<3){ctx.fillStyle='#fff';ctx.fillRect(x-4,y-h+16,1,1)}}})}
- for(const[x,y]of R.rocks||[]){st.solids.push({x:x-10,y:y-5,w:20,h:6});st.props.push({x,y,cw:14,draw(){const r=SCENERY.prop(C2.rock,'rock');blit(r,x-(r.width>>1),y-r.height+4)}})}
- for(const[x,y]of R.lanterns||[]){st.solids.push({x:x-4,y:y-3,w:8,h:4});st.props.push({x,y,cw:10,draw(){const l=SCENERY.prop(C2.lantern,'lantern');if(!l)return;ctx.globalAlpha=behind(x-6,y-36,12,36,y)?.5:1;blit(l,x-(l.width>>1),y-l.height+1);ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';glow(x,y-27,9+Math.sin(G.t*.07+x)*1.5,'#b48aff',.45);ctx.globalCompositeOperation='source-over'}})}
- for(const[x,y]of R.columns||[]){st.solids.push({x:x-7,y:y-4,w:14,h:5});st.props.push({x,y,cw:12,draw(){const c=SCENERY.prop(C2.column,'column');if(!c)return;ctx.globalAlpha=behind(x-8,y-46,16,46,y)?.45:1;blit(c,x-(c.width>>1),y-c.height+2);ctx.globalAlpha=1}})}
+ for(const[x,y]of R.trees||[]){st.solids.push({x:x-6,y:y-4,w:12,h:5})}
+ for(const[x,y]of R.rocks||[]){st.solids.push({x:x-10,y:y-5,w:20,h:6})}
+ for(const[x,y]of R.lanterns||[]){st.solids.push({x:x-4,y:y-3,w:8,h:4})}
+ for(const[x,y]of R.columns||[]){st.solids.push({x:x-7,y:y-4,w:14,h:5})}
  const rr=prng(R.W+R.H);for(let i=0;i<(R.flowers||0);i++){let x,y,n=0;do{x=20+rr()*(R.W-40);y=(R.wall?R.wall[2]+16:20)+rr()*(R.H-60)}while(sc.voidAt(x,y)&&++n<20);st.flowers.push({x,y,c:['#bff4ff','#e8c4ff','#fff6c8'][(rr()*3)|0],t:0})}
- for(let i=0;i<4;i++)st.ghosts.push({x:i*R.W/4,y:60+((i*41)%(R.H-80)),vx:(i%2?.22:-.18),ph:i});return R.st=st}
+ for(let i=0;i<4;i++)st.ghosts.push({x:i*R.W/4,y:60+((i*41)%(R.H-80)),vx:(i%2?.22:-.18),ph:i});Psico.dress(R,st);return R.st=st}
 function keep(a,f,pool){let j=0;for(let i=0;i<a.length;i++){const o=a[i];if(f(o))a[j++]=o;else if(pool.active.has(o))pool.push(o)}a.length=j}
 function hzNew(k,x,y,t,T,sx=0,sy=0,tx=0,ty=0,dx=0,dy=0){const h=HZP.pop(()=> ({k:'',x:0,y:0,t:0,T:1,sx:0,sy:0,tx:0,ty:0,dx:0,dy:0}));h.k=k;h.x=x;h.y=y;h.t=t;h.T=T;h.sx=sx;h.sy=sy;h.tx=tx;h.ty=ty;h.dx=dx;h.dy=dy;return h}
 function hzDel(a,i){const h=a[i],l=a.pop();if(l!==h)a[i]=l;HZP.push(h)}function hzClear(a){while(a.length)HZP.push(a.pop())}
@@ -290,7 +270,13 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;if(a.id==="ecos")E
   if(R.spring)sc.ints.push({x:R.spring[0],y:R.spring[1]+18,r:30,label:'Fonte fantasma',fn:async()=>{P.hp=P.hpMax;P.ten=Math.max(P.ten,50);sfx.ok();burst(P.x,P.y-20,20,['#7ae8e8','#ffffff'],2,24,1);saveCk('c2room',sc.trilha?{id:sc.id,at:[1660,1100]}:{id:sc.id});await narr('A água não molha. Mas a dor recua.');toast('Vida cheia · progresso salvo')}});
   if(R.chest&&!G.prog.c2chest)sc.ints.push({x:R.chest[0],y:R.chest[1]+12,r:22,label:'Baú de ossos',fn:async()=>{G.prog.c2chest=1;sfx.door();for(const it of R.chest[2])giveItem(it);sc.ints=sc.ints.filter(i=>i.label!=='Baú de ossos')}});
   if(a.id==="ecos")ECOS.enter(sc);
-  const at=a.at||(sc.trilha?[60,1060]:[R.W/2,R.H/2]);P.x=at[0];P.y=at[1];camSnap(sc,P.x,P.y);
+  if(a.id==='t1')sc.ints.push({x:110,y:98,r:24,label:'Subir à caverna',fn:async()=>{G.prog.seen.ledge=1;await fadeTo(1,12);go('c2cave',{back:true})}});
+  const at=a.at||(sc.trilha?[60,1060]:[R.W/2,R.H/2]);P.x=at[0];P.y=at[1];
+  if(blocked(P.x,P.y,sc)){
+   const spot=Passos.near(sc,P.x,P.y)||(sc.trilha?{x:60,y:1060}:Passos.near(sc,R.W/2,R.H/2));
+   if(spot){P.x=spot.x;P.y=spot.y}
+  }
+  camSnap(sc,P.x,P.y);
   MUS.state(sc.q?'tension':R.rain?'tension':'psico');A.loop('wind');G.cut=false;obj(c2Obj(sc));
   if(a.opening)return sc.opening();if(a.fall)return sc.fallIn();fadeTo(0,12);
   if(sc.q)sc.bossIntro();
@@ -444,7 +430,7 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;if(a.id==="ecos")E
     if(hit&&sc.id==='ecos'&&ex.to==='t3'&&!G.prog.c2boss&&levelBarrier(sc,'Ponte de Corda',accessLv.bridge))break;
     if(hit&&ex.need==='boss'&&!G.prog.c2boss&&progView().lv<C2BOSS){sc.reject(ex);break}
     if(hit){sc.leaving=1;G.cut=true;(async()=>{await fadeTo(1,10);go('c2room',{id:ex.to,at:ex.at,side:ex.side})})();break}}}},
- draw(){const sc=this,R=sc.R,w=VIEW.w,h=VIEW.h;viewBegin();c2Sky(w,h,G.t);SCENERY.gulf(w,h,G.t);worldBegin();if(sc.trilha){ctx.drawImage(R.cv,0,0);ECOS.draw(sc)}else SCENERY.draw(R.cv,R.id);
+ draw(){const sc=this,R=sc.R,w=VIEW.w,h=VIEW.h;viewBegin();Psico.sky(w,h);worldBegin();Psico.terrain(sc);
   if(R.chain&&C2.link){const L=C2.link,sw=Math.sin(G.t*.03)*1.5;for(let i=15;i>=0;i--){const x=452+i*13,y=190-i*10+Math.sin(i*.5+G.t*.03)*sw;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(-.66);if(i&1){ctx.fillStyle='#24222c';ctx.fillRect(-8,-2,16,4);ctx.fillStyle='#6a6880';ctx.fillRect(-8,-2,16,1)}else ctx.drawImage(L,-8,-6);ctx.restore()}}
   if(R.spring){const[x,y]=R.spring;LUZ.pool(x,y,41,16,true);for(let i=0;i<3;i++){const k=((G.t*.02+i/3)%1);ctx.strokeStyle=`rgba(200,255,255,${.5*(1-k)})`;ctx.beginPath();ctx.ellipse(x,y,6+k*34,3+k*14,0,0,7);ctx.stroke()}ctx.globalCompositeOperation='lighter';glow(x,y-6,40,'#7ae8e8',.35);ctx.globalCompositeOperation='source-over'}
   if(R.chest&&!G.prog.c2chest){const[x,y]=R.chest;if(C2.chest)blit(C2.chest,x-12,y-15);else{ctx.fillStyle='#3a2a1c';ctx.fillRect(x-10,y-10,20,12)}if((G.t>>4)&1){ctx.fillStyle='#fff6c8';ctx.fillRect(x+6,y-18,1,1)}}
@@ -469,7 +455,9 @@ SCN.c2room={enter(a){const sc=this,R=C2R[a.id];sc.trilha=null;if(a.id==="ecos")E
   if(P.balT>0){const k=P.balT/45;ctx.strokeStyle='#ffe08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y-20,16,-1.57,-1.57+6.28*k);ctx.stroke();ctx.lineWidth=1}
   c2Ghosts(sc.ghosts);drawPts();
   const L=[{x:P.x,y:P.y-20,r:60,a:.5}];if(P.buffT>0||P.risk>40)L.push({x:P.x,y:P.y-18,r:44,a:.8,c:P.buffT>0?'#ffd06a':'#b45cff',ca:.16});if(R.spring)L.push({x:R.spring[0],y:R.spring[1],r:70,a:.8,c:'#7ae8e8',ca:.15});for(const hz of sc.hz)if(hz.k==='qfb'&&hz.t>=0)L.push({x:hz.x,y:hz.y,r:50,a:.8,c:'#3ad8ff',ca:.25});
-  lighting('rgba(6,30,26,.1)',L);viewBegin();c2Rain(w,h);if(R.rain)c2Rain(w,h);fogLayer(G.t*.15,h*.62,.045,90);ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(40,200,140,.07)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
+  for(const p of sc.props)if(Math.abs(p.x-P.x)<w&&Math.abs(p.y-P.y)<h&&['gem','torch','glass'].includes(p.kind))L.push({x:p.x,y:p.y-p.sh*.66,r:47,a:.7,c:p.kind==='torch'?'#ffae4a':'#72eaca',ca:.12});
+  lighting(R.boss?'rgba(26,9,27,.24)':R.rain?'rgba(24,19,65,.27)':'rgba(6,22,32,.14)',L);viewBegin();
+  if(R.rain){c2Rain(w,h);c2Rain(w,h)}else Psico.dust(w,h,R.boss?'#ff875a':'#a3ffff');fogLayer(G.t*.15,h*.62,.045,90);ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(40,200,140,.07)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';
   if(sc.trilha)ROTAS.mini(sc);
   if(sc.imp>0){const inv=sc.imp%2===0;ctx.fillStyle=inv?'#000':'#fff';ctx.fillRect(0,0,w,h);worldBegin();const fr=frameOf(P);ctx.drawImage(silhouette(fr,inv?'#fff':'#000'),Math.round(P.x-fr.width/2),Math.round(P.y-FY));if(q&&C2I.q_dead_0){const cf=C2I.q_dead_0;ctx.save();ctx.translate(Math.round(q.x),Math.round(q.y));if(q.face<0)ctx.scale(-1,1);ctx.drawImage(silhouette(cf,inv?'#fff':'#000'),QA.body[0],QA.body[1]);ctx.restore()}viewBegin()}}};
 /* objetivo curto, lido do progresso único */

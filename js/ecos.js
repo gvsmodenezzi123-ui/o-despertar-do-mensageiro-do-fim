@@ -10,10 +10,11 @@ const ECOS=(()=>{
    [1870,270,'Mata das Cinzas'],[2430,260,'Altar do Céu'],[2850,230,'Ninho Alto'],
    [390,1490,'Floresta Invertida'],[900,1500,'Ilha das Esporas'],[1410,1500,'Pilares Afogados'],
    [1900,1500,'Claustro'],[2410,1500,'Vigília'],[2860,1510,'Jardim das Lanternas'],
-   [850,1060,'Terra das Cascas'],[2140,1110,'Ponta do Vento']],
-  routes:[[0,1,2,3,4,5,6,7,8,9,10,11],[1,18,19,24,1],[2,12,13,3],[3,14,15,6],[4,20,21,5],[7,16,17,10],[8,22,23,9],[5,25],[19,20],[21,22]],
+   [850,1060,'Terra das Cascas'],[2140,1110,'Ponta do Vento'],
+   [1230,524,'Meridiano'],[2160,1430,'Mirante das Almas'],[890,540,'Ponte dos Sinos'],[2150,460,'Ilha das Agulhas']],
+  routes:[[0,1,2,3,4,5,6,7,8,9,10,11],[1,18,19,24,1],[2,12,13,3],[3,14,15,6],[4,20,21,5],[7,16,17,10],[8,22,23,9],[5,25,8],[19,20],[21,27,22],[25,27],[24,4],[2,24],[3,26,14],[26,28,13],[6,29,16],[15,29],[28,2],[25,6]],
   steps:[],labels:{0:'Bosque',5:'Fonte',10:'Farol',11:'Ponte',12:'Jardim',15:'Cinzas',17:'Ninho',19:'Esporas',21:'Claustro',23:'Lanternas'},
-  caches:{12:'alma',14:'erva',17:'alma',18:'frag',20:'erva',21:'alma',23:'frag',25:'erva',10:'farol'}
+  caches:{12:'alma',14:'erva',17:'alma',18:'frag',20:'erva',21:'alma',23:'frag',25:'erva',26:'frag',27:'erva',10:'farol'}
  };
  const bridges=[2,6,19,21],souls=[12,17,21];
  const R=C2R.ecos={id:'ecos',n:'Arquipélago dos Ecos',W,H,trees:[],rocks:[],lanterns:[],columns:[],flowers:220,
@@ -22,7 +23,7 @@ const ECOS=(()=>{
  Object.assign(C2R.t3.exits.find(e=>e.to==='t2'),{to:R.id,at:[3140,650]});
  const guards={12:'mae',17:'carapaca',21:'mae'};
  for(const [i,[x,y]] of r.nodes.entries()){
-  if([0,5,10,11].includes(i))continue;
+  if(i>=26||[0,5,10,11].includes(i))continue;
   const k=guards[i]||['serpe','cuspidora','carapaca','corvo'][i%4];
   R.spawns.push([k,x-34,y+18]);
   if([3,4,7,9,12,13,15,17,19,21,23].includes(i))R.spawns.push([i%2?'serpe':'cuspidora',x+52,y-16])
@@ -31,18 +32,18 @@ const ECOS=(()=>{
   if(R.cv)return;
   c2Init();c2UseEnv();
   const rand=prng(7351),[c,g]=mkC(W,H),[mask,m]=mkC(W,H);
-  const beams=[],road=[],clear=[];
+  const beams=[],road=[],clear=[],branches=[];
   m.fillStyle='#fff';
   function land(x,y,a,b){m.beginPath();m.ellipse(x,y,a,b,0,0,7);m.fill()}
   for(const seq of r.routes)for(let i=1;i<seq.length;i++){
    const u=seq[i-1],v=seq[i],[x,y]=r.nodes[u],[X,Y]=r.nodes[v];
    const d=Math.hypot(X-x,Y-y),bridge=bridges.includes(u)&&v===u+1;
    if(bridge)beams.push([x,X,y]);
-   const bend=bridge?0:rand()*60-30;
+   const bend=bridge?0:rand()*104-52;
    for(let j=0;j<=d;j+=4){
     const t=j/d,b=Math.sin(t*Math.PI)*bend,px=x+(X-x)*t-(Y-y)*b/d,py=y+(Y-y)*t+(X-x)*b/d;
-    clear.push([x+(X-x)*t,y+(Y-y)*t]);
-    if(!bridge&&j%8===0)land(px,py,86+rand()*20,72+rand()*18);
+    clear.push([x+(X-x)*t,y+(Y-y)*t],[px,py]);
+    if(!bridge&&j%8===0){land(px,py,60+rand()*22,56+rand()*22);if(seq!==r.routes[0])branches.push([px,py])}
     if(seq===r.routes[0]){
      if(!bridge)road.push([px,py]);
      if(j%32===0)r.steps.push([px,py])
@@ -64,25 +65,7 @@ const ECOS=(()=>{
     if(![R.trees,R.columns,R.lanterns,R.rocks].some(l=>l.some(([u,v])=>Math.abs(u-px)<36&&Math.abs(v-py)<24)))list.push([px,py])
    }
   }
-  // A relva, as lajes, o veio rochoso e as tábuas usam as texturas da própria nação.
-  const [tile,t]=mkC(224,160);
-  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
-   t.save();t.translate(i*224,j*160);t.scale(i?-1:1,j?-1:1);
-   t.drawImage(C2ENV.t2,5,80,112,80,0,0,112,80);t.restore()
-  }
-  g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);
-  for(const [i,col] of [[12,'#8744bb66'],[5,'#19c9bb66'],[17,'#5683c766'],[21,'#54308299'],[23,'#be862d44']]){
-   const [x,y]=r.nodes[i],light=g.createRadialGradient(x,y,15,x,y,420);
-   light.addColorStop(0,col);light.addColorStop(1,col.slice(0,7)+'00');g.fillStyle=light;g.fillRect(x-420,y-420,840,840)
-  }
-  const [path,p]=mkC(96,20);p.drawImage(C2ENV.t2,0,180,96,20,0,0,96,20);
-  g.fillStyle=g.createPattern(path,'repeat');
-  for(const [x,y] of road){g.beginPath();g.ellipse(x,y,16+rand()*4,11+rand()*3,0,0,7);g.fill()}
-  for(const [x,y] of r.steps){
-   g.fillStyle='#85f8d6';g.fillRect(Math.round(x),Math.round(y),2,2)
-  }
-  g.save();g.beginPath();g.ellipse(1660,1082,61,27,0,0,7);g.clip();
-  g.drawImage(C2ENV.fonte,148,90,124,60,1598,1052,124,60);g.restore();
+  Psico.ecology(r,g,road,branches);
   g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);g.globalCompositeOperation='source-over';
   const alpha=R.alpha=new Uint8Array(W*H);
   for(let y=0;y<H;y+=100){
@@ -103,20 +86,7 @@ const ECOS=(()=>{
    }
    g.putImageData(band,0,top)
   }
-  for(const [a,b,y] of beams){
-   const start=a+140,end=b-140;
-   for(let x=start;x<end;x+=12){
-    const w=Math.min(12,end-x);
-    g.drawImage(C2ENV.t3,126+(x-start)%360,118,w,44,x,y-33,w,66);
-    if((x-start)%72===0){
-     for(const side of [-1,1]){
-      g.fillStyle='#392439';g.fillRect(x-2,y+side*23-12,6,18);
-      g.fillStyle='#dca663';g.fillRect(x-1,y+side*23-11,4,2)
-     }
-    }
-   }
-   for(let h=y-20;h<=y+20;h++)alpha.fill(1,h*W+start,h*W+end)
-  }
+  for(const [a,b,y] of beams)Psico.bridge(g,a+140,b-140,y,alpha,W);
   R.cv=c;
   r.blocked=(x,y)=>x<0||y<0||x>=W||y>=H||!alpha[(y|0)*W+(x|0)];
   const [mini,mg]=mkC(104,58);r.mini=mini;

@@ -36,7 +36,7 @@ function hBase(sc,L,key){resetPlayerFlags();c2Init();c2UseEnv();beltDress();sc.L
 async function timeCard(t,sub){G.cut=true;obj('');await fadeTo(1,24);await banner(t+(sub?' · '+sub:''),120,true)}
 /* quando a câmera passa da borda (para centralizar o personagem), o cenário continua esticando a última linha/coluna */
 function bgExtend(bg){}
-function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(G.name.startsWith('a3'))STAGE.aether(sc);if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
+function hDraw(sc,amb,extra){const w=VIEW.w,h=VIEW.h;viewBegin();ctx.fillStyle='#07050d';ctx.fillRect(0,0,w,h);worldBegin();ART.outside(sc);const bg=C2ENV[sc.key];if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}if(sc.key==='h_docks'||sc.key==='h_gate')Fundicoes.night(sc);if(extra&&extra.floor)extra.floor();sortDraw(sc.actors,sc.props,sc.en);drawPts();if(extra&&extra.top)extra.top();if(G.name.startsWith('a3'))STAGE.aether(sc);if(amb)lighting(amb,sc.lights?sc.lights(sc):[{x:P.x,y:P.y-20,r:60,a:.4}])}
 /* câmera que mostra o máximo do alto (paredes, passarelas) sem perder o jogador */
 function camTop(sc,minTop=0,marg=34){const f=sc.focus;if(f)return f.y;const top=Math.max(minTop,P.y-VIEW.h+marg);return top+VIEW.h/2}
 function follow(sc,j,gap=34){if(G.cut||j.goal||j.lock)return;leaveParty(j);const d=dist(j.x,j.y,P.x,P.y);if(d>gap+6){const dx=P.x-j.x,dy=P.y-j.y,l=Math.hypot(dx,dy),s=Math.min(l-gap,Math.max(1.3,(P.speed||1.4)*1.08));Passos.toward(sc,j,P.x,P.y,s)}else j.moving=false}
@@ -131,7 +131,7 @@ SCN.beltTailor={enter(a){const sc=this,L=C2LAY.tailor;hBase(sc,L,'int_tailor');s
   P.face='d';await say('jinichi','— Agora sim. Pelo menos não vão te confundir com o lixo da rua.','grin');
   await say('jinichi','— Toma o troco. Não gasta tudo em cerveja.','n');addCoins(25);toast('+25 moedas');sc.focus=null;await zoomReset(12);gainXP(20);
   G.cut=false;obj('Explore Belt com Jinichi')},
- async out(){G.cut=true;sfx.door();await fadeTo(1,16);go('belt',{at:[BELT.TAILOR[0],BELT.BASE+22]})},
+ async out(){G.cut=true;sfx.door();await fadeTo(1,16);go('belt',{v:2,at:[BELT.TAILOR[0],BELT.TAILOR[1]+18]})},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);follow(sc,sc.ji,30);camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-30,.12);if(!G.cut&&P.y>sc.L.H-10)sc.out()},
  draw(){const sc=this;hDraw(sc,'rgba(20,12,8,.26)')},
  lights(sc){return[{x:180,y:50,r:110,a:.5,c:'#ffd884',ca:.08},{x:300,y:40,r:70,a:.35,c:'#a8803a',ca:.06},{x:P.x,y:P.y-20,r:50,a:.35}]}};
@@ -158,8 +158,8 @@ SCN.beltTav={enter(a){const sc=this,L=C2LAY.tavern;hBase(sc,L,'int_tavern');sc.b
   await say('informante','— Abaixa a voz, garoto. Coleta de alma é engrenagem antiga. Mantém Belt de pé há séculos.','n');
   await say('informante','— Pra onde vão? Isso é mito. Quem entra no ramo vira parte da máquina e não sai pra contar.','n');
   await say('jinichi','— Isso não ajuda em nada.','cold');sc.focus=null;await zoomReset(12);
-  (G.prog.c2inv||(G.prog.c2inv={})).tav=1;sc.ints=sc.ints.filter(i=>i.a!==sc.inf);gainXP(15);G.cut=false;obj(beltObj());if(G.prog.c2inv.cais)beltInvDone()},
- async out(){G.cut=true;sfx.door();await fadeTo(1,16);go('belt',{at:[BELT.TAVERN[0],BELT.BASE+22]})},
+  (G.prog.c2inv||(G.prog.c2inv={})).tav=1;sc.ints=sc.ints.filter(i=>i.a!==sc.inf);gainXP(15);G.cut=false;obj(beltObj());saveCk('beltTav',{});if(G.prog.c2inv.cais)await beltInvDone()},
+ async out(){G.cut=true;sfx.door();await fadeTo(1,16);go('belt',{v:2,at:[BELT.TAVERN[0],BELT.TAVERN[1]+18]})},
  update(){const sc=this;sc.t++;updPlayer(sc);updActors(sc);updInts(sc);follow(sc,sc.ji,30);camFollow(sc,(sc.focus||P).x,(sc.focus||P).y-30,.12);
   if(sc.t%4===0)part({x:336+rnd(-14,14),y:sc.L.WALL-8,vx:rnd(-.1,.1),vy:-rnd(.3,.8),l:24,L:24,c:pick(['#ffd06a','#ff8a2a','#fff0b0']),s:1,g:0,add:1});
   if(!G.cut&&P.y>sc.L.H-10)sc.out()},
@@ -270,8 +270,8 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
   await say('hakkai','— Precisamos achar esse lugar antes da meia-noite, Jinichi.','n');
   await say('hakkai','— E se o mandante estiver lá... eu mesmo faço questão de finalizá-lo.','angry');
   G.prog.c2roof=1;G.prog.c2inv=G.prog.c2inv||{};gainXP(50);sc.focus=null;await zoomReset(12);
-  await timeCard('20:45','INVESTIGAÇÃO');go('belt',{at:[924,206],hunt:1})},
- draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}
+  await timeCard('20:45','INVESTIGAÇÃO');go('belt',{v:2,at:[1272,336],hunt:1})},
+ draw(){const sc=this,L=sc.L;viewBegin();c2Sky(VIEW.w,VIEW.h,G.t);worldBegin();const bg=C2ENV.h_roofs;if(bg){bgExtend(bg);SCENERY.draw(bg,sc.key)}Fundicoes.night(sc);
   for(const v of sc.vents){if(v.st==='warn')TELE.mark(()=>{ctx.globalAlpha=.4+.3*Math.sin(G.t*.5);ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(v.x,v.y,13,0,7);ctx.stroke();ctx.globalAlpha=1})}
   sortDraw(sc.actors,sc.props,sc.en);humTele(sc);
   /* potes do coletor */
@@ -286,12 +286,15 @@ SCN.beltRoof={enter(a){const sc=this,L=C2LAY.roofs;hBase(sc,L,'h_roofs');sc.comb
 /* =====================================================================
    INVESTIGAÇÃO em Belt (20:45): taverna e cais
    ===================================================================== */
-function beltObj(){const p=G.prog;if(!p.c2outfit)return'Vá à alfaiataria com Jinichi';if(!p.c2b2)return'Explore Belt com Jinichi';
+function beltObj(){const p=G.prog;if(!p.c2outfit)return'Vá à alfaiataria com Jinichi';if(!p.c2b2||!p.c2roof)return'Investigue o beco a leste do relógio';
+ if(BeltWorld.ready())return'Entre nos estaleiros do Cais do Leste';
  if(p.c2roof&&!p.c2docks){const i=p.c2inv||{};return'Interrogue informantes: taverna '+(i.tav?'✓':'·')+'  cais '+(i.cais?'✓':'·')}return'Belt — relógio central à meia-noite'}
 async function beltInvDone(){G.cut=true;obj('');await narr('As respostas eram sempre as mesmas, ditas com resignação e medo.');
  await say('hakkai','— O tempo tá passando, Jinichi... ele pode estar sendo processado agora.','cry');
  await say('jinichi','— Estaleiros desativados, no leste. É a única pista. Vamos.','cold');
- await timeCard('21:10','ESTALEIROS DESATIVADOS');go('c2docks',{})}
+ G.cut=false;obj(beltObj());
+ if(G.name==='beltTav')await G.scene.out();
+ else if(G.name==='belt'){G.scene.track=null;BeltWorld.save()}}
 
 /* =====================================================================
    ESTALEIROS DESATIVADOS — furtividade (21:10)
@@ -493,10 +496,12 @@ const CANAL=(()=>{
   g.imageSmoothingEnabled=false;
   block(0,0,W,H,'#132137');
   for(let i=0;i<5300;i++)block(rng()*W|0,rng()*H|0,2+(rng()*22|0),1,rng()<.6?'#263a50':'#102031');
-  for(let x=0;x<W;x+=1200)g.drawImage(C2ENV.belt,0,24,1200,165,x,0,1200,165);
+  Fundicoes.skyline(g,W,165);
+  const bricks=Psico.pattern(g,'stone');
+  for(const x of [0,142,296,348,611,834,940,1294,1412,1643])Psico.stamp(g,'freight',x,165,46);
+  for(const x of [33,448,724,1170,1460,1685])Psico.stamp(g,'lamp',x,162,25);
   for(const [x,y,w,h] of roads){
-   for(let i=0;i<w;i+=200)for(let j=0;j<h;j+=60)
-    g.drawImage(C2ENV.h_docks,202,144,Math.min(200,w-i),Math.min(60,h-j),x+i,y+j,Math.min(200,w-i),Math.min(60,h-j));
+   block(x,y,w,h,bricks);block(x,y,w,h,'#2b335f4c');
    for(let i=0;i<w;i++){
     if(!inside(x+i,y-1)){
      block(x+i,y,1,5,'#181825');block(x+i,y,1,1,'#a89170')
@@ -510,7 +515,7 @@ const CANAL=(()=>{
   for(const x of bridges){
    if(x===781)continue;
    for(let y=335;y<535;y+=8){
-    block(x,y,104,7,y%3?'#705143':'#644639');block(x,y,104,1,'#ad8262');
+    block(x,y,104,7,y%3?'#9d654b':'#834c3c');block(x,y,104,1,'#ad8262');
     for(const i of [x,x+100])block(i,y,4,8,'#393042')
    }
   }
@@ -521,6 +526,13 @@ const CANAL=(()=>{
     r.addColorStop(0,'#ffbe6270');r.addColorStop(1,'#ffbe6200');block(x-60,y-95,120,120,r)
    }
   }
+  for(const x of [264,1372])for(const side of [-1,1]){
+   const u=x+side*49;
+   for(let y=348;y<532;y+=38)Psico.stamp(g,'post',u,y,17);
+   for(const y of [356,522])Psico.stamp(g,'lamp',u,y,22)
+  }
+  for(const x of [346,794,1246,1580])Psico.mosaic(g,x,612,50,30,'#d0a676');
+  for(const x of [173,430,950,1290,1580])Psico.stamp(g,'dock',x,827,140);
   return c
  }
  return {W,H,inside,sites,draw(){if(!bg)bg=build();ctx.drawImage(bg,0,0)}}
@@ -574,6 +586,10 @@ SCN.c2canal={
  },
  draw(){
   worldBegin();CANAL.draw();LUZ.canal(CANAL.inside);
+  for(const [x,y,span]of [[455,431,76],[1126,435,119],[1552,417,83]]){
+   const t=RM?0:G.t,px=x+Math.sin(t*.004+x)*span,py=y+Math.sin(t*.057)*2;
+   Psico.ripple(px,py,45,7,t+x,'#8accd6');Psico.stamp(ctx,'boat',px,py,81)
+  }
   for(const it of this.ints)if(it.key&&!it.off){
    ctx.drawImage(C2.chest,it.x-12,it.y-17);text('◆',it.x,it.y-28,'#ffdd77',1,'c')
   }

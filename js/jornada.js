@@ -65,6 +65,13 @@ const Journey=(()=>{
   if(d.name==='yard')return a.vow?'Voto de Sacrifício':a.rescue?'Resgate de Haru':a.phase===4?'Duelo desperto':a.phase===3?'Barreira':'Escolta de Haru';
   if(d.name==='a3zaman')return ['Al-Zaman','Defesa da praça','Falange'][a.stage||0];
   if(d.name==='a3kaiser')return a.complete?'Fim do capítulo':'Kaiser';
+  if(d.name==='c2room')return C2R[a.id]?.n||'Ilhas de Psico';
+  if(d.name==='c2cave')return 'Gruta das Runas';
+  if(d.name==='c2chain')return 'Corrente Invisível';
+  if(d.name==='beltRoof')return 'Telhados de Belt';
+  if(d.name==='beltTailor')return 'Alfaiataria';
+  if(d.name==='beltTav')return 'Taverna';
+  if(d.name==='c2docks')return 'Cais do Leste';
   if(d.name==='c2reactor')return 'Julios · '+(a.phase||'A');
   return ({apt:'Apartamento',cidade:'Shibuya',campus:'Escola',classroom:'Sala 2-B',corridor:'Corredor',schoolLoop:'Meiryo',epi:'Ginásio',a3map:'Rumo a Askaddin',a3dune:'Duna',a3estein:'Estein',a3mag:'Magnólia',a3malik:'Malik',c2canal:'Canal',c2hall:'Estaleiro'})[d.name]||
    (d.name.startsWith('a3')?'Aetheria':/^(belt|c2)/.test(d.name)?'Belt':'Shibuya')

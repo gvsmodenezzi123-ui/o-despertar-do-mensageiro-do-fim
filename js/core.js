@@ -33,7 +33,10 @@ function layout(bounds=true){
  const sc=bounds&&G.scene,fit=sc&&sc.mapW>0&&sc.mapH>0&&!['title','prologue','c2flash'].includes(G.name);
  const maxW=fit?sc.mapW:Infinity,maxH=fit?sc.mapH:Infinity;
  const oldW=VIEW.w,oldH=VIEW.h;
- const baseW=close?CITY_FRAME.cols*CITY_FRAME.tile:480,baseH=close?CITY_FRAME.rows*CITY_FRAME.tile:270;
+ const trail=G.name==='c2room'&&!['t3','covil'].includes(G.scene?.id);
+ const belt=G.name==='belt'&&!panel;
+ const baseW=belt?346:close?CITY_FRAME.cols*CITY_FRAME.tile:trail?332:480;
+ const baseH=belt?212:close?CITY_FRAME.rows*CITY_FRAME.tile:trail?194:270;
  // Na exploração o direcional e o botão principal continuam ao alcance.
  // O painel maior de quatro comandos só é necessário durante as lutas.
  const quiet=G.name==='apt'||G.name==='epi'||close&&!sc?.combat;

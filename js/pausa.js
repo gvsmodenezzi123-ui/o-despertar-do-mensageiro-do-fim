@@ -2,7 +2,7 @@
 const Pausa=(()=>{
  const city=()=>G.name==='cidade'||G.name==='visita';
  const local=()=>Manha.active()&&!G.scene.blackout&&!G.scene.escape2B||G.scene.crise;
- const canMap=()=>!G.cut&&!dlg.on&&!(city()&&G.scene.shot)&&(city()||G.scene.trilha||local());
+ const canMap=()=>!G.cut&&!dlg.on&&!(city()&&G.scene.shot)&&(city()||G.scene.trilha||local()||BeltWorld.local());
  const canBag=()=>!G.cut&&!dlg.on&&!SHOP.on&&!P?.dead&&P?.id!=='estein'&&!['a3kaiser','a3estein'].includes(G.name);
  function resume(){
   closeMenu();G.paused=false;releaseControls()
@@ -10,7 +10,8 @@ const Pausa=(()=>{
  function map(){
   if(!G.menu?.rest||!canMap())return;
   closeMenu();releaseControls();
-  if(city())Cidade.map();
+  if(BeltWorld.local())BeltWorld.map();
+  else if(city())Cidade.map();
   else if(G.scene.trilha)ROTAS.open(G.scene);
   else Guia.open()
  }
@@ -46,6 +47,7 @@ const Pausa=(()=>{
   ]})
  }
  function area(){
+  if(BeltWorld.local())return BeltWorld.area();
   if(city()){
    const p=G.scene.door||P;
    return Cidade.district(p.x,p.y)
@@ -61,6 +63,7 @@ const Pausa=(()=>{
  }
  function preview(){
   const sc=G.scene;
+  if(BeltWorld.local())return BeltWorld.preview();
   if(sc.trilha)return ROTAS.atlas(sc);
   if(city()){
    const [c,g]=mkC(640,384),p=sc.door||P;

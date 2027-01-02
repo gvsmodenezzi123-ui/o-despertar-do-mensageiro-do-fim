@@ -38,6 +38,7 @@ for(let [,f] of fs.readFileSync('index.html','utf8').matchAll(/script src="([^"]
 
 setTimeout(()=>{
  ready.forEach(f=>f())
+ if(process.env.TEST_PSICO)return vm.runInThisContext(fs.readFileSync('tests/psico.cjs','utf8'),{filename:'tests/psico.cjs'})
  if(process.env.TEST_ETAPA2)return vm.runInThisContext(fs.readFileSync('tests/etapa2.cjs','utf8'),{filename:'tests/etapa2.cjs'})
  if(process.env.TEST_MEIRYO)return vm.runInThisContext(fs.readFileSync('tests/meiryo.cjs','utf8'),{filename:'tests/meiryo.cjs'})
  if(process.env.TEST_MAPA)return vm.runInThisContext(fs.readFileSync('tests/mapa.cjs','utf8'),{filename:'tests/mapa.cjs'})

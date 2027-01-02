@@ -5,6 +5,7 @@
 const SCN={};
 const CKS=['corridor','yard','epi','c2cave','c2room','c2chain','belt'];
 function go(name,arg){
+ if(typeof document!=='undefined')document.title='O Despertar do Mensageiro do Fim'+(/^(belt|c2)/.test(name)?' — Capítulo 2':name.startsWith('a3')?' — Aetheria':'');
  Transicao.enter(name,arg);
  if(G.name==='corridor')A.stop('tinnitus');
  if(G.name==='a3estein'&&name!=='a3estein'&&P?.id==='estein')G.scene.leave();
@@ -18,7 +19,7 @@ function go(name,arg){
  if(P){P.goal=null;P.guardAge=P.riposte=P.parryCd=P.strain=0;P.skillCd=0;if(P.kTemp&&!P.katanaLock)P.katana=false;P.kTemp=0;P.shv=null;P.guard=false;P.stepWindow=P.turnFlash=P.follow=0;P.strikeFx=null}
  waiters=[];$('ban').classList.remove('on');G.bossBar=null;if(P){P.buffT=0;P.awakeMul=1}G.climax=false;G.tenLabel=null;G.climaxBar=null;WP=null;ZM.z=ZM.tz=1;ZM.vig=ZM.tvig=0;ZM.follow=null;closeDlg();CINE=null;G.cine=false;clearFx();G.cut=false;G.hitstop=0;G.slow=0;G.flash=null;closeMenu();G.paused=false;G.tapAdvance=false;hint('');obj('');qte(null);G.hud=false;G.boss=false;G.npcBar=null;G.status='';
  if(CKS.includes(name)&&name!=='corridor'&&!(arg&&arg.noCk))saveCk(name,arg);
- const close=cityView(name)||!!G.prog?.shibuya?.openCity&&(
+ const close=cityView(name)||name==='belt'||name==='c2cave'||!!G.prog?.shibuya?.openCity&&(
   (name==='campus'&&(!arg?.period||arg.period==='day'))||name==='school'||name==='classroom'||name==='room'&&ROOMS[arg?.id]?.from==='school');
  const changeView=!!G.closeView!==close;G.closeView=close;
  G.name=name;G.scene=SCN[name];if(changeView){releaseControls();layout(false)}G.scene.nextStrike=0;MUS.scene(name);cam.x=cam.y=0;G.scene.enter(arg||{});if(G.name!==name)return;
@@ -88,6 +89,7 @@ SCN.title={enter(){
  G.replay=false;if(G.practice){Object.assign(G,G.practice);G.practice=null}
  A.stopAll();MUS.play('title');G.cut=true;const ck=readCampaign();this.ck=ck;
  const training=!G.skipTraining&&new URLSearchParams(location.search).get('treino');
+ if(['psico','ecos','quimera','belt','cacada','corrente'].includes(training))return BeltWorld.practice(training);
  if(['etapa3','amigos','cinzas','portao','etapa2','dragao','despertar','desfecho','janela','fenda'].includes(training)){
   G.skipTraining=true;
   const launch=where=>{

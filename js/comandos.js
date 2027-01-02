@@ -55,8 +55,8 @@ const Comandos=(()=>{
  function kind(a){
   if(a==='atk')return action();
   if(a==='guard')return 'guarda';
-  if(a==='dash')return Casos.measuring||G.scene?.drill||cityView(G.name)&&G.scene.shot?'sair':cityView(G.name)?'correr':'esquiva';
-  if(cityView(G.name)||Planta.shortcut())return 'mapa';
+  if(a==='dash')return Casos.measuring||G.scene?.drill||cityView(G.name)&&G.scene.shot?'sair':cityView(G.name)||BeltWorld.local()?'correr':'esquiva';
+  if(cityView(G.name)||BeltWorld.local()||Planta.shortcut())return 'mapa';
   if(G.name==='yard'&&G.scene.phase===4)return 'esfera';
   return G.name==='a3kaiser'?'gelo':'pulso'
  }

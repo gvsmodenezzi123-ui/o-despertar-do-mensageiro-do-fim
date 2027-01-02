@@ -52,13 +52,13 @@ const Cidade=(()=>{
  }
  // Grade de navegação do guia. A pegada e os obstáculos são os mesmos da caminhada.
  // A busca reversa só roda ao escolher o destino. Seguir as luzes é opcional.
- function grid(sc){
-  const q=6,w=Math.ceil(width/q),h=Math.ceil(height/q),n=w*h;
+ function grid(sc,W=width,H=height,top=80){
+  const q=6,w=Math.ceil(W/q),h=Math.ceil(H/q),n=w*h;
   const ok=new Uint8Array(n),queue=new Int32Array(n),prev=new Int32Array(n);
   const X=i=>i%w*q,Y=i=>Math.floor(i/w)*q;
   for(let i=0;i<n;i++){
    const x=X(i),y=Y(i);
-   ok[i]=x>=10&&x<=1890&&y>=80&&y<=2184&&!blocked(x,y,sc)
+   ok[i]=x>=10&&x<=W-10&&y>=top&&y<=H-16&&!blocked(x,y,sc)
   }
   function nearest(x,y){
    let best=-1,d=Infinity;
@@ -443,5 +443,5 @@ const Cidade=(()=>{
    close:back,diary:(route,returnMap)=>Celular.journal(Casos.page,route,returnMap),
    follow:d=>Passagens.route(d.id)})
  }
- return {start,lesson,campaign,map,plan,groups,get world(){return city},get points(){return city?.points||[]},atDoor,onStairs,district}
+ return {grid,start,lesson,campaign,map,plan,groups,get world(){return city},get points(){return city?.points||[]},atDoor,onStairs,district}
 })();
