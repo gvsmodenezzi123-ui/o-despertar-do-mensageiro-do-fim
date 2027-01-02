@@ -119,6 +119,34 @@ async function run(browser,touch,sizes){
   return [r.x+(b.x+b.w/2)*r.width/c.width,r.y+(b.y+b.h/2)*r.height/c.height]
  });
  await hit(...back);await tick(10);await ok('G.menu?.titleScreen&&!INV.on&&!G.paused');
+ await page.goto(new URL('?treino=belt&local=usina',url).href);
+ await wait('window.__G?.name==="belt"');await tick(130);
+ await ok('G.scene.near?.label==="Abrir a comporta"');
+ for(const size of sizes){
+  await resize(size);
+  const clear=await page.evaluate(()=>{
+   const [hud,obj,buttons]=['hud','obj','sbtn'].map(id=>$(id).getBoundingClientRect());
+   return obj.width>0&&hud.height>0&&[hud,buttons].every(b=>
+    obj.top>=b.bottom||obj.bottom<=b.top||obj.left>=b.right||obj.right<=b.left)
+  });
+  assert(clear,'Objetivo sobreposto em '+size.join('×'))
+ }
+ if(touch){
+  await resize(sizes[1]);
+  const session=await page.context().newCDPSession(page);
+  const point=a=>page.evaluate(a=>{
+   const b=CTRL.btns.find(b=>b.a===a);
+   return [b.x*innerWidth/W,b.y*innerHeight/H]
+  },a);
+  await hit(...await point('atk'));await tick(45);await ok('G.scene.flow===1');
+  const [x,y]=await point('pulse');
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+  await tick(4);await ok('!!G.menu?.atlas');
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tick(4);await ok('!!G.menu?.atlas');
+  await click('#mitems button:nth-child(6)');await tick(100);
+  await ok('!G.menu&&G.scene.light===1&&!G.scene.night')
+ }
  assert.deepEqual(errors,[]);
  console.log(touch?'Toque':'Mouse',sizes.map(s=>s.join('×')).join(' → '),gl?'Canvas e WebGL':'Canvas', 'OK');
  await page.close()

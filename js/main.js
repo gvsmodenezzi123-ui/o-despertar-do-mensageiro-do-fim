@@ -73,6 +73,11 @@ let toastT=null;function toast(t){if(G.climax)return;const el=$('toast');if(el.t
 let OBJ='',HINT='',QTE=null;const obj=t=>OBJ=t||'',hint=t=>HINT=t||'',qte=(a,b)=>QTE=a==null?null:{a,b:b||''};
 
 /* ---------- menus ---------- */
+// Se o mapa abriu entre o início e o fim do toque no jogo, o navegador pode
+// enviar o clique sintetizado ao botão que acabou de surgir sob o dedo.
+cv.addEventListener('touchend',e=>{
+ if(G.menu?.atlas&&e.cancelable)e.preventDefault()
+},{passive:false});
 function openMenu(m){G.menu=Object.assign({sel:0},m);const el=$('menu');el.hidden=false;el.classList.toggle('sheet',!!m.sheet);el.classList.toggle('rest',!!m.rest);el.classList.toggle('title',!!m.titleScreen);el.classList.toggle('city-guide',!!m.cityGuide);el.classList.toggle('phone',!!m.phone);el.classList.toggle('atlas',!!m.atlas);el.classList.toggle('training',!!m.training);$('mt').textContent=m.title||'';$('ms').textContent=m.sub||'';
  const dl=$('mstats');dl.innerHTML='';if(m.stats)for(const[k,v]of m.stats){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
  const tx=$('mtext');tx.innerHTML='';tx.scrollTop=0;if(m.text)for(const blk of m.text){const h=document.createElement('h3');h.textContent=blk.t;const p=document.createElement('p');p.textContent=blk.x;tx.append(h,p)}tx.hidden=!m.text;
@@ -324,7 +329,15 @@ function syncUI(){MUS.update(!!dlg.on);
   G.name==='cidade'&&G.scene.target?(G.t<G.scene.arrival?'SHIBUYA   ·   '+Manha.time():'DESTINO'):'OBJETIVO';
  if(UIc.area!==area){UIc.area=area;$('obj').dataset.area=area}
  $('obj').classList.toggle('destination',G.name==='cidade'&&!!G.scene.target);
- const narrow=VIEW.w<300;$('obj').classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
+ // Em Belt e na gruta o painel de vida continua visível durante a exploração.
+ // Reserve também a margem dos botões antes de pôr o objetivo ao lado dele.
+ const guide=$('obj'),alongside=showHud&&BeltWorld.local()&&VIEW.w>=300;
+ const left=alongside?hudBounds().right+10:0;
+ const room=innerWidth-SA.r-left-(TOUCH?140:218),row=alongside&&room>=210;
+ const narrow=VIEW.w<300||alongside&&!row;
+ guide.style.left=row?left+'px':'';
+ guide.style.maxWidth=row?room+'px':'';
+ guide.classList.toggle('wide',narrow);const skill=$('hsk'),climate=$('aeh');
  if(narrow&&showHud){
   const hudEnd=hudBounds().bottom+6;
   const extra=Math.max($('npc').hidden?0:$('npc').offsetHeight+6,skill?.offsetHeight?skill.offsetHeight+4:0);
