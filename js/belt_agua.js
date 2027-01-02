@@ -32,7 +32,7 @@ const BeltAgua=(()=>{
    if(!bridge&&from<0&&x<W){from=x;base=y}
   }
   for(let y=596;y<1076;y+=3){
-   if(y<831||y>905)inlet.rect(stream(y)-44,y,88,3)
+   if(y<831||y>905)inlet.rect(BeltArte.west(y)+2,y,BeltArte.eastBank(y)-BeltArte.west(y)-4,3)
   }
   s.water={clip,inlet,mirror,flow:CidadeAgua.waves(false),calm:CidadeAgua.waves(true)}
  }
@@ -66,10 +66,11 @@ const BeltAgua=(()=>{
    const {x,y,rx,ry,clip}=p;
    if(x-rx>right||x+rx<left||y-ry>down||y+ry<up)continue;
    ctx.save();ctx.clip(clip);
+   if(x<500){ctx.beginPath();ctx.rect(x-rx,582,rx*2,ry+1);ctx.clip()}
    const wave=!RM&&sc.ripple?.pond===p?sc.ripple:null;
    const age=wave?(sc.t-wave.start)/85:1;
    if(x>500)CidadeAgua.fish(t,x,y,31,41,wave,age);
-   else CidadeAgua.fish(t,x,y+8,70,22,wave,age);
+   else CidadeAgua.fish(t,x,y+14,78,10,wave,age);
    surface(s.water.calm,x-rx,x+rx,y-ry,R(t*6)%384,0,.85);
    ctx.globalCompositeOperation='lighter';
    CidadeAgua.glint(x+6,y-ry+5,t,33,ry*1.74,.56,false);

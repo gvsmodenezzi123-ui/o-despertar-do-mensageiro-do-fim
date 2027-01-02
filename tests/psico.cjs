@@ -111,7 +111,7 @@ if(typeof G==='undefined'){
   const ripple=sc.ripple;
   check(ripple?.pond.x===674,'Sem reação na margem do lago');
   await ticks(3);render();check(sc.ripple===ripple,'Centro da onda mudou');
-  const tree=sc.props.find(p=>p.kind==='ipe'&&p.x===758),pose=tree.pose;
+  const tree=sc.props.find(p=>p.kind==='ipe'&&p.x===794),pose=tree.pose;
   check(pose?.shadow&&pose.img,'Copa ou sombra ausente');
   for(let i=0;i<5&&tree.pose===pose;i++){await ticks(22);render()}
   check(tree.pose!==pose&&tree.pose.shadow!==pose.shadow,'Copa ou sombra imóvel');

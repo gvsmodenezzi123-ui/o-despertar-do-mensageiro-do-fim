@@ -10,6 +10,9 @@ const BeltArte=(()=>{
  }
  function south(x){return coast(x)+151+R(15*sin(x*.008+.8))}
  function stream(y){return R(east+20*sin((y-pass)/89)+14*sin((y-pass)/53))}
+ // A largura da cabeceira inclui a projeção de todas as bicas da usina.
+ function west(y){return stream(y)-45-R(65*clamp((674-y)/71,0,1))}
+ function eastBank(y){return stream(y)+45}
  function path(points){
   const p=new Path2D();p.moveTo(...points[0]);
   for(let i=1;i<points.length;i++)p.lineTo(...points[i]);
@@ -182,9 +185,9 @@ const BeltArte=(()=>{
    }
    left=x+58
   }
-  pond(206,576,155,48);
-  for(const x of [126,245,363]){stamp(g,'bica',x,584,121);s.falls.push([x-9,552,18,27])}
-  for(let i=0;i<4;i++)stamp(g,'lago',96+i*63,610+rn(9),48);
+  pond(230,583,182,48);
+  for(const x of [115,230,345]){stamp(g,'bica',x,582,119);s.falls.push([x-9,551,18,33])}
+  for(let i=0;i<4;i++)stamp(g,'lago',141+i*58,613+rn(9),35);
   // Rua das sedas, duas galerias semicirculares e a fonte. O centro permanece livre.
   b(24,633,802,396,brick);b(1523,581,637,451,mauve);
   walk([[0,869],[380,869],[589,866],[806,888],[938,872]],84,stone);
@@ -214,10 +217,10 @@ const BeltArte=(()=>{
   garden(675,728,91,113);pond(674,741,75,82);
   garden(125,984,97,57);garden(1290,995,102,52);
   garden(1996,969,132,57);garden(1585,973,64,56);
-  for(const [x,y] of [[635,791],[697,817],[631,738],[714,697]])stamp(g,'lago',x,y,44);
+  for(const [x,y] of [[625,769],[683,813],[628,726],[707,707]])stamp(g,'lago',x,y,31);
   building('house',134,767,117,90);building('sedas',350,792,296,131,338);
   building('loggia',838,704,210,102);
-  building('court',1265,712,192,120);
+  building('court',1242,708,184,112);
   building('pub',1685,794,263,122,1702);
   building('tenements',2037,763,228,129);
   for(const [x,y] of [[928,812],[1172,812]])add('estrela',x,y,57,34,13,x>1050);
@@ -243,7 +246,7 @@ const BeltArte=(()=>{
   building('hangar',1552,1354,278,117);building('gate',...PORT,146,106);
   add('guindaste',1862,1359,111,59,19);add('caldeira',2111,1374,62,43,16);
   // Canal principal e braço da usina. As faixas pintadas e a máscara compartilham cada margem.
-  const rio=ribbon(true,0,W,coast,south),braço=ribbon(false,577,1130,y=>stream(y)-45,y=>stream(y)+45);
+  const rio=ribbon(true,0,W,coast,south),braço=ribbon(false,577,1130,west,eastBank);
   for(const p of [rio,braço]){
    stroke(p,'#635269',20);stroke(p,'#edd0a5',15);stroke(p,'#876e6a',9);
    cut(p);m.lineWidth=12;m.strokeStyle='#000';m.stroke(p);
@@ -251,9 +254,9 @@ const BeltArte=(()=>{
   }
   clip(braço,()=>{
    for(let y=575;y<1100;y++){
-    const x=stream(y);b(x-45,y,90,1,'#227c83');
-    for(let i=0;i<12;i++)b(x-44+rn(86),y,rn(2)+1,4+rn(9),i%5?'#b1fff627':'#17254740');
-    for(const d of [-1,1])for(let v=0;v<18;v+=3)b(x+(42-v)*d,y,3,1,'rgba(12,30,60,'+(.72-v*.039)+')')
+    const x=west(y),w=eastBank(y)-x;b(x,y,w,1,'#227c83');
+    for(let i=0;i<12;i++)b(x+1+rn(w-3),y,rn(2)+1,4+rn(9),i%5?'#b1fff627':'#17254740');
+    for(const d of [-1,1])for(let v=0;v<18;v+=3)b(x+(d<0?v:w-3-v),y,3,1,'rgba(12,30,60,'+(.72-v*.039)+')')
    }
   });
   const ux=stream(577);
@@ -310,7 +313,7 @@ const BeltArte=(()=>{
   // O cargueiro fica atracado antes dos estaleiros. O leme e as velas passam pela ordenação de profundidade.
   add('galeao',2046,1170,132);
   for(const [x,y]of [[618,427],[696,454],[921,447],[1743,449],[1439,448],[2080,452]])lamp(x,y);
-  for(const x of [406,477,693,972,1140,1232,1631,1835,1965,2100]){
+  for(const x of [469,677,962,1134,1631,1835,1965,2100]){
    tree(x>1500?'cipreste':'bosque',x,634,70+(x%38))
   }
   for(const x of [25,W-24]){
@@ -326,18 +329,18 @@ const BeltArte=(()=>{
   }
   // Vegetação agrupada junto ao passeio, com corredores limpos em frente às portas.
   for(const [k,list]of Object.entries({
-   bosque:[[49,300,125],[389,286,84],[530,287,86],[84,430,110],[487,451,81],[42,778,126],[70,1009,116],[538,810,102],[613,689,99],[726,790,100],[888,726,83],[1285,1021,105],[2041,986,93],[2138,808,116],[2091,976,96],[85,1513,102],[685,1379,81],[862,1506,93]],
+   bosque:[[49,300,125],[389,286,84],[530,287,86],[84,430,110],[487,451,81],[42,778,126],[70,1009,116],[538,810,102],[634,633,70],[746,834,72],[888,726,83],[1285,1021,105],[2041,986,93],[2138,808,116],[2091,976,96],[85,1513,102],[685,1379,81],[862,1506,93]],
    bordo:[[104,285,95],[257,454,94],[377,445,103],[188,999,104],[485,769,87],[53,1430,118],[605,1516,114],[50,678,89],[1556,962,95],[1888,973,102]],
    cipreste:[[591,272,74],[850,453,67],[1166,454,61],[1242,454,61],[1567,319,62],[655,667,54],[798,835,63],[1194,726,70],[1356,770,70],[788,991,56],[1206,1006,55],[1800,795,52],[1992,973,66],[948,1396,52],[1345,1476,63]],
-   ipe:[[760,455,94],[1340,459,99],[758,739,96],[1338,724,104],[743,987,98],[1340,990,98],[743,1518,122],[1238,1518,113]],
-   willow:[[80,634,96],[347,627,96],[649,808,84],[2088,1060,95],[1108,1540,84],[1328,1527,91]]
+   ipe:[[760,455,94],[1340,459,99],[794,737,88],[1338,724,104],[743,987,98],[1340,990,98],[743,1518,122],[1238,1518,113]],
+   willow:[[54,629,70],[380,630,66],[622,842,72],[2108,1003,78],[1108,1540,84],[1328,1527,91]]
   }))for(const [x,y,w]of list)tree(k,x,y,w);
   for(const [x,y]of [[112,424],[203,443],[309,451],[715,448],[820,462],[1190,455],[1318,471],[168,1014],[75,1022],[764,998],[1257,1017],[1332,1026],[1952,992],[2045,1001],[834,1530],[1184,1521],[709,1536]])add('rosa',x,y,55,39,10);
   for(const [x,y]of [[912,445],[1183,444],[979,716],[1121,716],[458,1014],[233,1002],[943,954],[1158,956],[1815,964],[959,1516],[1139,1511]])add('bench',x,y,48,44,12);
   for(const [x,y]of [[82,1513],[221,1516],[427,1530],[653,1376],[1553,1557],[2028,812]])add('fruit',x,y,78,68,23);
   for(const [x,y]of [[434,1003],[519,1003],[197,800],[439,1383],[529,1515],[119,1514]])add('tecidos',x,y,76,62,29);
   for(const [x,y]of [[254,812],[416,810],[912,743],[1185,748],[1863,807],[928,1371],[1126,1388],[268,303],[451,299],[1269,1030],[702,988],[923,982]])add('flowers',x,y,49,40,9);
-  for(const [x,y]of [[1711,982],[1833,1012],[1997,839],[1492,714],[657,312],[805,318],[577,1380],[252,1374]])add('mesa',x,y,61,53,14);
+  for(const [x,y]of [[1711,982],[1833,1012],[1997,839],[1497,714],[657,312],[805,318],[577,1380],[252,1374]])add('mesa',x,y,61,53,14);
   for(const [x,y]of [[1447,1368],[1588,1370],[1831,1390],[1889,1380],[2112,1408],[2042,1535],[1955,1524],[1683,1546],[1588,1582],[200,1387],[615,1382],[1971,336],[1500,305],[2025,455],[1564,289],[1687,311],[2073,422],[2105,409]])add('freight',x,y,46,36,14);
   for(const [x,y]of [[1428,313],[2040,390],[1683,441],[1508,430]])add('boiler',x,y,77,65,27);
   for(const [x,y]of [[1578,441],[2085,443]]){add('caldeira',x,y,87,77,23);s.smoke.push([x+6,y-65])}
@@ -385,5 +388,5 @@ const BeltArte=(()=>{
   }
   ctx.restore()
  }
- return {make,windows,stairs,bridges,stream,coast,south}
+ return {make,windows,stairs,bridges,stream,coast,south,west,eastBank}
 })();

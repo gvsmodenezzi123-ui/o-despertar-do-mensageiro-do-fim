@@ -33,7 +33,7 @@ const Psico=(()=>{
   for(let i=0;i<9;i++)rect(ctx,x-2+(i*29)%(w+5),y+h-5*Math.abs(sin(t*.09+i)),2,1,'#d7fffb');
   ripple(x+w/2,y+h,w+9,4,t,'#caffff')
  }
- const foliage=new Set(['oak','tree','willow','vine','glass','thorn','bosque','cipreste','bordo','ipe']);
+ const foliage=new Set(['oak','tree','willow','vine','glass','thorn','bosque','cipreste','bordo','ipe','carvalho','pinheiro','outono']);
  // Os ramos e as silhuetas de sombra usam o mesmo vento de Shibuya.
  const crowns=new WeakMap();
  function grove(props){
